@@ -53,8 +53,30 @@ pub fn McpError::message(self : McpError) -> String {
 }
 
 ///|
+fn decode_mcp_error_val(e : @ffi.Js) -> McpError {
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    McpError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `McpError` / `McpClientError` into
+/// MoonBit `McpError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Mcp`.
+pub fn McpError::from_raw(raw : @Effect.RawError) -> McpError {
+  decode_mcp_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_mcp_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(McpError(message=@ffi.ffi_error_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_mcp_error_val(e))
+  }
 }
 
 // ---- Server Registration Layers -------------------------------------------------

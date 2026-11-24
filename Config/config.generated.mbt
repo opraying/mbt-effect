@@ -12,7 +12,7 @@
 /// - **TS Signature**: `isConfig(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#isConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L53
-pub fn is_config(u : @Schema.Unknown) -> Bool {
+pub fn[A] is_config(u : A) -> Bool {
   ffi_is_config(@ffi.js(u))
 }
 
@@ -25,15 +25,22 @@ pub fn is_config(u : @Schema.Unknown) -> Bool {
 /// produce a `ConfigError` (e.g. parsing a URL, checking a range).
 ///
 /// - **Upstream**: `effect/Config.mapEffect`
-/// - **TS Signature**: `mapEffect<A, B>(self: Config<A>, f: (a: A) => Effect<B, ConfigError, never>): Config<B>`
+/// - **TS Signature**: `mapEffect<A, B>(self: Config<A>, f: (a: A) => Effect<B, ConfigError, never>): Effect<B, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L501
-pub fn[A, E, R] ConfigHandle::map_effect(
-  self_ : ConfigHandle,
-  f : (A) -> @Effect.Effect[@Schema.Unknown, ConfigError, @Effect.NoEnv],
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_config_handle_map_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+pub fn[R] ConfigHandle::map_effect(
+  self : ConfigHandle,
+  f : (@Schema.Unknown) -> @Effect.Effect[
+    @Schema.Unknown,
+    ConfigError,
+    @Effect.NoEnv,
+  ],
+) -> @Effect.Effect[@Schema.Unknown, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_config_handle_map_effect(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ),
+    ConfigError::from_raw,
   )
 }
 
@@ -51,11 +58,16 @@ pub fn[A, E, R] ConfigHandle::map_effect(
 /// key is recursively unwrapped and combined.
 ///
 /// - **Upstream**: `effect/Config.unwrap`
-/// - **TS Signature**: `unwrap<T>(wrapped: Wrap<T>): Config<T>`
+/// - **TS Signature**: `unwrap<T>(wrapped: Wrap<T>): Effect<T, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#unwrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1034
-pub fn[E, R] unwrap(wrapped : Wrap) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_unwrap(wrapped))
+pub fn[R] unwrap(
+  wrapped : Wrap,
+) -> @Effect.Effect[@Schema.Unknown, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_unwrap(wrapped)),
+    ConfigError::from_raw,
+  )
 }
 
 ///|
@@ -73,23 +85,26 @@ pub fn[E, R] unwrap(wrapped : Wrap) -> @Effect.Effect[@Schema.Unknown, E, R] {
 /// defaults to `","`.
 ///
 /// - **Upstream**: `effect/Config.Array`
-/// - **TS Signature**: `Array<V extends ConstraintCodec<unknown, unknown, never, never>>(value: V, options?: ArrayOptions | undefined): Config<readonly V["Type"][]>`
+/// - **TS Signature**: `Array<V extends ConstraintCodec<unknown, unknown, never, never>>(value: V, options?: ArrayOptions | undefined): Effect<readonly V["Type"][], ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1582
-pub fn[V, E, R] array(
+pub fn[V, R] array(
   value : V,
   separator? : String,
-) -> @Effect.Effect[ConfigArrayResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_array(
-      @ffi.js(value),
-      ffi_opts_config_options(
-        match separator {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[ConfigArrayResult, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_array(
+        @ffi.js(value),
+        ffi_opts_config_options(
+          match separator {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -108,40 +123,43 @@ pub fn[V, E, R] array(
 /// defaults to `","` and `keyValueSeparator` defaults to `"="`. For string input,
 ///
 /// - **Upstream**: `effect/Config.Record`
-/// - **TS Signature**: `Record<K extends Key & ConstraintCodec<unknown, unknown, never, never>, V extends ConstraintCodec<unknown, unknown, never, never>>(key: K, value: V, options?: RecordOptions | undefined): Config<Type<K, V>>`
+/// - **TS Signature**: `Record<K extends Key & ConstraintCodec<unknown, unknown, never, never>, V extends ConstraintCodec<unknown, unknown, never, never>>(key: K, value: V, options?: RecordOptions | undefined): Effect<Type<K, V>, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Record
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1654
-pub fn[K, V, E, R] record(
+pub fn[K, V, R] record(
   key : K,
   value : V,
   separator? : String,
   key_value_separator? : String,
   trim? : Bool,
   keep_empty_values? : Bool,
-) -> @Effect.Effect[Type, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_record(
-      @ffi.js(key),
-      @ffi.js(value),
-      ffi_opts_config_options_2(
-        match separator {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match key_value_separator {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match trim {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match keep_empty_values {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[Type, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_record(
+        @ffi.js(key),
+        @ffi.js(value),
+        ffi_opts_config_options_2(
+          match separator {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match key_value_separator {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match trim {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_empty_values {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -154,17 +172,20 @@ pub fn[K, V, E, R] record(
 /// as `KiB` use powers of 1,024.
 ///
 /// - **Upstream**: `effect/Config.ByteSize`
-/// - **TS Signature**: `ByteSize(name?: string | undefined): Config<ByteSize>`
+/// - **TS Signature**: `ByteSize(name?: string | undefined): Effect<ByteSize, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#ByteSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1789
-pub fn[E, R] byte_size(name? : String) -> @Effect.Effect[ByteSize, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_byte_size(
-      match name {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[R] byte_size(name? : String) -> @Effect.Effect[ByteSize, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_byte_size(
+        match name {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -181,17 +202,30 @@ pub fn[E, R] byte_size(name? : String) -> @Effect.Effect[ByteSize, E, R] {
 /// `"Debug"`, `"Trace"`, `"None"`.
 ///
 /// - **Upstream**: `effect/Config.LogLevel`
-/// - **TS Signature**: `LogLevel(name?: string | undefined): Config<LogLevel>`
+/// - **TS Signature**: `LogLevel(name?: string | undefined): Effect<LogLevel, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1866
-pub fn[E, R] log_level(name? : String) -> @Effect.Effect[LogLevel, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_log_level(
-      match name {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[R] log_level(
+  name? : String,
+) -> @Effect.Effect[@Effect.LogLevel, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_log_level(
+          match name {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : @Effect.LogLevel = @Effect.LogLevel::from_string(_ev.cast()).unwrap_or(
+            @Effect.LogLevel::Info,
+          )
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -209,17 +243,22 @@ pub fn[E, R] log_level(name? : String) -> @Effect.Effect[LogLevel, E, R] {
 /// Shortcut for `Config.schema(Schema.Redacted(Schema.String), name)`.
 ///
 /// - **Upstream**: `effect/Config.Redacted`
-/// - **TS Signature**: `Redacted(name?: string | undefined): Config<Redacted<string>>`
+/// - **TS Signature**: `Redacted(name?: string | undefined): Effect<Redacted<string>, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Redacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1907
-pub fn[E, R] redacted(name? : String) -> @Effect.Effect[RedactedSecret, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_redacted(
-      match name {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[R] redacted(
+  name? : String,
+) -> @Effect.Effect[RedactedSecret, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_redacted(
+        match name {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -237,17 +276,26 @@ pub fn[E, R] redacted(name? : String) -> @Effect.Effect[RedactedSecret, E, R] {
 /// **Gotchas**
 ///
 /// - **Upstream**: `effect/Config.URL`
-/// - **TS Signature**: `URL(name?: string | undefined): Config<URL>`
+/// - **TS Signature**: `URL(name?: string | undefined): Effect<URL, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#URL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1950
-pub fn[E, R] url(name? : String) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_url(
-      match name {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[R] url(name? : String) -> @Effect.Effect[String, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_url(
+          match name {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : String = @ffi.ffi_url_to_string(_ev)
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    ConfigError::from_raw,
   )
 }
 
@@ -265,16 +313,25 @@ pub fn[E, R] url(name? : String) -> @Effect.Effect[String, E, R] {
 /// **Gotchas**
 ///
 /// - **Upstream**: `effect/Config.Date`
-/// - **TS Signature**: `Date(name?: string | undefined): Config<Date>`
+/// - **TS Signature**: `Date(name?: string | undefined): Effect<Date, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Date
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1984
-pub fn[E, R] date(name? : String) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_date(
-      match name {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[R] date(name? : String) -> @Effect.Effect[Double, ConfigError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_date(
+          match name {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Double = ffi_gen_date_to_ms(_ev)
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    ConfigError::from_raw,
   )
 }

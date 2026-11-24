@@ -53,21 +53,24 @@ pub fn[E, R : HasAmazonBedrockClient] amazon_bedrock_client() -> @Effect.Effect[
 /// request body.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockClient.AmazonBedrockClient.converse`
-/// - **TS Signature**: `converse(request?: { readonly modelId: string; readonly messages: readonly { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly text?: string | undefined; readonly toolUse?: { readonly [x: string]: unknown; readonly toolUseId: string; readonly name: ...): Effect<{ readonly [x: string]: unknown; readonly output: { readonly [x: string]: unknown; readonly message: { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly text?: string | undefined; ... 5 more ...; readonly cachePoint?: ... |...`
+/// - **TS Signature**: `converse(request?: { readonly modelId: string; readonly messages: readonly { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly text?: string | undefined; readonly toolUse?…): Effect<{ readonly [x: string]: unknown; readonly output: { readonly [x: string]: unknown; readonly message: { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly…, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#AmazonBedrockClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L71
-pub fn[E, R] AmazonBedrockClient::converse(
+pub fn[R] AmazonBedrockClient::converse(
   self : AmazonBedrockClient,
-  request? : AmazonBedrockClientConverseRequest,
-) -> @Effect.Effect[AmazonBedrockClientConverseResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_amazon_bedrock_client_converse(
-      self,
-      match request {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  request? : AmazonBedrockClientRequest,
+) -> @Effect.Effect[AmazonBedrockClientConverseResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_amazon_bedrock_client_converse(
+        self,
+        match request {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Ai.AiError::from_raw,
   )
 }
 
@@ -77,20 +80,23 @@ pub fn[E, R] AmazonBedrockClient::converse(
 /// stream, such as a `throttlingException`, fails the stream.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockClient.AmazonBedrockClient.converseStream`
-/// - **TS Signature**: `converseStream(request?: { readonly modelId: string; readonly messages: readonly { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly text?: string | undefined; readonly toolUse?: { readonly [x: string]: unknown; readonly toolUseId: string; readonly name: ...): Stream<{ readonly messageStart: { readonly [x: string]: unknown; readonly role: "assistant" | "user"; }; } | { readonly contentBlockStart: { readonly [x: string]: unknown; readonly contentBlockIndex: number; readonly start?: ... | undefined; }; } | ... 4 more ... | UnknownConverseStreamEvent, AiError, never>`
+/// - **TS Signature**: `converseStream(request?: { readonly modelId: string; readonly messages: readonly { readonly [x: string]: unknown; readonly role: "assistant" | "user"; readonly content: readonly { readonly [x: string]: unknown; readonly text?: string | undefined; readonly toolUse?…): Stream<{ readonly messageStart: { readonly [x: string]: unknown; readonly role: "assistant" | "user"; }; } | { readonly contentBlockStart: { readonly [x: string]: unknown; readonly contentBlockIndex: number; readonly start?: { readonly [x: string…, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#AmazonBedrockClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L80
-pub fn[E, R] AmazonBedrockClient::converse_stream(
+pub fn[R] AmazonBedrockClient::converse_stream(
   self : AmazonBedrockClient,
-  request? : AmazonBedrockClientConverseStreamRequest,
-) -> @Stream.Stream[AmazonBedrockClientConverseStreamElem, E, R] {
+  request? : AmazonBedrockClientRequest,
+) -> @Stream.Stream[AmazonBedrockClientConverseStreamElem, @Ai.AiError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_amazon_bedrock_client_converse_stream(
-      self,
-      match request {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_amazon_bedrock_client_converse_stream(
+        self,
+        match request {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_decode_err_ai_error,
     ),
   )
 }
@@ -164,51 +170,27 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon
 /// used when several are set.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockClient.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly region?: Config<string | undefined> | undefined; readonly apiUrl?: Config<string | undefined> | undefined; readonly accessKeyId?: Config<string | undefined> | undefined; ... 4 more ...; readonly transformClient?: ... | undefined; } | undefined): Layer<AmazonBedrockClient, ConfigError, Digest | HttpClient | Mac>`
+/// - **TS Signature**: `layerConfig(options?: { readonly region?: Config<string | undefined> | undefined; readonly apiUrl?: Config<string | undefined> | undefined; readonly accessKeyId?: Config<string | undefined> | undefined; readonly secretAccessKey?: Config<Redacted<string> | undef…): Layer<AmazonBedrockClient, ConfigError, Digest | HttpClient | Mac>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L474
-pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config(
-  region? : AiBedrockConfig,
-  api_url? : AiBedrockConfig,
-  access_key_id? : AiBedrockConfig,
-  secret_access_key? : AiBedrockConfig,
-  session_token? : AiBedrockConfig,
-  api_key? : AiBedrockConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config(
+  options? : AmazonBedrockClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_digest : (RIn) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   let _cap_mac : (RIn) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   ignore(_cap_mac)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_amazon_bedrock_client_layer_config_load(
-      ffi_opts_amazon_bedrock_client_options(
-        match region {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_amazon_bedrock_client_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match access_key_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match secret_access_key {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match session_token {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }

@@ -50,7 +50,7 @@ pub fn[E, R : HasReactivity] reactivity() -> @Effect.Effect[Reactivity, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L117
 pub fn Reactivity::invalidate_unsafe(
   self : Reactivity,
-  keys : ReactivityInvalidateUnsafeKeys,
+  keys : ReactivityKeys,
 ) -> Unit {
   ignore(ffi_svc_reactivity_invalidate_unsafe(self, keys))
 }
@@ -62,7 +62,7 @@ pub fn Reactivity::invalidate_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L118
 pub fn Reactivity::register_unsafe(
   self : Reactivity,
-  keys : ReactivityRegisterUnsafeKeys,
+  keys : ReactivityKeys,
   handler : () -> Unit,
 ) -> ReactivityRegisterUnsafeOut {
   ffi_svc_reactivity_register_unsafe(self, keys, fn() { @ffi.js(handler()) }).cast()
@@ -75,7 +75,7 @@ pub fn Reactivity::register_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L122
 pub fn[E, R] Reactivity::invalidate(
   self : Reactivity,
-  keys : ReactivityInvalidateKeys,
+  keys : ReactivityKeys,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_svc_reactivity_invalidate(self, keys))
 }
@@ -87,7 +87,7 @@ pub fn[E, R] Reactivity::invalidate(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L125
 pub fn[A, E, R] Reactivity::mutation(
   self : Reactivity,
-  keys : ReactivityMutationKeys,
+  keys : ReactivityKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
@@ -102,7 +102,7 @@ pub fn[A, E, R] Reactivity::mutation(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L129
 pub fn[A, E, R : @Effect.HasScope] Reactivity::query(
   self : Reactivity,
-  keys : ReactivityQueryKeys,
+  keys : ReactivityKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -115,12 +115,12 @@ pub fn[A, E, R : @Effect.HasScope] Reactivity::query(
 /// - **TS Signature**: `stream<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Stream<A, E, Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Reactivity#Reactivity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L133
-pub fn[A, T, U] Reactivity::stream(
+pub fn[A, E, R] Reactivity::stream(
   self : Reactivity,
-  keys : ReactivityStreamKeys,
-  effect : @Effect.Effect[A, T, U],
-) -> AtomStream {
-  ffi_svc_reactivity_stream(self, keys, @ffi.js(effect)).cast()
+  keys : ReactivityKeys,
+  effect : @Effect.Effect[A, E, R],
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(ffi_svc_reactivity_stream(self, keys, @ffi.js(effect)))
 }
 
 ///|
@@ -186,11 +186,11 @@ pub fn[A, E, R : @Effect.HasScope] reactivity_query(
 /// - **TS Signature**: `stream<A, E, R>(effect: Effect<A, E, R>, keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>): Stream<A, E, Reactivity | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Reactivity#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L410
-pub fn[A, T, U] reactivity_stream(
-  effect : @Effect.Effect[A, T, U],
+pub fn[A, E, R] reactivity_stream(
+  effect : @Effect.Effect[A, E, R],
   keys : ReactivityKeys,
-) -> AtomStream {
-  ffi_reactivity_stream(@ffi.js(effect), keys)
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(ffi_reactivity_stream(@ffi.js(effect), keys))
 }
 
 ///|

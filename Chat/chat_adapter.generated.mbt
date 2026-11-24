@@ -63,11 +63,13 @@ pub fn[E, R] Registry::register(
 /// - **TS Signature**: `get(platform: string): Effect<ChatAdapter, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#Registry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L349
-pub fn[E, R] Registry::get(
+pub fn[R] Registry::get(
   self : Registry,
   platform : String,
-) -> @Effect.Effect[ChatAdapter, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_registry_get(self, platform))
+) -> @Effect.Effect[ChatAdapter, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_registry_get(self, platform)),
+  )
 }
 
 ///|
@@ -103,25 +105,26 @@ pub fn[T, E, RIn] adapter_layer(
 /// `measure` that counts what escaping adds, measuring the escaped string
 ///
 /// - **Upstream**: `effect/chat/ChatAdapter.checkMessageLength`
-/// - **TS Signature**: `checkMessageLength(descriptor: Descriptor, op: string, markdown: string, actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly value?: string | undefined; } | ...)[] | undefined): Effect<void, ChatError, never>`
+/// - **TS Signature**: `checkMessageLength(descriptor: Descriptor, op: string, markdown: string, actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly valu…): Effect<void, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#checkMessageLength
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L396
-pub fn[E, R] adapter_check_message_length(
+pub fn[R] adapter_check_message_length(
   descriptor : Descriptor,
   op : String,
   markdown : String,
-  actions? : Array[ChatAdapterActionsItem],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_adapter_check_message_length(
-      descriptor,
-      op,
-      markdown,
-      match actions {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  actions? : ChatAdapterActions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_adapter_check_message_length(
+        descriptor,
+        op,
+        markdown,
+        match actions {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -141,8 +144,10 @@ pub fn[E, R] adapter_check_message_length(
 /// - **TS Signature**: `retrySafe<A, R>(effect: Effect<A, ChatError, R>): Effect<A, ChatError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#retrySafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L428
-pub fn[A, E, R] adapter_retry_safe(
+pub fn[A, R] adapter_retry_safe(
   effect : @Effect.Effect[A, ChatError, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_adapter_retry_safe(@ffi.js(effect)))
+) -> @Effect.Effect[A, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_adapter_retry_safe(@ffi.js(effect))),
+  )
 }

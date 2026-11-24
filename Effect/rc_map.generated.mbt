@@ -52,12 +52,12 @@ pub fn[E, R : HasScope] rc_map_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L458
 pub fn[K, E, R : HasScope] RcMap::get(
-  self_ : RcMap,
+  self : RcMap,
   key : K,
 ) -> Effect[RcMapGetResult, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(ffi_rc_map_get(self_, @ffi.js(key)))
+  unsafe_from_js(ffi_rc_map_get(self, @ffi.js(key)))
 }
 
 ///|
@@ -79,13 +79,13 @@ pub fn[K, E, R : HasScope] RcMap::get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#getOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L651
 pub fn[K, E, R : HasScope] RcMap::get_option(
-  self_ : RcMap,
+  self : RcMap,
   key : K,
 ) -> Effect[RcMapGetOptionResultValue?, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
   unsafe_from_js(
-    @ffi.ffi_map(ffi_rc_map_get_option(self_, @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_rc_map_get_option(self, @ffi.js(key)), fn(_ev) {
       let _ec : RcMapGetOptionResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -114,8 +114,8 @@ pub fn[K, E, R : HasScope] RcMap::get_option(
 /// - **TS Signature**: `keys<K, A, E>(self: RcMap<K, A, E>): Effect<Iterable<K>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#keys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L880
-pub fn[E, R] RcMap::keys(self_ : RcMap) -> Effect[Iterable, E, R] {
-  unsafe_from_js(ffi_rc_map_keys(self_))
+pub fn[E, R] RcMap::keys(self : RcMap) -> Effect[Iterable, E, R] {
+  unsafe_from_js(ffi_rc_map_keys(self))
 }
 
 ///|
@@ -130,8 +130,8 @@ pub fn[E, R] RcMap::keys(self_ : RcMap) -> Effect[Iterable, E, R] {
 /// - **TS Signature**: `invalidate<K, A, E>(self: RcMap<K, A, E>, key: K): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#invalidate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L932
-pub fn[K, E, R] RcMap::invalidate(self_ : RcMap, key : K) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_rc_map_invalidate(self_, @ffi.js(key)))
+pub fn[K, E, R] RcMap::invalidate(self : RcMap, key : K) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_rc_map_invalidate(self, @ffi.js(key)))
 }
 
 ///|
@@ -151,8 +151,8 @@ pub fn[K, E, R] RcMap::invalidate(self_ : RcMap, key : K) -> Effect[Unit, E, R] 
 /// - **TS Signature**: `has<K, A, E>(self: RcMap<K, A, E>, key: K): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#has
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L1065
-pub fn[K, E, R] RcMap::has(self_ : RcMap, key : K) -> Effect[Bool, E, R] {
-  unsafe_from_js(ffi_rc_map_has(self_, @ffi.js(key)))
+pub fn[K, E, R] RcMap::has(self : RcMap, key : K) -> Effect[Bool, E, R] {
+  unsafe_from_js(ffi_rc_map_has(self, @ffi.js(key)))
 }
 
 ///|
@@ -168,6 +168,6 @@ pub fn[K, E, R] RcMap::has(self_ : RcMap, key : K) -> Effect[Bool, E, R] {
 /// - **TS Signature**: `touch<K, A, E>(self: RcMap<K, A, E>, key: K): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#touch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L1174
-pub fn[K, E, R] RcMap::touch(self_ : RcMap, key : K) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_rc_map_touch(self_, @ffi.js(key)))
+pub fn[K, E, R] RcMap::touch(self : RcMap, key : K) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_rc_map_touch(self, @ffi.js(key)))
 }

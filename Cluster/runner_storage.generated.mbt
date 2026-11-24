@@ -55,12 +55,16 @@ pub fn[E, R : HasRunnerStorage] runner_storage() -> @Effect.Effect[
 /// - **TS Signature**: `register(runner: Runner, healthy: boolean): Effect<number & Brand<"~effect/cluster/MachineId">, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L102
-pub fn[E, R] RunnerStorage::register(
+pub fn[R] RunnerStorage::register(
   self : RunnerStorage,
   runner : Runner,
   healthy : Bool,
-) -> @Effect.Effect[RunnerStorageRegisterResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runner_storage_register(self, runner, healthy))
+) -> @Effect.Effect[RunnerStorageRegisterResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_runner_storage_register(self, runner, healthy),
+    ),
+  )
 }
 
 ///|
@@ -70,11 +74,13 @@ pub fn[E, R] RunnerStorage::register(
 /// - **TS Signature**: `unregister(address: RunnerAddress): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L107
-pub fn[E, R] RunnerStorage::unregister(
+pub fn[R] RunnerStorage::unregister(
   self : RunnerStorage,
   address : RunnerAddress,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runner_storage_unregister(self, address))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_runner_storage_unregister(self, address)),
+  )
 }
 
 ///|
@@ -84,13 +90,15 @@ pub fn[E, R] RunnerStorage::unregister(
 /// - **TS Signature**: `setRunnerHealth(address: RunnerAddress, healthy: boolean): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L112
-pub fn[E, R] RunnerStorage::set_runner_health(
+pub fn[R] RunnerStorage::set_runner_health(
   self : RunnerStorage,
   address : RunnerAddress,
   healthy : Bool,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_set_runner_health(self, address, healthy),
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_runner_storage_set_runner_health(self, address, healthy),
+    ),
   )
 }
 
@@ -102,16 +110,27 @@ pub fn[E, R] RunnerStorage::set_runner_health(
 /// - **TS Signature**: `acquire(address: RunnerAddress, shardIds: Iterable<ShardId>): Effect<ShardId[], PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L118
-pub fn[E, R] RunnerStorage::acquire(
+pub fn[R] RunnerStorage::acquire(
   self : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : Array[ShardId],
-) -> @Effect.Effect[Array[ShardId], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_acquire(
-      self,
-      address,
-      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
+  shard_ids : ArrayView[ShardId],
+) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_runner_storage_acquire(
+          self,
+          address,
+          @ffi.js(FixedArray::from_array(shard_ids)),
+        ),
+        fn(_ev) {
+          let _ec : Array[ShardId] = {
+            let _ja0 : FixedArray[ShardId] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -124,16 +143,27 @@ pub fn[E, R] RunnerStorage::acquire(
 /// - **TS Signature**: `refresh(address: RunnerAddress, shardIds: Iterable<ShardId>): Effect<ShardId[], PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L127
-pub fn[E, R] RunnerStorage::refresh(
+pub fn[R] RunnerStorage::refresh(
   self : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : Array[ShardId],
-) -> @Effect.Effect[Array[ShardId], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_refresh(
-      self,
-      address,
-      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
+  shard_ids : ArrayView[ShardId],
+) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_runner_storage_refresh(
+          self,
+          address,
+          @ffi.js(FixedArray::from_array(shard_ids)),
+        ),
+        fn(_ev) {
+          let _ec : Array[ShardId] = {
+            let _ja0 : FixedArray[ShardId] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -145,13 +175,15 @@ pub fn[E, R] RunnerStorage::refresh(
 /// - **TS Signature**: `release(address: RunnerAddress, shardId: ShardId): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L135
-pub fn[E, R] RunnerStorage::release(
+pub fn[R] RunnerStorage::release(
   self : RunnerStorage,
   address : RunnerAddress,
   shard_id : ShardId,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_release(self, address, shard_id),
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_runner_storage_release(self, address, shard_id),
+    ),
   )
 }
 
@@ -162,11 +194,13 @@ pub fn[E, R] RunnerStorage::release(
 /// - **TS Signature**: `releaseAll(address: RunnerAddress): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#RunnerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L143
-pub fn[E, R] RunnerStorage::release_all(
+pub fn[R] RunnerStorage::release_all(
   self : RunnerStorage,
   address : RunnerAddress,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runner_storage_release_all(self, address))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_runner_storage_release_all(self, address)),
+  )
 }
 
 ///|
@@ -175,7 +209,7 @@ pub fn[E, R] RunnerStorage::release_all(
 /// their string or numeric storage forms.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.makeEncoded`
-/// - **TS Signature**: `makeEncoded(encoded: Encoded): { readonly register: (runner: Runner, healthy: boolean) => Effect<number & Brand<"~effect/cluster/MachineId">, PersistenceError, never>; ... 6 more ...; readonly releaseAll: ...; }`
+/// - **TS Signature**: `makeEncoded(encoded: Encoded): { readonly register: (runner: Runner, healthy: boolean) => Effect<number & Brand<"~effect/cluster/MachineId">, PersistenceError, never>; readonly unregister: (address: RunnerAddress) => Effect<void, PersistenceError, never>; readonly getRunners: Effect<(readonly [runner: Runner, healthy: boolean])[], PersistenceError,…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerStorage#makeEncoded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerStorage.ts#L155
 pub fn runner_storage_make_encoded(

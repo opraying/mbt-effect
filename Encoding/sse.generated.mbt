@@ -14,7 +14,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L118
 pub fn sse_decode(
-  max_event_size? : Int32,
+  max_event_size? : Double,
   dispatch_empty_named_events? : Bool,
 ) -> Channel {
   ffi_sse_decode(
@@ -45,18 +45,23 @@ pub fn sse_decode(
 ///
 /// - **Upstream**: `effect/encoding/Sse.decodeSchema`
 /// - **TS Signature**: `decodeSchema<S extends EventCodec, IE, Done>(schema: S, options?: DecodeOptions | undefined, parseOptions?: ParseOptions | undefined): Channel<readonly [S["Type"], ...S["Type"][]], IE | Retry | SchemaError | SseError, Done, readonly [string, ...string[]], IE, Done, S["DecodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L198
 pub fn[S] sse_decode_schema(
   schema : S,
-  max_event_size? : Int32,
+  max_event_size? : Double,
   dispatch_empty_named_events? : Bool,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> Channel {
   ffi_sse_decode_schema(
     @ffi.js(schema),
-    ffi_opts_sse_options_2(
+    ffi_opts_sse_options(
       match max_event_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -67,8 +72,25 @@ pub fn[S] sse_decode_schema(
       },
     ),
     ffi_opts_sse_parse_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -88,17 +110,17 @@ pub fn[S] sse_decode_schema(
 /// `data` with the decoded value.
 ///
 /// - **Upstream**: `effect/encoding/Sse.decodeDataSchema`
-/// - **TS Signature**: `decodeDataSchema<Type, DecodingServices, IE, Done>(schema: ConstraintDecoder<Type, DecodingServices>, options?: DecodeOptions | undefined): Channel<readonly [{ readonly event: string; readonly id: string | undefined; readonly data: Type; }, ...{ readonly event: string; readonly id: string | undefined; readonly data: Type; }[]], ... 5 more ..., DecodingServices>`
+/// - **TS Signature**: `decodeDataSchema<Type, DecodingServices, IE, Done>(schema: ConstraintDecoder<Type, DecodingServices>, options?: DecodeOptions | undefined): Channel<readonly [{ readonly event: string; readonly id: string | undefined; readonly data: Type; }, ...{ readonly event: string; readonly id: string | undefined; readonly data: Type; }[]], IE | Retry | SchemaError | SseError, Done, readonly [string, ...string[]], IE, Done, DecodingServices>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decodeDataSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L237
 pub fn sse_decode_data_schema(
   schema : ConstraintDecoder,
-  max_event_size? : Int32,
+  max_event_size? : Double,
   dispatch_empty_named_events? : Bool,
 ) -> Channel {
   ffi_sse_decode_data_schema(
     schema,
-    ffi_opts_sse_options_3(
+    ffi_opts_sse_options(
       match max_event_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

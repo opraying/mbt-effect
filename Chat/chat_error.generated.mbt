@@ -7,6 +7,6 @@
 /// - **TS Signature**: `isChatError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatError#isChatError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatError.ts#L684
-pub fn error_is_chat_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] error_is_chat_error(u : A) -> Bool {
   ffi_error_is_chat_error(@ffi.js(u))
 }

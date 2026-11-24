@@ -59,14 +59,19 @@ pub fn[E, R : HasOpenAiClient] open_ai_client() -> @Effect.Effect[
 
 ///|
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiClient.OpenAiClient.createResponse`
-/// - **TS Signature**: `createResponse(options: ChatCompletionRequest): Effect<[body: { readonly id: string; readonly model: string; readonly created: number; readonly choices: readonly { readonly index: number; readonly finish_reason?: string | null | undefined; readonly message?: { readonly role?: string | undefined; ... 4 more ...; readonly tool_calls?: ... | ... 1 more ... | undefin...`
+/// - **TS Signature**: `createResponse(options: ChatCompletionRequest): Effect<[body: { readonly id: string; readonly model: string; readonly created: number; readonly choices: readonly { readonly index: number; readonly finish_reason?: string | null | undefined; readonly message?: { readonly role?: string | undefine…, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#OpenAiClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L45
-pub fn[E, R] OpenAiClient::create_response(
+pub fn[R] OpenAiClient::create_response(
   self : OpenAiClient,
   options : ChatCompletionRequest,
-) -> @Effect.Effect[OpenAiClientCreateResponseResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_open_ai_client_create_response(self, options))
+) -> @Effect.Effect[OpenAiClientCreateResponseResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_create_response(self, options),
+    ),
+    @Ai.AiError::from_raw,
+  )
 }
 
 ///|
@@ -74,12 +79,15 @@ pub fn[E, R] OpenAiClient::create_response(
 /// - **TS Signature**: `createResponseStream(options: Omit<ChatCompletionRequest, "stream" | "stream_options">): Effect<[response: HttpClientResponse, stream: Stream<ChatCompletionStreamEvent, AiError, never>], AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#OpenAiClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L51
-pub fn[E, R] OpenAiClient::create_response_stream(
+pub fn[R] OpenAiClient::create_response_stream(
   self : OpenAiClient,
-  options : OpenAiClientCreateResponseStreamOptions,
-) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_create_response_stream(self, options),
+  options : OpenAiClientOptions,
+) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_create_response_stream(self, options),
+    ),
+    @Ai.AiError::from_raw,
   )
 }
 
@@ -88,11 +96,16 @@ pub fn[E, R] OpenAiClient::create_response_stream(
 /// - **TS Signature**: `createEmbedding(options: CreateEmbeddingRequest): Effect<CreateEmbeddingResponse, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#OpenAiClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L60
-pub fn[E, R] OpenAiClient::create_embedding(
+pub fn[R] OpenAiClient::create_embedding(
   self : OpenAiClient,
   options : CreateEmbeddingRequest,
-) -> @Effect.Effect[CreateEmbeddingResponse, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_open_ai_client_create_embedding(self, options))
+) -> @Effect.Effect[CreateEmbeddingResponse, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_create_embedding(self, options),
+    ),
+    @Ai.AiError::from_raw,
+  )
 }
 
 ///|
@@ -163,37 +176,23 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
 /// passed to `make` as `undefined`, and `transformClient` is forwarded as a
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiClient.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<...> | undefined; readonly transformClient?: ... | undefined; } | undefined): Layer<OpenAiClient, ConfigError, HttpClient>`
+/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<Redacted<string> | …): Layer<OpenAiClient, ConfigError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L326
-pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
-  api_key? : AiOpenaiCompatConfig,
-  api_url? : AiOpenaiCompatConfig,
-  organization_id? : AiOpenaiCompatConfig,
-  project_id? : AiOpenaiCompatConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(
+  options? : OpenAiClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_client_layer_config_load(
-      ffi_opts_open_ai_client_options(
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_open_ai_client_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match organization_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match project_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }

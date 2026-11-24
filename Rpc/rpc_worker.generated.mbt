@@ -78,14 +78,14 @@ pub fn InitialMessage::to_json(self : InitialMessage) -> @Schema.Unknown {
 }
 
 ///|
-/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@NodeInspectSymbol@281474976710706`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
+/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@NodeInspectSymbol@281474976710734`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#InitialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L29
-pub fn InitialMessage::node_inspect_symbol_281474976710706(
+pub fn InitialMessage::node_inspect_symbol_281474976710734(
   self : InitialMessage,
 ) -> @Schema.Unknown {
-  ffi_svc_initial_message_node_inspect_symbol_281474976710706(self).cast()
+  ffi_svc_initial_message_node_inspect_symbol_281474976710734(self).cast()
 }
 
 ///|
@@ -103,14 +103,20 @@ pub fn InitialMessage::pipe(self : InitialMessage) -> @Schema.Unknown {
 ///
 /// - **Upstream**: `effect/rpc/RpcWorker.makeInitialMessage`
 /// - **TS Signature**: `makeInitialMessage<S extends Constraint, E, R2>(schema: S, effect: Effect<S["Type"], E, R2>): Effect<readonly [data: unknown, transferables: readonly Transferable[]], E | SchemaError, R2 | S["EncodingServices"]>`
+/// - **Error Union**: `E | SchemaError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#makeInitialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L72
-pub fn[S, R2, E, R] worker_make_initial_message(
+pub fn[S, R2, E : Error, R] worker_make_initial_message(
   schema : S,
   effect : @Effect.Effect[RpcWorkerEffect, E, R2],
-) -> @Effect.Effect[RpcWorkerMakeInitialMessageResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_worker_make_initial_message(@ffi.js(schema), @ffi.js(effect)),
+) -> @Effect.Effect[RpcWorkerMakeInitialMessageResult, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_worker_make_initial_message(@ffi.js(schema), @ffi.js(effect)),
+    ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -137,10 +143,14 @@ pub fn[S, R2, E, RIn] worker_layer_initial_message(
 ///
 /// - **Upstream**: `effect/rpc/RpcWorker.initialMessage`
 /// - **TS Signature**: `initialMessage<S extends Constraint>(schema: S): Effect<S["Type"], NoSuchElementError | SchemaError, Protocol | S["DecodingServices"]>`
+/// - **Error Union**: `NoSuchElementError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#initialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L118
-pub fn[S, E, R] worker_initial_message(
+pub fn[S, R] worker_initial_message(
   schema : S,
-) -> @Effect.Effect[RpcWorkerInitialMessageResult, E, R] {
-  @Effect.unsafe_from_js(ffi_worker_initial_message(@ffi.js(schema)))
+) -> @Effect.Effect[RpcWorkerInitialMessageResult, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_worker_initial_message(@ffi.js(schema))),
+    _gen_try_decode_union_944b65ff,
+  )
 }

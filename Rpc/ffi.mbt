@@ -26,7 +26,7 @@ extern "js" fn ffi_rpc_layer_protocol_http(options : @ffi.Js) -> @ffi.Js = "laye
 extern "js" fn ffi_rpc_options(
   payload : @ffi.Js,
   success : @ffi.Js,
-  error : @ffi.Js?,
+  error : @ffi.Js,
 ) -> @ffi.Js =
   #| (payload, success, error) => error === undefined ? { payload, success } : { payload, success, error }
 

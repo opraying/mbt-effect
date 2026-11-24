@@ -12,10 +12,8 @@
 /// - **TS Signature**: `incomingLocalFromOutgoing<R extends Any>(self: Outgoing<R>): IncomingLocal<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#incomingLocalFromOutgoing
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L68
-pub fn Outgoing::incoming_local_from_outgoing(
-  self_ : Outgoing,
-) -> IncomingLocal {
-  ffi_outgoing_incoming_local_from_outgoing(self_)
+pub fn Outgoing::incoming_local_from_outgoing(self : Outgoing) -> IncomingLocal {
+  ffi_outgoing_incoming_local_from_outgoing(self)
 }
 
 ///|
@@ -30,11 +28,13 @@ pub fn Outgoing::incoming_local_from_outgoing(
 /// - **TS Signature**: `serialize<Rpc extends Any>(message: Outgoing<Rpc>, codecFor: CodecFor): Effect<AckChunk | Interrupt | PartialRequest, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#serialize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L254
-pub fn[E, R] message_serialize(
+pub fn[R] message_serialize(
   message : Outgoing,
   codec_for : CodecFor,
-) -> @Effect.Effect[MessageSerializeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_message_serialize(message, codec_for))
+) -> @Effect.Effect[MessageSerializeResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_message_serialize(message, codec_for)),
+  )
 }
 
 ///|
@@ -48,10 +48,12 @@ pub fn[E, R] message_serialize(
 /// - **TS Signature**: `serializeEnvelope<Rpc extends Any>(message: Outgoing<Rpc>): Effect<Encoded, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#serializeEnvelope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L284
-pub fn[E, R] message_serialize_envelope(
+pub fn[R] message_serialize_envelope(
   message : Outgoing,
-) -> @Effect.Effect[Encoded, E, R] {
-  @Effect.unsafe_from_js(ffi_message_serialize_envelope(message))
+) -> @Effect.Effect[Encoded, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_message_serialize_envelope(message)),
+  )
 }
 
 ///|
@@ -66,12 +68,14 @@ pub fn[E, R] message_serialize_envelope(
 /// - **TS Signature**: `serializeRequest<Rpc extends Any>(self: OutgoingRequest<Rpc>, codecFor: CodecFor): Effect<PartialRequest, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#serializeRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L304
-pub fn[E, R] OutgoingRequest::serialize_request(
-  self_ : OutgoingRequest,
+pub fn[R] OutgoingRequest::serialize_request(
+  self : OutgoingRequest,
   codec_for : CodecFor,
-) -> @Effect.Effect[PartialRequest, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_outgoing_request_serialize_request(self_, codec_for),
+) -> @Effect.Effect[PartialRequest, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_outgoing_request_serialize_request(self, codec_for),
+    ),
   )
 }
 
@@ -88,12 +92,14 @@ pub fn[E, R] OutgoingRequest::serialize_request(
 /// - **TS Signature**: `deserializeLocal<Rpc extends Any>(self: Outgoing<Rpc>, encoded: AckChunk | Interrupt | PartialRequest, codecFor: CodecFor): Effect<IncomingLocal<Rpc>, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#deserializeLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L332
-pub fn[E, R] Outgoing::deserialize_local(
-  self_ : Outgoing,
+pub fn[R] Outgoing::deserialize_local(
+  self : Outgoing,
   encoded : MessageEncoded,
   codec_for : CodecFor,
-) -> @Effect.Effect[IncomingLocal, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_outgoing_deserialize_local(self_, encoded, codec_for),
+) -> @Effect.Effect[IncomingLocal, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_outgoing_deserialize_local(self, encoded, codec_for),
+    ),
   )
 }

@@ -1,6 +1,28 @@
 // Generated FFI declarations by scripts/gen-effect.mjs for Jose. Do not edit.
 
 ///|
+extern "js" fn ffi_opts_jwe_header(
+  alg : @ffi.Js,
+  enc : @ffi.Js,
+  crit : @ffi.Js,
+  zip : @ffi.Js,
+  kid : @ffi.Js,
+  typ : @ffi.Js,
+  cty : @ffi.Js,
+) -> @ffi.Js =
+  #| (alg, enc, crit, zip, kid, typ, cty) => {
+  #|   const _o = {};
+  #|   if (alg !== undefined) _o["alg"] = alg;
+  #|   if (enc !== undefined) _o["enc"] = enc;
+  #|   if (crit !== undefined) _o["crit"] = crit;
+  #|   if (zip !== undefined) _o["zip"] = zip;
+  #|   if (kid !== undefined) _o["kid"] = kid;
+  #|   if (typ !== undefined) _o["typ"] = typ;
+  #|   if (cty !== undefined) _o["cty"] = cty;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/jose/Jwe")
 extern "js" fn ffi_jwe_encrypt(
   plaintext : Bytes,
@@ -13,6 +35,17 @@ extern "js" fn ffi_jwe_encrypt(
 extern "js" fn ffi_jwe_decrypt(token : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "decrypt"
 
 ///|
+fn _gen_try_decode_union_925cca6c(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "JoseError" | "JwtError" => {
+      let _e : Error = JoseError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
+
+///|
 #module("effect/jose/Jwk")
 extern "js" fn ffi_jwk_generate_key_pair(
   options : GenerateKeyPairOptions,
@@ -21,7 +54,7 @@ extern "js" fn ffi_jwk_generate_key_pair(
 ///|
 #module("effect/jose/Jwk")
 extern "js" fn ffi_jwk_import_public(
-  jwk : JwkJwk,
+  jwk : @ffi.Js,
   algorithm : String,
 ) -> @ffi.Js = "importPublic"
 
@@ -47,14 +80,6 @@ extern "js" fn ffi_jwk_import_spki(
   algorithm : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "importSpki"
-
-///|
-extern "js" fn ffi_opts_jwk_options_2(kid : @ffi.Js) -> @ffi.Js =
-  #| (kid) => {
-  #|   const _o = {};
-  #|   if (kid !== undefined) _o["kid"] = kid;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/jose/Jwk")
@@ -109,11 +134,11 @@ extern "js" fn ffi_svc_jwks_resolve(
 
 ///|
 #module("effect/jose/Jwks")
-extern "js" fn ffi_jwks_make_local(key_set : JwksKeySet) -> @ffi.Js = "makeLocal"
+extern "js" fn ffi_jwks_make_local(key_set : @ffi.Js) -> @ffi.Js = "makeLocal"
 
 ///|
 #module("effect/jose/Jwks")
-extern "js" fn ffi_jwks_layer_local(key_set : JwksKeySet) -> @ffi.Js = "layerLocal"
+extern "js" fn ffi_jwks_layer_local(key_set : @ffi.Js) -> @ffi.Js = "layerLocal"
 
 ///|
 #module("effect/jose/Jwks")
@@ -122,6 +147,26 @@ extern "js" fn ffi_jwks_make_remote(options : RemoteOptions) -> @ffi.Js = "makeR
 ///|
 #module("effect/jose/Jwks")
 extern "js" fn ffi_jwks_layer_remote(options : RemoteOptions) -> @ffi.Js = "layerRemote"
+
+///|
+extern "js" fn ffi_opts_jws_header(
+  alg : @ffi.Js,
+  crit : @ffi.Js,
+  b64 : @ffi.Js,
+  kid : @ffi.Js,
+  typ : @ffi.Js,
+  cty : @ffi.Js,
+) -> @ffi.Js =
+  #| (alg, crit, b64, kid, typ, cty) => {
+  #|   const _o = {};
+  #|   if (alg !== undefined) _o["alg"] = alg;
+  #|   if (crit !== undefined) _o["crit"] = crit;
+  #|   if (b64 !== undefined) _o["b64"] = b64;
+  #|   if (kid !== undefined) _o["kid"] = kid;
+  #|   if (typ !== undefined) _o["typ"] = typ;
+  #|   if (cty !== undefined) _o["cty"] = cty;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/jose/Jws")
@@ -161,13 +206,17 @@ extern "js" fn ffi_jwt_encrypt(
 
 ///|
 extern "js" fn ffi_opts_jwt_options(
+  issuer : @ffi.Js,
+  audience : @ffi.Js,
   subject : @ffi.Js,
   typ : @ffi.Js,
   clock_tolerance : @ffi.Js,
   max_token_age : @ffi.Js,
 ) -> @ffi.Js =
-  #| (subject, typ, clockTolerance, maxTokenAge) => {
+  #| (issuer, audience, subject, typ, clockTolerance, maxTokenAge) => {
   #|   const _o = {};
+  #|   if (issuer !== undefined) _o["issuer"] = issuer;
+  #|   if (audience !== undefined) _o["audience"] = audience;
   #|   if (subject !== undefined) _o["subject"] = subject;
   #|   if (typ !== undefined) _o["typ"] = typ;
   #|   if (clockTolerance !== undefined) _o["clockTolerance"] = clockTolerance;
@@ -183,6 +232,11 @@ extern "js" fn ffi_jwt_decrypt(
   key : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "decrypt"
+
+///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
 
 ///|
 #module("effect/jose/Jwt")

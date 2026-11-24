@@ -31,6 +31,22 @@ pub fn RpcTransportError::message(self : RpcTransportError) -> String {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `RpcClientError` into MoonBit
+/// `RpcTransportError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Rpc`.
+pub fn RpcTransportError::from_raw(
+  raw : @Effect.RawError,
+) -> RpcTransportError {
+  let e = @ffi.js(raw)
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    RpcTransportError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
 /// Outcome of an RPC call whose domain error `E` is an arbitrary value (not
 /// necessarily a MoonBit `suberror`).
 pub(all) enum RpcFailure[E] {
@@ -40,7 +56,9 @@ pub(all) enum RpcFailure[E] {
 
 ///|
 fn decode_transport_or_domain(e : @ffi.Js) -> @ffi.Js {
-  if ffi_is_rpc_client_error(e) {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else if ffi_is_rpc_client_error(e) {
     let err : Error = RpcTransportError(message=@ffi.ffi_error_message(e))
     @ffi.js(err)
   } else {
@@ -60,7 +78,7 @@ pub fn[Req, PEnc, Res, SEnc, Err, EEnc] Rpc::make(
 ) -> Rpc[Req, Res, Err] {
   ffi_rpc_make(
     tag,
-    ffi_rpc_options(@ffi.js(payload), @ffi.js(success), Some(@ffi.js(error))),
+    ffi_rpc_options(@ffi.js(payload), @ffi.js(success), @ffi.js(error)),
   ).cast()
 }
 
@@ -73,7 +91,10 @@ pub fn[Req, PEnc, Res, SEnc] Rpc::infallible(
   payload~ : @Schema.Schema[Req, PEnc],
   success~ : @Schema.Schema[Res, SEnc],
 ) -> Rpc[Req, Res, @Effect.NoError] {
-  ffi_rpc_make(tag, ffi_rpc_options(@ffi.js(payload), @ffi.js(success), None)).cast()
+  ffi_rpc_make(
+    tag,
+    ffi_rpc_options(@ffi.js(payload), @ffi.js(success), @ffi.ffi_undefined()),
+  ).cast()
 }
 
 ///|
@@ -95,7 +116,10 @@ pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(
   let stream_schema = ffi_rpc_stream_schema(
     ffi_stream_schema_opts(@ffi.js(item), @ffi.js(error)),
   )
-  ffi_rpc_make(tag, ffi_rpc_options(@ffi.js(payload), stream_schema, None)).cast()
+  ffi_rpc_make(
+    tag,
+    ffi_rpc_options(@ffi.js(payload), stream_schema, @ffi.ffi_undefined()),
+  ).cast()
 }
 
 ///|

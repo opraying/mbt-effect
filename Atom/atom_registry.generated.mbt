@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isAtomRegistry(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#isAtomRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L56
-pub fn registry_is_atom_registry(u : AtomRegistryU) -> Bool {
-  ffi_registry_is_atom_registry(u)
+pub fn[A] registry_is_atom_registry(u : A) -> Bool {
+  ffi_registry_is_atom_registry(@ffi.js(u))
 }
 
 ///|
@@ -38,8 +38,11 @@ pub fn[E, RIn] registry_layer_2() -> @Effect.Layer[
 /// - **TS Signature**: `toStream<A>(self: AtomRegistry, atom: Atom<A>): Stream<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#toStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L218
-pub fn Registry::to_stream(self_ : Registry, atom : AtomHandle) -> AtomStream {
-  ffi_registry_to_stream(self_, atom)
+pub fn[E, R] Registry::to_stream(
+  self : Registry,
+  atom : AtomHandle,
+) -> @Stream.Stream[AtomRegistryToStreamElem, E, R] {
+  @Stream.unsafe_from_js(ffi_registry_to_stream(self, atom))
 }
 
 ///|
@@ -55,11 +58,11 @@ pub fn Registry::to_stream(self_ : Registry, atom : AtomHandle) -> AtomStream {
 /// - **TS Signature**: `toStreamResult<A, E>(self: AtomRegistry, atom: Atom<AsyncResult<A, E>>): Stream<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#toStreamResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L281
-pub fn Registry::to_stream_result(
-  self_ : Registry,
+pub fn[E, R] Registry::to_stream_result(
+  self : Registry,
   atom : AtomHandle,
-) -> AtomStream {
-  ffi_registry_to_stream_result(self_, atom)
+) -> @Stream.Stream[AtomRegistryToStreamResultElem, E, R] {
+  @Stream.unsafe_from_js(ffi_registry_to_stream_result(self, atom))
 }
 
 ///|
@@ -75,15 +78,15 @@ pub fn Registry::to_stream_result(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#getResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L334
 pub fn[E, R] Registry::get_result(
-  self_ : Registry,
+  self : Registry,
   atom : AtomHandle,
   suspend_on_waiting? : Bool,
 ) -> @Effect.Effect[AtomRegistryGetResultResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_registry_get_result(
-      self_,
+      self,
       atom,
-      ffi_opts_atom_registry_options(
+      ffi_opts_atom_options_3(
         match suspend_on_waiting {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

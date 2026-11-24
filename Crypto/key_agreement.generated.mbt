@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isPrivateKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#isPrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L188
-pub fn key_agreement_is_private_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] key_agreement_is_private_key(u : A) -> Bool {
   ffi_key_agreement_is_private_key(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn key_agreement_is_private_key(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isPublicKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#isPublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L197
-pub fn key_agreement_is_public_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] key_agreement_is_public_key(u : A) -> Bool {
   ffi_key_agreement_is_public_key(@ffi.js(u))
 }
 
@@ -77,12 +77,15 @@ pub fn[E, R : HasKeyAgreement] key_agreement() -> @Effect.Effect[
 /// - **TS Signature**: `generateKeyPair<A extends Algorithm>(algorithm: A): Effect<KeyPair<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#KeyAgreement
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L266
-pub fn[A, E, R] KeyAgreement::generate_key_pair(
+pub fn[A, R] KeyAgreement::generate_key_pair(
   self : KeyAgreement,
   algorithm : A,
-) -> @Effect.Effect[KeyPair, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_key_agreement_generate_key_pair(self, @ffi.js(algorithm)),
+) -> @Effect.Effect[KeyPair, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_agreement_generate_key_pair(self, @ffi.js(algorithm)),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -93,13 +96,16 @@ pub fn[A, E, R] KeyAgreement::generate_key_pair(
 /// - **TS Signature**: `deriveSharedSecret<A extends Algorithm>(privateKey: PrivateKey<A>, publicKey: PublicKey<A>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#KeyAgreement
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L266
-pub fn[E, R] KeyAgreement::derive_shared_secret(
+pub fn[R] KeyAgreement::derive_shared_secret(
   self : KeyAgreement,
   private_key : PrivateKey,
   public_key : PublicKey,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_key_agreement_derive_shared_secret(self, private_key, public_key),
+) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_agreement_derive_shared_secret(self, private_key, public_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -110,11 +116,16 @@ pub fn[E, R] KeyAgreement::derive_shared_secret(
 /// - **TS Signature**: `publicKeyOf<A extends Algorithm>(privateKey: PrivateKey<A>): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#KeyAgreement
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L266
-pub fn[E, R] KeyAgreement::public_key_of(
+pub fn[R] KeyAgreement::public_key_of(
   self : KeyAgreement,
   private_key : PrivateKey,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_key_agreement_public_key_of(self, private_key))
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_agreement_public_key_of(self, private_key),
+    ),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -154,12 +165,15 @@ pub fn[E, RIn : HasSecureRandom] key_agreement_layer_web_crypto() -> @Effect.Lay
 /// - **TS Signature**: `privateKey<A extends X25519>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<PrivateKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#privateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L387
-pub fn[A, E, R] key_agreement_private_key(
+pub fn[A, R] key_agreement_private_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_agreement_private_key(@ffi.js(algorithm), bytes),
+) -> @Effect.Effect[PrivateKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_agreement_private_key(@ffi.js(algorithm), bytes),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -179,12 +193,15 @@ pub fn[A, E, R] key_agreement_private_key(
 /// - **TS Signature**: `publicKey<A extends Algorithm>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#publicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L418
-pub fn[A, E, R] key_agreement_public_key(
+pub fn[A, R] key_agreement_public_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_agreement_public_key(@ffi.js(algorithm), bytes),
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_agreement_public_key(@ffi.js(algorithm), bytes),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -203,15 +220,18 @@ pub fn[A, E, R] key_agreement_public_key(
 /// - **TS Signature**: `privateKeyFromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<PrivateKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#privateKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L448
-pub fn[A, E, R] key_agreement_private_key_from_crypto_key(
+pub fn[A, R] key_agreement_private_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_agreement_private_key_from_crypto_key(
-      @ffi.js(algorithm),
-      crypto_key,
+) -> @Effect.Effect[PrivateKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_agreement_private_key_from_crypto_key(
+        @ffi.js(algorithm),
+        crypto_key,
+      ),
     ),
+    CryptoError::from_raw,
   )
 }
 
@@ -229,12 +249,18 @@ pub fn[A, E, R] key_agreement_private_key_from_crypto_key(
 /// - **TS Signature**: `publicKeyFromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#publicKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L468
-pub fn[A, E, R] key_agreement_public_key_from_crypto_key(
+pub fn[A, R] key_agreement_public_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_agreement_public_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_agreement_public_key_from_crypto_key(
+        @ffi.js(algorithm),
+        crypto_key,
+      ),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -252,8 +278,11 @@ pub fn[A, E, R] key_agreement_public_key_from_crypto_key(
 /// - **TS Signature**: `toBytes(key: PrivateKey<Algorithm> | PublicKey<Algorithm>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyAgreement#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyAgreement.ts#L488
-pub fn[E, R] key_agreement_to_bytes(
+pub fn[R] key_agreement_to_bytes(
   key : PrivateKey,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_key_agreement_to_bytes(key))
+) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_key_agreement_to_bytes(key)),
+    CryptoError::from_raw,
+  )
 }

@@ -20,14 +20,16 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L161
 pub fn command_line_quote(
   word : Word,
-  options? : CommandLineOptions,
+  format? : Format,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_quote(
     word,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_command_line_options(
+      match format {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -54,15 +56,17 @@ pub fn command_line_quote(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#join
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L223
 pub fn command_line_join(
-  words : Array[Word],
-  options? : CommandLineOptions,
+  words : ArrayView[Word],
+  format? : Format,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_join(
-    FixedArray::from_array(words.map(fn(x) { @ffi.js(x) })),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    @ffi.js(FixedArray::from_array(words)),
+    ffi_opts_command_line_options(
+      match format {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -90,14 +94,16 @@ pub fn command_line_join(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#display
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L296
 pub fn command_line_display(
-  words : Array[Word],
-  options? : CommandLineOptions,
+  words : ArrayView[Word],
+  format? : Format,
 ) -> String {
   ffi_command_line_display(
-    FixedArray::from_array(words.map(fn(x) { @ffi.js(x) })),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    @ffi.js(FixedArray::from_array(words)),
+    ffi_opts_command_line_options(
+      match format {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

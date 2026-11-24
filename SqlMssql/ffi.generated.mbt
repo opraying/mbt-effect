@@ -1,7 +1,7 @@
 // Generated FFI declarations by scripts/gen-effect.mjs for SqlMssql. Do not edit.
 
 ///|
-extern "js" fn ffi_opts_mssql_client_param_options(
+extern "js" fn ffi_opts_mssql_client_options(
   output : @ffi.Js,
   length : @ffi.Js,
   precision : @ffi.Js,
@@ -50,14 +50,14 @@ extern "js" fn ffi_svc_mssql_client_literal(
 ///|
 extern "js" fn ffi_svc_mssql_client_in_(
   self_ : MssqlClient,
-  value : FixedArray[@ffi.Js],
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_mssql_client_insert(
   self_ : MssqlClient,
-  value : MssqlClientInsertValue,
+  value : MssqlClientValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -72,7 +72,7 @@ extern "js" fn ffi_svc_mssql_client_update(
 ///|
 extern "js" fn ffi_svc_mssql_client_update_values(
   self_ : MssqlClient,
-  value : MssqlClientUpdateValuesValue,
+  value : MssqlClientValue,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -80,21 +80,21 @@ extern "js" fn ffi_svc_mssql_client_update_values(
 ///|
 extern "js" fn ffi_svc_mssql_client_and_(
   self_ : MssqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_mssql_client_or_(
   self_ : MssqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_mssql_client_csv(
   self_ : MssqlClient,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
@@ -110,7 +110,7 @@ extern "js" fn ffi_svc_mssql_client_join(
 ///|
 extern "js" fn ffi_svc_mssql_client_on_dialect(
   self_ : MssqlClient,
-  options : MssqlClientOnDialectOptions,
+  options : MssqlClientOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
@@ -129,10 +129,21 @@ extern "js" fn ffi_svc_mssql_client_without_transforms(
 
 ///|
 extern "js" fn ffi_svc_mssql_client_with_transaction(
-  self_ : MssqlClient,
+  recv_ : MssqlClient,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
-  #| (self_, arg_self) => self_.withTransaction(arg_self)
+  #| (recv_, arg_self) => recv_.withTransaction(arg_self)
+
+///|
+fn _gen_try_decode_union_965f2c2a(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "SqlError" => {
+      let _e : Error = @Sql.SqlError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 extern "js" fn ffi_svc_mssql_client_after_commit(
@@ -144,7 +155,7 @@ extern "js" fn ffi_svc_mssql_client_after_commit(
 ///|
 extern "js" fn ffi_svc_mssql_client_reactive(
   self_ : MssqlClient,
-  keys : MssqlClientReactiveKeys,
+  keys : MssqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -152,7 +163,7 @@ extern "js" fn ffi_svc_mssql_client_reactive(
 ///|
 extern "js" fn ffi_svc_mssql_client_reactive_mailbox(
   self_ : MssqlClient,
-  keys : MssqlClientReactiveMailboxKeys,
+  keys : MssqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
@@ -164,6 +175,21 @@ extern "js" fn ffi_mssql_client_make_run(options : @ffi.Js) -> @ffi.Js =
 ///|
 extern "js" fn ffi_mssql_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/sql-mssql/MssqlClient").then((m) => m.layerConfig(config))
+
+///|
+fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "ConfigError" => {
+      let _e : Error = @Config.ConfigError::from_raw(_raw)
+      Some(_e)
+    }
+    "SqlError" => {
+      let _e : Error = @Sql.SqlError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 extern "js" fn ffi_mssql_client_layer_load(config : @ffi.Js) -> @ffi.Js =
@@ -210,22 +236,6 @@ extern "js" fn ffi_mssql_migrator_from_file_system_run(
   directory : @ffi.Js,
 ) -> @ffi.Js =
   #| (directory) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.fromFileSystem(directory))
-
-///|
-extern "js" fn ffi_opts_parameter_options(
-  output : @ffi.Js,
-  length : @ffi.Js,
-  precision : @ffi.Js,
-  scale : @ffi.Js,
-) -> @ffi.Js =
-  #| (output, length, precision, scale) => {
-  #|   const _o = {};
-  #|   if (output !== undefined) _o["output"] = output;
-  #|   if (length !== undefined) _o["length"] = length;
-  #|   if (precision !== undefined) _o["precision"] = precision;
-  #|   if (scale !== undefined) _o["scale"] = scale;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_parameter_make_run(

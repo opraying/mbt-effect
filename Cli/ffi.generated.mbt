@@ -16,14 +16,6 @@ extern "js" fn ffi_argument_file(
 ) -> CliArgument = "File"
 
 ///|
-extern "js" fn ffi_opts_argument_options_2(must_exist : @ffi.Js) -> @ffi.Js =
-  #| (mustExist) => {
-  #|   const _o = {};
-  #|   if (mustExist !== undefined) _o["mustExist"] = mustExist;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_directory(
   name : String,
@@ -46,9 +38,13 @@ extern "js" fn ffi_argument_literals(
 ) -> CliArgument = "Literals"
 
 ///|
-extern "js" fn ffi_opts_argument_options_3(must_exist : @ffi.Js) -> @ffi.Js =
-  #| (mustExist) => {
+extern "js" fn ffi_opts_argument_options_2(
+  path_type : @ffi.Js,
+  must_exist : @ffi.Js,
+) -> @ffi.Js =
+  #| (pathType, mustExist) => {
   #|   const _o = {};
+  #|   if (pathType !== undefined) _o["pathType"] = pathType;
   #|   if (mustExist !== undefined) _o["mustExist"] = mustExist;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -69,6 +65,14 @@ extern "js" fn ffi_argument_redacted(name : String) -> CliArgument = "Redacted"
 extern "js" fn ffi_argument_file_text(name : String) -> CliArgument = "FileText"
 
 ///|
+extern "js" fn ffi_opts_argument_options_3(format : @ffi.Js) -> @ffi.Js =
+  #| (format) => {
+  #|   const _o = {};
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_file_parse(
   name : String,
@@ -87,7 +91,7 @@ extern "js" fn ffi_argument_file_schema(
 #module("effect/cli/Argument")
 extern "js" fn ffi_cli_argument_with_fallback_config(
   self_ : CliArgument,
-  config : CliConfig,
+  config : @ffi.Js,
 ) -> CliArgument = "withFallbackConfig"
 
 ///|
@@ -331,6 +335,17 @@ extern "js" fn ffi_command_wizard(
 ) -> @ffi.Js = "wizard"
 
 ///|
+fn _gen_try_decode_union_1108d4db(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "CliError" => {
+      let _e : Error = CliError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
+
+///|
 #module("effect/cli/Command")
 extern "js" fn ffi_command_run(
   command : CliCommand,
@@ -347,7 +362,7 @@ extern "js" fn ffi_completions_from_command(
 #module("effect/cli/Completions")
 extern "js" fn ffi_completions_generate(
   executable_name : String,
-  shell : Shell,
+  shell : @ffi.Js,
   descriptor : CommandDescriptor,
 ) -> String = "generate"
 
@@ -372,11 +387,13 @@ extern "js" fn ffi_flag_literals(name : String, literals : Literals) -> CliFlag 
 
 ///|
 extern "js" fn ffi_opts_flag_options(
+  path_type : @ffi.Js,
   must_exist : @ffi.Js,
   type_name : @ffi.Js,
 ) -> @ffi.Js =
-  #| (mustExist, typeName) => {
+  #| (pathType, mustExist, typeName) => {
   #|   const _o = {};
+  #|   if (pathType !== undefined) _o["pathType"] = pathType;
   #|   if (mustExist !== undefined) _o["mustExist"] = mustExist;
   #|   if (typeName !== undefined) _o["typeName"] = typeName;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -387,24 +404,8 @@ extern "js" fn ffi_opts_flag_options(
 extern "js" fn ffi_flag_path(name : String, options : @ffi.Js) -> CliFlag = "Path"
 
 ///|
-extern "js" fn ffi_opts_flag_options_2(must_exist : @ffi.Js) -> @ffi.Js =
-  #| (mustExist) => {
-  #|   const _o = {};
-  #|   if (mustExist !== undefined) _o["mustExist"] = mustExist;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cli/Flag")
 extern "js" fn ffi_flag_file(name : String, options : @ffi.Js) -> CliFlag = "File"
-
-///|
-extern "js" fn ffi_opts_flag_options_3(must_exist : @ffi.Js) -> @ffi.Js =
-  #| (mustExist) => {
-  #|   const _o = {};
-  #|   if (mustExist !== undefined) _o["mustExist"] = mustExist;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cli/Flag")
@@ -475,7 +476,7 @@ extern "js" fn ffi_cli_flag_annotate(
 #module("effect/cli/Flag")
 extern "js" fn ffi_cli_flag_with_fallback_config(
   self_ : CliFlag,
-  config : CliConfig,
+  config : @ffi.Js,
 ) -> CliFlag = "withFallbackConfig"
 
 ///|
@@ -563,31 +564,7 @@ extern "js" fn ffi_global_flag_action(options : GlobalFlagOptions) -> Action = "
 
 ///|
 #module("effect/cli/GlobalFlag")
-extern "js" fn ffi_global_flag_setting(id : @ffi.Js) -> GlobalFlagSettingOut = "Setting"
-
-///|
-extern "js" fn ffi_svc_log_level_iterator_281474976710661(
-  self_ : LogLevel,
-) -> @ffi.Js =
-  #| (self_) => self_.__@iterator@281474976710661()
-
-///|
-extern "js" fn ffi_svc_log_level_to_string(self_ : LogLevel) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_log_level_to_json(self_ : LogLevel) -> @ffi.Js =
-  #| (self_) => self_.toJSON()
-
-///|
-extern "js" fn ffi_svc_log_level_node_inspect_symbol_281474976710706(
-  self_ : LogLevel,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
-
-///|
-extern "js" fn ffi_svc_log_level_pipe(self_ : LogLevel) -> @ffi.Js =
-  #| (self_) => self_.pipe()
+extern "js" fn ffi_global_flag_setting(id : String) -> GlobalFlagSettingOut = "Setting"
 
 ///|
 #module("effect/cli/Prompt")
@@ -595,7 +572,7 @@ extern "js" fn ffi_prompt_is_prompt(u : @ffi.Js) -> Bool = "isPrompt"
 
 ///|
 #module("effect/cli/Prompt")
-extern "js" fn ffi_prompt_make_theme(options : @ffi.Js) -> Theme = "makeTheme"
+extern "js" fn ffi_prompt_make_theme(options : @ffi.Js) -> @ffi.Js = "makeTheme"
 
 ///|
 #module("effect/cli/Prompt")
@@ -618,13 +595,15 @@ extern "js" fn ffi_prompt_date(options : DateOptions) -> @ffi.Js = "Date"
 
 ///|
 extern "js" fn ffi_opts_prompt_options(
+  type_ : @ffi.Js,
   message : @ffi.Js,
   starting_path : @ffi.Js,
   default_ : @ffi.Js,
   max_per_page : @ffi.Js,
 ) -> @ffi.Js =
-  #| (message, startingPath, opt_default, maxPerPage) => {
+  #| (opt_type, message, startingPath, opt_default, maxPerPage) => {
   #|   const _o = {};
+  #|   if (opt_type !== undefined) _o["type"] = opt_type;
   #|   if (message !== undefined) _o["message"] = message;
   #|   if (startingPath !== undefined) _o["startingPath"] = startingPath;
   #|   if (opt_default !== undefined) _o["default"] = opt_default;

@@ -52,20 +52,40 @@ pub fn[E, R : HasHttpPlatform] http_platform() -> @Effect.Effect[
 /// - **TS Signature**: `fileResponse(path: string, options?: (WithContentType & { readonly bytesToRead?: Input | undefined; readonly chunkSize?: number | undefined; readonly offset?: Input | undefined; }) | undefined): Effect<HttpServerResponse, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpPlatform#HttpPlatform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpPlatform.ts#L36
-pub fn[E, R] HttpPlatform::file_response(
+pub fn[R] HttpPlatform::file_response(
   self : HttpPlatform,
   path : String,
-  options? : HttpPlatformFileResponseOptions,
-) -> @Effect.Effect[HttpServerResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_http_platform_file_response(
-      self,
-      path,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  status? : Double,
+  status_text? : String,
+  content_type? : String,
+  chunk_size? : Double,
+) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_http_platform_file_response(
+        self,
+        path,
+        ffi_opts_http_platform_options(
+          match status {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match status_text {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match content_type {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }
 
@@ -77,16 +97,43 @@ pub fn[E, R] HttpPlatform::file_response(
 pub fn[E, R] HttpPlatform::file_web_response(
   self : HttpPlatform,
   file : FileLike,
-  options? : HttpPlatformFileWebResponseOptions,
+  status? : Double,
+  status_text? : String,
+  content_type? : String,
+  bytes_to_read? : Double,
+  chunk_size? : Double,
+  offset? : Double,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_platform_file_web_response(
       self,
       file,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_platform_options_2(
+        match status {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match status_text {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match content_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match bytes_to_read {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match offset {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -95,7 +142,7 @@ pub fn[E, R] HttpPlatform::file_web_response(
 /// Creates an `HttpPlatform` service from platform-specific file response constructors, using `FileSystem` and `Etag.Generator`.
 ///
 /// - **Upstream**: `effect/http/HttpPlatform.make`
-/// - **TS Signature**: `make(impl?: { readonly platform: "bun" | "deno" | "node" | "web"; readonly compression: Compression; readonly fileResponse: (path: string, status: number, statusText: string | undefined, headers: Headers, start: number, end: number | undefined, contentLength: bigint) => HttpServerResponse; readonly fileWebResponse: ...; }): Effect<{ readonly platform: "bun" | "deno" | "node" | "web"; readonly compression: Compression; readonly fileResponse: (path: string, options?: (WithContentType & ...) | undefined) => Effect<...>; readonly fileWebResponse: ...; }, never, FileSystem | Generator>`
+/// - **TS Signature**: `make(impl?: { readonly platform: "bun" | "deno" | "node" | "web"; readonly compression: Compression; readonly fileResponse: (path: string, status: number, statusText: string | undefined, headers: Headers, start: number, end: number | undefined, conten…): Effect<{ readonly platform: "bun" | "deno" | "node" | "web"; readonly compression: Compression; readonly fileResponse: (path: string, options?: (WithContentType & { readonly bytesToRead?: Input | undefined; readonly chunkSize?: number | undefined…, never, FileSystem | Generator>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpPlatform#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpPlatform.ts#L64
 pub fn[E, R : @FileSystem.HasFileSystem] platform_make(
@@ -167,7 +214,7 @@ pub fn platform_compression_transform_web(
 /// header is dropped in every case.
 ///
 /// - **Upstream**: `effect/http/HttpPlatform.makeCompressionWeb`
-/// - **TS Signature**: `makeCompressionWeb(options?: { readonly algorithms: Iterable<CompressionAlgorithm>; readonly transform: (algorithm: CompressionAlgorithm, options?: CompressionOptions | undefined) => ...; }): Compression`
+/// - **TS Signature**: `makeCompressionWeb(options?: { readonly algorithms: Iterable<CompressionAlgorithm>; readonly transform: (algorithm: CompressionAlgorithm, options?: CompressionOptions | undefined) => (stream: ReadableStream<Uint8Array<ArrayBufferLike>>) => ReadableStream<Uint8Array<Ar…): Compression`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpPlatform#makeCompressionWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpPlatform.ts#L340
 pub fn platform_make_compression_web(

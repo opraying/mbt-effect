@@ -6,10 +6,11 @@
 ///
 /// - **Upstream**: `effect/Scope.make`
 /// - **TS Signature**: `make(finalizerStrategy?: "parallel" | "sequential" | undefined): Effect<Closeable, never, never>`
+/// - **Allowed `finalizer_strategy`**: `"parallel"` | `"sequential"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L254
 pub fn[E, R] scope_make(
-  finalizer_strategy? : ScopeFinalizerStrategy,
+  finalizer_strategy? : String,
 ) -> Effect[Closeable, E, R] {
   unsafe_from_js(
     ffi_scope_make(
@@ -32,11 +33,10 @@ pub fn[E, R] scope_make(
 ///
 /// - **Upstream**: `effect/Scope.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe(finalizerStrategy?: "parallel" | "sequential" | undefined): Closeable`
+/// - **Allowed `finalizer_strategy`**: `"parallel"` | `"sequential"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L285
-pub fn scope_make_unsafe(
-  finalizer_strategy? : ScopeFinalizerStrategy,
-) -> Closeable {
+pub fn scope_make_unsafe(finalizer_strategy? : String) -> Closeable {
   ffi_scope_make_unsafe(
     match finalizer_strategy {
       Some(_pv) => @ffi.js(_pv)
@@ -61,11 +61,11 @@ pub fn scope_make_unsafe(
 /// - **TS Signature**: `provide<A, E, R>(self: Effect<A, E, R>, value: Scope): Effect<A, E, Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#provide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L325
-pub fn[A, E, R] Effect::provide(
+pub fn[A, E, R] scope_provide(
   self_ : Effect[A, E, R],
   value : Scope,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_provide(@ffi.js(self_), value))
+  unsafe_from_js(ffi_scope_provide(@ffi.js(self_), value))
 }
 
 ///|
@@ -104,11 +104,12 @@ pub fn[E, R] scope_add_finalizer_exit(
 ///
 /// - **Upstream**: `effect/Scope.fork`
 /// - **TS Signature**: `fork(scope: Scope, finalizerStrategy?: "parallel" | "sequential" | undefined): Effect<Closeable, never, never>`
+/// - **Allowed `finalizer_strategy`**: `"parallel"` | `"sequential"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#fork
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L509
 pub fn[E, R] scope_fork(
   scope : Scope,
-  finalizer_strategy? : ScopeFinalizerStrategy,
+  finalizer_strategy? : String,
 ) -> Effect[Closeable, E, R] {
   unsafe_from_js(
     ffi_scope_fork(
@@ -137,11 +138,12 @@ pub fn[E, R] scope_fork(
 ///
 /// - **Upstream**: `effect/Scope.forkUnsafe`
 /// - **TS Signature**: `forkUnsafe(scope: Scope, finalizerStrategy?: "parallel" | "sequential" | undefined): Closeable`
+/// - **Allowed `finalizer_strategy`**: `"parallel"` | `"sequential"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#forkUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L551
 pub fn scope_fork_unsafe(
   scope : Scope,
-  finalizer_strategy? : ScopeFinalizerStrategy,
+  finalizer_strategy? : String,
 ) -> Closeable {
   ffi_scope_fork_unsafe(
     scope,
@@ -170,10 +172,10 @@ pub fn scope_fork_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#close
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L599
 pub fn[E, R] Closeable::close(
-  self_ : Closeable,
+  self : Closeable,
   exit : EffectExit,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_closeable_close(self_, exit))
+  unsafe_from_js(ffi_closeable_close(self, exit))
 }
 
 ///|
@@ -195,8 +197,13 @@ pub fn[E, R] Closeable::close(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#closeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L627
 pub fn Closeable::close_unsafe(
-  self_ : Closeable,
+  self : Closeable,
   exit : EffectExit,
 ) -> Effect[Unit, NoError, NoEnv]? {
-  ffi_closeable_close_unsafe(self_, exit).cast()
+  let _jo0 = ffi_closeable_close_unsafe(self, exit)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }

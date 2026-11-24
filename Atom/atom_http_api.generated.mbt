@@ -11,7 +11,7 @@
 /// mutation helpers.
 ///
 /// - **Upstream**: `effect/reactivity/AtomHttpApi.Service`
-/// - **TS Signature**: `Service<Self>(): <const Id extends string, ApiId extends string, Groups extends HttpApiGroup.Constraint>(id: Id, options: { readonly api: HttpApi<ApiId, Groups>; readonly httpClient: Layer<HttpClient | ClientServices<Groups>, never, never> | ...; readonly transformClient?: ... | undefined; readonly transformResponse?: ... | undefine...`
+/// - **TS Signature**: `Service<Self>(): <const Id extends string, ApiId extends string, Groups extends HttpApiGroup.Constraint>(id: Id, options: { readonly api: HttpApi<ApiId, Groups>; readonly httpClient: Layer<HttpClient | ClientServices<Groups>, never, never> | ((get: AtomContext) => Layer<HttpClient | ClientServices<Groups>, never, never>); readonly tra…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomHttpApi#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomHttpApi.ts#L171
 pub fn http_api_service() -> AtomHttpApiServiceOut {

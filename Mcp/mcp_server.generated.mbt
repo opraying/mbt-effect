@@ -20,7 +20,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L501
 pub fn[W, A] server_middleware(
   middleware : @Effect.Effect[Fn, W, A],
-  global? : @Schema.Unknown,
+  global? : Bool,
 ) -> Made {
   ffi_server_middleware(
     @ffi.js(middleware),
@@ -53,11 +53,11 @@ pub fn[W, A] server_middleware(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L614
 pub fn[W, A] server_visibility(
   check : @Effect.Effect[Check, W, A],
-  global? : @Schema.Unknown,
+  global? : Bool,
 ) -> Made {
   ffi_server_visibility(
     @ffi.js(check),
-    ffi_opts_mcp_server_options_2(
+    ffi_opts_mcp_server_options(
       match global {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -81,20 +81,22 @@ pub fn[W, A] server_visibility(
 /// `prompts/get` (for example `tools/call get_weather`). A W3C `traceparent` in
 ///
 /// - **Upstream**: `effect/ai/McpServer.run`
-/// - **TS Signature**: `run(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: ... | undefined; readonly protocols: ...; readonly extensions?: ... | undefined; readonly cacheHints?: CacheHints | unde...): Effect<never, IllegalArgumentError, McpServer | Protocol>`
+/// - **TS Signature**: `run(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly prot…): Effect<never, IllegalArgumentError, McpServer | Protocol>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L1735
-pub fn[E, R : HasMcpServer] server_run(
+pub fn[R : HasMcpServer] server_run(
   options? : McpServerOptions,
-) -> @Effect.Effect[Unit, E, R] {
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   let _cap_mcp_server : (R) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
-  @Effect.unsafe_from_js(
-    ffi_server_run(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_server_run(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -114,19 +116,23 @@ pub fn[E, R : HasMcpServer] server_run(
 /// **Details**
 ///
 /// - **Upstream**: `effect/ai/McpServer.layer`
-/// - **TS Signature**: `layer<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; ... 4 more ...; readonly registrations?: Layer<...> | undefined; }): Layer<McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, Protocol | ... 1 more ... | From<...>>`
+/// - **TS Signature**: `layer<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly prot…): Layer<McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, Protocol | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<Only<"Requires", RR>, ProvidedServices<Protocols, false>>>>`
+/// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2580
-pub fn[E, RIn] server_layer(
+pub fn[RIn] server_layer(
   options? : McpServerOptions,
-) -> @Effect.Layer[@Effect.Provided[McpServer], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_server_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_server_layer(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -145,21 +151,25 @@ pub fn[E, RIn] server_layer(
 /// `McpRequestContext` and legacy `McpServerClient` services to handlers, and
 ///
 /// - **Upstream**: `effect/ai/McpServer.layerStdio`
-/// - **TS Signature**: `layerStdio<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; ... 4 more ...; readonly registrations?: Layer<...> | undefined; }): Layer<McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, Stdio | ... 1 more ... | From<...>>`
+/// - **TS Signature**: `layerStdio<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly prot…): Layer<McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, Stdio | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<Only<"Requires", RR>, ProvidedServices<Protocols, false>>>>`
+/// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerStdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2661
-pub fn[E, RIn : @Providers.HasStdio] server_layer_stdio(
+pub fn[RIn : @Providers.HasStdio] server_layer_stdio(
   options? : McpServerOptions,
-) -> @Effect.Layer[@Effect.Provided[McpServer], E, RIn] {
+) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
   let _cap_stdio : (RIn) -> @Effect.Provided[@Providers.Stdio] = @Providers.HasStdio::stdio_cap
   ignore(_cap_stdio)
-  @Effect.unsafe_layer_from_js(
-    ffi_server_layer_stdio(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_server_layer_stdio(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -178,19 +188,23 @@ pub fn[E, RIn : @Providers.HasStdio] server_layer_stdio(
 /// Unknown modern RPC methods return a JSON-RPC method-not-found error with
 ///
 /// - **Upstream**: `effect/ai/McpServer.layerHttp`
-/// - **TS Signature**: `layerHttp<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; ... 8 more ...; readonly registrations?: Layer<...> | undefined; }): Layer<McpRequest<"Requires", HttpServerRequest> | McpRequest<"Requires", Scope> | McpServer | From<"Requires", ...>, RE | IllegalArgumentError, HttpRouter | ... 1 more ... | From<...>>`
+/// - **TS Signature**: `layerHttp<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly path…): Layer<McpRequest<"Requires", HttpServerRequest> | McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, HttpRouter | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<Only<"Requires", RR>, ProvidedServices<Protocols, true>>>>`
+/// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2821
-pub fn[E, RIn] server_layer_http(
+pub fn[RIn] server_layer_http(
   options? : McpServerOptions,
-) -> @Effect.Layer[@Effect.Provided[McpServer], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_server_layer_http(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_server_layer_http(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -209,19 +223,23 @@ pub fn[E, RIn] server_layer_http(
 /// Only sessionless protocols such as `v2026_07_28` are accepted. Tools,
 ///
 /// - **Upstream**: `effect/ai/McpServer.layerHttpRequestScoped`
-/// - **TS Signature**: `layerHttpRequestScoped<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, StatelessRuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, StatelessRuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; ... 6 more ...; readonly registrations?: Layer<...> | undefined; }): Layer<McpRequest<"Requires", HttpServerRequest> | McpRequest<"Requires", Scope> | McpServer | From<"Requires", ...>, RE | IllegalArgumentError, HttpRouter | ... 1 more ... | From<...>>`
+/// - **TS Signature**: `layerHttpRequestScoped<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, StatelessRuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, StatelessRuntimeDescriptor>[]], RA, RE, RR>(options?: { readonly name: string; readonly version: string; readonly instructions?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly path…): Layer<McpRequest<"Requires", HttpServerRequest> | McpRequest<"Requires", Scope> | McpServer | From<"Requires", Protocols[number] extends StatefulProtocolAdapter ? McpServerClient : never>, RE | IllegalArgumentError, HttpRouter | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<Only<"Requires", RR>, ProvidedServices<Protocols, true>>>>`
+/// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerHttpRequestScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2894
-pub fn[E, RIn] server_layer_http_request_scoped(
+pub fn[RIn] server_layer_http_request_scoped(
   options? : McpServerOptions,
-) -> @Effect.Layer[@Effect.Provided[McpServer], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_server_layer_http_request_scoped(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_server_layer_http_request_scoped(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -254,7 +272,7 @@ pub fn[E, R] server_register_toolkit(
 /// Registers an MCP resource or resource template from an Effect program.
 ///
 /// - **Upstream**: `effect/ai/McpServer.registerResource`
-/// - **TS Signature**: `registerResource<E, R>(options?: { readonly uri: string; readonly name: string; readonly description?: string | undefined; readonly mimeType?: string | undefined; readonly audience?: readonly ("assistant" | "user")[] | undefined; readonly priority?: number | undefined; readonly content: Effect<...>; readonly annotations?: Context<...> | undefined; }): Effect<void, never, ResourceRequirements<R>>`
+/// - **TS Signature**: `registerResource<E, R>(options?: { readonly uri: string; readonly name: string; readonly description?: string | undefined; readonly mimeType?: string | undefined; readonly audience?: readonly ("assistant" | "user")[] | undefined; readonly priority?: number | undefined; re…): Effect<void, never, ResourceRequirements<R>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerResource
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L3737
 pub fn[E, R] server_register_resource(
@@ -288,12 +306,14 @@ pub fn[E, R] server_register_resource(
 /// - **TS Signature**: `registerSkill(options: SkillOptions): Effect<void, IllegalArgumentError, McpServer>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerSkill
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4055
-pub fn[E, R : HasMcpServer] server_register_skill(
+pub fn[R : HasMcpServer] server_register_skill(
   options : SkillOptions,
-) -> @Effect.Effect[Unit, E, R] {
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   let _cap_mcp_server : (R) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
-  @Effect.unsafe_from_js(ffi_server_register_skill(options))
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_server_register_skill(options)),
+  )
 }
 
 ///|
@@ -304,12 +324,14 @@ pub fn[E, R : HasMcpServer] server_register_skill(
 /// - **TS Signature**: `skill(options: SkillOptions): Layer<never, IllegalArgumentError, McpServer>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#skill
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4134
-pub fn[E, RIn : HasMcpServer] server_skill(
+pub fn[RIn : HasMcpServer] server_skill(
   options : SkillOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   let _cap_mcp_server : (RIn) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
-  @Effect.unsafe_layer_from_js(ffi_server_skill(options))
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(ffi_server_skill(options)),
+  )
 }
 
 ///|
@@ -321,7 +343,7 @@ pub fn[E, RIn : HasMcpServer] server_skill(
 /// String content becomes a user text message.
 ///
 /// - **Upstream**: `effect/ai/McpServer.registerPrompt`
-/// - **TS Signature**: `registerPrompt<E, R, Params extends Fields, Completions extends { readonly [K in keyof Params]?: ((input: string, context: { readonly arguments?: { readonly [x: string]: string; } | undefined; } | undefined) => Effect<Params[K]["Type"][], any, any>) | undefined; }>(options?: { readonly name: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly parameters?: Params | undefined; readonly completion?: ValidateCompletions<Completions, Extract<...>> | undefined; readonly content: ...; readonly annotations?: Context<...> | undefined; }): Effect<void, never, PromptRequirements<Params, R, Completions>>`
+/// - **TS Signature**: `registerPrompt<E, R, Params extends Fields, Completions extends { readonly [K in keyof Params]?: ((input: string, context: { readonly arguments?: { readonly [x: string]: string; } | undefined; } | undefined) => Effect<Params[K]["Type"][], any,…>(options?: { readonly name: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly parameters?: Params | undefined; readonly completion?: ValidateCompletions<Completions, Extract<keyof Params, string>> | unde…): Effect<void, never, PromptRequirements<Params, R, Completions>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4151
 pub fn[E, R] server_register_prompt(
@@ -348,7 +370,7 @@ pub fn[E, R] server_register_prompt(
 /// them, and provide per-request services with MCP middleware.
 ///
 /// - **Upstream**: `effect/ai/McpServer.prompt`
-/// - **TS Signature**: `prompt<E, R, Params extends Fields, Completions extends { readonly [K in keyof Params]?: ((input: string, context: { readonly arguments?: { readonly [x: string]: string; } | undefined; } | undefined) => Effect<Params[K]["Type"][], any, any>) | undefined; }>(options?: { readonly name: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly parameters?: Params | undefined; readonly completion?: ValidateCompletions<Completions, Extract<...>> | undefined; readonly content: ...; readonly annotations?: Context<...> | undefined; }): Layer<never, never, PromptRequirements<Params, R, Completions>>`
+/// - **TS Signature**: `prompt<E, R, Params extends Fields, Completions extends { readonly [K in keyof Params]?: ((input: string, context: { readonly arguments?: { readonly [x: string]: string; } | undefined; } | undefined) => Effect<Params[K]["Type"][], any,…>(options?: { readonly name: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly parameters?: Params | undefined; readonly completion?: ValidateCompletions<Completions, Extract<keyof Params, string>> | unde…): Layer<never, never, PromptRequirements<Params, R, Completions>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#prompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4256
 pub fn[E, RIn] server_prompt(
@@ -377,10 +399,12 @@ pub fn[E, RIn] server_prompt(
 /// - **TS Signature**: `elicit<S extends ConstraintEncoder<Record<string, unknown>, unknown>>(options: { readonly message: string; readonly schema: S; }): Effect<S["Type"], ElicitationDeclined, McpServerClient | S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#elicit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4293
-pub fn[E, R] server_elicit(
+pub fn[R] server_elicit(
   options : McpServerOptions,
-) -> @Effect.Effect[McpServerElicitResult, E, R] {
-  @Effect.unsafe_from_js(ffi_server_elicit(options))
+) -> @Effect.Effect[McpServerElicitResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_server_elicit(options)),
+  )
 }
 
 ///|
@@ -398,5 +422,10 @@ pub fn[E, R] server_elicit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#decodeNameHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4352
 pub fn server_decode_name_header(value : String) -> String? {
-  ffi_server_decode_name_header(value).cast()
+  let _jo0 = ffi_server_decode_name_header(value)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }

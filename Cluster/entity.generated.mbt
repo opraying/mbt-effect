@@ -11,7 +11,7 @@
 /// - **TS Signature**: `isEntity(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#isEntity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L277
-pub fn entity_is_entity(u : @Schema.Unknown) -> Bool {
+pub fn[A] entity_is_entity(u : A) -> Bool {
   ffi_entity_is_entity(@ffi.js(u))
 }
 
@@ -33,8 +33,8 @@ pub fn entity_is_entity(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `make<Type extends string, Rpcs extends readonly Any[]>(type: Type, protocol: Rpcs): Entity<Type, Rpcs[number]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L516
-pub fn[T, U] entity_make(type_ : T, protocol : U) -> Entity {
-  ffi_entity_make(@ffi.js(type_), @ffi.js(protocol))
+pub fn[T] entity_make(type_ : String, protocol : T) -> Entity {
+  ffi_entity_make(type_, @ffi.js(protocol))
 }
 
 ///|
@@ -54,7 +54,7 @@ pub type CurrentAddress
 
 ///|
 pub impl @Effect.ServiceTag for CurrentAddress with fn service_id() {
-  "effect/cluster/Entity/CurrentAddress"
+  "effect/cluster/Entity/EntityAddress"
 }
 
 ///|
@@ -117,7 +117,7 @@ pub type CurrentRunnerAddress
 
 ///|
 pub impl @Effect.ServiceTag for CurrentRunnerAddress with fn service_id() {
-  "effect/cluster/Entity/CurrentRunnerAddress"
+  "effect/cluster/Entity/RunnerAddress"
 }
 
 ///|
@@ -166,14 +166,14 @@ pub fn CurrentRunnerAddress::to_string(self : CurrentRunnerAddress) -> String {
 ///|
 /// Formats the runner address for Node.js inspection.
 ///
-/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710706`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): string`
+/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710734`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentRunnerAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L557
-pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710706(
+pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710734(
   self : CurrentRunnerAddress,
 ) -> String {
-  ffi_svc_current_runner_address_node_inspect_symbol_281474976710706(self).cast()
+  ffi_svc_current_runner_address_node_inspect_symbol_281474976710734(self).cast()
 }
 
 ///|
@@ -256,7 +256,7 @@ pub fn[E, R : HasKeepAliveLatch] keep_alive_latch() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::open_unsafe(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_open_unsafe(self).cast()
+  @ffi.ffi_to_bool(ffi_svc_keep_alive_latch_open_unsafe(self))
 }
 
 ///|
@@ -267,7 +267,7 @@ pub fn KeepAliveLatch::open_unsafe(self : KeepAliveLatch) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::close_unsafe(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_close_unsafe(self).cast()
+  @ffi.ffi_to_bool(ffi_svc_keep_alive_latch_close_unsafe(self))
 }
 
 ///|
@@ -294,7 +294,7 @@ pub fn[A, E, R] KeepAliveLatch::when_open(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::is_open(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_is_open(self).cast()
+  @ffi.ffi_to_bool(ffi_svc_keep_alive_latch_is_open(self))
 }
 
 ///|

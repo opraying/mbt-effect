@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isUserDefined(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isUserDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L700
-pub fn tool_is_user_defined(u : @Schema.Unknown) -> Bool {
+pub fn[A] tool_is_user_defined(u : A) -> Bool {
   ffi_tool_is_user_defined(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn tool_is_user_defined(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isProviderDefined(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isProviderDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L745
-pub fn tool_is_provider_defined(u : @Schema.Unknown) -> Bool {
+pub fn[A] tool_is_provider_defined(u : A) -> Bool {
   ffi_tool_is_provider_defined(@ffi.js(u))
 }
 
@@ -29,7 +29,7 @@ pub fn tool_is_provider_defined(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isDynamic(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isDynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L774
-pub fn tool_is_dynamic(u : @Schema.Unknown) -> Bool {
+pub fn[A] tool_is_dynamic(u : A) -> Bool {
   ffi_tool_is_dynamic(@ffi.js(u))
 }
 
@@ -65,11 +65,11 @@ pub fn[T] tool_is_client_executed(tool : T) -> Bool {
 /// - When `parameters` is a JSON Schema: handler receives `unknown`, no validation
 ///
 /// - **Upstream**: `effect/ai/Tool.dynamic`
-/// - **TS Signature**: `dynamic<Name extends string, Options extends DynamicOptions>(name: Name, options: Options): Dynamic<Name, DynamicConfig<Options>, never, Options extends { readonly execution: infer E extends Execution; } ? E : ...>`
+/// - **TS Signature**: `dynamic<Name extends string, Options extends DynamicOptions>(name: Name, options: Options): Dynamic<Name, DynamicConfig<Options>, never, Options extends { readonly execution: infer E extends Execution; } ? E : Execution>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#dynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1759
-pub fn[T] tool_dynamic(name : T, options : Options) -> Dynamic {
-  ffi_tool_dynamic(@ffi.js(name), options)
+pub fn tool_dynamic(name : String, options : Options) -> Dynamic {
+  ffi_tool_dynamic(name, options)
 }
 
 ///|
@@ -83,7 +83,7 @@ pub fn[T] tool_dynamic(name : T, options : Options) -> Dynamic {
 /// implemented in your application to process provider generated results.
 ///
 /// - **Upstream**: `effect/ai/Tool.providerDefined`
-/// - **TS Signature**: `providerDefined<Identifier extends `${string}.${string}`, Name extends string, Args extends Constraint, Parameters extends Constraint, Success extends Constraint, Failure extends Constraint, RequiresHandler extends boolean>(options?: { readonly id: Identifier; readonly customName: Name; readonly providerName: string; readonly args?: Args | undefined; readonly requiresHandler?: RequiresHandler | undefined; readonly parameters?: Parameters | undefined; readonly success?: Success | undefined; readonly failure?: Failure | undefined; }): <Mode extends FailureMode | undefined = undefined>(args: RequiresHandler extends true ? { [K in keyof (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })]: (Args["Encoded"] & ...)[K]; } : ...) => ProviderDefined<...>`
+/// - **TS Signature**: `providerDefined<Identifier extends `${string}.${string}`, Name extends string, Args extends Constraint, Parameters extends Constraint, Success extends Constraint, Failure extends Constraint, RequiresHandler extends boolean>(options?: { readonly id: Identifier; readonly customName: Name; readonly providerName: string; readonly args?: Args | undefined; readonly requiresHandler?: RequiresHandler | undefined; readonly parameters?: Parameters | undefined; readonly success?:…): <Mode extends FailureMode | undefined = undefined>(args: RequiresHandler extends true ? { [K in keyof (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })]: (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })[K]; } : { [K in keyof Args["Encoded"]]: Args["Encoded"][K]; }) => ProviderDefined<Ide…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#providerDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1905
 pub fn tool_provider_defined(options? : ToolOptions) -> ToolProviderDefinedOut {
@@ -108,7 +108,12 @@ pub fn tool_provider_defined(options? : ToolOptions) -> ToolProviderDefinedOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getDescription
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2095
 pub fn[T] tool_get_description(tool : T) -> String? {
-  ffi_tool_get_description(@ffi.js(tool)).cast()
+  let _jo0 = ffi_tool_get_description(@ffi.js(tool))
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|
@@ -172,8 +177,7 @@ pub fn[S] tool_get_json_schema_from_schema(
 /// - **TS Signature**: `Title: typeof Title`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-#external
-pub type Title
+pub(all) struct Title(String)
 
 ///|
 pub impl @Effect.ServiceTag for Title with fn service_id() {
@@ -204,694 +208,6 @@ pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R] {
   let _cap : (R) -> @Effect.Provided[Title] = HasTitle::title_cap
   ignore(_cap)
   @Effect.service(HasTitle::title_cap)
-}
-
-///|
-/// Returns a string representation of a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_string(self : Title) -> String {
-  ffi_svc_title_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::char_at(self : Title, pos : Int32) -> String {
-  ffi_svc_title_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::char_code_at(self : Title, index : Int32) -> Double {
-  ffi_svc_title_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::index_of(
-  self : Title,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_title_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::last_index_of(
-  self : Title,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_title_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::locale_compare(self : Title, that : String) -> Double {
-  ffi_svc_title_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::match_(self : Title, regexp : TitleMatchRegexp) -> TitleMatchOut {
-  ffi_svc_title_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::replace(
-  self : Title,
-  search_value : TitleReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_title_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::search(self : Title, regexp : TitleSearchRegexp) -> Double {
-  ffi_svc_title_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::slice(self : Title, start? : Int32, end? : Int32) -> String {
-  ffi_svc_title_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::split(
-  self : Title,
-  separator : TitleSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_title_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::substring(self : Title, start : Int32, end? : Int32) -> String {
-  ffi_svc_title_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_lower_case(self : Title) -> String {
-  ffi_svc_title_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_locale_lower_case(
-  self : Title,
-  locales? : TitleToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_title_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_upper_case(self : Title) -> String {
-  ffi_svc_title_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_locale_upper_case(
-  self : Title,
-  locales? : TitleToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_title_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::trim(self : Title) -> String {
-  ffi_svc_title_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::substr(self : Title, from : Int32, length? : Int32) -> String {
-  ffi_svc_title_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::value_of(self : Title) -> String {
-  ffi_svc_title_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/ai/Tool.Title.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::code_point_at(self : Title, pos : Int32) -> Double {
-  ffi_svc_title_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/ai/Tool.Title.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::includes(
-  self : Title,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_title_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/ai/Tool.Title.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::ends_with(
-  self : Title,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_title_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/ai/Tool.Title.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::normalize(self : Title, form : String) -> String {
-  ffi_svc_title_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/ai/Tool.Title.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::repeat(self : Title, count : Int32) -> String {
-  ffi_svc_title_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/ai/Tool.Title.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::starts_with(
-  self : Title,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_title_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/ai/Tool.Title.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::anchor(self : Title, name : String) -> String {
-  ffi_svc_title_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::big(self : Title) -> String {
-  ffi_svc_title_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::blink(self : Title) -> String {
-  ffi_svc_title_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::bold(self : Title) -> String {
-  ffi_svc_title_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::fixed(self : Title) -> String {
-  ffi_svc_title_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/ai/Tool.Title.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::fontcolor(self : Title, color : String) -> String {
-  ffi_svc_title_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/ai/Tool.Title.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::fontsize(self : Title, size : Int32) -> String {
-  ffi_svc_title_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::italics(self : Title) -> String {
-  ffi_svc_title_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/ai/Tool.Title.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::link(self : Title, url : String) -> String {
-  ffi_svc_title_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::small(self : Title) -> String {
-  ffi_svc_title_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::strike(self : Title) -> String {
-  ffi_svc_title_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::sub(self : Title) -> String {
-  ffi_svc_title_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/ai/Tool.Title.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::sup(self : Title) -> String {
-  ffi_svc_title_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/ai/Tool.Title.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::iterator_281474976710661(self : Title) -> StringIterator {
-  ffi_svc_title_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::pad_start(
-  self : Title,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_title_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::pad_end(
-  self : Title,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_title_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::trim_end(self : Title) -> String {
-  ffi_svc_title_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::trim_start(self : Title) -> String {
-  ffi_svc_title_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::trim_left(self : Title) -> String {
-  ffi_svc_title_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::trim_right(self : Title) -> String {
-  ffi_svc_title_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/ai/Tool.Title.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::match_all(self : Title, regexp : RegExp) -> RegExpStringIterator {
-  ffi_svc_title_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::replace_all(
-  self : Title,
-  search_value : TitleReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_title_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::at(self : Title, index : Int32) -> String? {
-  ffi_svc_title_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/ai/Tool.Title.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::is_well_formed(self : Title) -> Bool {
-  ffi_svc_title_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/ai/Tool.Title.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
-pub fn Title::to_well_formed(self : Title) -> String {
-  ffi_svc_title_to_well_formed(self).cast()
 }
 
 ///|
@@ -947,49 +263,45 @@ pub fn[E, R : HasMeta] meta() -> @Effect.Effect[Meta, E, R] {
 /// - **TS Signature**: `Readonly: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Readonly
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2253
-#external
-pub type Readonly
+pub(all) struct Readonly(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for Readonly with fn service_id() {
+pub impl @Effect.UpstreamReference for Readonly with fn reference_id() {
   "effect/ai/Tool/Readonly"
 }
 
 ///|
-pub extend Readonly with @Effect.ServiceTag::{service_id}
+pub extend Readonly with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasReadonly {
-  fn readonly_cap(Self) -> @Effect.Provided[Readonly]
+/// Generated upstream default value for `effect/ai/Tool.Readonly`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn Readonly::default_value() -> Readonly {
+  Readonly(false)
 }
 
 ///|
-pub impl HasReadonly for @Effect.Provided[Readonly] with fn readonly_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Readonly` from the Effect environment.
+/// Read `Readonly` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Tool.Readonly`
 /// - **TS Signature**: `Readonly: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Readonly
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2253
-pub fn[E, R : HasReadonly] readonly_() -> @Effect.Effect[Readonly, E, R] {
-  let _cap : (R) -> @Effect.Provided[Readonly] = HasReadonly::readonly_cap
-  ignore(_cap)
-  @Effect.service(HasReadonly::readonly_cap)
+pub fn[E, R] readonly_() -> @Effect.Effect[Readonly, E, R] {
+  let _ov : @Effect.Effect[Readonly?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(Readonly::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/ai/Tool.Readonly` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Tool.Readonly.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Readonly
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2253
-pub fn Readonly::value_of(self : Readonly) -> Bool {
-  ffi_svc_readonly_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Readonly::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Readonly,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1005,51 +317,45 @@ pub fn Readonly::value_of(self : Readonly) -> Bool {
 /// - **TS Signature**: `Destructive: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Destructive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2281
-#external
-pub type Destructive
+pub(all) struct Destructive(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for Destructive with fn service_id() {
+pub impl @Effect.UpstreamReference for Destructive with fn reference_id() {
   "effect/ai/Tool/Destructive"
 }
 
 ///|
-pub extend Destructive with @Effect.ServiceTag::{service_id}
+pub extend Destructive with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasDestructive {
-  fn destructive_cap(Self) -> @Effect.Provided[Destructive]
+/// Generated upstream default value for `effect/ai/Tool.Destructive`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn Destructive::default_value() -> Destructive {
+  Destructive(true)
 }
 
 ///|
-pub impl HasDestructive for @Effect.Provided[Destructive] with fn destructive_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `Destructive` from the Effect environment.
+/// Read `Destructive` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Tool.Destructive`
 /// - **TS Signature**: `Destructive: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Destructive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2281
-pub fn[E, R : HasDestructive] destructive() -> @Effect.Effect[Destructive, E, R] {
-  let _cap : (R) -> @Effect.Provided[Destructive] = HasDestructive::destructive_cap
-  ignore(_cap)
-  @Effect.service(HasDestructive::destructive_cap)
+pub fn[E, R] destructive() -> @Effect.Effect[Destructive, E, R] {
+  let _ov : @Effect.Effect[Destructive?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(Destructive::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/ai/Tool.Destructive` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Tool.Destructive.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Destructive
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2281
-pub fn Destructive::value_of(self : Destructive) -> Bool {
-  ffi_svc_destructive_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Destructive::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Destructive,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1065,51 +371,45 @@ pub fn Destructive::value_of(self : Destructive) -> Bool {
 /// - **TS Signature**: `Idempotent: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Idempotent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2309
-#external
-pub type Idempotent
+pub(all) struct Idempotent(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for Idempotent with fn service_id() {
+pub impl @Effect.UpstreamReference for Idempotent with fn reference_id() {
   "effect/ai/Tool/Idempotent"
 }
 
 ///|
-pub extend Idempotent with @Effect.ServiceTag::{service_id}
+pub extend Idempotent with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasIdempotent {
-  fn idempotent_cap(Self) -> @Effect.Provided[Idempotent]
+/// Generated upstream default value for `effect/ai/Tool.Idempotent`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn Idempotent::default_value() -> Idempotent {
+  Idempotent(false)
 }
 
 ///|
-pub impl HasIdempotent for @Effect.Provided[Idempotent] with fn idempotent_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `Idempotent` from the Effect environment.
+/// Read `Idempotent` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Tool.Idempotent`
 /// - **TS Signature**: `Idempotent: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Idempotent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2309
-pub fn[E, R : HasIdempotent] idempotent() -> @Effect.Effect[Idempotent, E, R] {
-  let _cap : (R) -> @Effect.Provided[Idempotent] = HasIdempotent::idempotent_cap
-  ignore(_cap)
-  @Effect.service(HasIdempotent::idempotent_cap)
+pub fn[E, R] idempotent() -> @Effect.Effect[Idempotent, E, R] {
+  let _ov : @Effect.Effect[Idempotent?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(Idempotent::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/ai/Tool.Idempotent` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Tool.Idempotent.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Idempotent
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2309
-pub fn Idempotent::value_of(self : Idempotent) -> Bool {
-  ffi_svc_idempotent_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Idempotent::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Idempotent,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1125,51 +425,45 @@ pub fn Idempotent::value_of(self : Idempotent) -> Bool {
 /// - **TS Signature**: `OpenWorld: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#OpenWorld
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2337
-#external
-pub type OpenWorld
+pub(all) struct OpenWorld(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for OpenWorld with fn service_id() {
+pub impl @Effect.UpstreamReference for OpenWorld with fn reference_id() {
   "effect/ai/Tool/OpenWorld"
 }
 
 ///|
-pub extend OpenWorld with @Effect.ServiceTag::{service_id}
+pub extend OpenWorld with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasOpenWorld {
-  fn open_world_cap(Self) -> @Effect.Provided[OpenWorld]
+/// Generated upstream default value for `effect/ai/Tool.OpenWorld`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn OpenWorld::default_value() -> OpenWorld {
+  OpenWorld(true)
 }
 
 ///|
-pub impl HasOpenWorld for @Effect.Provided[OpenWorld] with fn open_world_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `OpenWorld` from the Effect environment.
+/// Read `OpenWorld` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Tool.OpenWorld`
 /// - **TS Signature**: `OpenWorld: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#OpenWorld
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2337
-pub fn[E, R : HasOpenWorld] open_world() -> @Effect.Effect[OpenWorld, E, R] {
-  let _cap : (R) -> @Effect.Provided[OpenWorld] = HasOpenWorld::open_world_cap
-  ignore(_cap)
-  @Effect.service(HasOpenWorld::open_world_cap)
+pub fn[E, R] open_world() -> @Effect.Effect[OpenWorld, E, R] {
+  let _ov : @Effect.Effect[OpenWorld?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(OpenWorld::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/ai/Tool.OpenWorld` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Tool.OpenWorld.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#OpenWorld
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2337
-pub fn OpenWorld::value_of(self : OpenWorld) -> Bool {
-  ffi_svc_open_world_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] OpenWorld::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : OpenWorld,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1193,34 +487,33 @@ pub fn OpenWorld::value_of(self : OpenWorld) -> Bool {
 pub type Strict
 
 ///|
-pub impl @Effect.ServiceTag for Strict with fn service_id() {
+pub impl @Effect.UpstreamReference for Strict with fn reference_id() {
   "effect/ai/Tool/Strict"
 }
 
 ///|
-pub extend Strict with @Effect.ServiceTag::{service_id}
+pub extend Strict with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasStrict {
-  fn strict_cap(Self) -> @Effect.Provided[Strict]
-}
-
-///|
-pub impl HasStrict for @Effect.Provided[Strict] with fn strict_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Strict` from the Effect environment.
+/// Read the override of `Strict` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/ai/Tool.Strict`
 /// - **TS Signature**: `Strict: Reference<boolean | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Strict
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2368
-pub fn[E, R : HasStrict] strict() -> @Effect.Effect[Strict, E, R] {
-  let _cap : (R) -> @Effect.Provided[Strict] = HasStrict::strict_cap
-  ignore(_cap)
-  @Effect.service(HasStrict::strict_cap)
+pub fn[E, R] strict_override() -> @Effect.Effect[Strict?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/ai/Tool.Strict` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Strict::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Strict,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1241,7 +534,12 @@ pub fn[E, R : HasStrict] strict() -> @Effect.Effect[Strict, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getStrictMode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2391
 pub fn[T] tool_get_strict_mode(tool : T) -> Bool? {
-  ffi_tool_get_strict_mode(@ffi.js(tool)).cast()
+  let _jb0 = ffi_tool_get_strict_mode(@ffi.js(tool))
+  if @ffi.ffi_is_nullish(_jb0) {
+    None
+  } else {
+    Some(@ffi.ffi_to_bool(_jb0))
+  }
 }
 
 ///|

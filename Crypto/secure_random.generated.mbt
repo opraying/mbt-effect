@@ -15,11 +15,11 @@
 /// own UUIDv7s and ULIDs, independently of other services and of the
 ///
 /// - **Upstream**: `effect/crypto/SecureRandom.make`
-/// - **TS Signature**: `make(randomBytes: (size: number) => Uint8Array<ArrayBufferLike>): { readonly randomBytes: (size: number) => Effect<Uint8Array<ArrayBufferLike>, never, never>; readonly intBetween: (min: number, max: number, options?: ... | undefined) => Effect<...>; readonly shuffle: ...; readonly uuidV4: UuidGenerator; readonly uuidV7: UuidGenerator; readonly ulid: Effect<...>; }`
+/// - **TS Signature**: `make(randomBytes: (size: number) => Uint8Array<ArrayBufferLike>): { readonly randomBytes: (size: number) => Effect<Uint8Array<ArrayBufferLike>, never, never>; readonly intBetween: (min: number, max: number, options?: { readonly halfOpen?: boolean | undefined; } | undefined) => Effect<number, never, never>; readonly shuffle: <A>(elements: Iterable<A>) => Effect<A[], never, never>; re…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L222
 pub fn secure_random_make(
-  random_bytes : (Int32) -> Bytes,
+  random_bytes : (Double) -> Bytes,
 ) -> SecureRandomMakeOut {
   ffi_secure_random_make(fn(_fx) { @ffi.js(random_bytes(_fx.cast())) })
 }
@@ -112,7 +112,7 @@ pub fn secure_random_uuid_v4_unsafe(format? : String) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L381
 pub fn secure_random_uuid_v7_unsafe(format? : String) -> String {
   ffi_secure_random_uuid_v7_unsafe(
-    ffi_opts_secure_random_options_2(
+    ffi_opts_secure_random_options(
       match format {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

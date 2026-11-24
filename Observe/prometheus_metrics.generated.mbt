@@ -46,7 +46,7 @@ pub fn[E, RIn] prometheus_metrics_layer_http(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_prometheus_metrics_layer_http(
-      ffi_opts_prometheus_metrics_options_2(
+      ffi_opts_prometheus_metrics_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

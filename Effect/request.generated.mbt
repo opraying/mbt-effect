@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isRequest(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#isRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L272
-pub fn request_is_request(u : RequestU) -> Bool {
-  ffi_request_is_request(u)
+pub fn[A] request_is_request(u : A) -> Bool {
+  ffi_request_is_request(@ffi.js(u))
 }
 
 ///|
@@ -58,11 +58,11 @@ pub fn request_tagged(tag : RequestTag) -> Constructor {
 /// symbol fields. Non-enumerable and inherited properties are ignored.
 ///
 /// - **Upstream**: `effect/Request.TaggedClass`
-/// - **TS Signature**: `TaggedClass<Tag extends string>(tag: Tag): new <A extends Record<string, any>, Success, Error = never, Services = never>(args: Equals<Omit<A, "~effect/Request">, {}> extends true ? void : { readonly [P in keyof A as P extends "_tag" | "~effect/Request" ? never : P]: A[P]; }) => Request<...> & ... 1 more ... & ...`
+/// - **TS Signature**: `TaggedClass<Tag extends string>(tag: Tag): new <A extends Record<string, any>, Success, Error = never, Services = never>(args: Equals<Omit<A, "~effect/Request">, {}> extends true ? void : { readonly [P in keyof A as P extends "_tag" | "~effect/Request" ? never : P]: A[P]; }) => Request<Success, Error, Services> & Readonly<A> & { readonly _tag: Tag; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#TaggedClass
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L444
-pub fn[T] request_tagged_class(tag : T) -> RequestTaggedClassOut {
-  ffi_request_tagged_class(@ffi.js(tag))
+pub fn request_tagged_class(tag : String) -> RequestTaggedClassOut {
+  ffi_request_tagged_class(tag)
 }
 
 ///|
@@ -78,12 +78,12 @@ pub fn[T] request_tagged_class(tag : T) -> RequestTaggedClassOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#complete
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L472
 pub fn[A, E, R] Entry::complete(
-  self_ : Entry,
+  self : Entry,
   result : Result[A, NoError],
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(
     ffi_entry_complete(
-      self_,
+      self,
       match result {
         Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
         Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
@@ -110,10 +110,10 @@ pub fn[A, E, R] Entry::complete(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#completeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L541
 pub fn[E, R] Entry::complete_effect(
-  self_ : Entry,
+  self : Entry,
   effect : Effect[Success, EffectError, R],
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_complete_effect(self_, @ffi.js(effect)))
+  unsafe_from_js(ffi_entry_complete_effect(self, @ffi.js(effect)))
 }
 
 ///|
@@ -129,10 +129,10 @@ pub fn[E, R] Entry::complete_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L622
 pub fn[E, R] Entry::fail(
-  self_ : Entry,
+  self : Entry,
   error : EffectError,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_fail(self_, error))
+  unsafe_from_js(ffi_entry_fail(self, error))
 }
 
 ///|
@@ -148,10 +148,10 @@ pub fn[E, R] Entry::fail(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L681
 pub fn[E, R] Entry::fail_cause(
-  self_ : Entry,
+  self : Entry,
   cause : EffectCause,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_fail_cause(self_, cause))
+  unsafe_from_js(ffi_entry_fail_cause(self, cause))
 }
 
 ///|
@@ -167,10 +167,10 @@ pub fn[E, R] Entry::fail_cause(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#succeed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L741
 pub fn[E, R] Entry::succeed(
-  self_ : Entry,
+  self : Entry,
   value : Success,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_succeed(self_, value))
+  unsafe_from_js(ffi_entry_succeed(self, value))
 }
 
 ///|
@@ -183,7 +183,7 @@ pub fn[E, R] Entry::succeed(
 /// constructing them directly.
 ///
 /// - **Upstream**: `effect/Request.makeEntry`
-/// - **TS Signature**: `makeEntry<R>(options: { readonly request: R; readonly context: Context<[R] extends [Request<infer _A, infer _E, infer _R>] ? _R : never>; readonly uninterruptible: boolean; readonly completeUnsafe: ...; }): Entry<R>`
+/// - **TS Signature**: `makeEntry<R>(options: { readonly request: R; readonly context: Context<[R] extends [Request<infer _A, infer _E, infer _R>] ? _R : never>; readonly uninterruptible: boolean; readonly completeUnsafe: (exit: Exit<[R] extends [Request<infer _A, infer _E, infer _R>]…): Entry<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#makeEntry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L824
 pub fn request_make_entry(options : RequestOptions) -> Entry {

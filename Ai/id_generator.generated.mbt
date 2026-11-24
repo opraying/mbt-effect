@@ -81,10 +81,12 @@ pub fn[E, R] IdGenerator::generate_id(
 /// - **TS Signature**: `make(args_0: MakeOptions): Effect<{ readonly generateId: () => Effect<string, never, never>; }, IllegalArgumentError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/IdGenerator#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/IdGenerator.ts#L256
-pub fn[E, R] id_generator_make(
+pub fn[R] id_generator_make(
   args_0 : MakeOptions,
-) -> @Effect.Effect[IdGeneratorMakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_id_generator_make(args_0))
+) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_id_generator_make(args_0)),
+  )
 }
 
 ///|
@@ -100,8 +102,10 @@ pub fn[E, R] id_generator_make(
 /// - **TS Signature**: `layer(options: MakeOptions): Layer<IdGenerator, IllegalArgumentError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/IdGenerator#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/IdGenerator.ts#L310
-pub fn[E, RIn] id_generator_layer(
+pub fn[RIn] id_generator_layer(
   options : MakeOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_id_generator_layer(options))
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(ffi_id_generator_layer(options)),
+  )
 }

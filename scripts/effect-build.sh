@@ -27,6 +27,8 @@ Usage:
 Commands:
   setup                    Install the npm side (effect, typescript, rolldown) into node_modules/.
   check                    Run ONE `moon check --deny-warn --target js` on the whole module.
+  extern-abi [args...]     Lint all non-test `extern "js"` signatures against MoonBit JS ABI rules.
+  ref-defaults [args...]   Verify generated `UpstreamReference` defaults against live `effect` runtime values.
   test [args...]           Run `moon test --target js` (on Node, against the effect package).
   inference [case ...]     Run the type-inference matrix (tests/inference/cases), all cases in parallel.
   infer-env [flags] [path] Write missing `fn[R : Has...]` bounds from compiler diagnostics.
@@ -79,6 +81,13 @@ case "${cmd}" in
     ;;
   check)
     moon check --deny-warn --target js
+    ;;
+  extern-abi)
+    node scripts/check-extern-abi.mjs "$@"
+    ;;
+  ref-defaults)
+    need_npm
+    node scripts/check-ref-defaults.mjs "$@"
     ;;
   test)
     need_npm

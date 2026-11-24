@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Chat. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Chat. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -13,7 +13,7 @@ pub type ChatAdapter
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatAdapterActionsItem
+pub type ChatAdapterActions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -33,22 +33,12 @@ pub type ChatEventEvent
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
+pub type ChatHandlerEvent
+
+///|
+/// - **Extension**: Generated opaque handle for `Chat`.
+#external
 pub type ChatHandlerHandle
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatHandlerHandleArg
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatHandlerHandleEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatHandlerHandleRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -113,32 +103,17 @@ pub type ChatResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceDeleteThread
+pub type ChatServiceAttachment
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceDownloadAttachment
+pub type ChatServiceContent
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceDownloadOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceDownloadThread
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceEditContent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceEditThread
+pub type ChatServiceDeferred
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -148,42 +123,7 @@ pub type ChatServiceFetchMessageResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceFetchMessageThread
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceFollowUpContent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceFollowUpDeferred
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceGetThreadThread
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceGetUserOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
 pub type ChatServiceHistoryElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceHistoryOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceHistoryThread
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -193,17 +133,7 @@ pub type ChatServiceOpenerResultValue
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceOpenerThread
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServicePostContent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServicePostThread
+pub type ChatServiceOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -213,7 +143,7 @@ pub type ChatServiceStartThreadResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceStartThreadThread
+pub type ChatServiceThread
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -238,17 +168,7 @@ pub type ChatTestCommandResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestCommandThread
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
 pub type ChatTestConformanceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatTestDeliverEvent
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -258,7 +178,7 @@ pub type ChatTestEvent
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestInteractEvent
+pub type ChatTestFrom
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -273,11 +193,6 @@ pub type ChatTestInteractResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestMakeThreadKind
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
 pub type ChatTestMakeThreadResult
 
 ///|
@@ -288,12 +203,12 @@ pub type ChatTestMessage
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestMessagesResultItem
+pub type ChatTestMessagesResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestMessagesThread
+pub type ChatTestOpened
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -303,27 +218,12 @@ pub type ChatTestOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestSubmitFrom
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatTestSubmitOpened
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
 pub type ChatTestSubmitResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestSubmitValues
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatTestUserPostsMessage
+pub type ChatTestThread
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -333,7 +233,7 @@ pub type ChatTestUserPostsResult
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestUserPostsThread
+pub type ChatTestValues
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -403,27 +303,17 @@ pub type FieldErrors
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type HandlerClickEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type HandlerCommandEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type HandlerRefusedEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type HandlerSubmitEvent
+pub type HandlerEvent
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type Modal
+
+///|
+/// - **Extension**: Generated opaque handle for `Chat`.
+#external
+pub type NotAccepted
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.

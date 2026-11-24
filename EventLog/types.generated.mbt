@@ -1,94 +1,9 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for EventLog. Do not edit.
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type AuthenticatedIdentitiesForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOrInsertComputedCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOrInsertComputedCallbackRet
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOrInsertComputedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOrInsertDefaultValue
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOrInsertOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateGetOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type ChunkedMessageStateSetValue
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for EventLog. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type CompactionConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type CurrentStoreIdToLocaleUpperCaseLocales
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -138,12 +53,7 @@ pub type EventLogEffect
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogEncryptionDecryptIdentity
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogEncryptionEncryptIdentity
+pub type EventLogEncryptionIdentity
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -178,32 +88,12 @@ pub type EventLogMakeReplayFromRemoteOut
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogMap
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteChangesOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientEventLogAuthenticateInput
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogRemoteClientEventLogAuthenticateResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientEventLogChangesInput
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -218,22 +108,22 @@ pub type EventLogRemoteClientEventLogHelloResult
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogWriteChunkedInput
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogRemoteClientEventLogWriteChunkedResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogWriteSingleInput
+pub type EventLogRemoteClientEventLogWriteSingleResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogWriteSingleResultItem
+pub type EventLogRemoteClientInput
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type EventLogRemoteClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -253,12 +143,7 @@ pub type EventLogRemoteOptions
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteWriteOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteWriteResultItem
+pub type EventLogRemoteWriteResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -268,17 +153,7 @@ pub type EventLogSchema
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogServerAuthorizationAuthorizeIdentityOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogServerAuthorizationAuthorizeReadOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogServerAuthorizationAuthorizeWriteOptions
+pub type EventLogServerAuthorizationOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -323,57 +198,22 @@ pub type EventLogSessionAuthOptions
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogSet
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type Handlers
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type MapIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type Ordering
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type ReadonlySetLike
+pub type RegistryHandler
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type RegExp
+pub type RegistryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type RegExpStringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type RegistryHandleRemoteHandler
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type RegistryRegisterCompactionOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type RegistryRegisterHandlerUnsafeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type RegistryRegisterRemoteRemote
+pub type RegistryRemote
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -389,11 +229,6 @@ pub type RemoteId
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type SessionAuthPayload
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type SetIterator
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -423,17 +258,7 @@ pub type StoreId
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type StoreMappingHasStoreOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StoreMappingResolveOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StringIterator
+pub type StoreMappingOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.

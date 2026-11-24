@@ -3,7 +3,7 @@
 ///|
 #module("effect/Cache")
 extern "js" fn ffi_cache_make_with(
-  lookup : (@ffi.Js) -> @ffi.Js,
+  lookup : CacheLookup,
   options : @ffi.Js,
 ) -> @ffi.Js = "makeWith"
 
@@ -41,11 +41,7 @@ extern "js" fn ffi_cache_entries(self_ : @ffi.Js) -> @ffi.Js = "entries"
 
 ///|
 #module("effect/Deferred")
-extern "js" fn ffi_deferred_is_deferred(u : DeferredU) -> Bool = "isDeferred"
-
-///|
-#module("effect/Deferred")
-extern "js" fn ffi_deferred_make_unsafe() -> @ffi.Js = "makeUnsafe"
+extern "js" fn ffi_deferred_is_deferred(u : @ffi.Js) -> Bool = "isDeferred"
 
 ///|
 #module("effect/Deferred")
@@ -142,7 +138,7 @@ extern "js" fn ffi_deferred_into(
 
 ///|
 #module("effect/FiberMap")
-extern "js" fn ffi_fiber_map_is_fiber_map(u : FiberMapU) -> Bool = "isFiberMap"
+extern "js" fn ffi_fiber_map_is_fiber_map(u : @ffi.Js) -> Bool = "isFiberMap"
 
 ///|
 #module("effect/FiberMap")
@@ -172,18 +168,6 @@ extern "js" fn ffi_fiber_map_set_unsafe(
   fiber : @ffi.Js,
   options : @ffi.Js,
 ) -> Unit = "setUnsafe"
-
-///|
-extern "js" fn ffi_opts_fiber_map_options_2(
-  only_if_missing : @ffi.Js,
-  propagate_interruption : @ffi.Js,
-) -> @ffi.Js =
-  #| (onlyIfMissing, propagateInterruption) => {
-  #|   const _o = {};
-  #|   if (onlyIfMissing !== undefined) _o["onlyIfMissing"] = onlyIfMissing;
-  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/FiberMap")
@@ -221,7 +205,7 @@ extern "js" fn ffi_fiber_map_runtime_promise(
 
 ///|
 #module("effect/FiberSet")
-extern "js" fn ffi_fiber_set_is_fiber_set(u : FiberSetU) -> Bool = "isFiberSet"
+extern "js" fn ffi_fiber_set_is_fiber_set(u : @ffi.Js) -> Bool = "isFiberSet"
 
 ///|
 #module("effect/FiberSet")
@@ -248,16 +232,6 @@ extern "js" fn ffi_fiber_set_add_unsafe(
   fiber : @ffi.Js,
   options : @ffi.Js,
 ) -> Unit = "addUnsafe"
-
-///|
-extern "js" fn ffi_opts_fiber_set_options_2(
-  propagate_interruption : @ffi.Js,
-) -> @ffi.Js =
-  #| (propagateInterruption) => {
-  #|   const _o = {};
-  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/FiberSet")
@@ -359,7 +333,7 @@ extern "js" fn ffi_partitioned_semaphore_with_permits_if_available(
 
 ///|
 #module("effect/Pool")
-extern "js" fn ffi_pool_is_pool(u : PoolU) -> Bool = "isPool"
+extern "js" fn ffi_pool_is_pool(u : @ffi.Js) -> Bool = "isPool"
 
 ///|
 #module("effect/Pool")
@@ -371,13 +345,6 @@ extern "js" fn ffi_pool_make_with_strategy(options : @ffi.Js) -> @ffi.Js = "make
 
 ///|
 #module("effect/Pool")
-extern "js" fn ffi_pool_use_(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "use"
-
-///|
-#module("effect/Pool")
 extern "js" fn ffi_pool_reserve(self_ : @ffi.Js, item : @ffi.Js) -> @ffi.Js = "reserve"
 
 ///|
@@ -386,7 +353,7 @@ extern "js" fn ffi_pool_stats(self_ : @ffi.Js) -> @ffi.Js = "stats"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_is_pub_sub(u : PubSubU) -> Bool = "isPubSub"
+extern "js" fn ffi_pub_sub_is_pub_sub(u : @ffi.Js) -> Bool = "isPubSub"
 
 ///|
 #module("effect/PubSub")
@@ -482,15 +449,15 @@ extern "js" fn ffi_state_subscription_remaining_unsafe(
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_queue(u : QueueU) -> Bool = "isQueue"
+extern "js" fn ffi_queue_is_queue(u : @ffi.Js) -> Bool = "isQueue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_enqueue(u : QueueU) -> Bool = "isEnqueue"
+extern "js" fn ffi_queue_is_enqueue(u : @ffi.Js) -> Bool = "isEnqueue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_dequeue(u : QueueU) -> Bool = "isDequeue"
+extern "js" fn ffi_queue_is_dequeue(u : @ffi.Js) -> Bool = "isDequeue"
 
 ///|
 #module("effect/Queue")
@@ -501,10 +468,14 @@ extern "js" fn ffi_queue_as_enqueue(self_ : @ffi.Js) -> Enqueue = "asEnqueue"
 extern "js" fn ffi_queue_as_dequeue(self_ : @ffi.Js) -> Dequeue = "asDequeue"
 
 ///|
-extern "js" fn ffi_opts_queue_options(capacity : @ffi.Js) -> @ffi.Js =
-  #| (capacity) => {
+extern "js" fn ffi_opts_queue_options(
+  capacity : @ffi.Js,
+  strategy : @ffi.Js,
+) -> @ffi.Js =
+  #| (capacity, strategy) => {
   #|   const _o = {};
   #|   if (capacity !== undefined) _o["capacity"] = capacity;
+  #|   if (strategy !== undefined) _o["strategy"] = strategy;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -531,7 +502,7 @@ extern "js" fn ffi_enqueue_offer_unsafe(
 #module("effect/Queue")
 extern "js" fn ffi_enqueue_offer_all_unsafe(
   self_ : Enqueue,
-  messages : FixedArray[@ffi.Js],
+  messages : @ffi.Js,
 ) -> @ffi.Js = "offerAllUnsafe"
 
 ///|
@@ -713,7 +684,7 @@ extern "js" fn ffi_scoped_cache_invalidate(
 extern "js" fn ffi_scoped_cache_invalidate_when(
   self_ : ScopedCache,
   key : @ffi.Js,
-  f : (@ffi.Js) -> Bool,
+  f : Predicate,
 ) -> @ffi.Js = "invalidateWhen"
 
 ///|
@@ -803,9 +774,7 @@ extern "js" fn ffi_semaphore_release_all(self_ : Semaphore) -> @ffi.Js = "releas
 
 ///|
 #module("effect/SubscriptionRef")
-extern "js" fn ffi_subscription_ref_is_subscription_ref(
-  u : SubscriptionRefU,
-) -> Bool = "isSubscriptionRef"
+extern "js" fn ffi_subscription_ref_is_subscription_ref(u : @ffi.Js) -> Bool = "isSubscriptionRef"
 
 ///|
 #module("effect/SubscriptionRef")
@@ -1029,9 +998,7 @@ extern "js" fn ffi_tx_chunk_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_from_iterable(
-  iterable : FixedArray[@ffi.Js],
-) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_chunk_from_iterable(iterable : @ffi.Js) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxChunk")
@@ -1039,7 +1006,7 @@ extern "js" fn ffi_tx_chunk_make_unsafe(ref_ : @ffi.Js) -> TxChunk = "makeUnsafe
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_is_tx_chunk(u : TxChunkU) -> Bool = "isTxChunk"
+extern "js" fn ffi_tx_chunk_is_tx_chunk(u : @ffi.Js) -> Bool = "isTxChunk"
 
 ///|
 #module("effect/TxChunk")
@@ -1101,10 +1068,7 @@ extern "js" fn ffi_tx_chunk_slice(
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_map(
-  self_ : TxChunk,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "map"
+extern "js" fn ffi_tx_chunk_map(self_ : TxChunk, f : TxChunkF) -> @ffi.Js = "map"
 
 ///|
 #module("effect/TxChunk")
@@ -1162,7 +1126,7 @@ extern "js" fn ffi_tx_deferred_fail(
 
 ///|
 #module("effect/TxDeferred")
-extern "js" fn ffi_tx_deferred_is_tx_deferred(u : TxDeferredU) -> Bool = "isTxDeferred"
+extern "js" fn ffi_tx_deferred_is_tx_deferred(u : @ffi.Js) -> Bool = "isTxDeferred"
 
 ///|
 #module("effect/TxDeferred")
@@ -1174,9 +1138,7 @@ extern "js" fn ffi_tx_hash_map_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_from_iterable(
-  entries : FixedArray[@ffi.Js],
-) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_hash_map_from_iterable(entries : @ffi.Js) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxHashMap")
@@ -1222,7 +1184,7 @@ extern "js" fn ffi_tx_hash_map_is_non_empty(self_ : TxHashMap) -> @ffi.Js = "isN
 extern "js" fn ffi_tx_hash_map_modify(
   self_ : TxHashMap,
   key : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : TxHashMapF,
 ) -> @ffi.Js = "modify"
 
 ///|
@@ -1260,19 +1222,19 @@ extern "js" fn ffi_tx_hash_map_union(
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_remove_many(
   self_ : TxHashMap,
-  keys : FixedArray[@ffi.Js],
+  keys : @ffi.Js,
 ) -> @ffi.Js = "removeMany"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_set_many(
   self_ : TxHashMap,
-  entries : FixedArray[@ffi.Js],
+  entries : @ffi.Js,
 ) -> @ffi.Js = "setMany"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_is_tx_hash_map(value : TxHashMapValue) -> Bool = "isTxHashMap"
+extern "js" fn ffi_tx_hash_map_is_tx_hash_map(value : @ffi.Js) -> Bool = "isTxHashMap"
 
 ///|
 #module("effect/TxHashMap")
@@ -1379,9 +1341,7 @@ extern "js" fn ffi_tx_hash_set_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_from_iterable(
-  values : FixedArray[@ffi.Js],
-) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_hash_set_from_iterable(values : @ffi.Js) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxHashSet")
@@ -1389,7 +1349,7 @@ extern "js" fn ffi_tx_hash_set_from_hash_set(hash_set : HashSet) -> @ffi.Js = "f
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_is_tx_hash_set(u : TxHashSetU) -> Bool = "isTxHashSet"
+extern "js" fn ffi_tx_hash_set_is_tx_hash_set(u : @ffi.Js) -> Bool = "isTxHashSet"
 
 ///|
 #module("effect/TxHashSet")
@@ -1460,14 +1420,14 @@ extern "js" fn ffi_tx_hash_set_is_subset(
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_some(
   self_ : TxHashSet,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
 ) -> @ffi.Js = "some"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_every(
   self_ : TxHashSet,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
 ) -> @ffi.Js = "every"
 
 ///|
@@ -1504,7 +1464,7 @@ extern "js" fn ffi_tx_priority_queue_empty(order : Order) -> @ffi.Js = "empty"
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_from_iterable(
   order : Order,
-  iterable : FixedArray[@ffi.Js],
+  iterable : @ffi.Js,
 ) -> @ffi.Js = "fromIterable"
 
 ///|
@@ -1550,7 +1510,7 @@ extern "js" fn ffi_tx_priority_queue_offer(
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_offer_all(
   self_ : TxPriorityQueue,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js = "offerAll"
 
 ///|
@@ -1580,14 +1540,14 @@ extern "js" fn ffi_tx_priority_queue_take_up_to(
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_remove_if(
   self_ : TxPriorityQueue,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
 ) -> @ffi.Js = "removeIf"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_retain_if(
   self_ : TxPriorityQueue,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
 ) -> @ffi.Js = "retainIf"
 
 ///|
@@ -1598,9 +1558,7 @@ extern "js" fn ffi_tx_priority_queue_to_array(
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_is_tx_priority_queue(
-  u : TxPriorityQueueU,
-) -> Bool = "isTxPriorityQueue"
+extern "js" fn ffi_tx_priority_queue_is_tx_priority_queue(u : @ffi.Js) -> Bool = "isTxPriorityQueue"
 
 ///|
 #module("effect/TxPubSub")
@@ -1653,7 +1611,7 @@ extern "js" fn ffi_tx_pub_sub_publish(
 #module("effect/TxPubSub")
 extern "js" fn ffi_tx_pub_sub_publish_all(
   self_ : TxPubSub,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js = "publishAll"
 
 ///|
@@ -1681,19 +1639,19 @@ extern "js" fn ffi_tx_pub_sub_await_shutdown(self_ : TxPubSub) -> @ffi.Js = "awa
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_tx_pub_sub(u : TxPubSubU) -> Bool = "isTxPubSub"
+extern "js" fn ffi_tx_pub_sub_is_tx_pub_sub(u : @ffi.Js) -> Bool = "isTxPubSub"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_enqueue(u : TxQueueU) -> Bool = "isTxEnqueue"
+extern "js" fn ffi_tx_queue_is_tx_enqueue(u : @ffi.Js) -> Bool = "isTxEnqueue"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_dequeue(u : TxQueueU) -> Bool = "isTxDequeue"
+extern "js" fn ffi_tx_queue_is_tx_dequeue(u : @ffi.Js) -> Bool = "isTxDequeue"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_queue(u : TxQueueU) -> Bool = "isTxQueue"
+extern "js" fn ffi_tx_queue_is_tx_queue(u : @ffi.Js) -> Bool = "isTxQueue"
 
 ///|
 #module("effect/TxQueue")
@@ -1722,7 +1680,7 @@ extern "js" fn ffi_tx_enqueue_offer(
 #module("effect/TxQueue")
 extern "js" fn ffi_tx_enqueue_offer_all(
   self_ : TxEnqueue,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js = "offerAll"
 
 ///|
@@ -1912,9 +1870,7 @@ extern "js" fn ffi_tx_reentrant_lock_write_locked(
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_is_tx_reentrant_lock(
-  u : TxReentrantLockU,
-) -> Bool = "isTxReentrantLock"
+extern "js" fn ffi_tx_reentrant_lock_is_tx_reentrant_lock(u : @ffi.Js) -> Bool = "isTxReentrantLock"
 
 ///|
 #module("effect/TxRef")
@@ -1988,7 +1944,7 @@ extern "js" fn ffi_tx_semaphore_with_permit_scoped(
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_is_tx_semaphore(u : TxSemaphoreU) -> Bool = "isTxSemaphore"
+extern "js" fn ffi_tx_semaphore_is_tx_semaphore(u : @ffi.Js) -> Bool = "isTxSemaphore"
 
 ///|
 #module("effect/TxSubscriptionRef")
@@ -2018,7 +1974,7 @@ extern "js" fn ffi_tx_subscription_ref_set(
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_update(
   self_ : TxSubscriptionRef,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : TxSubscriptionRefF,
 ) -> @ffi.Js = "update"
 
 ///|
@@ -2032,14 +1988,14 @@ extern "js" fn ffi_tx_subscription_ref_get_and_set(
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_get_and_update(
   self_ : TxSubscriptionRef,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : TxSubscriptionRefF,
 ) -> @ffi.Js = "getAndUpdate"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_update_and_get(
   self_ : TxSubscriptionRef,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : TxSubscriptionRefF,
 ) -> @ffi.Js = "updateAndGet"
 
 ///|
@@ -2057,5 +2013,5 @@ extern "js" fn ffi_tx_subscription_ref_changes_stream(
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_is_tx_subscription_ref(
-  u : TxSubscriptionRefU,
+  u : @ffi.Js,
 ) -> Bool = "isTxSubscriptionRef"

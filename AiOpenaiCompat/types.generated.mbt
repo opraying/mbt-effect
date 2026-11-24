@@ -1,9 +1,14 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AiOpenaiCompat. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AiOpenaiCompat. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
 pub type ChatCompletionRequest
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
+#external
+pub type ChatCompletionStreamEvent
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
@@ -18,6 +23,11 @@ pub type CreateEmbeddingResponse
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
+pub type HttpClientResponse
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
+#external
 pub type ModelConfig
 
 ///|
@@ -28,12 +38,12 @@ pub type OpenAiClientCreateResponseResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
-pub type OpenAiClientCreateResponseStreamOptions
+pub type OpenAiClientCreateResponseStreamResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
-pub type OpenAiClientCreateResponseStreamResult
+pub type OpenAiClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.

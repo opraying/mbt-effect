@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isIpv4Address(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isIpv4Address
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L556
-pub fn address_is_ipv4_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_ipv4_address(u : A) -> Bool {
   ffi_address_is_ipv4_address(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn address_is_ipv4_address(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpv6Address(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isIpv6Address
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L565
-pub fn address_is_ipv6_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_ipv6_address(u : A) -> Bool {
   ffi_address_is_ipv6_address(@ffi.js(u))
 }
 
@@ -29,7 +29,7 @@ pub fn address_is_ipv6_address(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpAddress(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isIpAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L574
-pub fn address_is_ip_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_ip_address(u : A) -> Bool {
   ffi_address_is_ip_address(@ffi.js(u))
 }
 
@@ -41,7 +41,7 @@ pub fn address_is_ip_address(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#width
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L583
 pub fn address_width(address : IpAddress) -> Int32 {
-  ffi_address_width(address)
+  @ffi.ffi_to_int32(ffi_address_width(address))
 }
 
 ///|
@@ -51,8 +51,10 @@ pub fn address_width(address : IpAddress) -> Int32 {
 /// - **TS Signature**: `familyOf(self: InetAddress | IpAddress): IpFamily`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#familyOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L601
-pub fn NetAddressSelf::family_of(self_ : NetAddressSelf) -> IpFamily {
-  ffi_net_address_self_family_of(self_)
+pub fn address_family_of(self_ : NetAddressSelf) -> IpFamily {
+  IpFamily::from_string(ffi_address_family_of(self_).cast()).unwrap_or(
+    IpFamily::IPv4,
+  )
 }
 
 ///|
@@ -74,7 +76,7 @@ pub fn[A] address_is_family(self_ : A, family : String) -> Bool {
 /// - **TS Signature**: `isMacAddress(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L679
-pub fn address_is_mac_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_mac_address(u : A) -> Bool {
   ffi_address_is_mac_address(@ffi.js(u))
 }
 
@@ -85,7 +87,7 @@ pub fn address_is_mac_address(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isInetAddressV4(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isInetAddressV4
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L688
-pub fn address_is_inet_address_v4(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_inet_address_v4(u : A) -> Bool {
   ffi_address_is_inet_address_v4(@ffi.js(u))
 }
 
@@ -96,7 +98,7 @@ pub fn address_is_inet_address_v4(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isInetAddressV6(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isInetAddressV6
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L697
-pub fn address_is_inet_address_v6(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_inet_address_v6(u : A) -> Bool {
   ffi_address_is_inet_address_v6(@ffi.js(u))
 }
 
@@ -107,7 +109,7 @@ pub fn address_is_inet_address_v6(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isInetAddress(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isInetAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L706
-pub fn address_is_inet_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_inet_address(u : A) -> Bool {
   ffi_address_is_inet_address(@ffi.js(u))
 }
 
@@ -118,7 +120,7 @@ pub fn address_is_inet_address(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isUnixPathAddress(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isUnixPathAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L715
-pub fn address_is_unix_path_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_unix_path_address(u : A) -> Bool {
   ffi_address_is_unix_path_address(@ffi.js(u))
 }
 
@@ -129,7 +131,7 @@ pub fn address_is_unix_path_address(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isSocketAddress(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isSocketAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L724
-pub fn address_is_socket_address(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_socket_address(u : A) -> Bool {
   ffi_address_is_socket_address(@ffi.js(u))
 }
 
@@ -162,6 +164,7 @@ pub fn address_ipv6_from_bytes_unsafe(bytes : Bytes) -> Ipv6Address {
 /// - **TS Signature**: `ipv4FromOctets(octets: readonly [number, number, number, number]): Result<Ipv4Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv4FromOctets
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L915
+#warnings("-result_error_return")
 pub fn address_ipv4_from_octets(
   octets : NetAddressOctets,
 ) -> Result[Ipv4Address, NetAddressError] {
@@ -169,7 +172,12 @@ pub fn address_ipv4_from_octets(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -180,6 +188,7 @@ pub fn address_ipv4_from_octets(
 /// - **TS Signature**: `ipv6FromSegments(segments: readonly [number, number, number, number, number, number, number, number]): Result<Ipv6Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv6FromSegments
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L931
+#warnings("-result_error_return")
 pub fn address_ipv6_from_segments(
   segments : NetAddressSegments,
 ) -> Result[Ipv6Address, NetAddressError] {
@@ -187,7 +196,12 @@ pub fn address_ipv6_from_segments(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -198,6 +212,7 @@ pub fn address_ipv6_from_segments(
 /// - **TS Signature**: `macAddressFromOctets(octets: readonly [number, number, number, number, number, number]): Result<MacAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#macAddressFromOctets
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L952
+#warnings("-result_error_return")
 pub fn address_mac_address_from_octets(
   octets : NetAddressOctets,
 ) -> Result[MacAddress, NetAddressError] {
@@ -205,7 +220,12 @@ pub fn address_mac_address_from_octets(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -216,6 +236,7 @@ pub fn address_mac_address_from_octets(
 /// - **TS Signature**: `macAddressFromString(input: string): Result<MacAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#macAddressFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L968
+#warnings("-result_error_return")
 pub fn address_mac_address_from_string(
   input : String,
 ) -> Result[MacAddress, NetAddressError] {
@@ -223,7 +244,12 @@ pub fn address_mac_address_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -247,6 +273,7 @@ pub fn address_mac_address_from_string_unsafe(input : String) -> MacAddress {
 /// - **TS Signature**: `macAddressFromInput(input: MacAddressInput): Result<MacAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#macAddressFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L993
+#warnings("-result_error_return")
 pub fn address_mac_address_from_input(
   input : MacAddressInput,
 ) -> Result[MacAddress, NetAddressError] {
@@ -254,7 +281,12 @@ pub fn address_mac_address_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -282,6 +314,7 @@ pub fn address_mac_address_from_input_unsafe(
 /// - **TS Signature**: `ipv4FromString(input: string): Result<Ipv4Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv4FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1021
+#warnings("-result_error_return")
 pub fn address_ipv4_from_string(
   input : String,
 ) -> Result[Ipv4Address, NetAddressError] {
@@ -289,7 +322,12 @@ pub fn address_ipv4_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -300,6 +338,7 @@ pub fn address_ipv4_from_string(
 /// - **TS Signature**: `ipv6FromString(input: string): Result<Ipv6Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv6FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1091
+#warnings("-result_error_return")
 pub fn address_ipv6_from_string(
   input : String,
 ) -> Result[Ipv6Address, NetAddressError] {
@@ -307,7 +346,12 @@ pub fn address_ipv6_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -318,6 +362,7 @@ pub fn address_ipv6_from_string(
 /// - **TS Signature**: `ipFromString(input: string): Result<IpAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1117
+#warnings("-result_error_return")
 pub fn address_ip_from_string(
   input : String,
 ) -> Result[IpAddress, NetAddressError] {
@@ -325,7 +370,12 @@ pub fn address_ip_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -353,6 +403,7 @@ pub fn address_ip_from_string_unsafe(input : String) -> IpAddress {
 /// - **TS Signature**: `ipFromInput(input: IpAddressInput): Result<IpAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1159
+#warnings("-result_error_return")
 pub fn address_ip_from_input(
   input : IpAddressInput,
 ) -> Result[IpAddress, NetAddressError] {
@@ -360,7 +411,12 @@ pub fn address_ip_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -384,6 +440,7 @@ pub fn address_ip_from_input_unsafe(input : IpAddressInput) -> IpAddress {
 /// - **TS Signature**: `ipv4FromInput(input: Ipv4AddressInput): Result<Ipv4Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv4FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1187
+#warnings("-result_error_return")
 pub fn address_ipv4_from_input(
   input : Ipv4AddressInput,
 ) -> Result[Ipv4Address, NetAddressError] {
@@ -391,7 +448,12 @@ pub fn address_ipv4_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -404,6 +466,7 @@ pub fn address_ipv4_from_input(
 /// - **TS Signature**: `ipv6FromInput(input: Ipv6AddressInput): Result<Ipv6Address, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv6FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1204
+#warnings("-result_error_return")
 pub fn address_ipv6_from_input(
   input : Ipv6AddressInput,
 ) -> Result[Ipv6Address, NetAddressError] {
@@ -411,7 +474,12 @@ pub fn address_ipv6_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -422,7 +490,7 @@ pub fn address_ipv6_from_input(
 /// - **TS Signature**: `isScopedIpv6Literal(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isScopedIpv6Literal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1219
-pub fn address_is_scoped_ipv6_literal(u : @Schema.Unknown) -> Bool {
+pub fn[A] address_is_scoped_ipv6_literal(u : A) -> Bool {
   ffi_address_is_scoped_ipv6_literal(@ffi.js(u))
 }
 
@@ -433,6 +501,7 @@ pub fn address_is_scoped_ipv6_literal(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `scopedIpv6LiteralFromString(input: string): Result<ScopedIpv6Literal, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#scopedIpv6LiteralFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1232
+#warnings("-result_error_return")
 pub fn address_scoped_ipv6_literal_from_string(
   input : String,
 ) -> Result[ScopedIpv6Literal, NetAddressError] {
@@ -440,7 +509,12 @@ pub fn address_scoped_ipv6_literal_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -456,6 +530,7 @@ pub fn address_scoped_ipv6_literal_from_string(
 /// - **TS Signature**: `scopedIpv6LiteralFromInput(input: ScopedIpv6LiteralInput): Result<ScopedIpv6Literal, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#scopedIpv6LiteralFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1264
+#warnings("-result_error_return")
 pub fn address_scoped_ipv6_literal_from_input(
   input : ScopedIpv6LiteralInput,
 ) -> Result[ScopedIpv6Literal, NetAddressError] {
@@ -463,7 +538,12 @@ pub fn address_scoped_ipv6_literal_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -475,9 +555,9 @@ pub fn address_scoped_ipv6_literal_from_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv4ToOctets
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1275
 pub fn Ipv4Address::ipv4_to_octets(
-  self_ : Ipv4Address,
+  self : Ipv4Address,
 ) -> NetAddressIpv4ToOctetsOut {
-  ffi_ipv4_address_ipv4_to_octets(self_)
+  ffi_ipv4_address_ipv4_to_octets(self)
 }
 
 ///|
@@ -488,9 +568,9 @@ pub fn Ipv4Address::ipv4_to_octets(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv6ToSegments
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1284
 pub fn Ipv6Address::ipv6_to_segments(
-  self_ : Ipv6Address,
+  self : Ipv6Address,
 ) -> NetAddressIpv6ToSegmentsOut {
-  ffi_ipv6_address_ipv6_to_segments(self_)
+  ffi_ipv6_address_ipv6_to_segments(self)
 }
 
 ///|
@@ -500,8 +580,9 @@ pub fn Ipv6Address::ipv6_to_segments(
 /// - **TS Signature**: `ipv6ToOctets(self: Ipv6Address): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipv6ToOctets
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1296
-pub fn Ipv6Address::ipv6_to_octets(self_ : Ipv6Address) -> Array[Double] {
-  ffi_ipv6_address_ipv6_to_octets(self_).cast()
+pub fn Ipv6Address::ipv6_to_octets(self : Ipv6Address) -> Array[Double] {
+  let _ja0 : FixedArray[Double] = ffi_ipv6_address_ipv6_to_octets(self).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -512,9 +593,9 @@ pub fn Ipv6Address::ipv6_to_octets(self_ : Ipv6Address) -> Array[Double] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#macAddressToOctets
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1310
 pub fn MacAddress::mac_address_to_octets(
-  self_ : MacAddress,
+  self : MacAddress,
 ) -> NetAddressMacAddressToOctetsOut {
-  ffi_mac_address_mac_address_to_octets(self_)
+  ffi_mac_address_mac_address_to_octets(self)
 }
 
 ///|
@@ -524,8 +605,8 @@ pub fn MacAddress::mac_address_to_octets(
 /// - **TS Signature**: `formatMacAddress(self: MacAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatMacAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1322
-pub fn MacAddress::format_mac_address(self_ : MacAddress) -> String {
-  ffi_mac_address_format_mac_address(self_)
+pub fn MacAddress::format_mac_address(self : MacAddress) -> String {
+  ffi_mac_address_format_mac_address(self)
 }
 
 ///|
@@ -591,10 +672,10 @@ pub fn[A] address_is_mac_universally_administered(self_ : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1384
 pub fn IpAddress::match_(
-  self_ : IpAddress,
+  self : IpAddress,
   options : NetAddressOptions,
 ) -> NetAddressMatchOut {
-  ffi_ip_address_match_(self_, options)
+  ffi_ip_address_match_(self, options)
 }
 
 ///|
@@ -604,8 +685,8 @@ pub fn IpAddress::match_(
 /// - **TS Signature**: `formatIp(self: IpAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatIp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1424
-pub fn IpAddress::format_ip(self_ : IpAddress) -> String {
-  ffi_ip_address_format_ip(self_)
+pub fn IpAddress::format_ip(self : IpAddress) -> String {
+  ffi_ip_address_format_ip(self)
 }
 
 ///|
@@ -724,8 +805,8 @@ pub fn[A] address_is_unique_local(self_ : A) -> Bool {
 /// - **TS Signature**: `isIpv4Mapped(self: Ipv6Address): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isIpv4Mapped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1588
-pub fn Ipv6Address::is_ipv4_mapped(self_ : Ipv6Address) -> Bool {
-  ffi_ipv6_address_is_ipv4_mapped(self_)
+pub fn Ipv6Address::is_ipv4_mapped(self : Ipv6Address) -> Bool {
+  ffi_ipv6_address_is_ipv4_mapped(self)
 }
 
 ///|
@@ -735,8 +816,8 @@ pub fn Ipv6Address::is_ipv4_mapped(self_ : Ipv6Address) -> Bool {
 /// - **TS Signature**: `toIpv4Mapped(self: Ipv4Address): Ipv6Address`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#toIpv4Mapped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1600
-pub fn Ipv4Address::to_ipv4_mapped(self_ : Ipv4Address) -> Ipv6Address {
-  ffi_ipv4_address_to_ipv4_mapped(self_)
+pub fn Ipv4Address::to_ipv4_mapped(self : Ipv4Address) -> Ipv6Address {
+  ffi_ipv4_address_to_ipv4_mapped(self)
 }
 
 ///|
@@ -746,8 +827,8 @@ pub fn Ipv4Address::to_ipv4_mapped(self_ : Ipv4Address) -> Ipv6Address {
 /// - **TS Signature**: `fromIpv4Mapped(self: Ipv6Address): Option<Ipv4Address>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#fromIpv4Mapped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1609
-pub fn Ipv6Address::from_ipv4_mapped(self_ : Ipv6Address) -> Ipv4Address? {
-  let _jo0 = ffi_ipv6_address_from_ipv4_mapped(self_)
+pub fn Ipv6Address::from_ipv4_mapped(self : Ipv6Address) -> Ipv4Address? {
+  let _jo0 = ffi_ipv6_address_from_ipv4_mapped(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -768,8 +849,8 @@ pub fn Ipv6Address::from_ipv4_mapped(self_ : Ipv6Address) -> Ipv4Address? {
 /// - **TS Signature**: `toCanonical(self: IpAddress): IpAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#toCanonical
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1625
-pub fn IpAddress::to_canonical(self_ : IpAddress) -> IpAddress {
-  ffi_ip_address_to_canonical(self_)
+pub fn IpAddress::to_canonical(self : IpAddress) -> IpAddress {
+  ffi_ip_address_to_canonical(self)
 }
 
 ///|
@@ -779,6 +860,7 @@ pub fn IpAddress::to_canonical(self_ : IpAddress) -> IpAddress {
 /// - **TS Signature**: `inetAddressV4(address: Ipv4Address, port: number): Result<InetAddressV4, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressV4
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1690
+#warnings("-result_error_return")
 pub fn address_inet_address_v4(
   address : Ipv4Address,
   port : Int32,
@@ -787,7 +869,12 @@ pub fn address_inet_address_v4(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -798,6 +885,7 @@ pub fn address_inet_address_v4(
 /// - **TS Signature**: `inetAddressV6(address: Ipv6Address, port: number, options?: { readonly scopeId?: number | undefined; } | undefined): Result<InetAddressV6, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressV6
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1707
+#warnings("-result_error_return")
 pub fn address_inet_address_v6(
   address : Ipv6Address,
   port : Int32,
@@ -816,7 +904,12 @@ pub fn address_inet_address_v6(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -827,6 +920,7 @@ pub fn address_inet_address_v6(
 /// - **TS Signature**: `inetAddress(address: IpAddress, port: number): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1733
+#warnings("-result_error_return")
 pub fn address_inet_address(
   address : IpAddress,
   port : Int32,
@@ -835,7 +929,12 @@ pub fn address_inet_address(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -865,6 +964,7 @@ pub fn address_inet_address_unsafe(
 /// - **TS Signature**: `inetAddressFromIpString(address: string, port: number): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressFromIpString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1758
+#warnings("-result_error_return")
 pub fn address_inet_address_from_ip_string(
   address : String,
   port : Int32,
@@ -873,7 +973,12 @@ pub fn address_inet_address_from_ip_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -935,6 +1040,7 @@ pub fn address_inet_address_from_native_unsafe(
 /// - **TS Signature**: `inetAddressFromHostString(host: string, port: number, scopeIds?: ReadonlyMap<string, number> | undefined): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressFromHostString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1901
+#warnings("-result_error_return")
 pub fn address_inet_address_from_host_string(
   host : String,
   port : Int32,
@@ -951,7 +1057,12 @@ pub fn address_inet_address_from_host_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -970,12 +1081,11 @@ pub fn address_inet_address_from_host_string(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#scopeIdFromInterface
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1951
 pub fn address_scope_id_from_interface(
-  addresses? : Array[NetworkInterfaceAddress],
+  addresses? : ArrayView[NetworkInterfaceAddress],
 ) -> Double? {
   let _jo0 = ffi_address_scope_id_from_interface(
     match addresses {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   )
@@ -1003,12 +1113,11 @@ pub fn address_scope_id_from_interface(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#scopeIdsFromInterfaces
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1979
 pub fn address_scope_ids_from_interfaces(
-  interfaces? : Array[NetAddressInterfacesItem],
+  interfaces? : ArrayView[NetAddressInterfacesItem],
 ) -> NetMap {
   ffi_address_scope_ids_from_interfaces(
     match interfaces {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   )
@@ -1021,6 +1130,7 @@ pub fn address_scope_ids_from_interfaces(
 /// - **TS Signature**: `inetAddressFromString(input: string): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1997
+#warnings("-result_error_return")
 pub fn address_inet_address_from_string(
   input : String,
 ) -> Result[InetAddress, NetAddressError] {
@@ -1028,7 +1138,12 @@ pub fn address_inet_address_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -1052,6 +1167,7 @@ pub fn address_inet_address_from_string_unsafe(input : String) -> InetAddress {
 /// - **TS Signature**: `inetAddressFromInput(input: InetAddressInput): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2064
+#warnings("-result_error_return")
 pub fn address_inet_address_from_input(
   input : InetAddressInput,
 ) -> Result[InetAddress, NetAddressError] {
@@ -1059,7 +1175,12 @@ pub fn address_inet_address_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -1088,8 +1209,8 @@ pub fn address_inet_address_from_input_unsafe(
 /// - **TS Signature**: `formatHost(self: InetAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2103
-pub fn InetAddress::format_host(self_ : InetAddress) -> String {
-  ffi_inet_address_format_host(self_)
+pub fn InetAddress::format_host(self : InetAddress) -> String {
+  ffi_inet_address_format_host(self)
 }
 
 ///|
@@ -1111,12 +1232,12 @@ pub fn InetAddress::format_host(self_ : InetAddress) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatNativeHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2124
 pub fn InetAddress::format_native_host(
-  self_ : InetAddress,
+  self : InetAddress,
   scope_ids : ReadonlyMap,
   platform? : String,
 ) -> String {
   ffi_inet_address_format_native_host(
-    self_,
+    self,
     scope_ids,
     match platform {
       Some(_pv) => @ffi.js(_pv)
@@ -1165,8 +1286,8 @@ pub fn address_format_multicast_interface(
 /// - **TS Signature**: `formatInet(self: InetAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatInet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2177
-pub fn InetAddress::format_inet(self_ : InetAddress) -> String {
-  ffi_inet_address_format_inet(self_)
+pub fn InetAddress::format_inet(self : InetAddress) -> String {
+  ffi_inet_address_format_inet(self)
 }
 
 ///|
@@ -1176,8 +1297,8 @@ pub fn InetAddress::format_inet(self_ : InetAddress) -> String {
 /// - **TS Signature**: `formatUrlHost(self: IpAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatUrlHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2189
-pub fn IpAddress::format_url_host(self_ : IpAddress) -> String {
-  ffi_ip_address_format_url_host(self_)
+pub fn IpAddress::format_url_host(self : IpAddress) -> String {
+  ffi_ip_address_format_url_host(self)
 }
 
 ///|
@@ -1198,11 +1319,12 @@ pub fn IpAddress::format_url_host(self_ : IpAddress) -> String {
 /// - **TS Signature**: `toUrl(self: InetAddress | IpAddress, scheme?: string | undefined): Result<URL, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#toUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2211
-pub fn NetAddressSelf::to_url(
+#warnings("-result_error_return")
+pub fn address_to_url(
   self_ : NetAddressSelf,
   scheme? : String,
 ) -> Result[String, NetAddressError] {
-  let _jr0 = ffi_net_address_self_to_url(
+  let _jr0 = ffi_address_to_url(
     self_,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
@@ -1210,9 +1332,14 @@ pub fn NetAddressSelf::to_url(
     },
   )
   if @ffi.ffi_result_is_ok(_jr0) {
-    Ok(@ffi.ffi_result_ok(_jr0).cast())
+    Ok(@ffi.ffi_url_to_string(@ffi.ffi_result_ok(_jr0)))
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -1234,11 +1361,12 @@ pub fn NetAddressSelf::to_url(
 /// - **TS Signature**: `formatUrl(self: IpAddress | SocketAddress, scheme?: string | undefined): Result<string, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2240
-pub fn NetAddressSelf::format_url(
+#warnings("-result_error_return")
+pub fn address_format_url(
   self_ : NetAddressSelf,
   scheme? : String,
 ) -> Result[String, NetAddressError] {
-  let _jr0 = ffi_net_address_self_format_url(
+  let _jr0 = ffi_address_format_url(
     self_,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
@@ -1248,7 +1376,12 @@ pub fn NetAddressSelf::format_url(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -1260,11 +1393,11 @@ pub fn NetAddressSelf::format_url(
 /// - **TS Signature**: `formatUrlUnsafe(self: IpAddress | SocketAddress, scheme?: string | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatUrlUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2258
-pub fn NetAddressSelf::format_url_unsafe(
+pub fn address_format_url_unsafe(
   self_ : NetAddressSelf,
   scheme? : String,
 ) -> String {
-  ffi_net_address_self_format_url_unsafe(
+  ffi_address_format_url_unsafe(
     self_,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
@@ -1307,8 +1440,8 @@ pub fn address_unix_path_address(path : String) -> UnixPathAddress {
 /// - **TS Signature**: `formatUnixPath(self: UnixPathAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatUnixPath
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2314
-pub fn UnixPathAddress::format_unix_path(self_ : UnixPathAddress) -> String {
-  ffi_unix_path_address_format_unix_path(self_)
+pub fn UnixPathAddress::format_unix_path(self : UnixPathAddress) -> String {
+  ffi_unix_path_address_format_unix_path(self)
 }
 
 ///|
@@ -1324,14 +1457,20 @@ pub fn UnixPathAddress::format_unix_path(self_ : UnixPathAddress) -> String {
 /// - **TS Signature**: `socketAddressFromInput(input: Input): Result<SocketAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#socketAddressFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2329
-pub fn[D : @Effect.ToDuration] address_socket_address_from_input(
-  input : D,
+#warnings("-result_error_return")
+pub fn address_socket_address_from_input(
+  input : Input,
 ) -> Result[SocketAddress, NetAddressError] {
-  let _jr0 = ffi_address_socket_address_from_input(@ffi.js(input.to_duration()))
+  let _jr0 = ffi_address_socket_address_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -1343,10 +1482,8 @@ pub fn[D : @Effect.ToDuration] address_socket_address_from_input(
 /// - **TS Signature**: `socketAddressFromInputUnsafe(input: Input): SocketAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#socketAddressFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2349
-pub fn[D : @Effect.ToDuration] address_socket_address_from_input_unsafe(
-  input : D,
-) -> SocketAddress {
-  ffi_address_socket_address_from_input_unsafe(@ffi.js(input.to_duration()))
+pub fn address_socket_address_from_input_unsafe(input : Input) -> SocketAddress {
+  ffi_address_socket_address_from_input_unsafe(input)
 }
 
 ///|
@@ -1356,6 +1493,6 @@ pub fn[D : @Effect.ToDuration] address_socket_address_from_input_unsafe(
 /// - **TS Signature**: `formatSocketAddress(self: SocketAddress): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatSocketAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2359
-pub fn SocketAddress::format_socket_address(self_ : SocketAddress) -> String {
-  ffi_socket_address_format_socket_address(self_)
+pub fn SocketAddress::format_socket_address(self : SocketAddress) -> String {
+  ffi_socket_address_format_socket_address(self)
 }

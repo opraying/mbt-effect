@@ -72,6 +72,10 @@ extern "js" fn ffi_url(name : @ffi.Js) -> @ffi.Js = "URL"
 extern "js" fn ffi_date(name : @ffi.Js) -> @ffi.Js = "Date"
 
 ///|
+extern "js" fn ffi_gen_date_to_ms(d : @ffi.Js) -> Double =
+  #| (d) => d.getTime()
+
+///|
 #module("effect/ConfigProvider")
 extern "js" fn ffi_provider_make_value(value : String) -> Node = "makeValue"
 

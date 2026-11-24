@@ -12,7 +12,7 @@ extern "js" fn ffi_spawn(service : @ffi.Js, command : Command) -> @ffi.Js =
 extern "js" fn ffi_stream_string(
   service : @ffi.Js,
   command : Command,
-  include_stderr : Bool?,
+  include_stderr : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, command, includeStderr) => service.streamString(command, { includeStderr })
 
@@ -20,7 +20,7 @@ extern "js" fn ffi_stream_string(
 extern "js" fn ffi_stream_lines(
   service : @ffi.Js,
   command : Command,
-  include_stderr : Bool?,
+  include_stderr : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, command, includeStderr) => service.streamLines(command, { includeStderr })
 
@@ -28,7 +28,7 @@ extern "js" fn ffi_stream_lines(
 extern "js" fn ffi_lines(
   service : @ffi.Js,
   command : Command,
-  include_stderr : Bool?,
+  include_stderr : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, command, includeStderr) => service.lines(command, { includeStderr })
 
@@ -36,6 +36,6 @@ extern "js" fn ffi_lines(
 extern "js" fn ffi_string(
   service : @ffi.Js,
   command : Command,
-  include_stderr : Bool?,
+  include_stderr : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, command, includeStderr) => service.string(command, { includeStderr })

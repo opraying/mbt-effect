@@ -1,6 +1,95 @@
 ///|
+/// Error raised by `effect/jose` JWK, JWS, JWE, JWKS, and JWT operations.
+///
+/// `tag` is the nested `reason._tag` when present (e.g. `"InvalidToken"`,
+/// `"InvalidKey"`, `"SignatureVerificationFailed"`, `"ClaimValidationFailed"`),
+/// otherwise the upstream `_tag` (`"JoseError"`).
+#derive(Eq, Debug)
+pub(all) suberror JoseError {
+  JoseError(tag~ : String, message~ : String)
+}
+
+///|
+pub extend JoseError with Eq::{equal, not_equal}
+
+///|
+pub extend JoseError with Debug::{to_repr}
+
+///|
+pub impl Show for JoseError with fn output(self, logger) {
+  let JoseError(tag~, message~) = self
+  if message.length() > 0 {
+    logger.write_string("\{tag}: \{message}")
+  } else {
+    logger.write_string(tag)
+  }
+}
+
+///|
+pub extend JoseError with Show::{to_string, output}
+
+///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn JoseError::tag(self : JoseError) -> String {
+  let JoseError(tag~, ..) = self
+  tag
+}
+
+///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn JoseError::message(self : JoseError) -> String {
+  let JoseError(message~, ..) = self
+  message
+}
+
+///|
+/// Construct a `JoseError` from decoded upstream error parts.
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn JoseError::from_upstream(
+  tag : String,
+  reason : String?,
+  message : String,
+) -> JoseError {
+  let t = match reason {
+    Some(r) => r
+    None => tag
+  }
+  JoseError(tag=t, message~)
+}
+
+///|
+fn decode_jose_error_val(e : @ffi.Js) -> JoseError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
+  let tag = match @ffi.ffi_reason_tag(e) {
+    Some(r) => r
+    None =>
+      match @ffi.ffi_error_tag(e) {
+        Some(t) => t
+        None => "JoseError"
+      }
+  }
+  JoseError(tag~, message=@ffi.ffi_error_message(e))
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `JoseError` into MoonBit
+/// `JoseError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Jose`.
+pub fn JoseError::from_raw(raw : @Effect.RawError) -> JoseError {
+  decode_jose_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_jose_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(@Crypto.CryptoError::CryptoError(message=@ffi.ffi_error_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_jose_error_val(e))
+  }
 }
 
 ///|
@@ -16,7 +105,7 @@ pub type JwtSecretKey
 /// - **Upstream**: `effect/jose/Jwk.generateSecret` (`v4.1.5`)
 pub fn[R : @Crypto.HasSecureRandom] generate_hs256_key() -> @Effect.Effect[
   JwtSecretKey,
-  @Crypto.CryptoError,
+  JoseError,
   R,
 ] {
   let _sr : (R) -> @Effect.Provided[@Crypto.SecureRandom] = @Crypto.HasSecureRandom::secure_random_cap
@@ -36,7 +125,7 @@ pub fn[R : @Crypto.HasSecureRandom] generate_hs256_key() -> @Effect.Effect[
 /// - **Upstream**: `effect/jose/Jwk.importSecret` (`v4.1.5`)
 pub fn[R] import_hs256_secret(
   base64url_k : String,
-) -> @Effect.Effect[JwtSecretKey, @Crypto.CryptoError, R] {
+) -> @Effect.Effect[JwtSecretKey, JoseError, R] {
   let redacted = @Providers.Redacted::make(ffi_oct_jwk(base64url_k))
   @Effect.unsafe_from_js(
     @ffi.ffi_map_error(
@@ -54,7 +143,7 @@ pub fn[Claims, Enc, R : @Crypto.HasMac + @Crypto.HasSignature] jwt_sign(
   schema : @Schema.Schema[Claims, Enc],
   claims : Claims,
   key : JwtSecretKey,
-) -> @Effect.Effect[@Providers.Redacted[String], @Crypto.CryptoError, R] {
+) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R] {
   let _mac : (R) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   let _sig : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   @Effect.unsafe_from_js(
@@ -75,7 +164,7 @@ pub fn[Claims, Enc, R : @Crypto.HasMac + @Crypto.HasSignature] jwt_verify(
   key : JwtSecretKey,
   issuer? : String,
   subject? : String,
-) -> @Effect.Effect[Claims, @Crypto.CryptoError, R] {
+) -> @Effect.Effect[Claims, JoseError, R] {
   let _mac : (R) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   let _sig : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   @Effect.unsafe_from_js(

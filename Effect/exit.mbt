@@ -12,6 +12,15 @@ pub impl Show for Defect with fn output(self, logger) {
 pub extend Defect with Show::{to_string, output}
 
 ///|
+/// Primary view of an Effect failure cause (`Fail`, `Die`, or `Interrupt`).
+///
+/// Note on compound causes: when a JS Effect `Cause` carries multiple reasons
+/// (e.g. `ensuring(fail, die)` or `[Interrupt, Die]`), `decode_exit` / `decode_cause`
+/// attach the original JS `Cause` via a GC-safe `WeakMap` keyed by this `Cause`
+/// instance's object identity. Use `Cause::reasons` to inspect every reason and
+/// `Cause::map` to transform failures while preserving compound reasons;
+/// reconstructing a fresh `Fail(e)` or `Die(d)` via pattern matching produces a
+/// new single-reason `Cause` and drops any attached compound reasons.
 pub(all) enum Cause[E] {
   /// Typed failure (`Effect.fail`).
   Fail(E)
@@ -52,13 +61,99 @@ pub impl Show for FiberFailure with fn output(self, logger) {
 pub extend FiberFailure with Show::{to_string, output}
 
 ///|
+/// A single reason inside an Effect v4 `Cause` (`Fail`, `Die`, or `Interrupt`).
+/// Compound causes (such as `ensuring(fail, die)` or `[Interrupt, Die]`) may
+/// contain multiple reasons; inspect all of them via `Cause::reasons`.
+pub(all) enum CauseReason[E] {
+  /// Typed failure reason (`Cause.Fail`).
+  FailReason(E)
+  /// Defect reason (`Cause.Die`).
+  DieReason(Defect)
+  /// Interruption reason (`Cause.Interrupt`).
+  InterruptReason
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] CauseReason::is_fail(self : CauseReason[E]) -> Bool {
+  self is FailReason(_)
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] CauseReason::is_die(self : CauseReason[E]) -> Bool {
+  self is DieReason(_)
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] CauseReason::is_interrupt(self : CauseReason[E]) -> Bool {
+  self is InterruptReason
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] CauseReason::failure_option(self : CauseReason[E]) -> E? {
+  match self {
+    FailReason(e) => Some(e)
+    _ => None
+  }
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] CauseReason::die_option(self : CauseReason[E]) -> Defect? {
+  match self {
+    DieReason(d) => Some(d)
+    _ => None
+  }
+}
+
+///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E, E2] CauseReason::map(
+  self : CauseReason[E],
+  f : (E) -> E2,
+) -> CauseReason[E2] {
+  match self {
+    FailReason(e) => FailReason(f(e))
+    DieReason(d) => DieReason(d)
+    InterruptReason => InterruptReason
+  }
+}
+
+///|
+fn[E] decode_raw_reasons(raw_cause : @ffi.Js) -> Array[CauseReason[E]] {
+  let raw = @ffi.ffi_cause_reasons(raw_cause)
+  Array::makei(raw.length(), fn(i) {
+    let r = raw[i]
+    match @ffi.ffi_cause_reason_kind(r) {
+      1 => FailReason(@ffi.ffi_cause_reason_payload(r).cast())
+      2 => DieReason(@ffi.ffi_cause_reason_payload(r).cast())
+      _ => InterruptReason
+    }
+  })
+}
+
+///|
+fn[E] decode_cause_from_raw(raw_cause : @ffi.Js) -> Cause[E] {
+  let payload = @ffi.ffi_cause_payload(raw_cause)
+  let cause : Cause[E] = match @ffi.ffi_cause_kind(raw_cause) {
+    1 => Fail(payload.cast())
+    2 => Die(payload.cast())
+    _ => Interrupt
+  }
+  if !(cause is Interrupt) && @ffi.ffi_cause_reasons(raw_cause).length() > 1 {
+    @ffi.ffi_cause_attach(@ffi.js(cause), raw_cause)
+  }
+  cause
+}
+
+///|
 fn[A, E] decode_exit(exit : @ffi.Js) -> Exit[A, E] {
-  let payload = @ffi.ffi_exit_payload(exit)
   match @ffi.ffi_exit_kind(exit) {
-    0 => Success(payload.cast())
-    1 => Failure(Fail(payload.cast()))
-    2 => Failure(Die(payload.cast()))
-    _ => Failure(Interrupt)
+    0 => Success(@ffi.ffi_exit_payload(exit).cast())
+    _ => Failure(decode_cause_from_raw(@ffi.ffi_exit_cause(exit)))
   }
 }
 
@@ -155,21 +250,111 @@ pub fn Defect::message(self : Defect) -> String {
 
 ///|
 fn[E] decode_cause(cause : @ffi.Js) -> Cause[E] {
-  let payload = @ffi.ffi_cause_payload(cause)
-  match @ffi.ffi_cause_kind(cause) {
-    1 => Fail(payload.cast())
-    2 => Die(payload.cast())
-    _ => Interrupt
-  }
+  decode_cause_from_raw(cause)
 }
 
 ///|
 fn[E] encode_cause(cause : Cause[E]) -> @ffi.Js {
+  let attached = @ffi.ffi_cause_get_attached(@ffi.js(cause))
+  if !@ffi.ffi_is_undefined(attached) {
+    return attached
+  }
   match cause {
     Fail(e) => @ffi.ffi_cause_fail(@ffi.js(e))
     Die(d) => @ffi.ffi_cause_die(@ffi.js(d))
     Interrupt => @ffi.ffi_cause_interrupt()
   }
+}
+
+///|
+/// Return every reason contained in this `Cause` without dropping compound reasons
+/// (e.g. `Effect.ensuring(fail, die)` or `[Interrupt, Die]`).
+///
+/// - **Upstream**: `effect/Cause.Cause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#Cause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts
+pub fn[E] Cause::reasons(self : Cause[E]) -> Array[CauseReason[E]] {
+  let attached = @ffi.ffi_cause_get_attached(@ffi.js(self))
+  if !@ffi.ffi_is_undefined(attached) {
+    return decode_raw_reasons(attached)
+  }
+  match self {
+    Fail(e) => [FailReason(e)]
+    Die(d) => [DieReason(d)]
+    Interrupt => [InterruptReason]
+  }
+}
+
+///|
+/// True if any reason in this `Cause` is a typed failure (`Cause.hasFails`).
+///
+/// - **Upstream**: `effect/Cause.hasFails`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasFails
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L915
+pub fn[E] Cause::has_fail(self : Cause[E]) -> Bool {
+  self.reasons().iter().any(fn(r) { r.is_fail() })
+}
+
+///|
+/// True if any reason in this `Cause` is a defect (`Cause.hasDies`).
+///
+/// - **Upstream**: `effect/Cause.hasDies`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasDies
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1023
+pub fn[E] Cause::has_die(self : Cause[E]) -> Bool {
+  self.reasons().iter().any(fn(r) { r.is_die() })
+}
+
+///|
+/// True if any reason in this `Cause` is an interruption (`Cause.hasInterrupts`),
+/// including compound causes like `[Interrupt, Die]`.
+///
+/// - **Upstream**: `effect/Cause.hasInterrupts`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasInterrupts
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1099
+pub fn[E] Cause::has_interrupt(self : Cause[E]) -> Bool {
+  self.reasons().iter().any(fn(r) { r.is_interrupt() })
+}
+
+///|
+/// True iff this `Cause` contains only interruption reasons (no `Fail` or `Die`).
+///
+/// - **Upstream**: `effect/Cause.hasInterruptsOnly`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasInterruptsOnly
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts
+pub fn[E] Cause::is_interrupted_only(self : Cause[E]) -> Bool {
+  let rs = self.reasons()
+  rs.length() > 0 && rs.iter().all(fn(r) { r.is_interrupt() })
+}
+
+///|
+/// Collect all typed failures from this `Cause`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] Cause::failures(self : Cause[E]) -> Array[E] {
+  let out : Array[E] = []
+  for r in self.reasons() {
+    match r {
+      FailReason(e) => out.push(e)
+      _ => ()
+    }
+  }
+  out
+}
+
+///|
+/// Collect all defects from this `Cause`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[E] Cause::defects(self : Cause[E]) -> Array[Defect] {
+  let out : Array[Defect] = []
+  for r in self.reasons() {
+    match r {
+      DieReason(d) => out.push(d)
+      _ => ()
+    }
+  }
+  out
 }
 
 ///|
@@ -223,17 +408,40 @@ pub fn[E] Cause::die_option(self : Cause[E]) -> Defect? {
 }
 
 ///|
-/// Transform the typed error inside `Cause::Fail` (`Cause.map`).
+/// Transform every typed failure inside `self` (`Cause.map`), invoking `f`
+/// once per `Fail` reason while preserving compound causes.
 ///
 /// - **Upstream**: `effect/Cause.map`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L683
 pub fn[E, E2] Cause::map(self : Cause[E], f : (E) -> E2) -> Cause[E2] {
+  let attached = @ffi.ffi_cause_get_attached(@ffi.js(self))
+  if !@ffi.ffi_is_undefined(attached) {
+    let mapped_raw = @ffi.ffi_cause_map(attached, fn(e) { @ffi.js(f(e.cast())) })
+    return decode_cause_from_raw(mapped_raw)
+  }
   match self {
     Fail(e) => Fail(f(e))
     Die(d) => Die(d)
     Interrupt => Interrupt
   }
+}
+
+///|
+/// Expose the full failure `Cause[E]` of `self` in the typed error channel
+/// (`Effect.sandbox`), preserving typed failures, defects, interruptions, and
+/// compound causes.
+///
+/// - **Upstream**: `effect/Effect.sandbox`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#sandbox
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8487
+pub fn[A, E, R] Effect::sandbox(
+  self : Effect[A, E, R],
+) -> Effect[A, Cause[E], R] {
+  @ffi.ffi_map_error(@ffi.ffi_effect_sandbox(@ffi.js(self)), fn(raw_cause) {
+    let c : Cause[E] = decode_cause_from_raw(raw_cause)
+    @ffi.js(c)
+  }).cast()
 }
 
 ///|

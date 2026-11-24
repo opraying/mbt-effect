@@ -24,22 +24,6 @@ extern "js" fn ffi_open_router_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_opts_open_router_client_options(
-  api_key : @ffi.Js,
-  api_url : @ffi.Js,
-  site_referrer : @ffi.Js,
-  site_title : @ffi.Js,
-) -> @ffi.Js =
-  #| (apiKey, apiUrl, siteReferrer, siteTitle) => {
-  #|   const _o = {};
-  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
-  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
-  #|   if (siteReferrer !== undefined) _o["siteReferrer"] = siteReferrer;
-  #|   if (siteTitle !== undefined) _o["siteTitle"] = siteTitle;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_open_router_client_layer_config_load(
   options : @ffi.Js,
 ) -> @ffi.Js =

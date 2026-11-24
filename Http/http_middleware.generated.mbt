@@ -40,39 +40,13 @@ pub fn[A, E, R] middleware_with_logger_disabled(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#layerTracerDisabledForUrls
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L173
 pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(
-  urls : Array[String],
+  urls : ArrayView[String],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_middleware_layer_tracer_disabled_for_urls(
-      FixedArray::from_array(urls.map(fn(x) { @ffi.js(x) })),
+      @ffi.js(FixedArray::from_array(urls)),
     ),
   )
-}
-
-///|
-/// Middleware that logs sent HTTP responses with request method, request URL, and response status annotations.
-///
-/// - **Upstream**: `effect/http/HttpMiddleware.logger`
-/// - **TS Signature**: `logger<E, R>(httpApp: Effect<HttpServerResponse, E, R | HttpServerRequest>): Effect<HttpServerResponse, E, R | HttpServerRequest>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#logger
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L218
-pub fn[E, R] middleware_logger(
-  http_app : @Effect.Effect[HttpServerResponse, E, HttpMiddlewareHttpApp],
-) -> @Effect.Effect[HttpServerResponse, E, R] {
-  @Effect.unsafe_from_js(ffi_middleware_logger(@ffi.js(http_app)))
-}
-
-///|
-/// Middleware that creates a server trace span for each request and records request and response HTTP attributes.
-///
-/// - **Upstream**: `effect/http/HttpMiddleware.tracer`
-/// - **TS Signature**: `tracer<E, R>(httpApp: Effect<HttpServerResponse, E, R | HttpServerRequest>): Effect<HttpServerResponse, E, R | HttpServerRequest>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#tracer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L316
-pub fn[E, R] middleware_tracer(
-  http_app : @Effect.Effect[HttpServerResponse, E, HttpMiddlewareHttpApp],
-) -> @Effect.Effect[HttpServerResponse, E, R] {
-  @Effect.unsafe_from_js(ffi_middleware_tracer(@ffi.js(http_app)))
 }
 
 ///|
@@ -116,31 +90,28 @@ pub fn[E, R] middleware_search_params_parser(
 /// Middleware that handles CORS preflight requests and adds configured CORS headers to HTTP responses.
 ///
 /// - **Upstream**: `effect/http/HttpMiddleware.cors`
-/// - **TS Signature**: `cors(options?: { readonly allowedOrigins?: Predicate<string> | readonly string[] | undefined; readonly allowedMethods?: readonly string[] | undefined; readonly allowedHeaders?: readonly string[] | undefined; readonly exposedHeaders?: ... | undefined; readonly maxAge?: number | undefined; readonly credentials?: boolean | undefined;...): <E, R>(httpApp: Effect<HttpServerResponse, E, R>) => Effect<HttpServerResponse, E, R | HttpServerRequest>`
+/// - **TS Signature**: `cors(options?: { readonly allowedOrigins?: Predicate<string> | readonly string[] | undefined; readonly allowedMethods?: readonly string[] | undefined; readonly allowedHeaders?: readonly string[] | undefined; readonly exposedHeaders?: readonly string[] | …): <E, R>(httpApp: Effect<HttpServerResponse, E, R>) => Effect<HttpServerResponse, E, R | HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#cors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L540
 pub fn middleware_cors(
-  allowed_methods? : Array[String],
-  allowed_headers? : Array[String],
-  exposed_headers? : Array[String],
-  max_age? : Int32,
+  allowed_methods? : ArrayView[String],
+  allowed_headers? : ArrayView[String],
+  exposed_headers? : ArrayView[String],
+  max_age? : Double,
   credentials? : Bool,
 ) -> HttpMiddlewareCorsOut {
   ffi_middleware_cors(
     ffi_opts_http_middleware_options(
       match allowed_methods {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
       match allowed_headers {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
       match exposed_headers {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
       match max_age {
@@ -169,7 +140,7 @@ pub fn middleware_cors(
 /// The body transform is performed by the `HttpPlatform` service.
 ///
 /// - **Upstream**: `effect/http/HttpMiddleware.compression`
-/// - **TS Signature**: `compression(options?: { readonly algorithms?: readonly CompressionAlgorithm[] | undefined; readonly minSize?: number | undefined; readonly compressible?: ((contentType: string) => boolean) | undefined; readonly levels?: ... | undefined; } | undefined): <E, R>(httpApp: Effect<HttpServerResponse, E, R>) => Effect<HttpServerResponse, E, R | HttpPlatform | HttpServerRequest>`
+/// - **TS Signature**: `compression(options?: { readonly algorithms?: readonly CompressionAlgorithm[] | undefined; readonly minSize?: number | undefined; readonly compressible?: ((contentType: string) => boolean) | undefined; readonly levels?: { readonly gzip?: number | undefined; rea…): <E, R>(httpApp: Effect<HttpServerResponse, E, R>) => Effect<HttpServerResponse, E, R | HttpPlatform | HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#compression
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L717
 pub fn middleware_compression(
@@ -201,14 +172,12 @@ pub fn middleware_compression(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#decompression
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L846
 pub fn middleware_decompression(
-  max_decompressed_size? : @Effect.Duration,
+  options? : HttpMiddlewareOptions,
 ) -> HttpMiddlewareDecompressionOut {
   ffi_middleware_decompression(
-    ffi_opts_http_middleware_options_2(
-      match max_decompressed_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }

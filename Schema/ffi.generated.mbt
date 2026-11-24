@@ -28,7 +28,7 @@ extern "js" fn ffi_reveal_codec(codec : Codec) -> Codec = "revealCodec"
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_is_schema_error(u : Unknown) -> Bool = "isSchemaError"
+extern "js" fn ffi_is_schema_error(u : @ffi.Js) -> Bool = "isSchemaError"
 
 ///|
 #module("effect/Schema")
@@ -49,12 +49,18 @@ extern "js" fn ffi_asserts(schema : @ffi.Js, input : @ffi.Js) -> Unit = "asserts
 
 ///|
 extern "js" fn ffi_opts_schema_options(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
   disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
   report_input : @ffi.Js,
 ) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput) => {
   #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
   #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -67,35 +73,11 @@ extern "js" fn ffi_decode_effect(
 ) -> SchemaDecodeEffectOut = "decodeEffect"
 
 ///|
-extern "js" fn ffi_opts_schema_options_2(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_decode_unknown_exit(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaDecodeUnknownExitOut = "decodeUnknownExit"
-
-///|
-extern "js" fn ffi_opts_schema_options_3(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -105,35 +87,11 @@ extern "js" fn ffi_decode_exit(
 ) -> SchemaDecodeExitOut = "decodeExit"
 
 ///|
-extern "js" fn ffi_opts_schema_options_4(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_decode_unknown_option(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaDecodeUnknownOptionOut = "decodeUnknownOption"
-
-///|
-extern "js" fn ffi_opts_schema_options_5(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -143,35 +101,11 @@ extern "js" fn ffi_decode_option(
 ) -> SchemaDecodeOptionOut = "decodeOption"
 
 ///|
-extern "js" fn ffi_opts_schema_options_6(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_decode_unknown_result(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaDecodeUnknownResultOut = "decodeUnknownResult"
-
-///|
-extern "js" fn ffi_opts_schema_options_7(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -181,35 +115,11 @@ extern "js" fn ffi_decode_result(
 ) -> SchemaDecodeResultOut = "decodeResult"
 
 ///|
-extern "js" fn ffi_opts_schema_options_8(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_decode_unknown_promise(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaDecodeUnknownPromiseOut = "decodeUnknownPromise"
-
-///|
-extern "js" fn ffi_opts_schema_options_9(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -219,35 +129,11 @@ extern "js" fn ffi_decode_promise(
 ) -> SchemaDecodePromiseOut = "decodePromise"
 
 ///|
-extern "js" fn ffi_opts_schema_options_10(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_decode_sync(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaDecodeSyncOut = "decodeSync"
-
-///|
-extern "js" fn ffi_opts_schema_options_11(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -257,35 +143,11 @@ extern "js" fn ffi_encode_effect(
 ) -> SchemaEncodeEffectOut = "encodeEffect"
 
 ///|
-extern "js" fn ffi_opts_schema_options_12(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_encode_unknown_exit(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaEncodeUnknownExitOut = "encodeUnknownExit"
-
-///|
-extern "js" fn ffi_opts_schema_options_13(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -295,35 +157,11 @@ extern "js" fn ffi_encode_exit(
 ) -> SchemaEncodeExitOut = "encodeExit"
 
 ///|
-extern "js" fn ffi_opts_schema_options_14(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_encode_unknown_option(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaEncodeUnknownOptionOut = "encodeUnknownOption"
-
-///|
-extern "js" fn ffi_opts_schema_options_15(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -333,35 +171,11 @@ extern "js" fn ffi_encode_option(
 ) -> SchemaEncodeOptionOut = "encodeOption"
 
 ///|
-extern "js" fn ffi_opts_schema_options_16(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_encode_unknown_result(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaEncodeUnknownResultOut = "encodeUnknownResult"
-
-///|
-extern "js" fn ffi_opts_schema_options_17(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -371,18 +185,6 @@ extern "js" fn ffi_encode_result(
 ) -> SchemaEncodeResultOut = "encodeResult"
 
 ///|
-extern "js" fn ffi_opts_schema_options_18(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_encode_unknown_promise(
   schema : @ffi.Js,
@@ -390,35 +192,11 @@ extern "js" fn ffi_encode_unknown_promise(
 ) -> SchemaEncodeUnknownPromiseOut = "encodeUnknownPromise"
 
 ///|
-extern "js" fn ffi_opts_schema_options_19(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_encode_promise(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaEncodePromiseOut = "encodePromise"
-
-///|
-extern "js" fn ffi_opts_schema_options_20(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -433,7 +211,7 @@ extern "js" fn ffi_make_2(ast : SchemaAst, options : @ffi.Js) -> Unknown = "make
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_is_schema_2(u : Unknown) -> Bool = "isSchema"
+extern "js" fn ffi_is_schema_2(u : @ffi.Js) -> Bool = "isSchema"
 
 ///|
 #module("effect/Schema")
@@ -614,6 +392,16 @@ extern "js" fn ffi_with_constructor_default(
 ) -> SchemaWithConstructorDefaultOut = "withConstructorDefault"
 
 ///|
+extern "js" fn ffi_opts_schema_options_2(
+  encoding_strategy : @ffi.Js,
+) -> @ffi.Js =
+  #| (encodingStrategy) => {
+  #|   const _o = {};
+  #|   if (encodingStrategy !== undefined) _o["encodingStrategy"] = encodingStrategy;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Schema")
 extern "js" fn ffi_with_decoding_default_key(
   default_value : @ffi.Js,
@@ -684,7 +472,7 @@ extern "js" fn ffi_link() -> SchemaLinkOut = "link"
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_make_filter_group(
-  checks : FixedArray[@ffi.Js],
+  checks : @ffi.Js,
   annotations : @ffi.Js,
 ) -> FilterGroup = "makeFilterGroup"
 
@@ -804,28 +592,28 @@ extern "js" fn ffi_make_is_multiple_of(
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_greater_than_or_equal_to(
-  minimum : Int32,
+  minimum : Double,
   annotations : @ffi.Js,
 ) -> Filter = "isGreaterThanOrEqualTo"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than(
-  exclusive_maximum : Int32,
+  exclusive_maximum : Double,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThan"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than_or_equal_to(
-  maximum : Int32,
+  maximum : Double,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThanOrEqualTo"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_multiple_of(
-  divisor : Int32,
+  divisor : Double,
   annotations : @ffi.Js,
 ) -> Filter = "isMultipleOf"
 
@@ -838,30 +626,34 @@ extern "js" fn ffi_is_int32(annotations : @ffi.Js) -> FilterGroup = "isInt32"
 extern "js" fn ffi_is_uint32(annotations : @ffi.Js) -> FilterGroup = "isUint32"
 
 ///|
+extern "js" fn ffi_gen_date_from_ms(ms : Double) -> @ffi.Js =
+  #| (ms) => new Date(ms)
+
+///|
 #module("effect/Schema")
 extern "js" fn ffi_is_greater_than_date(
-  exclusive_minimum : Double,
+  exclusive_minimum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isGreaterThanDate"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_greater_than_or_equal_to_date(
-  minimum : Double,
+  minimum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isGreaterThanOrEqualToDate"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than_date(
-  exclusive_maximum : Double,
+  exclusive_maximum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThanDate"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than_or_equal_to_date(
-  maximum : Double,
+  maximum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThanOrEqualToDate"
 
@@ -875,28 +667,28 @@ extern "js" fn ffi_is_between_date(
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_greater_than_big_int(
-  exclusive_minimum : Int64,
+  exclusive_minimum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isGreaterThanBigInt"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_greater_than_or_equal_to_big_int(
-  minimum : Int64,
+  minimum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isGreaterThanOrEqualToBigInt"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than_big_int(
-  exclusive_maximum : Int64,
+  exclusive_maximum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThanBigInt"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_is_less_than_or_equal_to_big_int(
-  maximum : Int64,
+  maximum : @ffi.Js,
   annotations : @ffi.Js,
 ) -> Filter = "isLessThanOrEqualToBigInt"
 
@@ -997,7 +789,7 @@ extern "js" fn ffi_is_unique(annotations : @ffi.Js) -> Filter = "isUnique"
 extern "js" fn ffi_is_unique_key(annotations : @ffi.Js) -> Filter = "isUniqueKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_21(
+extern "js" fn ffi_opts_schema_options_3(
   include_stack : @ffi.Js,
   exclude_cause : @ffi.Js,
 ) -> @ffi.Js =
@@ -1011,18 +803,6 @@ extern "js" fn ffi_opts_schema_options_21(
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_error_instance(options : @ffi.Js) -> ErrorInstance = "ErrorInstance"
-
-///|
-extern "js" fn ffi_opts_schema_options_22(
-  include_stack : @ffi.Js,
-  exclude_cause : @ffi.Js,
-) -> @ffi.Js =
-  #| (includeStack, excludeCause) => {
-  #|   const _o = {};
-  #|   if (includeStack !== undefined) _o["includeStack"] = includeStack;
-  #|   if (excludeCause !== undefined) _o["excludeCause"] = excludeCause;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1104,7 +884,7 @@ extern "js" fn ffi_chunk(value : @ffi.Js) -> Chunk = "Chunk"
 extern "js" fn ffi_mac_key(algorithm : @ffi.Js) -> MacKey = "MacKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_23(allow_encode : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_schema_options_4(allow_encode : @ffi.Js) -> @ffi.Js =
   #| (allowEncode) => {
   #|   const _o = {};
   #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
@@ -1119,14 +899,6 @@ extern "js" fn ffi_mac_key_from_bytes(
 ) -> DecodeTo = "MacKeyFromBytes"
 
 ///|
-extern "js" fn ffi_opts_schema_options_24(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_mac_key_from_format(
   format : Format,
@@ -1139,27 +911,11 @@ extern "js" fn ffi_mac_key_from_format(
 extern "js" fn ffi_aead_key(algorithm : @ffi.Js) -> AeadKey = "AeadKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_25(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_aead_key_from_bytes(
   algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> DecodeTo = "AeadKeyFromBytes"
-
-///|
-extern "js" fn ffi_opts_schema_options_26(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1174,27 +930,11 @@ extern "js" fn ffi_aead_key_from_format(
 extern "js" fn ffi_cipher_key(algorithm : @ffi.Js) -> CipherKey = "CipherKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_27(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_cipher_key_from_bytes(
   algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> DecodeTo = "CipherKeyFromBytes"
-
-///|
-extern "js" fn ffi_opts_schema_options_28(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1230,27 +970,11 @@ extern "js" fn ffi_signature_private_key(
 ) -> SignaturePrivateKey = "SignaturePrivateKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_29(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_signature_private_key_from_bytes(
   algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> DecodeTo = "SignaturePrivateKeyFromBytes"
-
-///|
-extern "js" fn ffi_opts_schema_options_30(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1286,27 +1010,11 @@ extern "js" fn ffi_key_agreement_private_key(
 ) -> KeyAgreementPrivateKey = "KeyAgreementPrivateKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_31(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_key_agreement_private_key_from_bytes(
   algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> DecodeTo = "KeyAgreementPrivateKeyFromBytes"
-
-///|
-extern "js" fn ffi_opts_schema_options_32(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1321,27 +1029,11 @@ extern "js" fn ffi_key_agreement_private_key_from_format(
 extern "js" fn ffi_key_wrap_key(algorithm : @ffi.Js) -> KeyWrapKey = "KeyWrapKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_33(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Schema")
 extern "js" fn ffi_key_wrap_key_from_bytes(
   algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> DecodeTo = "KeyWrapKeyFromBytes"
-
-///|
-extern "js" fn ffi_opts_schema_options_34(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1367,14 +1059,6 @@ extern "js" fn ffi_key_wrap_public_key_from_format(
 extern "js" fn ffi_key_wrap_private_key(
   algorithm : @ffi.Js,
 ) -> KeyWrapPrivateKey = "KeyWrapPrivateKey"
-
-///|
-extern "js" fn ffi_opts_schema_options_35(allow_encode : @ffi.Js) -> @ffi.Js =
-  #| (allowEncode) => {
-  #|   const _o = {};
-  #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Schema")
@@ -1454,7 +1138,7 @@ extern "js" fn ffi_option_from_optional_null_or(
 ) -> OptionFromOptionalNullOr = "OptionFromOptionalNullOr"
 
 ///|
-extern "js" fn ffi_opts_schema_options_36(
+extern "js" fn ffi_opts_schema_options_5(
   label : @ffi.Js,
   disallow_json_encode : @ffi.Js,
 ) -> @ffi.Js =
@@ -1473,7 +1157,7 @@ extern "js" fn ffi_redacted(
 ) -> RedactedSecret = "Redacted"
 
 ///|
-extern "js" fn ffi_opts_schema_options_37(
+extern "js" fn ffi_opts_schema_options_6(
   label : @ffi.Js,
   disallow_encode : @ffi.Js,
 ) -> @ffi.Js =
@@ -1564,7 +1248,7 @@ extern "js" fn ffi_to_codec_array_from_single(
 extern "js" fn ffi_to_codec_go_json(schema : @ffi.Js) -> ToCodecGoJson = "toCodecGoJson"
 
 ///|
-extern "js" fn ffi_opts_schema_options_38(
+extern "js" fn ffi_opts_schema_options_7(
   root_name : @ffi.Js,
   array_item_name : @ffi.Js,
   pretty : @ffi.Js,
@@ -1695,7 +1379,7 @@ extern "js" fn ffi_model_class_(identifier : String) -> ModelClassOut = "Class"
 #module("effect/schema/Model")
 extern "js" fn ffi_model_extract(
   self_ : @ffi.Js,
-  variant : @ffi.Js,
+  variant : String,
 ) -> ModelExtractOut = "extract"
 
 ///|
@@ -1723,11 +1407,11 @@ extern "js" fn ffi_model_union(members : Members) -> Union = "Union"
 
 ///|
 #module("effect/schema/VariantSchema")
-extern "js" fn ffi_variant_schema_is_struct(u : Unknown) -> Bool = "isStruct"
+extern "js" fn ffi_variant_schema_is_struct(u : @ffi.Js) -> Bool = "isStruct"
 
 ///|
 #module("effect/schema/VariantSchema")
-extern "js" fn ffi_variant_schema_is_field(u : Unknown) -> Bool = "isField"
+extern "js" fn ffi_variant_schema_is_field(u : @ffi.Js) -> Bool = "isField"
 
 ///|
 #module("effect/schema/VariantSchema")

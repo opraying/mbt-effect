@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isLogger(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#isLogger
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L131
-pub fn logger_is_logger(u : @Schema.Unknown) -> Bool {
+pub fn[A] logger_is_logger(u : A) -> Bool {
   ffi_logger_is_logger(@ffi.js(u))
 }
 
@@ -28,194 +28,33 @@ pub fn logger_is_logger(u : @Schema.Unknown) -> Bool {
 pub type CurrentLoggers
 
 ///|
-pub impl @Effect.ServiceTag for CurrentLoggers with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentLoggers with fn reference_id() {
   "effect/Logger/CurrentLoggers"
 }
 
 ///|
-pub extend CurrentLoggers with @Effect.ServiceTag::{service_id}
+pub extend CurrentLoggers with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentLoggers {
-  fn current_loggers_cap(Self) -> @Effect.Provided[CurrentLoggers]
-}
-
-///|
-pub impl HasCurrentLoggers for @Effect.Provided[CurrentLoggers] with fn current_loggers_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentLoggers` from the Effect environment.
+/// Read the override of `CurrentLoggers` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Logger.CurrentLoggers`
 /// - **TS Signature**: `CurrentLoggers: Reference<ReadonlySet<Logger<unknown, any>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn[E, R : HasCurrentLoggers] current_loggers() -> @Effect.Effect[
-  CurrentLoggers,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CurrentLoggers] = HasCurrentLoggers::current_loggers_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentLoggers::current_loggers_cap)
+pub fn[E, R] current_loggers_override() -> @Effect.Effect[CurrentLoggers?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Executes a provided function once per each value in the ReadonlySet object, in insertion order.
+/// Locally override `effect/Logger.CurrentLoggers` for `eff`.
 ///
-/// - **Upstream**: `effect/Logger.CurrentLoggers.forEach`
-/// - **TS Signature**: `forEach(callbackfn: (value: Logger<unknown, any>, value2: Logger<unknown, any>, set: ReadonlySet<Logger<unknown, any>>) => void, thisArg: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::for_each(
-  self : CurrentLoggers,
-  callbackfn : CurrentLoggersForEachCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Unit {
-  ignore(ffi_svc_current_loggers_for_each(self, callbackfn, @ffi.js(this_arg)))
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.has`
-/// - **TS Signature**: `has(value: Logger<unknown, any>): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::has(self : CurrentLoggers, value : Logger) -> Bool {
-  ffi_svc_current_loggers_has(self, value).cast()
-}
-
-///|
-/// Iterates over values in the set.
-///
-/// - **Upstream**: `effect/Logger.CurrentLoggers.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): SetIterator<Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::iterator_281474976710661(
-  self : CurrentLoggers,
-) -> SetIterator {
-  ffi_svc_current_loggers_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Returns an iterable of [v,v] pairs for every value `v` in the set.
-///
-/// - **Upstream**: `effect/Logger.CurrentLoggers.entries`
-/// - **TS Signature**: `entries(): SetIterator<[Logger<unknown, any>, Logger<unknown, any>]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::entries(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_entries(self).cast()
-}
-
-///|
-/// Despite its name, returns an iterable of the values in the set.
-///
-/// - **Upstream**: `effect/Logger.CurrentLoggers.keys`
-/// - **TS Signature**: `keys(): SetIterator<Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::keys(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_keys(self).cast()
-}
-
-///|
-/// Returns an iterable of values in the set.
-///
-/// - **Upstream**: `effect/Logger.CurrentLoggers.values`
-/// - **TS Signature**: `values(): SetIterator<Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::values(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_values(self).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.union`
-/// - **TS Signature**: `union<U>(other: ReadonlySetLike<U>): Set<U | Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::union(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> ObserveSet {
-  ffi_svc_current_loggers_union(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.intersection`
-/// - **TS Signature**: `intersection<U>(other: ReadonlySetLike<U>): Set<Logger<unknown, any> & U>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::intersection(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> ObserveSet {
-  ffi_svc_current_loggers_intersection(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.difference`
-/// - **TS Signature**: `difference<U>(other: ReadonlySetLike<U>): Set<Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::difference(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> ObserveSet {
-  ffi_svc_current_loggers_difference(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.symmetricDifference`
-/// - **TS Signature**: `symmetricDifference<U>(other: ReadonlySetLike<U>): Set<U | Logger<unknown, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::symmetric_difference(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> ObserveSet {
-  ffi_svc_current_loggers_symmetric_difference(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.isSubsetOf`
-/// - **TS Signature**: `isSubsetOf(other: ReadonlySetLike<unknown>): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::is_subset_of(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> Bool {
-  ffi_svc_current_loggers_is_subset_of(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.isSupersetOf`
-/// - **TS Signature**: `isSupersetOf(other: ReadonlySetLike<unknown>): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::is_superset_of(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> Bool {
-  ffi_svc_current_loggers_is_superset_of(self, other).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Logger.CurrentLoggers.isDisjointFrom`
-/// - **TS Signature**: `isDisjointFrom(other: ReadonlySetLike<unknown>): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
-pub fn CurrentLoggers::is_disjoint_from(
-  self : CurrentLoggers,
-  other : ReadonlySetLike,
-) -> Bool {
-  ffi_svc_current_loggers_is_disjoint_from(self, other).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentLoggers::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentLoggers,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -236,55 +75,45 @@ pub fn CurrentLoggers::is_disjoint_from(
 /// - **TS Signature**: `LogToStderr: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#LogToStderr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L191
-#external
-pub type LogToStderr
+pub(all) struct LogToStderr(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for LogToStderr with fn service_id() {
+pub impl @Effect.UpstreamReference for LogToStderr with fn reference_id() {
   "effect/Logger/LogToStderr"
 }
 
 ///|
-pub extend LogToStderr with @Effect.ServiceTag::{service_id}
+pub extend LogToStderr with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasLogToStderr {
-  fn log_to_stderr_cap(Self) -> @Effect.Provided[LogToStderr]
+/// Generated upstream default value for `effect/Logger.LogToStderr`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn LogToStderr::default_value() -> LogToStderr {
+  LogToStderr(false)
 }
 
 ///|
-pub impl HasLogToStderr for @Effect.Provided[LogToStderr] with fn log_to_stderr_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `LogToStderr` from the Effect environment.
+/// Read `LogToStderr` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/Logger.LogToStderr`
 /// - **TS Signature**: `LogToStderr: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#LogToStderr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L191
-pub fn[E, R : HasLogToStderr] log_to_stderr() -> @Effect.Effect[
-  LogToStderr,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[LogToStderr] = HasLogToStderr::log_to_stderr_cap
-  ignore(_cap)
-  @Effect.service(HasLogToStderr::log_to_stderr_cap)
+pub fn[E, R] log_to_stderr() -> @Effect.Effect[LogToStderr, E, R] {
+  let _ov : @Effect.Effect[LogToStderr?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(LogToStderr::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/Logger.LogToStderr` for `eff`.
 ///
-/// - **Upstream**: `effect/Logger.LogToStderr.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#LogToStderr
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L191
-pub fn LogToStderr::value_of(self : LogToStderr) -> Bool {
-  ffi_svc_log_to_stderr_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] LogToStderr::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : LogToStderr,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -299,8 +128,8 @@ pub fn LogToStderr::value_of(self : LogToStderr) -> Bool {
 /// - **TS Signature**: `map<Message, Output, Output2>(self: Logger<Message, Output>, f: (output: Output) => Output2): Logger<Message, Output2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L227
-pub fn Logger::map(self_ : Logger, f : LoggerF) -> Logger {
-  ffi_logger_map(self_, f)
+pub fn Logger::map(self : Logger, f : LoggerF) -> Logger {
+  ffi_logger_map(self, f)
 }
 
 ///|
@@ -316,8 +145,8 @@ pub fn Logger::map(self_ : Logger, f : LoggerF) -> Logger {
 /// - **TS Signature**: `withConsoleLog<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withConsoleLog
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L336
-pub fn Logger::with_console_log(self_ : Logger) -> Logger {
-  ffi_logger_with_console_log(self_)
+pub fn Logger::with_console_log(self : Logger) -> Logger {
+  ffi_logger_with_console_log(self)
 }
 
 ///|
@@ -333,8 +162,8 @@ pub fn Logger::with_console_log(self_ : Logger) -> Logger {
 /// - **TS Signature**: `withConsoleError<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withConsoleError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L377
-pub fn Logger::with_console_error(self_ : Logger) -> Logger {
-  ffi_logger_with_console_error(self_)
+pub fn Logger::with_console_error(self : Logger) -> Logger {
+  ffi_logger_with_console_error(self)
 }
 
 ///|
@@ -354,8 +183,8 @@ pub fn Logger::with_console_error(self_ : Logger) -> Logger {
 /// - **TS Signature**: `withLeveledConsole<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withLeveledConsole
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L432
-pub fn Logger::with_leveled_console(self_ : Logger) -> Logger {
-  ffi_logger_with_leveled_console(self_)
+pub fn Logger::with_leveled_console(self : Logger) -> Logger {
+  ffi_logger_with_leveled_console(self)
 }
 
 ///|
@@ -372,12 +201,12 @@ pub fn Logger::with_leveled_console(self_ : Logger) -> Logger {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#batched
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L782
 pub fn[E, R : @Effect.HasScope] Logger::batched(
-  self_ : Logger,
+  self : Logger,
   options : LoggerOptions,
 ) -> @Effect.Effect[Logger, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_logger_batched(self_, options))
+  @Effect.unsafe_from_js(ffi_logger_batched(self, options))
 }
 
 ///|
@@ -462,32 +291,41 @@ pub fn logger_console_pretty_tty(options? : LoggerOptions) -> Logger {
 ///
 /// - **Upstream**: `effect/Logger.toFile`
 /// - **TS Signature**: `toFile<Message>(self: Logger<Message, string>, path: string, options?: { readonly flag?: OpenFlag | undefined; readonly mode?: number | undefined; readonly batchWindow?: Input | undefined; } | undefined): Effect<Logger<Message, void>, PlatformError, FileSystem | Scope>`
+/// - **Allowed `flag`**: `"a"` | `"a+"` | `"ax"` | `"ax+"` | `"r"` | `"r+"` | `"w"` | `"w+"` | `"wx"` | `"wx+"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#toFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1284
-pub fn[E, R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(
-  self_ : Logger,
+pub fn[R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(
+  self : Logger,
   path : String,
+  flag? : String,
   mode? : Int32,
   batch_window? : @Effect.Duration,
-) -> @Effect.Effect[Logger, E, R] {
+) -> @Effect.Effect[Logger, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_logger_to_file(
-      self_,
-      path,
-      ffi_opts_logger_options(
-        match mode {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match batch_window {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_logger_to_file(
+        self,
+        path,
+        ffi_opts_logger_options(
+          match flag {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match batch_window {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }

@@ -3,7 +3,7 @@
 ///|
 extern "js" fn ffi_svc_chat_service_post(
   self_ : ChatService,
-  thread : ChatServicePostThread,
+  thread : ChatServiceThread,
   content : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, thread, content) => self_.post(thread, content)
@@ -11,7 +11,7 @@ extern "js" fn ffi_svc_chat_service_post(
 ///|
 extern "js" fn ffi_svc_chat_service_edit(
   self_ : ChatService,
-  thread : ChatServiceEditThread,
+  thread : ChatServiceThread,
   message_id : String,
   content : @ffi.Js,
 ) -> @ffi.Js =
@@ -20,7 +20,7 @@ extern "js" fn ffi_svc_chat_service_edit(
 ///|
 extern "js" fn ffi_svc_chat_service_delete_(
   self_ : ChatService,
-  thread : ChatServiceDeleteThread,
+  thread : ChatServiceThread,
   message_id : String,
 ) -> @ffi.Js =
   #| (self_, thread, messageId) => self_.delete(thread, messageId)
@@ -28,7 +28,7 @@ extern "js" fn ffi_svc_chat_service_delete_(
 ///|
 extern "js" fn ffi_svc_chat_service_fetch_message(
   self_ : ChatService,
-  thread : ChatServiceFetchMessageThread,
+  thread : ChatServiceThread,
   message_id : String,
 ) -> @ffi.Js =
   #| (self_, thread, messageId) => self_.fetchMessage(thread, messageId)
@@ -36,24 +36,31 @@ extern "js" fn ffi_svc_chat_service_fetch_message(
 ///|
 extern "js" fn ffi_svc_chat_service_history(
   self_ : ChatService,
-  thread : ChatServiceHistoryThread,
+  thread : ChatServiceThread,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, thread, options) => self_.history(thread, options)
 
 ///|
+fn _gen_decode_upstream_err(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Effect.upstream_error_from_js(e))
+  }
+}
+
+///|
 extern "js" fn ffi_svc_chat_service_download(
   self_ : ChatService,
-  thread : ChatServiceDownloadThread,
+  thread : ChatServiceThread,
   attachment : @ffi.Js,
-  options : ChatServiceDownloadOptions,
+  options : ChatServiceOptions,
 ) -> @ffi.Js =
   #| (self_, thread, attachment, options) => self_.download(thread, attachment, options)
 
 ///|
-extern "js" fn ffi_opts_chat_service_start_thread_options(
-  name : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_chat_service_options(name : @ffi.Js) -> @ffi.Js =
   #| (name) => {
   #|   const _o = {};
   #|   if (name !== undefined) _o["name"] = name;
@@ -63,7 +70,7 @@ extern "js" fn ffi_opts_chat_service_start_thread_options(
 ///|
 extern "js" fn ffi_svc_chat_service_start_thread(
   self_ : ChatService,
-  thread : ChatServiceStartThreadThread,
+  thread : ChatServiceThread,
   message_id : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -72,21 +79,21 @@ extern "js" fn ffi_svc_chat_service_start_thread(
 ///|
 extern "js" fn ffi_svc_chat_service_get_thread(
   self_ : ChatService,
-  thread : ChatServiceGetThreadThread,
+  thread : ChatServiceThread,
 ) -> @ffi.Js =
   #| (self_, thread) => self_.getThread(thread)
 
 ///|
 extern "js" fn ffi_svc_chat_service_opener(
   self_ : ChatService,
-  thread : ChatServiceOpenerThread,
+  thread : ChatServiceThread,
 ) -> @ffi.Js =
   #| (self_, thread) => self_.opener(thread)
 
 ///|
 extern "js" fn ffi_svc_chat_service_follow_up(
   self_ : ChatService,
-  deferred : ChatServiceFollowUpDeferred,
+  deferred : ChatServiceDeferred,
   content : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, deferred, content) => self_.followUp(deferred, content)
@@ -152,12 +159,12 @@ extern "js" fn ffi_error_is_chat_error(u : @ffi.Js) -> Bool = "isChatError"
 
 ///|
 #module("effect/chat/ChatEvent")
-extern "js" fn ffi_event_dedupe_key(event : ChatEventEvent) -> String = "dedupeKey"
+extern "js" fn ffi_event_dedupe_key(event : @ffi.Js) -> String = "dedupeKey"
 
 ///|
 extern "js" fn ffi_svc_chat_handler_handle(
   self_ : ChatHandler,
-  event : ChatHandlerHandleEvent,
+  event : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, event) => self_.handle(event)
 
@@ -172,7 +179,7 @@ extern "js" fn ffi_opts_chat_handler_options(deliver_self : @ffi.Js) -> @ffi.Js 
 ///|
 #module("effect/chat/ChatHandler")
 extern "js" fn ffi_handler_layer(
-  handle : ChatHandlerHandle,
+  handle : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "layer"
 
@@ -185,6 +192,16 @@ extern "js" fn ffi_interaction_errors(errors : @ffi.Js) -> FieldErrors = "errors
 extern "js" fn ffi_interaction_respond(
   options : @ffi.Js,
 ) -> ChatInteractionRespondOut = "respond"
+
+///|
+extern "js" fn ffi_opts_chat_interaction_options(
+  visibility : @ffi.Js,
+) -> @ffi.Js =
+  #| (visibility) => {
+  #|   const _o = {};
+  #|   if (visibility !== undefined) _o["visibility"] = visibility;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/chat/ChatInteraction")
@@ -209,13 +226,10 @@ extern "js" fn ffi_interaction_decode_value(
 
 ///|
 #module("effect/chat/ChatInteraction")
-extern "js" fn ffi_interaction_button(
-  id : @ffi.Js,
-  options : @ffi.Js,
-) -> Button = "button"
+extern "js" fn ffi_interaction_button(id : String, options : @ffi.Js) -> Button = "button"
 
 ///|
-extern "js" fn ffi_opts_chat_interaction_options(
+extern "js" fn ffi_opts_chat_interaction_options_2(
   placeholder : @ffi.Js,
   value : @ffi.Js,
 ) -> @ffi.Js =
@@ -228,10 +242,7 @@ extern "js" fn ffi_opts_chat_interaction_options(
 
 ///|
 #module("effect/chat/ChatInteraction")
-extern "js" fn ffi_interaction_select(
-  id : @ffi.Js,
-  options : @ffi.Js,
-) -> Select = "select"
+extern "js" fn ffi_interaction_select(id : String, options : @ffi.Js) -> Select = "select"
 
 ///|
 #module("effect/chat/ChatInteraction")
@@ -251,19 +262,19 @@ extern "js" fn ffi_interaction_text(text : String) -> Text = "text"
 
 ///|
 #module("effect/chat/ChatInteraction")
-extern "js" fn ffi_interaction_modal(id : @ffi.Js, options : @ffi.Js) -> Modal = "modal"
+extern "js" fn ffi_interaction_modal(id : String, options : @ffi.Js) -> Modal = "modal"
 
 ///|
 #module("effect/chat/ChatInteraction")
 extern "js" fn ffi_interaction_command(
-  id : @ffi.Js,
+  id : String,
   options : @ffi.Js,
 ) -> Command = "command"
 
 ///|
 extern "js" fn ffi_svc_handler_click(
   self_ : Handler,
-  event : HandlerClickEvent,
+  event : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, event) => self_.click(event)
 
@@ -277,14 +288,14 @@ extern "js" fn ffi_svc_handler_submit(
 ///|
 extern "js" fn ffi_svc_handler_command(
   self_ : Handler,
-  event : HandlerCommandEvent,
+  event : HandlerEvent,
 ) -> @ffi.Js =
   #| (self_, event) => self_.command(event)
 
 ///|
 extern "js" fn ffi_svc_handler_refused(
   self_ : Handler,
-  event : HandlerRefusedEvent,
+  event : @ffi.Js,
   error : ChatError,
 ) -> @ffi.Js =
   #| (self_, event, error) => self_.refused(event, error)
@@ -292,7 +303,7 @@ extern "js" fn ffi_svc_handler_refused(
 ///|
 #module("effect/chat/ChatInteraction")
 extern "js" fn ffi_interaction_handle(
-  event : ChatInteractionEvent,
+  event : @ffi.Js,
   deadline : @ffi.Js,
 ) -> @ffi.Js = "handle"
 
@@ -307,6 +318,20 @@ extern "js" fn ffi_markdown_post(
   markdown : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "post"
+
+///|
+extern "js" fn ffi_opts_chat_markdown_options(
+  max_parts : @ffi.Js,
+  min_write_interval : @ffi.Js,
+  recipient : @ffi.Js,
+) -> @ffi.Js =
+  #| (maxParts, minWriteInterval, recipient) => {
+  #|   const _o = {};
+  #|   if (maxParts !== undefined) _o["maxParts"] = maxParts;
+  #|   if (minWriteInterval !== undefined) _o["minWriteInterval"] = minWriteInterval;
+  #|   if (recipient !== undefined) _o["recipient"] = recipient;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/chat/ChatMarkdown")
@@ -325,7 +350,7 @@ extern "js" fn ffi_message_mentions_self(message : @ffi.Js) -> Bool = "mentionsS
 extern "js" fn ffi_message_replies_to_self(message : @ffi.Js) -> Bool = "repliesToSelf"
 
 ///|
-extern "js" fn ffi_opts_chat_test_click_options(
+extern "js" fn ffi_opts_chat_test_options(
   user_id : @ffi.Js,
   option : @ffi.Js,
 ) -> @ffi.Js =
@@ -346,7 +371,7 @@ extern "js" fn ffi_svc_chat_test_click(
   #| (self_, messageId, id, options) => self_.click(messageId, id, options)
 
 ///|
-extern "js" fn ffi_opts_chat_test_submit_options(user_id : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_chat_test_options_2(user_id : @ffi.Js) -> @ffi.Js =
   #| (userId) => {
   #|   const _o = {};
   #|   if (userId !== undefined) _o["userId"] = userId;
@@ -356,15 +381,15 @@ extern "js" fn ffi_opts_chat_test_submit_options(user_id : @ffi.Js) -> @ffi.Js =
 ///|
 extern "js" fn ffi_svc_chat_test_submit(
   self_ : ChatTest,
-  from : ChatTestSubmitFrom,
+  from : @ffi.Js,
   opened : @ffi.Js,
-  values : ChatTestSubmitValues,
+  values : ChatTestValues,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, from, opened, values, options) => self_.submit(from, opened, values, options)
 
 ///|
-extern "js" fn ffi_opts_chat_test_command_options(
+extern "js" fn ffi_opts_chat_test_options_3(
   text : @ffi.Js,
   user_id : @ffi.Js,
 ) -> @ffi.Js =
@@ -378,7 +403,7 @@ extern "js" fn ffi_opts_chat_test_command_options(
 ///|
 extern "js" fn ffi_svc_chat_test_command(
   self_ : ChatTest,
-  thread : ChatTestCommandThread,
+  thread : ChatTestThread,
   id : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -394,7 +419,7 @@ extern "js" fn ffi_svc_chat_test_make_thread(
 ///|
 extern "js" fn ffi_svc_chat_test_user_posts(
   self_ : ChatTest,
-  thread : ChatTestUserPostsThread,
+  thread : ChatTestThread,
   message : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, thread, message) => self_.userPosts(thread, message)
@@ -402,19 +427,19 @@ extern "js" fn ffi_svc_chat_test_user_posts(
 ///|
 extern "js" fn ffi_svc_chat_test_deliver(
   self_ : ChatTest,
-  event : ChatTestDeliverEvent,
+  event : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, event) => self_.deliver(event)
 
 ///|
 extern "js" fn ffi_svc_chat_test_messages(
   self_ : ChatTest,
-  thread : ChatTestMessagesThread,
+  thread : ChatTestThread,
 ) -> @ffi.Js =
   #| (self_, thread) => self_.messages(thread)
 
 ///|
-extern "js" fn ffi_opts_chat_test_fail_next_options(
+extern "js" fn ffi_opts_chat_test_options_4(
   times : @ffi.Js,
   landed : @ffi.Js,
 ) -> @ffi.Js =
@@ -435,9 +460,7 @@ extern "js" fn ffi_svc_chat_test_fail_next(
   #| (self_, op, reason, options) => self_.failNext(op, reason, options)
 
 ///|
-extern "js" fn ffi_opts_chat_test_refuse_files_options(
-  times : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_chat_test_options_5(times : @ffi.Js) -> @ffi.Js =
   #| (times) => {
   #|   const _o = {};
   #|   if (times !== undefined) _o["times"] = times;
@@ -468,25 +491,9 @@ extern "js" fn ffi_svc_chat_test_close_stream(
 ///|
 extern "js" fn ffi_svc_chat_test_interact(
   self_ : ChatTest,
-  event : ChatTestInteractEvent,
+  event : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, event) => self_.interact(event)
-
-///|
-extern "js" fn ffi_opts_chat_test_options(
-  platform : @ffi.Js,
-  self_id : @ffi.Js,
-  capabilities : @ffi.Js,
-  interaction_deadline : @ffi.Js,
-) -> @ffi.Js =
-  #| (platform, selfId, capabilities, interactionDeadline) => {
-  #|   const _o = {};
-  #|   if (platform !== undefined) _o["platform"] = platform;
-  #|   if (selfId !== undefined) _o["selfId"] = selfId;
-  #|   if (capabilities !== undefined) _o["capabilities"] = capabilities;
-  #|   if (interactionDeadline !== undefined) _o["interactionDeadline"] = interactionDeadline;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/chat/ChatTest")
@@ -506,14 +513,14 @@ extern "js" fn ffi_test_check_message(
 ///|
 #module("effect/chat/ChatTest")
 extern "js" fn ffi_test_check_event(
-  event : ChatTestEvent,
+  event : @ffi.Js,
   options : ChatTestOptions,
 ) -> @ffi.Js = "checkEvent"
 
 ///|
 #module("effect/chat/ChatTest")
 extern "js" fn ffi_test_check_interaction(
-  interaction : ChatTestInteraction,
+  interaction : @ffi.Js,
   options : ChatTestOptions,
 ) -> @ffi.Js = "checkInteraction"
 
@@ -532,7 +539,7 @@ extern "js" fn ffi_thread_make(
 
 ///|
 #module("effect/chat/ChatThread")
-extern "js" fn ffi_chat_thread_self_equals(
+extern "js" fn ffi_thread_equals(
   self_ : ChatThreadSelf,
   that : ChatThreadThat,
 ) -> Bool = "equals"

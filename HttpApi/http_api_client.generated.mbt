@@ -15,7 +15,7 @@
 /// - **TS Signature**: `isUpgraded(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#isUpgraded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L193
-pub fn client_is_upgraded(u : @Schema.Unknown) -> Bool {
+pub fn[A] client_is_upgraded(u : A) -> Bool {
   ffi_client_is_upgraded(@ffi.js(u))
 }
 
@@ -25,7 +25,7 @@ pub fn client_is_upgraded(u : @Schema.Unknown) -> Bool {
 /// responses.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiClient.makeWith`
-/// - **TS Signature**: `makeWith<ApiId extends string, Groups extends Constraint, E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly httpClient: With<E, R>; readonly transformResponse?: ((effect: Effect<unknown, unknown, unknown>) => Effect<unknown, unknown, unknown>) | undefined; readonly baseUrl?: string | URL | undefined; }): Effect<Simplify<{ readonly [Group in Extract<Groups, { readonly topLevel: false; }> as Identifier<Group>]: GroupByEndpoint<Group, Exclude<E, HttpClientError>, R>; } & TopLevelMethods<...>>, never, MiddlewareClient<...>>`
+/// - **TS Signature**: `makeWith<ApiId extends string, Groups extends Constraint, E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly httpClient: With<E, R>; readonly transformResponse?: ((effect: Effect<unknown, unknown, unknown>) => Effect<unknown, unknown, unknown>) | undefined; readonly baseUrl?: string | URL | undefined; }): Effect<Simplify<{ readonly [Group in Extract<Groups, { readonly topLevel: false; }> as Identifier<Group>]: GroupByEndpoint<Group, Exclude<E, HttpClientError>, R>; } & TopLevelMethods<Groups, Exclude<E, HttpClientError>, R>>, never, MiddlewareClient<Middleware<Endpoints<Groups>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L654
 pub fn[E, R] client_make_with(
@@ -48,7 +48,7 @@ pub fn[E, R] client_make_with(
 /// `HttpClient`, filtering the API to that group.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiClient.group`
-/// - **TS Signature**: `group<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly group: GroupIdentifier; readonly httpClient: With<E, R>; readonly transformResponse?: ((effect: Effect<unknown, unknown, unknown>) => Effect<unknown, unknown, unknown>) | undefined; readonly baseUrl?: string | ... 1 more ... | undefined; }): Effect<GroupByEndpoint<Extract<Groups, { readonly identifier: GroupIdentifier; }>, E, R>, never, MiddlewareClient<Middleware<Endpoints<Extract<Groups, ...>>>>>`
+/// - **TS Signature**: `group<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly group: GroupIdentifier; readonly httpClient: With<E, R>; readonly transformResponse?: ((effect: Effect<unknown, unknown, unknown>) => Effect<unknown, unknown, unknown>) | undefined; readonly baseUrl?: string | URL | undefined; }): Effect<GroupByEndpoint<Extract<Groups, { readonly identifier: GroupIdentifier; }>, E, R>, never, MiddlewareClient<Middleware<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#group
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L693
 pub fn[E, R] client_group(
@@ -71,7 +71,7 @@ pub fn[E, R] client_group(
 /// supplied `HttpClient` and endpoint metadata.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiClient.endpoint`
-/// - **TS Signature**: `endpoint<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"], E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly group: GroupIdentifier; readonly endpoint: EndpointIdentifier; readonly httpClient: With<E, R>; readonly transformClient?: ... | undefined; readonly transformResponse?: ... | undefined; readonly baseUrl?: string | ... 1 more ... | undefined; }): EndpointReturn<Groups, GroupIdentifier, EndpointIdentifier, E, R, Extract<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, ...>, ConstraintRequest>>`
+/// - **TS Signature**: `endpoint<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"], E, R>(api: HttpApi<ApiId, Groups>, options?: { readonly group: GroupIdentifier; readonly endpoint: EndpointIdentifier; readonly httpClient: With<E, R>; readonly transformClient?: ((client: With<E, R>) => With<E, R>) | undefined; readonly transformResponse?: ((effect: Effect<unknown, …): Effect<Method<Extract<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, { readonly identifier: EndpointIdentifier; }>, ConstraintRequest>, E, R>, never, MiddlewareClient<Middleware<Extract<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, { readonly identifier: EndpointIdentifier; }>, ConstraintRequest>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#endpoint
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L744
 pub fn[E, R] client_endpoint(
@@ -103,7 +103,7 @@ pub fn[E, R] client_endpoint(
 /// **Details**
 ///
 /// - **Upstream**: `effect/http-api/HttpApiClient.decodeResponse`
-/// - **TS Signature**: `decodeResponse<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"]>(api: HttpApi<ApiId, Groups>, options: { readonly group: GroupIdentifier; readonly endpoint: EndpointIdentifier; }): DecodeResponse<Groups, GroupIdentifier, EndpointIdentifier, Extract<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, ...>, ConstraintRequest>>`
+/// - **TS Signature**: `decodeResponse<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"]>(api: HttpApi<ApiId, Groups>, options: { readonly group: GroupIdentifier; readonly endpoint: EndpointIdentifier; }): DecodeResponse<Groups, GroupIdentifier, EndpointIdentifier, Extract<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, { readonly identifier: EndpointIdentifier; }>, ConstraintRequest>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#decodeResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L857
 pub fn client_decode_response(
@@ -120,15 +120,14 @@ pub fn client_decode_response(
 /// - **TS Signature**: `urlBuilder<Api extends Constraint>(api: Api, options?: { readonly baseUrl?: string | URL | undefined; } | undefined): UrlBuilder<Api>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#urlBuilder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L914
-pub fn[T] client_url_builder(
-  api : T,
-  options? : HttpApiClientOptions,
-) -> UrlBuilder {
+pub fn[T] client_url_builder(api : T, base_url? : String) -> UrlBuilder {
   ffi_client_url_builder(
     @ffi.js(api),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_api_client_options(
+      match base_url {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

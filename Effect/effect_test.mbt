@@ -740,13 +740,13 @@ async test "Phase 6: Layer::{sync, gen, scoped_gen_1, unwrap, fresh, tap, catch_
 
 ///|
 test "Effect: Phase 8 generated Duration methods and nanosecond constructors" {
-  let d = @Effect.duration_nanos(5_000_000L)
+  let d = @Effect.Duration::nanos(5_000_000L)
   assert_true(d.is_positive())
   assert_eq(d.is_negative(), false)
   let neg = d.negate()
   assert_true(neg.is_negative())
   assert_true(neg.abs() == d)
   assert_eq(@Effect.duration_to_nanos_unsafe(d), 5_000_000L)
-  let us = @Effect.duration_micros(2500L)
+  let us = @Effect.Duration::micros(2500L)
   assert_eq(@Effect.duration_to_nanos_unsafe(us), 2_500_000L)
 }

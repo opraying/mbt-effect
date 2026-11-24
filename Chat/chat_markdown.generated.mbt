@@ -15,22 +15,24 @@
 ///   one. Blank text after the last cut stays with the last part.
 ///
 /// - **Upstream**: `effect/chat/ChatMarkdown.post`
-/// - **TS Signature**: `post<R>(thread: { readonly platform: string; readonly id: string; }, markdown: string, options?: (Options<R> & { readonly files?: readonly File[] | undefined; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | ... 2 more ... | undefined; readonly value?: ...): Effect<Result, ChatMarkdownError<never>, R | Chat>`
+/// - **TS Signature**: `post<R>(thread: { readonly platform: string; readonly id: string; }, markdown: string, options?: (Options<R> & { readonly files?: readonly File[] | undefined; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: str…): Effect<Result, ChatMarkdownError<never>, R | Chat>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatMarkdown#post
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMarkdown.ts#L1290
-pub fn[E, R] markdown_post(
+pub fn[R] markdown_post(
   thread : ChatMarkdownThread,
   markdown : String,
   options? : ChatMarkdownOptions,
-) -> @Effect.Effect[ChatResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_markdown_post(
-      thread,
-      markdown,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_markdown_post(
+        thread,
+        markdown,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -56,16 +58,30 @@ pub fn[E, R] markdown_post(
 pub fn[E, R] markdown_stream(
   thread : ChatMarkdownThread,
   deltas : @Stream.Stream[String, E, R],
-  options? : ChatMarkdownOptions,
-) -> @Effect.Effect[ChatResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_markdown_stream(
-      thread,
-      @ffi.js(deltas),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  max_parts? : Double,
+  min_write_interval? : @Effect.Duration,
+  recipient? : String,
+) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_markdown_stream(
+        thread,
+        @ffi.js(deltas),
+        ffi_opts_chat_markdown_options(
+          match max_parts {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match min_write_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match recipient {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
   )
 }

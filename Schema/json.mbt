@@ -38,13 +38,11 @@ fn json_to_js(j : Json) -> @ffi.Js {
       @ffi.js(arr)
     }
     Object(m) => {
-      let names : Array[String] = []
-      let vals : Array[@ffi.Js] = []
+      let obj = @ffi.ffi_obj_new()
       for k, v in m {
-        names.push(k)
-        vals.push(json_to_js(v))
+        @ffi.ffi_obj_set(obj, k, json_to_js(v))
       }
-      ffi_object(FixedArray::from_array(names), FixedArray::from_array(vals))
+      obj
     }
   }
 }
@@ -173,7 +171,7 @@ pub fn int64() -> Schema[Int64, String] {
         None => 0L
       }
     },
-    fn(n) { n.to_string() },
+    fn(n) { @ffi.ffi_to_string(@ffi.ffi_i64_out(n)) },
   )
 }
 

@@ -108,23 +108,41 @@ pub fn GraphQLError::message(self : GraphQLError) -> String {
 }
 
 ///|
-fn decode_gql_error(op_name : String, raw : @ffi.Js) -> @ffi.Js {
-  if ffi_gql_is_boxed_err(raw) {
-    ffi_gql_unbox_err(raw)
+fn decode_gql_error_val(op_name : String, raw : @ffi.Js) -> GraphQLError {
+  if @ffi.ffi_is_mbt_error(raw) {
+    raw.cast()
   } else if ffi_is_gql_client_error(raw) {
-    let err = GraphQLError(
+    GraphQLError(
       kind=kind_from_reason_tag(ffi_gql_err_reason_tag(raw)),
       operation=ffi_gql_err_operation(raw, op_name),
       message=ffi_gql_err_message(raw),
     )
-    @ffi.js(err)
   } else {
-    let err = GraphQLError(
+    GraphQLError(
       kind=Transport,
       operation=op_name,
       message=@ffi.ffi_error_message(raw),
     )
-    @ffi.js(err)
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `GraphQLClientError` into MoonBit
+/// `GraphQLError` (preserving `kind`, `operation`, and `message`).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/GraphQL`.
+pub fn GraphQLError::from_raw(raw : @Effect.RawError) -> GraphQLError {
+  decode_gql_error_val("", @ffi.js(raw))
+}
+
+///|
+fn decode_gql_error(op_name : String, raw : @ffi.Js) -> @ffi.Js {
+  if ffi_gql_is_boxed_err(raw) {
+    ffi_gql_unbox_err(raw)
+  } else if @ffi.ffi_is_mbt_error(raw) {
+    raw
+  } else {
+    @ffi.js(decode_gql_error_val(op_name, raw))
   }
 }
 

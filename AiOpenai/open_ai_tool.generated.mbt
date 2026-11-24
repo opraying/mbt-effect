@@ -12,12 +12,12 @@
 /// handler.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.ApplyPatch`
-/// - **TS Signature**: `ApplyPatch<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.apply_patch", "OpenAiApplyPatch", { readonly args: Void; readonly parameters: Struct<{ readonly call_id: String; readonly operation: Union<readonly [Struct<{ readonly type: Literal<"create_file">; readonly path: String; readonly diff: String; }>, Struct<...>, Struct<...>]>; }>; readonly succe...`
+/// - **TS Signature**: `ApplyPatch<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.apply_patch", "OpenAiApplyPatch", { readonly args: Void; readonly parameters: Struct<{ readonly call_id: String; readonly operation: Union<readonly [Struct<{ readonly type: Literal<"create_file">; readonly path: String; readonly diff: String; }>, Struct<{ readonly type: Literal<"delete_file">; …`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#ApplyPatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L48
 pub fn[E, R] open_ai_tool_apply_patch(
   failure_mode? : @Schema.Unknown,
-) -> @Effect.Effect[OpenAiToolApplyPatchOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_apply_patch_run(
@@ -47,12 +47,12 @@ pub fn[E, R] open_ai_tool_apply_patch(
 /// status indicates success; omitted statuses default to it. Other statuses
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.CodeInterpreter`
-/// - **TS Signature**: `CodeInterpreter<Mode extends FailureMode | undefined>(args?: { readonly container: string | { readonly type: "auto"; readonly file_ids?: readonly string[] | undefined; readonly memory_limit?: ContainerMemoryLimit | null | undefined; readonly network_policy?: ... | ... 1 more ... | undefined; }; }): ProviderDefined<"openai.code_interpreter", "OpenAiCodeInterpreter", { readonly args: Struct<{ readonly container: Union<readonly [String, Struct<{ readonly type: Literal<"auto">; readonly file_ids: optionalKey<$Array<String>>; readonly memory_limit: optionalKey<...>; readonly network_policy: optionalKey<...>; }>]>; ...`
+/// - **TS Signature**: `CodeInterpreter<Mode extends FailureMode | undefined>(args?: { readonly container: string | { readonly type: "auto"; readonly file_ids?: readonly string[] | undefined; readonly memory_limit?: ContainerMemoryLimit | null | undefined; readonly network_policy?: { readonly type: "disabled"; } | { readon…): ProviderDefined<"openai.code_interpreter", "OpenAiCodeInterpreter", { readonly args: Struct<{ readonly container: Union<readonly [String, Struct<{ readonly type: Literal<"auto">; readonly file_ids: optionalKey<$Array<String>>; readonly memory_limit: optionalKey<Union<readonly [suspend<Codec<ContainerMemoryLimit, Conta…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#CodeInterpreter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L82
 pub fn[E, R] open_ai_tool_code_interpreter(
   args? : OpenAiToolArgs,
-) -> @Effect.Effect[OpenAiToolCodeInterpreterOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_code_interpreter_run(
@@ -80,12 +80,12 @@ pub fn[E, R] open_ai_tool_code_interpreter(
 /// `max_num_results`, and `ranking_options`. Results include `queries` and a
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.FileSearch`
-/// - **TS Signature**: `FileSearch<Mode extends FailureMode | undefined>(args?: { readonly filters?: Filters | null | undefined; readonly max_num_results?: number | undefined; readonly ranking_options?: RankingOptions | undefined; readonly vector_store_ids: ...; }): ProviderDefined<"openai.file_search", "OpenAiFileSearch", { readonly args: Struct<{ readonly filters: optionalKey<Union<readonly [suspend<Codec<Filters, Filters, never, never>>, Null]>>; readonly max_num_results: optionalKey<...>; readonly ranking_options: optionalKey<...>; readonly vector_store_ids: $Array<...>; }>...`
+/// - **TS Signature**: `FileSearch<Mode extends FailureMode | undefined>(args?: { readonly filters?: Filters | null | undefined; readonly max_num_results?: number | undefined; readonly ranking_options?: RankingOptions | undefined; readonly vector_store_ids: readonly string[]; }): ProviderDefined<"openai.file_search", "OpenAiFileSearch", { readonly args: Struct<{ readonly filters: optionalKey<Union<readonly [suspend<Codec<Filters, Filters, never, never>>, Null]>>; readonly max_num_results: optionalKey<Number>; readonly ranking_options: optionalKey<suspend<Codec<RankingOptions, RankingOptions, n…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#FileSearch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L126
 pub fn[E, R] open_ai_tool_file_search(
   args? : OpenAiToolArgs,
-) -> @Effect.Effect[OpenAiToolFileSearchOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_file_search_run(
@@ -113,20 +113,42 @@ pub fn[E, R] open_ai_tool_file_search(
 /// size, quality, output format, moderation, background, input-image options,
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.ImageGeneration`
-/// - **TS Signature**: `ImageGeneration<Mode extends FailureMode | undefined>(args?: { readonly background?: "auto" | "opaque" | "transparent" | undefined; readonly input_fidelity?: "high" | "low" | null | undefined; readonly input_image_mask?: { readonly image_url?: string | undefined; readonly file_id?: string | undefined; } | undefined; ... 6 more ...; readonly size?: string | undefined; }): ProviderDefined<"openai.image_generation", "OpenAiImageGeneration", { readonly args: Struct<{ readonly background: optionalKey<Literals<readonly ["transparent", "opaque", "auto"]>>; readonly input_fidelity: optionalKey<...>; ... 7 more ...; readonly size: optionalKey<...>; }>; readonly parameters: Void; readonly suc...`
+/// - **TS Signature**: `ImageGeneration<Mode extends FailureMode | undefined>(args?: { readonly background?: "auto" | "opaque" | "transparent" | undefined; readonly input_fidelity?: "high" | "low" | null | undefined; readonly input_image_mask?: { readonly image_url?: string | undefined; readonly file_id?: string | undefine…): ProviderDefined<"openai.image_generation", "OpenAiImageGeneration", { readonly args: Struct<{ readonly background: optionalKey<Literals<readonly ["transparent", "opaque", "auto"]>>; readonly input_fidelity: optionalKey<Union<readonly [Literals<readonly ["high", "low"]>, Null]>>; readonly input_image_mask: optionalKey<…`
+/// - **Allowed `background`**: `"auto"` | `"opaque"` | `"transparent"`
+/// - **Allowed `input_fidelity`**: `"high"` | `"low"`
+/// - **Allowed `moderation`**: `"auto"` | `"low"`
+/// - **Allowed `output_format`**: `"jpeg"` | `"png"` | `"webp"`
+/// - **Allowed `quality`**: `"auto"` | `"high"` | `"low"` | `"max"` | `"medium"` | `"xhigh"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#ImageGeneration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L172
 pub fn[E, R] open_ai_tool_image_generation(
+  background? : String,
+  input_fidelity? : String,
   model? : String,
+  moderation? : String,
   output_compression? : Int32,
+  output_format? : String,
   partial_images? : Int32,
+  quality? : String,
   size? : String,
-) -> @Effect.Effect[OpenAiToolImageGenerationOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_image_generation_run(
         ffi_opts_open_ai_tool_args_2(
+          match background {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match input_fidelity {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match model {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match moderation {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -134,7 +156,15 @@ pub fn[E, R] open_ai_tool_image_generation(
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match output_format {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match partial_images {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match quality {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -163,16 +193,16 @@ pub fn[E, R] open_ai_tool_image_generation(
 /// The tool exposes a provider-defined `local_shell` call. It is marked as
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.LocalShell`
-/// - **TS Signature**: `LocalShell<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.local_shell", "OpenAiLocalShell", { readonly args: Void; readonly parameters: Struct<{ readonly action: Struct<{ readonly type: Literal<"exec">; readonly command: $Array<String>; readonly timeout_ms: optionalKey<...>; readonly working_directory: optionalKey<...>; readonly env: $Record<...>; r...`
+/// - **TS Signature**: `LocalShell<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.local_shell", "OpenAiLocalShell", { readonly args: Void; readonly parameters: Struct<{ readonly action: Struct<{ readonly type: Literal<"exec">; readonly command: $Array<String>; readonly timeout_ms: optionalKey<Union<readonly [Number, Null]>>; readonly working_directory: optionalKey<Union<read…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#LocalShell
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L219
 pub fn[E, R] open_ai_tool_local_shell(
   failure_mode? : @Schema.Unknown,
-) -> @Effect.Effect[OpenAiToolLocalShellOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_local_shell_run(
-        ffi_opts_open_ai_tool_args_3(
+        ffi_opts_open_ai_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -198,12 +228,12 @@ pub fn[E, R] open_ai_tool_local_shell(
 /// server URL. Tool call results include the called tool name, arguments, output,
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.Mcp`
-/// - **TS Signature**: `Mcp<Mode extends FailureMode | undefined>(args?: { readonly allowed_tools?: readonly string[] | { readonly tool_names?: readonly string[] | undefined; readonly read_only?: boolean | undefined; } | null | undefined; readonly authorization?: string | undefined; ... 4 more ...; readonly server_url?: string | undefined; }): ProviderDefined<"openai.mcp", "OpenAiMcp", { readonly args: Struct<{ readonly allowed_tools: optionalKey<Union<readonly [Union<readonly [$Array<String>, Struct<{ readonly tool_names: optionalKey<$Array<String>>; readonly read_only: optionalKey<...>; }>]>, Null]>>; ... 5 more ...; readonly server_url: optionalKey<......`
+/// - **TS Signature**: `Mcp<Mode extends FailureMode | undefined>(args?: { readonly allowed_tools?: readonly string[] | { readonly tool_names?: readonly string[] | undefined; readonly read_only?: boolean | undefined; } | null | undefined; readonly authorization?: string | undefined; readonly connector_id?: "con…): ProviderDefined<"openai.mcp", "OpenAiMcp", { readonly args: Struct<{ readonly allowed_tools: optionalKey<Union<readonly [Union<readonly [$Array<String>, Struct<{ readonly tool_names: optionalKey<$Array<String>>; readonly read_only: optionalKey<Boolean>; }>]>, Null]>>; readonly authorization: optionalKey<String>; reado…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#Mcp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L265
 pub fn[E, R] open_ai_tool_mcp(
   args? : OpenAiToolArgs,
-) -> @Effect.Effect[OpenAiToolMcpOut, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_mcp_run(
@@ -231,7 +261,7 @@ pub fn[E, R] open_ai_tool_mcp(
 /// and implementation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.Shell`
-/// - **TS Signature**: `Shell<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.shell", "OpenAiShell", { readonly args: Void; readonly parameters: Struct<{ readonly action: suspend<Codec<FunctionShellAction, FunctionShellAction, never, never>>; }>; readonly success: Struct<...>; readonly failure: Never; readonly failureMode: ...; }, true, never>`
+/// - **TS Signature**: `Shell<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"openai.shell", "OpenAiShell", { readonly args: Void; readonly parameters: Struct<{ readonly action: suspend<Codec<FunctionShellAction, FunctionShellAction, never, never>>; }>; readonly success: Struct<{ readonly output: $Array<Struct<{ readonly stdout: String; readonly stderr: String; readonly outcome…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#Shell
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L304
 pub fn[E, R] open_ai_tool_shell(
@@ -240,7 +270,7 @@ pub fn[E, R] open_ai_tool_shell(
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_shell_run(
-        ffi_opts_open_ai_tool_args_4(
+        ffi_opts_open_ai_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -266,19 +296,21 @@ pub fn[E, R] open_ai_tool_shell(
 /// other statuses produce failure results.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.WebSearch`
-/// - **TS Signature**: `WebSearch<Mode extends FailureMode | undefined>(args?: { readonly filters?: { readonly allowed_domains?: readonly string[] | null | undefined; } | null | undefined; readonly user_location?: WebSearchApproximateLocation | undefined; readonly search_context_size?: "high" | ... 2 more ... | undefined; }): ProviderDefined<"openai.web_search", "OpenAiWebSearch", { readonly args: Struct<{ readonly filters: optionalKey<Union<readonly [Struct<{ readonly allowed_domains: optionalKey<Union<readonly [$Array<String>, Null]>>; }>, Null]>>; readonly user_location: optionalKey<...>; readonly search_context_size: optionalKey<...>...`
+/// - **TS Signature**: `WebSearch<Mode extends FailureMode | undefined>(args?: { readonly filters?: { readonly allowed_domains?: readonly string[] | null | undefined; } | null | undefined; readonly user_location?: WebSearchApproximateLocation | undefined; readonly search_context_size?: "high" | "low" | "medium" | und…): ProviderDefined<"openai.web_search", "OpenAiWebSearch", { readonly args: Struct<{ readonly filters: optionalKey<Union<readonly [Struct<{ readonly allowed_domains: optionalKey<Union<readonly [$Array<String>, Null]>>; }>, Null]>>; readonly user_location: optionalKey<suspend<Codec<WebSearchApproximateLocation, WebSearchA…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#WebSearch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L349
 pub fn[E, R] open_ai_tool_web_search(
-  args? : OpenAiToolArgs,
-) -> @Effect.Effect[OpenAiToolWebSearchOut, E, R] {
+  search_context_size? : @Http.CookiePriority,
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_web_search_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args_3(
+          match search_context_size {
+            Some(_ov) => @ffi.js(_ov.to_string())
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -299,19 +331,21 @@ pub fn[E, R] open_ai_tool_web_search(
 /// Narrow search sources by `type` to read `url` for URL sources or `name`
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiTool.WebSearchPreview`
-/// - **TS Signature**: `WebSearchPreview<Mode extends FailureMode | undefined>(args?: { readonly user_location?: ApproximateLocation | null | undefined; readonly search_context_size?: SearchContextSize | undefined; }): ProviderDefined<"openai.web_search_preview", "OpenAiWebSearchPreview", { readonly args: Struct<{ readonly user_location: optionalKey<Union<readonly [suspend<Codec<ApproximateLocation, ApproximateLocation, never, never>>, Null]>>; readonly search_context_size: optionalKey<...>; }>; readonly parameters: Void; readonly...`
+/// - **TS Signature**: `WebSearchPreview<Mode extends FailureMode | undefined>(args?: { readonly user_location?: ApproximateLocation | null | undefined; readonly search_context_size?: SearchContextSize | undefined; }): ProviderDefined<"openai.web_search_preview", "OpenAiWebSearchPreview", { readonly args: Struct<{ readonly user_location: optionalKey<Union<readonly [suspend<Codec<ApproximateLocation, ApproximateLocation, never, never>>, Null]>>; readonly search_context_size: optionalKey<suspend<Codec<SearchContextSize, SearchContextS…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#WebSearchPreview
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L386
 pub fn[E, R] open_ai_tool_web_search_preview(
-  args? : OpenAiToolArgs,
-) -> @Effect.Effect[OpenAiToolWebSearchPreviewOut, E, R] {
+  search_context_size? : @Http.CookiePriority,
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_web_search_preview_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args_3(
+          match search_context_size {
+            Some(_ov) => @ffi.js(_ov.to_string())
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

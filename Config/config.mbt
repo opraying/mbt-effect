@@ -38,8 +38,30 @@ pub fn ConfigError::message(self : ConfigError) -> String {
 }
 
 ///|
+fn decode_config_error_val(e : @ffi.Js) -> ConfigError {
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    ConfigError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `ConfigError` into MoonBit
+/// `ConfigError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Config`.
+pub fn ConfigError::from_raw(raw : @Effect.RawError) -> ConfigError {
+  decode_config_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_config_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(ConfigError(message=@ffi.ffi_error_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_config_error_val(e))
+  }
 }
 
 // ---- Constructors ---------------------------------------------------------------

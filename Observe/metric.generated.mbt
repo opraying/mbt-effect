@@ -22,42 +22,39 @@
 pub type CurrentMetricAttributes
 
 ///|
-pub impl @Effect.ServiceTag for CurrentMetricAttributes with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentMetricAttributes with fn reference_id() {
   "effect/Metric/CurrentMetricAttributes"
 }
 
 ///|
-pub extend CurrentMetricAttributes with @Effect.ServiceTag::{service_id}
-
-///|
-pub(open) trait HasCurrentMetricAttributes {
-  fn current_metric_attributes_cap(Self) -> @Effect.Provided[
-    CurrentMetricAttributes,
-  ]
+pub extend CurrentMetricAttributes with @Effect.UpstreamReference::{
+  reference_id,
 }
 
 ///|
-pub impl HasCurrentMetricAttributes for @Effect.Provided[
-  CurrentMetricAttributes,
-] with fn current_metric_attributes_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `CurrentMetricAttributes` from the Effect environment.
+/// Read the override of `CurrentMetricAttributes` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Metric.CurrentMetricAttributes`
 /// - **TS Signature**: `CurrentMetricAttributes: Reference<Readonly<Record<string, string>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#CurrentMetricAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1623
-pub fn[E, R : HasCurrentMetricAttributes] current_metric_attributes() -> @Effect.Effect[
-  CurrentMetricAttributes,
+pub fn[E, R] current_metric_attributes_override() -> @Effect.Effect[
+  CurrentMetricAttributes?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[CurrentMetricAttributes] = HasCurrentMetricAttributes::current_metric_attributes_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentMetricAttributes::current_metric_attributes_cap)
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/Metric.CurrentMetricAttributes` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentMetricAttributes::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentMetricAttributes,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -71,186 +68,33 @@ pub fn[E, R : HasCurrentMetricAttributes] current_metric_attributes() -> @Effect
 pub type MetricRegistry
 
 ///|
-pub impl @Effect.ServiceTag for MetricRegistry with fn service_id() {
+pub impl @Effect.UpstreamReference for MetricRegistry with fn reference_id() {
   "effect/Metric/MetricRegistry"
 }
 
 ///|
-pub extend MetricRegistry with @Effect.ServiceTag::{service_id}
+pub extend MetricRegistry with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMetricRegistry {
-  fn metric_registry_cap(Self) -> @Effect.Provided[MetricRegistry]
-}
-
-///|
-pub impl HasMetricRegistry for @Effect.Provided[MetricRegistry] with fn metric_registry_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `MetricRegistry` from the Effect environment.
+/// Read the override of `MetricRegistry` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Metric.MetricRegistry`
 /// - **TS Signature**: `MetricRegistry: Reference<MetricRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn[E, R : HasMetricRegistry] metric_registry() -> @Effect.Effect[
-  MetricRegistry,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[MetricRegistry] = HasMetricRegistry::metric_registry_cap
-  ignore(_cap)
-  @Effect.service(HasMetricRegistry::metric_registry_cap)
+pub fn[E, R] metric_registry_override() -> @Effect.Effect[MetricRegistry?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Removes all elements from the Map.
+/// Locally override `effect/Metric.MetricRegistry` for `eff`.
 ///
-/// - **Upstream**: `effect/Metric.MetricRegistry.clear`
-/// - **TS Signature**: `clear(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::clear(self : MetricRegistry) -> Unit {
-  ignore(ffi_svc_metric_registry_clear(self))
-}
-
-///|
-/// - **Upstream**: `effect/Metric.MetricRegistry.delete`
-/// - **TS Signature**: `delete(key: string): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::delete_(self : MetricRegistry, key : String) -> Bool {
-  ffi_svc_metric_registry_delete_(self, key).cast()
-}
-
-///|
-/// Executes a provided function once per each key/value pair in the Map, in insertion order.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.forEach`
-/// - **TS Signature**: `forEach(callbackfn: (value: Metadata<any, any>, key: string, map: Map<string, Metadata<any, any>>) => void, thisArg: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::for_each(
-  self : MetricRegistry,
-  callbackfn : MetricRegistryForEachCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Unit {
-  ignore(ffi_svc_metric_registry_for_each(self, callbackfn, @ffi.js(this_arg)))
-}
-
-///|
-/// Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.get`
-/// - **TS Signature**: `get(key: string): Metadata<any, any> | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::get(self : MetricRegistry, key : String) -> Metadata? {
-  ffi_svc_metric_registry_get(self, key).cast()
-}
-
-///|
-/// - **Upstream**: `effect/Metric.MetricRegistry.has`
-/// - **TS Signature**: `has(key: string): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::has(self : MetricRegistry, key : String) -> Bool {
-  ffi_svc_metric_registry_has(self, key).cast()
-}
-
-///|
-/// Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.set`
-/// - **TS Signature**: `set(key: string, value: Metadata<any, any>): MetricRegistry`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::set(
-  self : MetricRegistry,
-  key : String,
-  value : Metadata,
-) -> MetricRegistry {
-  ffi_svc_metric_registry_set(self, key, value).cast()
-}
-
-///|
-/// Returns an iterable of entries in the map.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): MapIterator<[string, Metadata<any, any>]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::iterator_281474976710661(
-  self : MetricRegistry,
-) -> MapIterator {
-  ffi_svc_metric_registry_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Returns an iterable of key, value pairs for every entry in the map.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.entries`
-/// - **TS Signature**: `entries(): MapIterator<[string, Metadata<any, any>]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::entries(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_entries(self).cast()
-}
-
-///|
-/// Returns an iterable of keys in the map
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.keys`
-/// - **TS Signature**: `keys(): MapIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::keys(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_keys(self).cast()
-}
-
-///|
-/// Returns an iterable of values in the map
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.values`
-/// - **TS Signature**: `values(): MapIterator<Metadata<any, any>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::values(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_values(self).cast()
-}
-
-///|
-/// Returns a specified element from the Map object.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.getOrInsert`
-/// - **TS Signature**: `getOrInsert(key: string, defaultValue: Metadata<any, any>): Metadata<any, any>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::get_or_insert(
-  self : MetricRegistry,
-  key : String,
-  default_value : Metadata,
-) -> Metadata {
-  ffi_svc_metric_registry_get_or_insert(self, key, default_value).cast()
-}
-
-///|
-/// Returns a specified element from the Map object.
-///
-/// - **Upstream**: `effect/Metric.MetricRegistry.getOrInsertComputed`
-/// - **TS Signature**: `getOrInsertComputed(key: string, callback: (key: string) => Metadata<any, any>): Metadata<any, any>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
-pub fn MetricRegistry::get_or_insert_computed(
-  self : MetricRegistry,
-  key : String,
-  callback : MetricRegistryGetOrInsertComputedCallback,
-) -> Metadata {
-  ffi_svc_metric_registry_get_or_insert_computed(self, key, callback).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MetricRegistry::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MetricRegistry,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -265,7 +109,7 @@ pub fn MetricRegistry::get_or_insert_computed(
 /// - **TS Signature**: `isMetric(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#isMetric
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2095
-pub fn metric_is_metric(u : @Schema.Unknown) -> Bool {
+pub fn[A] metric_is_metric(u : A) -> Bool {
   ffi_metric_is_metric(@ffi.js(u))
 }
 
@@ -347,7 +191,7 @@ pub fn metric_summary_with_timestamp(
 pub fn metric_timer(
   name : String,
   description? : String,
-  boundaries? : Array[Int32],
+  boundaries? : ArrayView[Double],
 ) -> Histogram {
   ffi_metric_timer(
     name,
@@ -357,8 +201,7 @@ pub fn metric_timer(
         None => @ffi.ffi_undefined()
       },
       match boundaries {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -383,8 +226,8 @@ pub fn metric_timer(
 /// - **TS Signature**: `remove<Input, State>(self: Metric<Input, State>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#remove
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3294
-pub fn[E, R] Metric::remove(self_ : Metric) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_metric_remove(self_))
+pub fn[E, R] Metric::remove(self : Metric) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_metric_remove(self))
 }
 
 ///|
@@ -400,8 +243,8 @@ pub fn[E, R] Metric::remove(self_ : Metric) -> @Effect.Effect[Unit, E, R] {
 /// - **TS Signature**: `removeUnsafe<Input, State>(self: Metric<Input, State>, context: Context<never>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#removeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3312
-pub fn Metric::remove_unsafe(self_ : Metric, context : Context) -> Unit {
-  ffi_metric_remove_unsafe(self_, context)
+pub fn Metric::remove_unsafe(self : Metric, context : Context) -> Unit {
+  ffi_metric_remove_unsafe(self, context)
 }
 
 ///|
@@ -423,11 +266,11 @@ pub fn Metric::remove_unsafe(self_ : Metric, context : Context) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#registerUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3367
 pub fn Metric::register_unsafe(
-  self_ : Metric,
+  self : Metric,
   context : Context,
   hooks : Hooks,
 ) -> Registration {
-  ffi_metric_register_unsafe(self_, context, hooks)
+  ffi_metric_register_unsafe(self, context, hooks)
 }
 
 ///|
@@ -439,8 +282,8 @@ pub fn Metric::register_unsafe(
 /// - **TS Signature**: `mapInput<Input, State, Input2>(self: Metric<Input, State>, f: (input: Input2, context: Context<never>) => Input): Metric<Input2, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3407
-pub fn Metric::map_input(self_ : Metric, f : MetricF) -> Metric {
-  ffi_metric_map_input(self_, f)
+pub fn Metric::map_input(self : Metric, f : MetricF) -> Metric {
+  ffi_metric_map_input(self, f)
 }
 
 ///|
@@ -452,8 +295,8 @@ pub fn Metric::map_input(self_ : Metric, f : MetricF) -> Metric {
 /// - **TS Signature**: `withConstantInput<Input, State>(self: Metric<Input, State>, input: Input): Metric<unknown, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#withConstantInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3530
-pub fn[T] Metric::with_constant_input(self_ : Metric, input : T) -> Metric {
-  ffi_metric_with_constant_input(self_, @ffi.js(input))
+pub fn[T] Metric::with_constant_input(self : Metric, input : T) -> Metric {
+  ffi_metric_with_constant_input(self, @ffi.js(input))
 }
 
 ///|
@@ -470,10 +313,10 @@ pub fn[T] Metric::with_constant_input(self_ : Metric, input : T) -> Metric {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#withAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3668
 pub fn Metric::with_attributes(
-  self_ : Metric,
+  self : Metric,
   attributes : Attributes,
 ) -> Metric {
-  ffi_metric_with_attributes(self_, attributes)
+  ffi_metric_with_attributes(self, attributes)
 }
 
 ///|
@@ -495,7 +338,8 @@ pub fn Metric::with_attributes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#snapshotUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3973
 pub fn metric_snapshot_unsafe(context : Context) -> Array[Snapshot] {
-  ffi_metric_snapshot_unsafe(context).cast()
+  let _ja0 : FixedArray[Snapshot] = ffi_metric_snapshot_unsafe(context).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -512,11 +356,12 @@ pub fn metric_snapshot_unsafe(context : Context) -> Array[Snapshot] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#boundariesFromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4063
 pub fn metric_boundaries_from_iterable(
-  iterable : Array[Int32],
+  iterable : ArrayView[Double],
 ) -> Array[Double] {
-  ffi_metric_boundaries_from_iterable(
-    FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
+  let _ja0 : FixedArray[Double] = ffi_metric_boundaries_from_iterable(
+    @ffi.js(FixedArray::from_array(iterable)),
   ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -535,7 +380,8 @@ pub fn metric_boundaries_from_iterable(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#linearBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4089
 pub fn metric_linear_boundaries(options : MetricOptions) -> Array[Double] {
-  ffi_metric_linear_boundaries(options).cast()
+  let _ja0 : FixedArray[Double] = ffi_metric_linear_boundaries(options).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -551,7 +397,8 @@ pub fn metric_linear_boundaries(options : MetricOptions) -> Array[Double] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#exponentialBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4116
 pub fn metric_exponential_boundaries(options : MetricOptions) -> Array[Double] {
-  ffi_metric_exponential_boundaries(options).cast()
+  let _ja0 : FixedArray[Double] = ffi_metric_exponential_boundaries(options).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -576,40 +423,37 @@ pub fn metric_exponential_boundaries(options : MetricOptions) -> Array[Double] {
 pub type FiberRuntimeMetrics
 
 ///|
-pub impl @Effect.ServiceTag for FiberRuntimeMetrics with fn service_id() {
+pub impl @Effect.UpstreamReference for FiberRuntimeMetrics with fn reference_id() {
   "effect/Metric/FiberRuntimeMetrics"
 }
 
 ///|
-pub extend FiberRuntimeMetrics with @Effect.ServiceTag::{service_id}
+pub extend FiberRuntimeMetrics with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasFiberRuntimeMetrics {
-  fn fiber_runtime_metrics_cap(Self) -> @Effect.Provided[FiberRuntimeMetrics]
-}
-
-///|
-pub impl HasFiberRuntimeMetrics for @Effect.Provided[FiberRuntimeMetrics] with fn fiber_runtime_metrics_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `FiberRuntimeMetrics` from the Effect environment.
+/// Read the override of `FiberRuntimeMetrics` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Metric.FiberRuntimeMetrics`
 /// - **TS Signature**: `FiberRuntimeMetrics: Reference<FiberRuntimeMetricsService | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#FiberRuntimeMetrics
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4225
-pub fn[E, R : HasFiberRuntimeMetrics] fiber_runtime_metrics() -> @Effect.Effect[
-  FiberRuntimeMetrics,
+pub fn[E, R] fiber_runtime_metrics_override() -> @Effect.Effect[
+  FiberRuntimeMetrics?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[FiberRuntimeMetrics] = HasFiberRuntimeMetrics::fiber_runtime_metrics_cap
-  ignore(_cap)
-  @Effect.service(HasFiberRuntimeMetrics::fiber_runtime_metrics_cap)
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/Metric.FiberRuntimeMetrics` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] FiberRuntimeMetrics::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : FiberRuntimeMetrics,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|

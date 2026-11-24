@@ -17,8 +17,8 @@
 /// - **TS Signature**: `isExit(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#isExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L194
-pub fn exit_is_exit(u : ExitU) -> Bool {
-  ffi_exit_is_exit(u)
+pub fn[A] exit_is_exit(u : A) -> Bool {
+  ffi_exit_is_exit(@ffi.js(u))
 }
 
 ///|
@@ -34,7 +34,7 @@ pub fn exit_is_exit(u : ExitU) -> Bool {
 /// a `Failure<never>` with an `Interrupt` cause.
 ///
 /// - **Upstream**: `effect/Exit.interrupt`
-/// - **TS Signature**: `interrupt(fiberId?: number | undefined): Exit<never, never>`
+/// - **TS Signature**: `interrupt(fiberId?: number | undefined): Effect<never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L345
 pub fn[E, R] exit_interrupt(fiber_id? : Int32) -> Effect[Unit, E, R] {
@@ -64,8 +64,8 @@ pub fn[E, R] exit_interrupt(fiber_id? : Int32) -> Effect[Unit, E, R] {
 /// - **TS Signature**: `hasFails<A, E>(self: Exit<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#hasFails
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L466
-pub fn EffectExit::has_fails(self_ : EffectExit) -> Bool {
-  ffi_effect_exit_has_fails(self_)
+pub fn EffectExit::has_fails(self : EffectExit) -> Bool {
+  ffi_effect_exit_has_fails(self)
 }
 
 ///|
@@ -84,8 +84,8 @@ pub fn EffectExit::has_fails(self_ : EffectExit) -> Bool {
 /// - **TS Signature**: `hasDies<A, E>(self: Exit<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#hasDies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L497
-pub fn EffectExit::has_dies(self_ : EffectExit) -> Bool {
-  ffi_effect_exit_has_dies(self_)
+pub fn EffectExit::has_dies(self : EffectExit) -> Bool {
+  ffi_effect_exit_has_dies(self)
 }
 
 ///|
@@ -104,8 +104,8 @@ pub fn EffectExit::has_dies(self_ : EffectExit) -> Bool {
 /// - **TS Signature**: `hasInterrupts<A, E>(self: Exit<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#hasInterrupts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L528
-pub fn EffectExit::has_interrupts(self_ : EffectExit) -> Bool {
-  ffi_effect_exit_has_interrupts(self_)
+pub fn EffectExit::has_interrupts(self : EffectExit) -> Bool {
+  ffi_effect_exit_has_interrupts(self)
 }
 
 ///|
@@ -126,9 +126,9 @@ pub fn EffectExit::has_interrupts(self_ : EffectExit) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#filterSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L563
 pub fn EffectExit::filter_success(
-  self_ : EffectExit,
+  self : EffectExit,
 ) -> Result[Success, EffectFailure] {
-  let _jr0 = ffi_effect_exit_filter_success(self_)
+  let _jr0 = ffi_effect_exit_filter_success(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -155,9 +155,9 @@ pub fn EffectExit::filter_success(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#filterValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L601
 pub fn EffectExit::filter_value(
-  self_ : EffectExit,
+  self : EffectExit,
 ) -> Result[ExitFilterValueOutOk, EffectFailure] {
-  let _jr0 = ffi_effect_exit_filter_value(self_)
+  let _jr0 = ffi_effect_exit_filter_value(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -183,9 +183,9 @@ pub fn EffectExit::filter_value(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#filterFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L636
 pub fn EffectExit::filter_failure(
-  self_ : EffectExit,
+  self : EffectExit,
 ) -> Result[EffectFailure, Success] {
-  let _jr0 = ffi_effect_exit_filter_failure(self_)
+  let _jr0 = ffi_effect_exit_filter_failure(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -211,9 +211,9 @@ pub fn EffectExit::filter_failure(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#filterCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L672
 pub fn EffectExit::filter_cause(
-  self_ : EffectExit,
+  self : EffectExit,
 ) -> Result[EffectCause, Success] {
-  let _jr0 = ffi_effect_exit_filter_cause(self_)
+  let _jr0 = ffi_effect_exit_filter_cause(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -291,14 +291,14 @@ pub fn exit_find_defect(
 /// Allocates a new Exit.
 ///
 /// - **Upstream**: `effect/Exit.mapBoth`
-/// - **TS Signature**: `mapBoth<A, E, E2, A2>(self: Exit<A, E>, options: { readonly onFailure: (e: E) => E2; readonly onSuccess: (a: A) => A2; }): Exit<A2, E2>`
+/// - **TS Signature**: `mapBoth<A, E, E2, A2>(self: Exit<A, E>, options: { readonly onFailure: (e: E) => E2; readonly onSuccess: (a: A) => A2; }): Effect<A2, E2, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#mapBoth
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1090
 pub fn[E, R] EffectExit::map_both(
-  self_ : EffectExit,
+  self : EffectExit,
   options : ExitOptions,
 ) -> Effect[ExitMapBothResult, E, R] {
-  unsafe_from_js(ffi_effect_exit_map_both(self_, options))
+  unsafe_from_js(ffi_effect_exit_map_both(self, options))
 }
 
 ///|
@@ -316,11 +316,11 @@ pub fn[E, R] EffectExit::map_both(
 /// Allocates a new Exit if successful.
 ///
 /// - **Upstream**: `effect/Exit.asVoid`
-/// - **TS Signature**: `asVoid<A, E>(self: Exit<A, E>): Exit<void, E>`
+/// - **TS Signature**: `asVoid<A, E>(self: Exit<A, E>): Effect<void, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#asVoid
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1207
-pub fn[E, R] EffectExit::as_void(self_ : EffectExit) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_effect_exit_as_void(self_))
+pub fn[E, R] EffectExit::as_void(self : EffectExit) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_effect_exit_as_void(self))
 }
 
 ///|
@@ -338,7 +338,7 @@ pub fn[E, R] EffectExit::as_void(self_ : EffectExit) -> Effect[Unit, E, R] {
 /// Iterates over the entire collection. Collects all failure causes, not just
 ///
 /// - **Upstream**: `effect/Exit.asVoidAll`
-/// - **TS Signature**: `asVoidAll<I extends Iterable<Exit<any, any>>>(exits: I): Exit<void, I extends Iterable<Exit<infer _A, infer _E>> ? _E : never>`
+/// - **TS Signature**: `asVoidAll<I extends Iterable<Exit<any, any>>>(exits: I): Effect<void, I extends Iterable<Exit<infer _A, infer _E>> ? _E : never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#asVoidAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1239
 pub fn[I, E, R] exit_as_void_all(exits : I) -> Effect[Unit, E, R] {
@@ -361,8 +361,8 @@ pub fn[I, E, R] exit_as_void_all(exits : I) -> Effect[Unit, E, R] {
 /// - **TS Signature**: `getSuccess<A, E>(self: Exit<A, E>): Option<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#getSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1271
-pub fn EffectExit::get_success(self_ : EffectExit) -> ExitGetSuccessOutValue? {
-  let _jo0 = ffi_effect_exit_get_success(self_)
+pub fn EffectExit::get_success(self : EffectExit) -> ExitGetSuccessOutValue? {
+  let _jo0 = ffi_effect_exit_get_success(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -386,8 +386,8 @@ pub fn EffectExit::get_success(self_ : EffectExit) -> ExitGetSuccessOutValue? {
 /// - **TS Signature**: `getCause<A, E>(self: Exit<A, E>): Option<Cause<E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#getCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1301
-pub fn EffectExit::get_cause(self_ : EffectExit) -> EffectCause? {
-  let _jo0 = ffi_effect_exit_get_cause(self_)
+pub fn EffectExit::get_cause(self : EffectExit) -> EffectCause? {
+  let _jo0 = ffi_effect_exit_get_cause(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -413,9 +413,9 @@ pub fn EffectExit::get_cause(self_ : EffectExit) -> EffectCause? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#findErrorOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L1338
 pub fn EffectExit::find_error_option(
-  self_ : EffectExit,
+  self : EffectExit,
 ) -> ExitFindErrorOptionOutValue? {
-  let _jo0 = ffi_effect_exit_find_error_option(self_)
+  let _jo0 = ffi_effect_exit_find_error_option(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

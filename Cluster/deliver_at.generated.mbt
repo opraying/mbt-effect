@@ -8,7 +8,7 @@
 /// - **TS Signature**: `isDeliverAt(self: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#isDeliverAt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L48
-pub fn deliver_at_is_deliver_at(self_ : @Schema.Unknown) -> Bool {
+pub fn[A] deliver_at_is_deliver_at(self_ : A) -> Bool {
   ffi_deliver_at_is_deliver_at(@ffi.js(self_))
 }
 
@@ -20,6 +20,11 @@ pub fn deliver_at_is_deliver_at(self_ : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `toMillis(self: unknown): number | null`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#toMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L58
-pub fn deliver_at_to_millis(self_ : @Schema.Unknown) -> DeliverAtToMillisOut {
-  ffi_deliver_at_to_millis(@ffi.js(self_))
+pub fn deliver_at_to_millis(self_ : @Schema.Unknown) -> Double? {
+  let _jo0 = ffi_deliver_at_to_millis(@ffi.js(self_))
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }

@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AtomReact. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AtomReact. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
@@ -54,6 +54,11 @@ pub type HooksUseAtomSuspenseOut
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
 pub type ReadonlyRef
+
+///|
+/// - **Extension**: Generated opaque handle for `AtomReact`.
+#external
+pub type RegistryContextOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.

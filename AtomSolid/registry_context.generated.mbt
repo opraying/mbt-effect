@@ -15,27 +15,33 @@
 /// `initialValues`, `scheduleTask`, `timeoutResolution`, and
 ///
 /// - **Upstream**: `@effect/atom-solid/RegistryContext.RegistryProvider`
-/// - **TS Signature**: `RegistryProvider(options?: { readonly children?: Element; readonly initialValues?: Iterable<readonly [Atom<any>, any, (InitialValueOptions | undefined)?]> | undefined; readonly scheduleTask?: ... | undefined; readonly timeoutResolution?: number | undefined; readonly defaultIdleTTL?: number | undefined; }): Element`
+/// - **TS Signature**: `RegistryProvider(options?: { readonly children?: Element; readonly initialValues?: Iterable<readonly [Atom<any>, any, (InitialValueOptions | undefined)?]> | undefined; readonly scheduleTask?: ((f: () => void) => () => void) | undefined; readonly timeoutResolution?: …): Element`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/RegistryContext#RegistryProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/RegistryContext.ts#L63
 pub fn[E, R] registry_context_registry_provider(
-  timeout_resolution? : Int32,
-  default_idle_ttl? : Int32,
-) -> @Effect.Effect[Element, E, R] {
+  options? : RegistryContextOptions,
+) -> @Effect.Effect[Element?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_registry_context_registry_provider_run(
-        ffi_opts_registry_context_options(
-          match timeout_resolution {
-            Some(_ov) => @ffi.js(_ov)
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_registry_context_registry_provider_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
-          match default_idle_ttl {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-        ),
-      )
-    }),
+        )
+      }),
+      fn(_ev) {
+        let _ec : Element? = {
+          let _jo0 = _ev
+          if @ffi.ffi_is_nullish(_jo0) {
+            None
+          } else {
+            Some(_jo0.cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }

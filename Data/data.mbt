@@ -27,6 +27,20 @@ pub fn DataError::message(self : DataError) -> String {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `DataError` into MoonBit
+/// `DataError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Data`.
+pub fn DataError::from_raw(raw : @Effect.RawError) -> DataError {
+  let e = @ffi.js(raw)
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    DataError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
 fn[T] decode_data_result(res : @ffi.Js) -> T raise DataError {
   if ffi_result_is_success(res) {
     ffi_result_ok_val(res).cast()

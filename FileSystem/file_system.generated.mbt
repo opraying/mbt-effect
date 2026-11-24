@@ -59,6 +59,14 @@ pub type FileInfo
 pub type WatchEvent
 
 ///|
+fn opt_bool_js(v : Bool?) -> @ffi.Js {
+  match v {
+    Some(b) => @ffi.js(b)
+    None => @ffi.ffi_undefined()
+  }
+}
+
+///|
 fn[A, R] lift(effect : @ffi.Js) -> @Effect.Effect[A, PlatformError, R] {
   @Effect.unsafe_from_js(@ffi.ffi_map_error(effect, decode_platform_error))
 }
@@ -90,7 +98,15 @@ pub fn[R] FileSystem::access(
   readable? : Bool,
   writable? : Bool,
 ) -> @Effect.Effect[Unit, PlatformError, R] {
-  lift_unit(ffi_access(@ffi.js(self), path, ok, readable, writable))
+  lift_unit(
+    ffi_access(
+      @ffi.js(self),
+      path,
+      opt_bool_js(ok),
+      opt_bool_js(readable),
+      opt_bool_js(writable),
+    ),
+  )
 }
 
 ///|
@@ -112,7 +128,13 @@ pub fn[R] FileSystem::copy(
   preserve_timestamps? : Bool,
 ) -> @Effect.Effect[Unit, PlatformError, R] {
   lift_unit(
-    ffi_copy(@ffi.js(self), from_path, to_path, overwrite, preserve_timestamps),
+    ffi_copy(
+      @ffi.js(self),
+      from_path,
+      to_path,
+      opt_bool_js(overwrite),
+      opt_bool_js(preserve_timestamps),
+    ),
   )
 }
 
@@ -186,7 +208,7 @@ pub fn[R] FileSystem::glob(
   root? : String,
   dot? : Bool,
 ) -> @Effect.Effect[FixedArray[String], PlatformError, R] {
-  lift(ffi_glob(@ffi.js(self), pattern, root, dot))
+  lift(ffi_glob(@ffi.js(self), pattern, root, opt_bool_js(dot)))
 }
 
 ///|
@@ -247,7 +269,9 @@ pub fn[R] FileSystem::make_directory(
   recursive? : Bool,
   mode? : Int32,
 ) -> @Effect.Effect[Unit, PlatformError, R] {
-  lift_unit(ffi_make_directory(@ffi.js(self), path, recursive, mode))
+  lift_unit(
+    ffi_make_directory(@ffi.js(self), path, opt_bool_js(recursive), mode),
+  )
 }
 
 ///|
@@ -352,7 +376,7 @@ pub fn[R] FileSystem::read_directory(
   path : String,
   recursive? : Bool,
 ) -> @Effect.Effect[FixedArray[String], PlatformError, R] {
-  lift(ffi_read_directory(@ffi.js(self), path, recursive))
+  lift(ffi_read_directory(@ffi.js(self), path, opt_bool_js(recursive)))
 }
 
 ///|
@@ -425,7 +449,9 @@ pub fn[R] FileSystem::remove(
   recursive? : Bool,
   force? : Bool,
 ) -> @Effect.Effect[Unit, PlatformError, R] {
-  lift_unit(ffi_remove(@ffi.js(self), path, recursive, force))
+  lift_unit(
+    ffi_remove(@ffi.js(self), path, opt_bool_js(recursive), opt_bool_js(force)),
+  )
 }
 
 ///|
@@ -575,7 +601,7 @@ pub fn[R] FileSystem::watch(
   path : String,
   recursive? : Bool,
 ) -> @Stream.Stream[WatchEvent, PlatformError, R] {
-  lift_stream(ffi_watch(@ffi.js(self), path, recursive))
+  lift_stream(ffi_watch(@ffi.js(self), path, opt_bool_js(recursive)))
 }
 
 ///|

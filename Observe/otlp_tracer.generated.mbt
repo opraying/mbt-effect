@@ -9,7 +9,7 @@
 /// with `OtlpSerialization`, and flushed when the surrounding `Scope` closes.
 ///
 /// - **Upstream**: `effect/observability/OtlpTracer.make`
-/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 5 more ...; readonly shutdownTimeout?: Input | undefined; }): Effect<Tracer, never, Flusher | HttpClient | OtlpSerialization | Scope>`
+/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Effect<Tracer, never, Flusher | HttpClient | OtlpSerialization | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpTracer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpTracer.ts#L49
 pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_tracer_make(
@@ -33,7 +33,7 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_tracer_make(
 /// Provides `Tracer.Tracer` using the OTLP tracer created by `make`.
 ///
 /// - **Upstream**: `effect/observability/OtlpTracer.layer`
-/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 5 more ...; readonly shutdownTimeout?: Input | undefined; }): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpTracer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpTracer.ts#L129
 pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer(
@@ -62,22 +62,20 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer(
 /// HttpClientRequest's default minimum body size of 1KB.
 ///
 /// - **Upstream**: `effect/observability/OtlpTracer.layerFromConfig`
-/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly context?: ... | undefined; } | undefined): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly conte…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpTracer#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpTracer.ts#L166
 pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer_from_config(
-  headers? : @Effect.Duration,
+  options? : OtlpTracerOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_otlp_tracer_layer_from_config(
-      ffi_opts_otlp_tracer_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

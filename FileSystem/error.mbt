@@ -123,17 +123,37 @@ extern "js" fn ffi_error_text(error : @ffi.Js) -> String =
   #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
 
 ///|
-/// The JavaScript failure of a FileSystem effect, as the MoonBit suberror.
-/// Used by the generated methods.
-fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
-  @ffi.js(
+fn decode_platform_error_val(error : @ffi.Js) -> PlatformError {
+  if @ffi.ffi_is_mbt_error(error) {
+    error.cast()
+  } else {
     PlatformError(
       reason=Reason::from_name(ffi_error_reason(error)),
       operation=ffi_error_operation(error),
       path=ffi_error_path(error),
       message=ffi_error_text(error),
-    ),
-  )
+    )
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `PlatformError` into MoonBit
+/// `PlatformError` (preserving `reason`, `operation`, `path`, and `message`).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/FileSystem`.
+pub fn PlatformError::from_raw(raw : @Effect.RawError) -> PlatformError {
+  decode_platform_error_val(@ffi.js(raw))
+}
+
+///|
+/// The JavaScript failure of a FileSystem effect, as the MoonBit suberror.
+/// Used by the generated methods.
+fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(error) {
+    error
+  } else {
+    @ffi.js(decode_platform_error_val(error))
+  }
 }
 
 ///|

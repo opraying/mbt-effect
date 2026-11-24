@@ -47,10 +47,8 @@ pub fn byte_size_from_string(input : String) -> ByteSize? {
 /// - **TS Signature**: `fromInputUnsafe(input: Input): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L285
-pub fn[D : @Effect.ToDuration] byte_size_from_input_unsafe(
-  input : D,
-) -> ByteSize {
-  ffi_byte_size_from_input_unsafe(@ffi.js(input.to_duration()))
+pub fn byte_size_from_input_unsafe(input : Input) -> ByteSize {
+  ffi_byte_size_from_input_unsafe(input)
 }
 
 ///|
@@ -60,8 +58,8 @@ pub fn[D : @Effect.ToDuration] byte_size_from_input_unsafe(
 /// - **TS Signature**: `fromInput(input: Input): Option<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L305
-pub fn[D : @Effect.ToDuration] byte_size_from_input(input : D) -> ByteSize? {
-  let _jo0 = ffi_byte_size_from_input(@ffi.js(input.to_duration()))
+pub fn byte_size_from_input(input : Input) -> ByteSize? {
+  let _jo0 = ffi_byte_size_from_input(input)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -274,8 +272,8 @@ pub fn byte_size_yobibytes(value : ByteSizeValue) -> ByteSize {
 /// - **TS Signature**: `isByteSize(input: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isByteSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L472
-pub fn byte_size_is_byte_size(input : ByteSizeInput) -> Bool {
-  ffi_byte_size_is_byte_size(input)
+pub fn[A] byte_size_is_byte_size(input : A) -> Bool {
+  ffi_byte_size_is_byte_size(@ffi.js(input))
 }
 
 ///|
@@ -285,8 +283,8 @@ pub fn byte_size_is_byte_size(input : ByteSizeInput) -> Bool {
 /// - **TS Signature**: `isZero(self: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isZero
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L481
-pub fn ByteSize::is_zero(self_ : ByteSize) -> Bool {
-  ffi_byte_size_is_zero(self_)
+pub fn ByteSize::is_zero(self : ByteSize) -> Bool {
+  ffi_byte_size_is_zero(self)
 }
 
 ///|
@@ -296,8 +294,8 @@ pub fn ByteSize::is_zero(self_ : ByteSize) -> Bool {
 /// - **TS Signature**: `toNumber(self: ByteSize): Option<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toNumber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L499
-pub fn ByteSize::to_number(self_ : ByteSize) -> Double? {
-  let _jo0 = ffi_byte_size_to_number(self_)
+pub fn ByteSize::to_number(self : ByteSize) -> Double? {
+  let _jo0 = ffi_byte_size_to_number(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -312,8 +310,8 @@ pub fn ByteSize::to_number(self_ : ByteSize) -> Double? {
 /// - **TS Signature**: `toNumberUnsafe(self: ByteSize): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toNumberUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L508
-pub fn ByteSize::to_number_unsafe(self_ : ByteSize) -> Double {
-  ffi_byte_size_to_number_unsafe(self_)
+pub fn ByteSize::to_number_unsafe(self : ByteSize) -> Double {
+  ffi_byte_size_to_number_unsafe(self)
 }
 
 ///|
@@ -321,10 +319,11 @@ pub fn ByteSize::to_number_unsafe(self_ : ByteSize) -> Double {
 ///
 /// - **Upstream**: `effect/ByteSize.toUnit`
 /// - **TS Signature**: `toUnit(self: ByteSize, unit: Unit): number`
+/// - **Allowed `unit`**: `"B"` | `"EB"` | `"EiB"` | `"GB"` | `"GiB"` | `"KiB"` | `"MB"` | `"MiB"` | `"PB"` | `"PiB"` | `"QB"` | `"RB"` | `"TB"` | `"TiB"` | `"YB"` | `"YiB"` | `"ZB"` | `"ZiB"` | `"kB"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toUnit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L518
-pub fn ByteSize::to_unit(self_ : ByteSize, unit : FileSystemUnit) -> Double {
-  ffi_byte_size_to_unit(self_, unit)
+pub fn ByteSize::to_unit(self : ByteSize, unit : String) -> Double {
+  ffi_byte_size_to_unit(self, unit)
 }
 
 ///|
@@ -334,8 +333,8 @@ pub fn ByteSize::to_unit(self_ : ByteSize, unit : FileSystemUnit) -> Double {
 /// - **TS Signature**: `Order(self: ByteSize, that: ByteSize): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#Order
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L544
-pub fn ByteSize::order(self_ : ByteSize, that : ByteSize) -> Ordering {
-  ffi_byte_size_order(self_, that)
+pub fn ByteSize::order(self : ByteSize, that : ByteSize) -> Ordering {
+  ffi_byte_size_order(self, that)
 }
 
 ///|
@@ -345,8 +344,8 @@ pub fn ByteSize::order(self_ : ByteSize, that : ByteSize) -> Ordering {
 /// - **TS Signature**: `Equivalence(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L553
-pub fn ByteSize::equivalence(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_equivalence(self_, that)
+pub fn ByteSize::equivalence(self : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_equivalence(self, that)
 }
 
 ///|
@@ -356,8 +355,8 @@ pub fn ByteSize::equivalence(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `between(self: ByteSize, options: { minimum: ByteSize; maximum: ByteSize; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L562
-pub fn ByteSize::between(self_ : ByteSize, options : ByteSizeOptions) -> Bool {
-  ffi_byte_size_between(self_, options)
+pub fn ByteSize::between(self : ByteSize, options : ByteSizeOptions) -> Bool {
+  ffi_byte_size_between(self, options)
 }
 
 ///|
@@ -367,8 +366,8 @@ pub fn ByteSize::between(self_ : ByteSize, options : ByteSizeOptions) -> Bool {
 /// - **TS Signature**: `min(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#min
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L588
-pub fn ByteSize::min(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_min(self_, that)
+pub fn ByteSize::min(self : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_min(self, that)
 }
 
 ///|
@@ -378,8 +377,8 @@ pub fn ByteSize::min(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `max(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#max
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L614
-pub fn ByteSize::max(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_max(self_, that)
+pub fn ByteSize::max(self : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_max(self, that)
 }
 
 ///|
@@ -389,8 +388,8 @@ pub fn ByteSize::max(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `clamp(self: ByteSize, options: { minimum: ByteSize; maximum: ByteSize; }): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L640
-pub fn ByteSize::clamp(self_ : ByteSize, options : ByteSizeOptions) -> ByteSize {
-  ffi_byte_size_clamp(self_, options)
+pub fn ByteSize::clamp(self : ByteSize, options : ByteSizeOptions) -> ByteSize {
+  ffi_byte_size_clamp(self, options)
 }
 
 ///|
@@ -400,8 +399,8 @@ pub fn ByteSize::clamp(self_ : ByteSize, options : ByteSizeOptions) -> ByteSize 
 /// - **TS Signature**: `isLessThan(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L666
-pub fn ByteSize::is_less_than(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_is_less_than(self_, that)
+pub fn ByteSize::is_less_than(self : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_is_less_than(self, that)
 }
 
 ///|
@@ -412,10 +411,10 @@ pub fn ByteSize::is_less_than(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L692
 pub fn ByteSize::is_less_than_or_equal_to(
-  self_ : ByteSize,
+  self : ByteSize,
   that : ByteSize,
 ) -> Bool {
-  ffi_byte_size_is_less_than_or_equal_to(self_, that)
+  ffi_byte_size_is_less_than_or_equal_to(self, that)
 }
 
 ///|
@@ -425,8 +424,8 @@ pub fn ByteSize::is_less_than_or_equal_to(
 /// - **TS Signature**: `isGreaterThan(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L718
-pub fn ByteSize::is_greater_than(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_is_greater_than(self_, that)
+pub fn ByteSize::is_greater_than(self : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_is_greater_than(self, that)
 }
 
 ///|
@@ -437,10 +436,10 @@ pub fn ByteSize::is_greater_than(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L744
 pub fn ByteSize::is_greater_than_or_equal_to(
-  self_ : ByteSize,
+  self : ByteSize,
   that : ByteSize,
 ) -> Bool {
-  ffi_byte_size_is_greater_than_or_equal_to(self_, that)
+  ffi_byte_size_is_greater_than_or_equal_to(self, that)
 }
 
 ///|
@@ -450,8 +449,8 @@ pub fn ByteSize::is_greater_than_or_equal_to(
 /// - **TS Signature**: `equals(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L770
-pub fn ByteSize::equals(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_equals(self_, that)
+pub fn ByteSize::equals(self : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_equals(self, that)
 }
 
 ///|
@@ -461,8 +460,8 @@ pub fn ByteSize::equals(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `sum(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#sum
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L796
-pub fn ByteSize::sum(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_sum(self_, that)
+pub fn ByteSize::sum(self : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_sum(self, that)
 }
 
 ///|
@@ -472,8 +471,8 @@ pub fn ByteSize::sum(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `subtract(self: ByteSize, that: ByteSize): Option<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#subtract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L822
-pub fn ByteSize::subtract(self_ : ByteSize, that : ByteSize) -> ByteSize? {
-  let _jo0 = ffi_byte_size_subtract(self_, that)
+pub fn ByteSize::subtract(self : ByteSize, that : ByteSize) -> ByteSize? {
+  let _jo0 = ffi_byte_size_subtract(self, that)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -488,8 +487,8 @@ pub fn ByteSize::subtract(self_ : ByteSize, that : ByteSize) -> ByteSize? {
 /// - **TS Signature**: `subtractUnsafe(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#subtractUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L851
-pub fn ByteSize::subtract_unsafe(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_subtract_unsafe(self_, that)
+pub fn ByteSize::subtract_unsafe(self : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_subtract_unsafe(self, that)
 }
 
 ///|
@@ -500,10 +499,10 @@ pub fn ByteSize::subtract_unsafe(self_ : ByteSize, that : ByteSize) -> ByteSize 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#times
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L885
 pub fn ByteSize::times(
-  self_ : ByteSize,
+  self : ByteSize,
   multiplier : ByteSizeMultiplier,
 ) -> ByteSize? {
-  let _jo0 = ffi_byte_size_times(self_, multiplier)
+  let _jo0 = ffi_byte_size_times(self, multiplier)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -519,10 +518,10 @@ pub fn ByteSize::times(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#divide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L914
 pub fn ByteSize::divide(
-  self_ : ByteSize,
+  self : ByteSize,
   divisor : ByteSizeDivisor,
 ) -> ByteSize? {
-  let _jo0 = ffi_byte_size_divide(self_, divisor)
+  let _jo0 = ffi_byte_size_divide(self, divisor)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -535,21 +534,33 @@ pub fn ByteSize::divide(
 ///
 /// - **Upstream**: `effect/ByteSize.format`
 /// - **TS Signature**: `format(self: ByteSize, options?: FormatOptions | undefined): string`
+/// - **Allowed `system`**: `"binary"` | `"decimal"`
+/// - **Allowed `unit`**: `"B"` | `"EB"` | `"EiB"` | `"GB"` | `"GiB"` | `"KiB"` | `"MB"` | `"MiB"` | `"PB"` | `"PiB"` | `"QB"` | `"RB"` | `"TB"` | `"TiB"` | `"YB"` | `"YiB"` | `"ZB"` | `"ZiB"` | `"kB"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L960
 pub fn ByteSize::format(
-  self_ : ByteSize,
+  self : ByteSize,
   precision? : Int32,
   trailing_zeros? : Bool,
+  system? : String,
+  unit? : String,
 ) -> String {
   ffi_byte_size_format(
-    self_,
+    self,
     ffi_opts_byte_size_options(
       match precision {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
       match trailing_zeros {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match system {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match unit {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },

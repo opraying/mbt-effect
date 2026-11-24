@@ -67,6 +67,14 @@ fn[A, R] lift(
 }
 
 ///|
+fn opt_bool_js(v : Bool?) -> @ffi.Js {
+  match v {
+    Some(b) => @ffi.js(b)
+    None => @ffi.ffi_undefined()
+  }
+}
+
+///|
 fn[A, R] lift_stream(
   stream : @ffi.Js,
 ) -> @Stream.Stream[A, @FileSystem.PlatformError, R] {
@@ -113,7 +121,9 @@ pub fn[R] ChildProcessSpawner::stream_string(
   command : Command,
   include_stderr? : Bool,
 ) -> @Stream.Stream[String, @FileSystem.PlatformError, R] {
-  lift_stream(ffi_stream_string(@ffi.js(self), command, include_stderr))
+  lift_stream(
+    ffi_stream_string(@ffi.js(self), command, opt_bool_js(include_stderr)),
+  )
 }
 
 ///|
@@ -126,7 +136,9 @@ pub fn[R] ChildProcessSpawner::stream_lines(
   command : Command,
   include_stderr? : Bool,
 ) -> @Stream.Stream[String, @FileSystem.PlatformError, R] {
-  lift_stream(ffi_stream_lines(@ffi.js(self), command, include_stderr))
+  lift_stream(
+    ffi_stream_lines(@ffi.js(self), command, opt_bool_js(include_stderr)),
+  )
 }
 
 ///|
@@ -139,7 +151,7 @@ pub fn[R] ChildProcessSpawner::lines(
   command : Command,
   include_stderr? : Bool,
 ) -> @Effect.Effect[FixedArray[String], @FileSystem.PlatformError, R] {
-  lift(ffi_lines(@ffi.js(self), command, include_stderr))
+  lift(ffi_lines(@ffi.js(self), command, opt_bool_js(include_stderr)))
 }
 
 ///|
@@ -152,5 +164,5 @@ pub fn[R] ChildProcessSpawner::string(
   command : Command,
   include_stderr? : Bool,
 ) -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
-  lift(ffi_string(@ffi.js(self), command, include_stderr))
+  lift(ffi_string(@ffi.js(self), command, opt_bool_js(include_stderr)))
 }

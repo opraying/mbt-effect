@@ -11,8 +11,8 @@
 /// - **TS Signature**: `isPubSub<A>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L239
-pub fn pub_sub_is_pub_sub(u : PubSubU) -> Bool {
-  ffi_pub_sub_is_pub_sub(u)
+pub fn[A] pub_sub_is_pub_sub(u : A) -> Bool {
+  ffi_pub_sub_is_pub_sub(@ffi.js(u))
 }
 
 ///|
@@ -90,8 +90,8 @@ pub fn pub_sub_make_atomic_unbounded(replay? : Int32) -> Atomic {
 /// - **TS Signature**: `capacity<A>(self: PubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L631
-pub fn[A] PubSub::capacity(self_ : PubSub[A]) -> Double {
-  ffi_pub_sub_capacity(@ffi.js(self_))
+pub fn[A] PubSub::capacity(self : PubSub[A]) -> Double {
+  ffi_pub_sub_capacity(@ffi.js(self))
 }
 
 ///|
@@ -112,8 +112,8 @@ pub fn[A] PubSub::capacity(self_ : PubSub[A]) -> Double {
 /// - **TS Signature**: `sizeUnsafe<A>(self: PubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#sizeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L705
-pub fn[A] PubSub::size_unsafe(self_ : PubSub[A]) -> Double {
-  ffi_pub_sub_size_unsafe(@ffi.js(self_))
+pub fn[A] PubSub::size_unsafe(self : PubSub[A]) -> Double {
+  ffi_pub_sub_size_unsafe(@ffi.js(self))
 }
 
 ///|
@@ -127,10 +127,8 @@ pub fn[A] PubSub::size_unsafe(self_ : PubSub[A]) -> Double {
 /// - **TS Signature**: `isFull<A>(self: PubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L749
-pub fn[A, E, R] PubSub::is_full(
-  self_ : PubSub[A],
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_is_full(@ffi.js(self_)))
+pub fn[A, E, R] PubSub::is_full(self : PubSub[A]) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_pub_sub_is_full(@ffi.js(self)))
 }
 
 ///|
@@ -141,9 +139,9 @@ pub fn[A, E, R] PubSub::is_full(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L784
 pub fn[A, E, R] PubSub::is_empty(
-  self_ : PubSub[A],
+  self : PubSub[A],
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_is_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_pub_sub_is_empty(@ffi.js(self)))
 }
 
 ///|
@@ -157,8 +155,8 @@ pub fn[A, E, R] PubSub::is_empty(
 /// - **TS Signature**: `endUnsafe<A>(self: PubSub<A>, value: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#endUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1031
-pub fn[A] PubSub::end_unsafe(self_ : PubSub[A], value : A) -> Bool {
-  ffi_pub_sub_end_unsafe(@ffi.js(self_), @ffi.js(value))
+pub fn[A] PubSub::end_unsafe(self : PubSub[A], value : A) -> Bool {
+  ffi_pub_sub_end_unsafe(@ffi.js(self), @ffi.js(value))
 }
 
 ///|
@@ -170,9 +168,9 @@ pub fn[A] PubSub::end_unsafe(self_ : PubSub[A], value : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1109
 pub fn[A, E, R] PubSub::is_shutdown(
-  self_ : PubSub[A],
+  self : PubSub[A],
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_is_shutdown(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_pub_sub_is_shutdown(@ffi.js(self)))
 }
 
 ///|
@@ -188,8 +186,8 @@ pub fn[A, E, R] PubSub::is_shutdown(
 /// - **TS Signature**: `isShutdownUnsafe<A>(self: PubSub<A>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isShutdownUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1140
-pub fn[A] PubSub::is_shutdown_unsafe(self_ : PubSub[A]) -> Bool {
-  ffi_pub_sub_is_shutdown_unsafe(@ffi.js(self_))
+pub fn[A] PubSub::is_shutdown_unsafe(self : PubSub[A]) -> Bool {
+  ffi_pub_sub_is_shutdown_unsafe(@ffi.js(self))
 }
 
 ///|
@@ -202,9 +200,9 @@ pub fn[A] PubSub::is_shutdown_unsafe(self_ : PubSub[A]) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#awaitShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1178
 pub fn[A, E, R] PubSub::await_shutdown(
-  self_ : PubSub[A],
+  self : PubSub[A],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_await_shutdown(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_pub_sub_await_shutdown(@ffi.js(self)))
 }
 
 ///|
@@ -225,8 +223,8 @@ pub fn[A, E, R] PubSub::await_shutdown(
 /// - **TS Signature**: `publishUnsafe<A>(self: PubSub<A>, value: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#publishUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1367
-pub fn[A] PubSub::publish_unsafe(self_ : PubSub[A], value : A) -> Bool {
-  ffi_pub_sub_publish_unsafe(@ffi.js(self_), @ffi.js(value))
+pub fn[A] PubSub::publish_unsafe(self : PubSub[A], value : A) -> Bool {
+  ffi_pub_sub_publish_unsafe(@ffi.js(self), @ffi.js(value))
 }
 
 ///|
@@ -238,9 +236,17 @@ pub fn[A] PubSub::publish_unsafe(self_ : PubSub[A], value : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1748
 pub fn[E, R] StateSubscription::take_all(
-  self_ : StateSubscription,
-) -> @Effect.Effect[PubSubTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_state_subscription_take_all(self_))
+  self : StateSubscription,
+) -> @Effect.Effect[Array[PubSubTakeAllResultItem], E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_state_subscription_take_all(self), fn(_ev) {
+      let _ec : Array[PubSubTakeAllResultItem] = {
+        let _ja0 : FixedArray[PubSubTakeAllResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -253,10 +259,18 @@ pub fn[E, R] StateSubscription::take_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeUpTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1838
 pub fn[E, R] StateSubscription::take_up_to(
-  self_ : StateSubscription,
+  self : StateSubscription,
   max : Int32,
 ) -> @Effect.Effect[Array[PubSubTakeUpToResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_state_subscription_take_up_to(self_, max))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_state_subscription_take_up_to(self, max), fn(_ev) {
+      let _ec : Array[PubSubTakeUpToResultItem] = {
+        let _ja0 : FixedArray[PubSubTakeUpToResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -270,11 +284,19 @@ pub fn[E, R] StateSubscription::take_up_to(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1967
 pub fn[E, R] StateSubscription::take_between(
-  self_ : StateSubscription,
+  self : StateSubscription,
   min : Int32,
   max : Int32,
 ) -> @Effect.Effect[Array[PubSubTakeBetweenResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_state_subscription_take_between(self_, min, max))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_state_subscription_take_between(self, min, max), fn(_ev) {
+      let _ec : Array[PubSubTakeBetweenResultItem] = {
+        let _ja0 : FixedArray[PubSubTakeBetweenResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -296,9 +318,9 @@ pub fn[E, R] StateSubscription::take_between(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remaining
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2126
 pub fn[E, R] StateSubscription::remaining(
-  self_ : StateSubscription,
+  self : StateSubscription,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_state_subscription_remaining(self_))
+  @Effect.unsafe_from_js(ffi_state_subscription_remaining(self))
 }
 
 ///|
@@ -314,10 +336,8 @@ pub fn[E, R] StateSubscription::remaining(
 /// - **TS Signature**: `remainingUnsafe<A>(self: Subscription<A>): Option<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remainingUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2163
-pub fn StateSubscription::remaining_unsafe(
-  self_ : StateSubscription,
-) -> Double? {
-  let _jo0 = ffi_state_subscription_remaining_unsafe(self_)
+pub fn StateSubscription::remaining_unsafe(self : StateSubscription) -> Double? {
+  let _jo0 = ffi_state_subscription_remaining_unsafe(self)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

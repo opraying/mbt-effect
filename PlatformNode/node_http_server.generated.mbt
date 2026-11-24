@@ -15,21 +15,23 @@
 ///   headers and body. On expiry Node answers `408`, or closes the connection
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpServer.make`
-/// - **TS Signature**: `make(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<...> | Server<...>>, options: Options): Effect<{ readonly serve: { <E, R>(effect: Effect<HttpServerResponse, E, R>): Effect<void, never, Scope | Exclude<R, HttpServerRequest>>; <E, R, App extends Effect.Effect<HttpServerResponse, any, any>>(effect: Effect<...>, middleware: Applied<...>): Effect<...>; }; readonly address: SocketAddress; }, ServeError, Scope>`
+/// - **TS Signature**: `make(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerRespo…, options: Options): Effect<{ readonly serve: { <E, R>(effect: Effect<HttpServerResponse, E, R>): Effect<void, never, Scope | Exclude<R, HttpServerRequest>>; <E, R, App extends Effect.Effect<HttpServerResponse, any, any>>(effect: Effect<HttpServerResponse, E, R>, mid…, ServeError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L188
-pub fn[E, R : @Effect.HasScope] http_server_make(
+pub fn[R : @Effect.HasScope] http_server_make(
   evaluate : LazyArg,
   options : Options,
-) -> @Effect.Effect[NodeHttpServerMakeResult, E, R] {
+) -> @Effect.Effect[NodeHttpServerMakeResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_http_server_make_run(@ffi.js(evaluate), @ffi.js(options))
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_http_server_make_run(@ffi.js(evaluate), @ffi.js(options))
+        }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }
@@ -48,7 +50,7 @@ pub fn[E, R : @Effect.HasScope] http_server_make(
 /// them interrupt it earlier.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpServer.makeHandler`
-/// - **TS Signature**: `makeHandler<R, E, App extends Effect<HttpServerResponse, any, any>>(httpEffect: Effect<HttpServerResponse, E, R>, options?: { readonly scope: Scope; readonly middleware?: Applied<App, E, R> | undefined; }): Effect<(nodeRequest: Http2ServerRequest | IncomingMessage, nodeResponse: Http2ServerResponse<Http2ServerRequest> | ServerResponse<...>) => void, never, Exclude<...>>`
+/// - **TS Signature**: `makeHandler<R, E, App extends Effect<HttpServerResponse, any, any>>(httpEffect: Effect<HttpServerResponse, E, R>, options?: { readonly scope: Scope; readonly middleware?: Applied<App, E, R> | undefined; }): Effect<(nodeRequest: Http2ServerRequest | IncomingMessage, nodeResponse: Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>) => void, never, Exclude<Services<App>, HttpServerRequest | Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#makeHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L347
 pub fn[E, R] http_server_make_handler(
@@ -117,16 +119,18 @@ pub fn[E, R] http_server_make_upgrade_handler(
 /// options.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpServer.layerServer`
-/// - **TS Signature**: `layerServer(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<...> | Server<...>>, options: Options): Layer<HttpServer, ServeError, never>`
+/// - **TS Signature**: `layerServer(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerRespo…, options: Options): Layer<HttpServer, ServeError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layerServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L864
-pub fn[E, RIn] http_server_layer_server(
+pub fn[RIn] http_server_layer_server(
   evaluate : LazyArg,
   options : Options,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_server_layer_server_load(@ffi.js(evaluate), @ffi.js(options))
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_http_server_layer_server_load(@ffi.js(evaluate), @ffi.js(options))
+    }),
+  )
 }
 
 ///|
@@ -154,16 +158,18 @@ pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[
 /// Node's timeouts are set on the server returned by `evaluate`; see `make`.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpServer.layer`
-/// - **TS Signature**: `layer(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<...> | Server<...>>, options: Options): Layer<Generator | HttpPlatform | HttpServer | NodeServices, ServeError, never>`
+/// - **TS Signature**: `layer(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerRespo…, options: Options): Layer<Generator | HttpPlatform | HttpServer | NodeServices, ServeError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L897
-pub fn[E, RIn] http_server_layer(
+pub fn[RIn] http_server_layer(
   evaluate : LazyArg,
   options : Options,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_server_layer_load(@ffi.js(evaluate), @ffi.js(options))
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_http_server_layer_load(@ffi.js(evaluate), @ffi.js(options))
+    }),
+  )
 }
 
 ///|
@@ -172,22 +178,26 @@ pub fn[E, RIn] http_server_layer(
 /// a `Config` value.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpServer.layerConfig`
-/// - **TS Signature**: `layerConfig(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<...> | Server<...>>, options?: Config<Options> | { readonly signal?: Config<AbortSignal | undefined> | { readonly aborted: Config<boolean>; readonly onabort: Config<((this: AbortSignal, ev: Event) => any) | null>; ... 4 more ...; readonly dispatchEvent: Config<...>; } | undefined; ... 12 more ...; readonly websocket?: Config<...> | ... 1 more ......): Layer<Generator | HttpPlatform | HttpServer | NodeServices, ConfigError | ServeError, never>`
+/// - **TS Signature**: `layerConfig(evaluate: LazyArg<Http2SecureServer<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerResponse> | Http2Server<typeof IncomingMessage, typeof ServerResponse, typeof Http2ServerRequest, typeof Http2ServerRespo…, options?: Config<Options> | { readonly signal?: Config<AbortSignal | undefined> | { readonly aborted: Config<boolean>; readonly onabort: Config<((this: AbortSignal, ev: Event) => any) | null>; readonly reason: Config<any>; readonly throwIfAborted: C…): Layer<Generator | HttpPlatform | HttpServer | NodeServices, ConfigError | ServeError, never>`
+/// - **Error Union**: `ConfigError | ServeError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L918
-pub fn[E, RIn] http_server_layer_config(
+pub fn[RIn] http_server_layer_config(
   evaluate : LazyArg,
   options? : NodeHttpServerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_server_layer_config_load(
-      @ffi.js(evaluate),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_http_server_layer_config_load(
+        @ffi.js(evaluate),
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_26e8bd39,
+  )
 }
 
 ///|
@@ -198,6 +208,12 @@ pub fn[E, RIn] http_server_layer_config(
 /// - **TS Signature**: `layerTest: Layer<FileSystem | Generator | HttpClient | HttpPlatform | HttpServer | Path, ServeError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layerTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L940
-pub fn[E, RIn] http_server_layer_test() -> @Effect.Layer[NodeHttpServer, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(ffi_http_server_layer_test)
+pub fn[RIn] http_server_layer_test() -> @Effect.Layer[
+  NodeHttpServer,
+  @Effect.UpstreamError,
+  RIn,
+] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(ffi_http_server_layer_test),
+  )
 }

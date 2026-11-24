@@ -1,6 +1,14 @@
 // Generated FFI declarations by scripts/gen-effect.mjs for OpenTelemetry. Do not edit.
 
 ///|
+extern "js" fn ffi_opts_node_sdk_config(shutdown_timeout : @ffi.Js) -> @ffi.Js =
+  #| (shutdownTimeout) => {
+  #|   const _o = {};
+  #|   if (shutdownTimeout !== undefined) _o["shutdownTimeout"] = shutdownTimeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_node_sdk_layer_tracer_provider_load(
   processor : @ffi.Js,
   config : @ffi.Js,
@@ -49,16 +57,6 @@ extern "js" fn ffi_otel_metrics_make_producer_run(
   #| (temporality) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.makeProducer(temporality))
 
 ///|
-extern "js" fn ffi_opts_otel_metrics_options(
-  shutdown_timeout : @ffi.Js,
-) -> @ffi.Js =
-  #| (shutdownTimeout) => {
-  #|   const _o = {};
-  #|   if (shutdownTimeout !== undefined) _o["shutdownTimeout"] = shutdownTimeout;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_otel_metrics_register_producer_run(
   self_ : @ffi.Js,
   metric_reader : () -> @ffi.Js,
@@ -67,12 +65,14 @@ extern "js" fn ffi_otel_metrics_register_producer_run(
   #| (arg_self, metricReader, options) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.registerProducer(arg_self, metricReader, options))
 
 ///|
-extern "js" fn ffi_opts_otel_metrics_options_2(
+extern "js" fn ffi_opts_otel_metrics_options(
   shutdown_timeout : @ffi.Js,
+  temporality : @ffi.Js,
 ) -> @ffi.Js =
-  #| (shutdownTimeout) => {
+  #| (shutdownTimeout, temporality) => {
   #|   const _o = {};
   #|   if (shutdownTimeout !== undefined) _o["shutdownTimeout"] = shutdownTimeout;
+  #|   if (temporality !== undefined) _o["temporality"] = temporality;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 

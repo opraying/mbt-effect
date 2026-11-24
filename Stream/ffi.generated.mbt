@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_is_channel(u : ChannelU) -> Bool = "isChannel"
+extern "js" fn ffi_channel_is_channel(u : @ffi.Js) -> Bool = "isChannel"
 
 ///|
 #module("effect/Channel")
@@ -32,36 +32,6 @@ extern "js" fn ffi_channel_to_transform(
 ) -> ChannelToTransformOut = "toTransform"
 
 ///|
-extern "js" fn ffi_opts_channel_options(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Channel")
-extern "js" fn ffi_channel_callback(
-  f : (@ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> Channel = "callback"
-
-///|
-extern "js" fn ffi_opts_channel_options_2(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Channel")
-extern "js" fn ffi_channel_callback_array(
-  f : (@ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> Channel = "callbackArray"
-
-///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_suspend(evaluate : LazyArg) -> Channel = "suspend"
 
@@ -86,7 +56,7 @@ extern "js" fn ffi_channel_from_iterator(iterator : LazyArg) -> Channel = "fromI
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_array(array : FixedArray[@ffi.Js]) -> Channel = "fromArray"
+extern "js" fn ffi_channel_from_array(array : @ffi.Js) -> Channel = "fromArray"
 
 ///|
 #module("effect/Channel")
@@ -101,14 +71,12 @@ extern "js" fn ffi_channel_from_iterator_array(
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_iterable(
-  iterable : FixedArray[@ffi.Js],
-) -> Channel = "fromIterable"
+extern "js" fn ffi_channel_from_iterable(iterable : @ffi.Js) -> Channel = "fromIterable"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_iterable_array(
-  iterable : FixedArray[@ffi.Js],
+  iterable : @ffi.Js,
   chunk_size : @ffi.Js,
 ) -> Channel = "fromIterableArray"
 
@@ -246,9 +214,13 @@ extern "js" fn ffi_channel_map_done_effect(
 ) -> Channel = "mapDoneEffect"
 
 ///|
-extern "js" fn ffi_opts_channel_options_3(unordered : @ffi.Js) -> @ffi.Js =
-  #| (unordered) => {
+extern "js" fn ffi_opts_channel_options(
+  concurrency : @ffi.Js,
+  unordered : @ffi.Js,
+) -> @ffi.Js =
+  #| (concurrency, unordered) => {
   #|   const _o = {};
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (unordered !== undefined) _o["unordered"] = unordered;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -269,8 +241,16 @@ extern "js" fn ffi_channel_map_input(self_ : Channel, f : ChannelF) -> Channel =
 #module("effect/Channel")
 extern "js" fn ffi_channel_map_input_error(
   self_ : Channel,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : ChannelF,
 ) -> Channel = "mapInputError"
+
+///|
+extern "js" fn ffi_opts_channel_options_2(concurrency : @ffi.Js) -> @ffi.Js =
+  #| (concurrency) => {
+  #|   const _o = {};
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
@@ -281,9 +261,13 @@ extern "js" fn ffi_channel_tap(
 ) -> Channel = "tap"
 
 ///|
-extern "js" fn ffi_opts_channel_options_4(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
+extern "js" fn ffi_opts_channel_options_3(
+  concurrency : @ffi.Js,
+  buffer_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (concurrency, bufferSize) => {
   #|   const _o = {};
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -474,10 +458,7 @@ extern "js" fn ffi_channel_catch_cause_filter(
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_tap_error(
-  self_ : Channel,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> Channel = "tapError"
+extern "js" fn ffi_channel_tap_error(self_ : Channel, f : ChannelF) -> Channel = "tapError"
 
 ///|
 #module("effect/Channel")
@@ -542,32 +523,10 @@ extern "js" fn ffi_channel_or_die(self_ : Channel) -> Channel = "orDie"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_ignore_(
-  self_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> ChannelIgnoreOut = "ignore"
-
-///|
-#module("effect/Channel")
-extern "js" fn ffi_channel_ignore_cause(
-  self_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> ChannelIgnoreCauseOut = "ignoreCause"
-
-///|
-#module("effect/Channel")
 extern "js" fn ffi_channel_retry(
   self_ : Channel,
   schedule : ChannelSchedule,
 ) -> Channel = "retry"
-
-///|
-extern "js" fn ffi_opts_channel_options_5(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Channel")
@@ -583,6 +542,14 @@ extern "js" fn ffi_channel_merge_all(
   channels : Channel,
   options : @ffi.Js,
 ) -> Channel = "mergeAll"
+
+///|
+extern "js" fn ffi_opts_channel_options_4(halt_strategy : @ffi.Js) -> @ffi.Js =
+  #| (haltStrategy) => {
+  #|   const _o = {};
+  #|   if (haltStrategy !== undefined) _o["haltStrategy"] = haltStrategy;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
@@ -604,7 +571,7 @@ extern "js" fn ffi_channel_merge_effect(
 extern "js" fn ffi_channel_split_lines() -> Channel = "splitLines"
 
 ///|
-extern "js" fn ffi_opts_channel_options_6(
+extern "js" fn ffi_opts_channel_options_5(
   fatal : @ffi.Js,
   ignore_bom : @ffi.Js,
 ) -> @ffi.Js =
@@ -747,7 +714,7 @@ extern "js" fn ffi_channel_provide_service_effect(
 ) -> Channel = "provideServiceEffect"
 
 ///|
-extern "js" fn ffi_opts_channel_options_7(local_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_channel_options_6(local_ : @ffi.Js) -> @ffi.Js =
   #| (opt_local) => {
   #|   const _o = {};
   #|   if (opt_local !== undefined) _o["local"] = opt_local;
@@ -778,14 +745,18 @@ extern "js" fn ffi_channel_update_service(
 ) -> Channel = "updateService"
 
 ///|
-extern "js" fn ffi_opts_channel_options_8(
+extern "js" fn ffi_opts_channel_options_7(
   root : @ffi.Js,
+  kind : @ffi.Js,
   sampled : @ffi.Js,
+  level : @ffi.Js,
 ) -> @ffi.Js =
-  #| (root, sampled) => {
+  #| (root, kind, sampled, level) => {
   #|   const _o = {};
   #|   if (root !== undefined) _o["root"] = root;
+  #|   if (kind !== undefined) _o["kind"] = kind;
   #|   if (sampled !== undefined) _o["sampled"] = sampled;
+  #|   if (level !== undefined) _o["level"] = level;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -798,14 +769,6 @@ extern "js" fn ffi_channel_with_span(
 ) -> Channel = "withSpan"
 
 ///|
-extern "js" fn ffi_opts_channel_options_9(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_bind(
   self_ : Channel,
@@ -816,7 +779,7 @@ extern "js" fn ffi_channel_bind(
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_bind_to(self_ : Channel, name : @ffi.Js) -> Channel = "bindTo"
+extern "js" fn ffi_channel_bind_to(self_ : Channel, name : String) -> Channel = "bindTo"
 
 ///|
 #module("effect/Channel")
@@ -919,9 +882,7 @@ extern "js" fn ffi_channel_to_pub_sub(
 ) -> @ffi.Js = "toPubSub"
 
 ///|
-extern "js" fn ffi_opts_channel_options_10(
-  shutdown_on_end : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_channel_options_8(shutdown_on_end : @ffi.Js) -> @ffi.Js =
   #| (shutdownOnEnd) => {
   #|   const _o = {};
   #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
@@ -942,16 +903,6 @@ extern "js" fn ffi_channel_to_pub_sub_array(
   self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toPubSubArray"
-
-///|
-extern "js" fn ffi_opts_channel_options_11(
-  shutdown_on_end : @ffi.Js,
-) -> @ffi.Js =
-  #| (shutdownOnEnd) => {
-  #|   const _o = {};
-  #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Channel")
@@ -1021,7 +972,7 @@ extern "js" fn ffi_pull_match_effect(
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_is_sink(u : SinkU) -> Bool = "isSink"
+extern "js" fn ffi_sink_is_sink(u : @ffi.Js) -> Bool = "isSink"
 
 ///|
 #module("effect/Sink")
@@ -1091,7 +1042,7 @@ extern "js" fn ffi_sink_ignore_leftover(self_ : @ffi.Js) -> @ffi.Js = "ignoreLef
 #module("effect/Sink")
 extern "js" fn ffi_sink_fold_array(
   s : LazyArg,
-  cont_fn : (@ffi.Js) -> Bool,
+  cont_fn : Predicate,
   f : SinkF,
 ) -> @ffi.Js = "foldArray"
 
@@ -1109,17 +1060,11 @@ extern "js" fn ffi_sink_as_(self_ : @ffi.Js, a2 : @ffi.Js) -> @ffi.Js = "as"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_input(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "mapInput"
+extern "js" fn ffi_sink_map_input(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapInput"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_input_effect(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "mapInputEffect"
+extern "js" fn ffi_sink_map_input_effect(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapInputEffect"
 
 ///|
 #module("effect/Sink")
@@ -1127,13 +1072,6 @@ extern "js" fn ffi_sink_map_input_array(
   self_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "mapInputArray"
-
-///|
-#module("effect/Sink")
-extern "js" fn ffi_sink_map_input_array_effect(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "mapInputArrayEffect"
 
 ///|
 #module("effect/Sink")
@@ -1145,27 +1083,13 @@ extern "js" fn ffi_sink_map_effect_end(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = 
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_effect(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "mapEffect"
-
-///|
-#module("effect/Sink")
 extern "js" fn ffi_sink_map_leftover(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapLeftover"
-
-///|
-#module("effect/Sink")
-extern "js" fn ffi_sink_flat_map(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "flatMap"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while(
   initial : LazyArg,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
   f : SinkF,
 ) -> @ffi.Js = "reduceWhile"
 
@@ -1173,7 +1097,7 @@ extern "js" fn ffi_sink_reduce_while(
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_effect_2(
   initial : LazyArg,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
   f : SinkF,
 ) -> @ffi.Js = "reduceWhileEffect"
 
@@ -1181,7 +1105,7 @@ extern "js" fn ffi_sink_reduce_while_effect_2(
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_array(
   initial : LazyArg,
-  cont_fn : (@ffi.Js) -> Bool,
+  cont_fn : Predicate,
   f : SinkF,
 ) -> @ffi.Js = "reduceWhileArray"
 
@@ -1189,7 +1113,7 @@ extern "js" fn ffi_sink_reduce_while_array(
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_array_effect(
   initial : LazyArg,
-  predicate : (@ffi.Js) -> Bool,
+  predicate : Predicate,
   f : SinkF,
 ) -> @ffi.Js = "reduceWhileArrayEffect"
 
@@ -1207,9 +1131,7 @@ extern "js" fn ffi_sink_reduce_effect(initial : LazyArg, f : SinkF) -> @ffi.Js =
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_find_effect(
-  predicate : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "findEffect"
+extern "js" fn ffi_sink_find_effect(predicate : SinkPredicate) -> @ffi.Js = "findEffect"
 
 ///|
 #module("effect/Sink")
@@ -1221,9 +1143,7 @@ extern "js" fn ffi_sink_take_while_filter(filter : Filter) -> @ffi.Js = "takeWhi
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_while_effect(
-  predicate : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "takeWhileEffect"
+extern "js" fn ffi_sink_take_while_effect(predicate : SinkPredicate) -> @ffi.Js = "takeWhileEffect"
 
 ///|
 #module("effect/Sink")
@@ -1233,13 +1153,11 @@ extern "js" fn ffi_sink_take_while_filter_effect(
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_until(predicate : (@ffi.Js) -> Bool) -> @ffi.Js = "takeUntil"
+extern "js" fn ffi_sink_take_until(predicate : Predicate) -> @ffi.Js = "takeUntil"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_until_effect(
-  predicate : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "takeUntilEffect"
+extern "js" fn ffi_sink_take_until_effect(predicate : SinkPredicate) -> @ffi.Js = "takeUntilEffect"
 
 ///|
 #module("effect/Sink")
@@ -1247,7 +1165,7 @@ extern "js" fn ffi_sink_for_each_array(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "f
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_for_each_while(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "forEachWhile"
+extern "js" fn ffi_sink_for_each_while(f : SinkF) -> @ffi.Js = "forEachWhile"
 
 ///|
 #module("effect/Sink")
@@ -1288,13 +1206,6 @@ extern "js" fn ffi_sink_provide_service(
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_or_else(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "orElse"
-
-///|
-#module("effect/Sink")
 extern "js" fn ffi_sink_catch_cause(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "catchCause"
 
 ///|
@@ -1306,15 +1217,8 @@ extern "js" fn ffi_sink_on_exit(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "onExit
 extern "js" fn ffi_sink_ensuring(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js = "ensuring"
 
 ///|
-#module("effect/Sink")
-extern "js" fn ffi_sink_catch_(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "catch"
-
-///|
 #module("effect/Stream")
-extern "js" fn ffi_is_stream(u : StreamU) -> Bool = "isStream"
+extern "js" fn ffi_is_stream(u : @ffi.Js) -> Bool = "isStream"
 
 ///|
 #module("effect/Stream")
@@ -1362,21 +1266,6 @@ extern "js" fn ffi_stream_transform_pull_bracket(
 extern "js" fn ffi_to_channel(stream : @ffi.Js) -> Channel = "toChannel"
 
 ///|
-extern "js" fn ffi_opts_stream_options(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_callback(
-  f : (@ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "callback"
-
-///|
 #module("effect/Stream")
 extern "js" fn ffi_suspend(stream : () -> @ffi.Js) -> @ffi.Js = "suspend"
 
@@ -1404,7 +1293,7 @@ extern "js" fn ffi_from_iterator_succeed(
 ) -> @ffi.Js = "fromIteratorSucceed"
 
 ///|
-extern "js" fn ffi_opts_stream_options_2(chunk_size : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_stream_options(chunk_size : @ffi.Js) -> @ffi.Js =
   #| (chunkSize) => {
   #|   const _o = {};
   #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
@@ -1414,7 +1303,7 @@ extern "js" fn ffi_opts_stream_options_2(chunk_size : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_from_iterable(
-  iterable : FixedArray[@ffi.Js],
+  iterable : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "fromIterable"
 
@@ -1490,29 +1379,10 @@ extern "js" fn ffi_stream_map_both(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_map_array(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "mapArray"
-
-///|
-extern "js" fn ffi_opts_stream_options_3(unordered : @ffi.Js) -> @ffi.Js =
-  #| (unordered) => {
-  #|   const _o = {};
-  #|   if (unordered !== undefined) _o["unordered"] = unordered;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_flatten_effect(
-  self_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> StreamFlattenEffectOut = "flattenEffect"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_map_array_effect(
+extern "js" fn ffi_stream_map_array(
   self_ : @ffi.Js,
-  f : StreamF,
-) -> @ffi.Js = "mapArrayEffect"
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "mapArray"
 
 ///|
 #module("effect/Stream")
@@ -1528,37 +1398,6 @@ extern "js" fn ffi_stream_tap_both(
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_tap_sink(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "tapSink"
-
-///|
-extern "js" fn ffi_opts_stream_options_4(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_switch_map(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "switchMap"
-
-///|
-extern "js" fn ffi_opts_stream_options_5(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_flatten(
-  self_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> StreamFlattenOut = "flatten"
 
 ///|
 #module("effect/Stream")
@@ -1646,10 +1485,7 @@ extern "js" fn ffi_merge_right(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "me
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_merge_all(
-  streams : FixedArray[@ffi.Js],
-  options : @ffi.Js,
-) -> @ffi.Js = "mergeAll"
+extern "js" fn ffi_merge_all(streams : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "mergeAll"
 
 ///|
 #module("effect/Stream")
@@ -1748,14 +1584,6 @@ extern "js" fn ffi_stream_partition_queue(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_partition_effect(
-  self_ : @ffi.Js,
-  filter : FilterEffect,
-  options : @ffi.Js,
-) -> @ffi.Js = "partitionEffect"
-
-///|
-#module("effect/Stream")
 extern "js" fn ffi_stream_partition(
   self_ : @ffi.Js,
   filter : Filter,
@@ -1810,7 +1638,7 @@ extern "js" fn ffi_stream_tap_defect(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = 
 extern "js" fn ffi_stream_catch_if(
   self_ : @ffi.Js,
   refinement : Refinement,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : StreamF,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchIf"
 
@@ -1819,7 +1647,7 @@ extern "js" fn ffi_stream_catch_if(
 extern "js" fn ffi_stream_catch_filter(
   self_ : @ffi.Js,
   filter : Filter,
-  f : (@ffi.Js) -> @ffi.Js,
+  f : StreamF,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchFilter"
 
@@ -1884,21 +1712,7 @@ extern "js" fn ffi_stream_catch_cause_filter(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_or_else_if_empty(
-  self_ : @ffi.Js,
-  or_else : () -> @ffi.Js,
-) -> @ffi.Js = "orElseIfEmpty"
-
-///|
-#module("effect/Stream")
 extern "js" fn ffi_stream_or_die(self_ : @ffi.Js) -> @ffi.Js = "orDie"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_ignore_(
-  self_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> StreamIgnoreOut = "ignore"
 
 ///|
 #module("effect/Stream")
@@ -1923,10 +1737,24 @@ extern "js" fn ffi_stream_with_execution_plan(
 ) -> @ffi.Js = "withExecutionPlan"
 
 ///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
+
+///|
+fn _gen_try_decode_union_none_js(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Effect.raw_error_or_upstream(e.cast(), _gen_try_decode_union_none))
+  }
+}
+
+///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_limit_bytes(
   self_ : @ffi.Js,
-  bytes : @ffi.Js,
+  bytes : Input,
   on_limit_reached : () -> @ffi.Js,
 ) -> @ffi.Js = "limitBytes"
 
@@ -1935,7 +1763,7 @@ extern "js" fn ffi_stream_limit_bytes(
 extern "js" fn ffi_stream_take_right(self_ : @ffi.Js, n : Int32) -> @ffi.Js = "takeRight"
 
 ///|
-extern "js" fn ffi_opts_stream_options_6(exclude_last : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_stream_options_2(exclude_last : @ffi.Js) -> @ffi.Js =
   #| (excludeLast) => {
   #|   const _o = {};
   #|   if (excludeLast !== undefined) _o["excludeLast"] = excludeLast;
@@ -1946,25 +1774,9 @@ extern "js" fn ffi_opts_stream_options_6(exclude_last : @ffi.Js) -> @ffi.Js =
 #module("effect/Stream")
 extern "js" fn ffi_stream_take_until(
   self_ : @ffi.Js,
-  predicate : StreamPredicate,
+  predicate : (@ffi.Js, @ffi.Js) -> Bool,
   options : @ffi.Js,
 ) -> @ffi.Js = "takeUntil"
-
-///|
-extern "js" fn ffi_opts_stream_options_7(exclude_last : @ffi.Js) -> @ffi.Js =
-  #| (excludeLast) => {
-  #|   const _o = {};
-  #|   if (excludeLast !== undefined) _o["excludeLast"] = excludeLast;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_take_until_effect(
-  self_ : @ffi.Js,
-  predicate : StreamPredicate,
-  options : @ffi.Js,
-) -> @ffi.Js = "takeUntilEffect"
 
 ///|
 #module("effect/Stream")
@@ -2000,13 +1812,6 @@ extern "js" fn ffi_stream_drop_while_filter(
   self_ : @ffi.Js,
   filter : Filter,
 ) -> @ffi.Js = "dropWhileFilter"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_drop_while_effect(
-  self_ : @ffi.Js,
-  predicate : StreamPredicate,
-) -> @ffi.Js = "dropWhileEffect"
 
 ///|
 #module("effect/Stream")
@@ -2115,7 +1920,7 @@ extern "js" fn ffi_stream_throttle(
 ) -> @ffi.Js = "throttle"
 
 ///|
-extern "js" fn ffi_opts_stream_options_8(
+extern "js" fn ffi_opts_stream_options_3(
   buffer_size : @ffi.Js,
   idle_time_to_live : @ffi.Js,
 ) -> @ffi.Js =
@@ -2133,18 +1938,6 @@ extern "js" fn ffi_stream_group_by(
   f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "groupBy"
-
-///|
-extern "js" fn ffi_opts_stream_options_9(
-  buffer_size : @ffi.Js,
-  idle_time_to_live : @ffi.Js,
-) -> @ffi.Js =
-  #| (bufferSize, idleTimeToLive) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   if (idleTimeToLive !== undefined) _o["idleTimeToLive"] = idleTimeToLive;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/Stream")
@@ -2230,14 +2023,10 @@ extern "js" fn ffi_changes(self_ : @ffi.Js) -> @ffi.Js = "changes"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_changes_with(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "changesWith"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_changes_with_effect(
+extern "js" fn ffi_stream_changes_with(
   self_ : @ffi.Js,
-  f : StreamF,
-) -> @ffi.Js = "changesWithEffect"
+  f : (@ffi.Js, @ffi.Js) -> Bool,
+) -> @ffi.Js = "changesWith"
 
 ///|
 #module("effect/Stream")
@@ -2308,14 +2097,6 @@ extern "js" fn ffi_stream_on_first(
 extern "js" fn ffi_stream_on_end(self_ : @ffi.Js, on_end : @ffi.Js) -> @ffi.Js = "onEnd"
 
 ///|
-extern "js" fn ffi_opts_stream_options_10(local_ : @ffi.Js) -> @ffi.Js =
-  #| (opt_local) => {
-  #|   const _o = {};
-  #|   if (opt_local !== undefined) _o["local"] = opt_local;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_provide(
   self_ : @ffi.Js,
@@ -2362,18 +2143,6 @@ extern "js" fn ffi_stream_update_service(
 ) -> @ffi.Js = "updateService"
 
 ///|
-extern "js" fn ffi_opts_stream_options_11(
-  root : @ffi.Js,
-  sampled : @ffi.Js,
-) -> @ffi.Js =
-  #| (root, sampled) => {
-  #|   const _o = {};
-  #|   if (root !== undefined) _o["root"] = root;
-  #|   if (sampled !== undefined) _o["sampled"] = sampled;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_with_span(
   self_ : @ffi.Js,
@@ -2382,29 +2151,23 @@ extern "js" fn ffi_stream_with_span(
 ) -> @ffi.Js = "withSpan"
 
 ///|
-extern "js" fn ffi_opts_stream_options_12(buffer_size : @ffi.Js) -> @ffi.Js =
-  #| (bufferSize) => {
-  #|   const _o = {};
-  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_bind(
   self_ : @ffi.Js,
-  name : @ffi.Js,
+  name : String,
   f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "bind"
 
 ///|
-extern "js" fn ffi_opts_stream_options_13(
+extern "js" fn ffi_opts_stream_options_4(
+  concurrency : @ffi.Js,
   buffer_size : @ffi.Js,
   unordered : @ffi.Js,
 ) -> @ffi.Js =
-  #| (bufferSize, unordered) => {
+  #| (concurrency, bufferSize, unordered) => {
   #|   const _o = {};
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
   #|   if (unordered !== undefined) _o["unordered"] = unordered;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -2414,14 +2177,14 @@ extern "js" fn ffi_opts_stream_options_13(
 #module("effect/Stream")
 extern "js" fn ffi_stream_bind_effect(
   self_ : @ffi.Js,
-  name : @ffi.Js,
+  name : String,
   f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "bindEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_bind_to(self_ : @ffi.Js, name : @ffi.Js) -> @ffi.Js = "bindTo"
+extern "js" fn ffi_stream_bind_to(self_ : @ffi.Js, name : String) -> @ffi.Js = "bindTo"
 
 ///|
 #module("effect/Stream")
@@ -2430,20 +2193,6 @@ extern "js" fn ffi_stream_run_fold_effect(
   initial : LazyArg,
   f : StreamF,
 ) -> @ffi.Js = "runFoldEffect"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_run_for_each_while(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "runForEachWhile"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_stream_run_for_each_array(
-  self_ : @ffi.Js,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "runForEachArray"
 
 ///|
 #module("effect/Stream")
@@ -2491,14 +2240,6 @@ extern "js" fn ffi_stream_to_async_iterable_effect(self_ : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_stream_to_async_iterable(self_ : @ffi.Js) -> AsyncIterable = "toAsyncIterable"
 
 ///|
-extern "js" fn ffi_opts_stream_options_14(shutdown_on_end : @ffi.Js) -> @ffi.Js =
-  #| (shutdownOnEnd) => {
-  #|   const _o = {};
-  #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/Stream")
 extern "js" fn ffi_stream_run_into_pub_sub(
   self_ : @ffi.Js,
@@ -2531,7 +2272,7 @@ extern "js" fn ffi_stream_to_queue(
 #module("effect/Stream")
 extern "js" fn ffi_stream_let_(
   self_ : @ffi.Js,
-  name : @ffi.Js,
+  name : String,
   f : StreamF,
 ) -> @ffi.Js = "let"
 

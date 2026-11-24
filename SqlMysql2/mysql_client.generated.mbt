@@ -51,24 +51,35 @@ pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[
 /// Create unsafe SQL query
 ///
 /// - **Upstream**: `@effect/sql-mysql2/MysqlClient.MysqlClient.unsafe`
-/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Statement<A>`
+/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn[E, R] MysqlClient::unsafe_(
+pub fn[R] MysqlClient::unsafe_(
   self : MysqlClient,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_mysql_client_unsafe_(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  params? : ArrayView[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_mysql_client_unsafe_(
+          self,
+          sql,
+          match params {
+            Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -88,12 +99,9 @@ pub fn MysqlClient::literal(self : MysqlClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::in_(
   self : MysqlClient,
-  value : Array[@Schema.Unknown],
+  value : ArrayView[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_mysql_client_in_(
-    self,
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mysql_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
 ///|
@@ -103,7 +111,7 @@ pub fn MysqlClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::insert(
   self : MysqlClient,
-  value : MysqlClientInsertValue,
+  value : MysqlClientValue,
 ) -> RecordInsertHelper {
   ffi_svc_mysql_client_insert(self, value).cast()
 }
@@ -118,14 +126,13 @@ pub fn MysqlClient::insert(
 pub fn[A] MysqlClient::update(
   self : MysqlClient,
   value : A,
-  omit? : Array[MysqlClientUpdateOmitItem],
+  omit? : ArrayView[MysqlClientOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_mysql_client_update(
     self,
     @ffi.js(value),
     match omit {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -140,7 +147,7 @@ pub fn[A] MysqlClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::update_values(
   self : MysqlClient,
-  value : MysqlClientUpdateValuesValue,
+  value : MysqlClientValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
   ffi_svc_mysql_client_update_values(self, value, alias_).cast()
@@ -155,12 +162,9 @@ pub fn MysqlClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::and_(
   self : MysqlClient,
-  clauses : Array[MysqlClientAndClausesItem],
+  clauses : ArrayView[MysqlClientClausesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_and_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mysql_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -172,12 +176,9 @@ pub fn MysqlClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::or_(
   self : MysqlClient,
-  clauses : Array[MysqlClientOrClausesItem],
+  clauses : ArrayView[MysqlClientClausesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_or_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mysql_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -189,12 +190,9 @@ pub fn MysqlClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::csv(
   self : MysqlClient,
-  values : Array[MysqlClientCsvValuesItem],
+  values : ArrayView[MysqlClientValuesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_csv(
-    self,
-    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mysql_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
 ///|
@@ -229,19 +227,19 @@ pub fn MysqlClient::join(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::on_dialect(
   self : MysqlClient,
-  options : MysqlClientOnDialectOptions,
+  options : MysqlClientOptions,
 ) -> MysqlClientOnDialectOut {
   ffi_svc_mysql_client_on_dialect(self, options).cast()
 }
 
 ///|
 /// - **Upstream**: `@effect/sql-mysql2/MysqlClient.MysqlClient.onDialectOrElse`
-/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: ... | undefined; }): A | B | C | D | E | F`
+/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::on_dialect_or_else(
   self : MysqlClient,
-  options? : MysqlClientOnDialectOrElseOptions,
+  options? : MysqlClientOptions,
 ) -> MysqlClientOnDialectOrElseOut {
   ffi_svc_mysql_client_on_dialect_or_else(
     self,
@@ -270,14 +268,20 @@ pub fn MysqlClient::without_transforms(
 ///
 /// - **Upstream**: `@effect/sql-mysql2/MysqlClient.MysqlClient.withTransaction`
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
+/// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn[A, E, R] MysqlClient::with_transaction(
+pub fn[A, E : Error, R] MysqlClient::with_transaction(
   self : MysqlClient,
   self_ : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_mysql_client_with_transaction(self, @ffi.js(self_)),
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_mysql_client_with_transaction(self, @ffi.js(self_)),
+    ),
+    _gen_try_decode_union_965f2c2a,
   )
 }
 
@@ -306,7 +310,7 @@ pub fn[E, R] MysqlClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn[A, E, R] MysqlClient::reactive(
   self : MysqlClient,
-  keys : MysqlClientReactiveKeys,
+  keys : MysqlClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
@@ -323,7 +327,7 @@ pub fn[A, E, R] MysqlClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn[A, E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(
   self : MysqlClient,
-  keys : MysqlClientReactiveMailboxKeys,
+  keys : MysqlClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -347,16 +351,19 @@ pub fn[A, E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(
 /// - **TS Signature**: `make(options: MysqlClientConfig): Effect<MysqlClient & SqlClient, SqlError, Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L250
-pub fn[E, R : @Effect.HasScope] mysql_client_make(
+pub fn[R : @Effect.HasScope] mysql_client_make(
   options : MysqlClientConfig,
-) -> @Effect.Effect[MysqlClientMakeResult, E, R] {
+) -> @Effect.Effect[MysqlClientMakeResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_mysql_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_mysql_client_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -364,20 +371,24 @@ pub fn[E, R : @Effect.HasScope] mysql_client_make(
 /// Creates a layer from a `Config`-wrapped MySQL client configuration, providing both `MysqlClient` and `SqlClient`.
 ///
 /// - **Upstream**: `@effect/sql-mysql2/MysqlClient.layerConfig`
-/// - **TS Signature**: `layerConfig(config?: Config<MysqlClientConfig> | { readonly url?: Config<Redacted<string> | undefined> | { readonly pipe: Config<{ <A>(this: A): A; <A, B = never>(this: A, ab: (_: A) => B): B; <A, B = never, C = never>(this: A, ab: ..., bc: ...): C; <A, B = never, C = never, D = never>(this: A, ab: ..., bc: ..., cd: ...): D; <A, B = nev...): Layer<MysqlClient | SqlClient, ConfigError | SqlError, never>`
+/// - **TS Signature**: `layerConfig(config?: Config<MysqlClientConfig> | { readonly url?: Config<Redacted<string> | undefined> | { readonly pipe: Config<{ <A>(this: A): A; <A, B = never>(this: A, ab: (_: A) => B): B; <A, B = never, C = never>(this: A, ab: (_: A) => B, bc: (_: B) => C…): Layer<MysqlClient | SqlClient, ConfigError | SqlError, never>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L480
-pub fn[E, RIn] mysql_client_layer_config(
+pub fn[RIn] mysql_client_layer_config(
   config? : MysqlClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_mysql_client_layer_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_mysql_client_layer_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }
 
 ///|
@@ -385,14 +396,18 @@ pub fn[E, RIn] mysql_client_layer_config(
 ///
 /// - **Upstream**: `@effect/sql-mysql2/MysqlClient.layer`
 /// - **TS Signature**: `layer(config: MysqlClientConfig): Layer<MysqlClient | SqlClient, ConfigError | SqlError, never>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L501
-pub fn[E, RIn] mysql_client_layer(
+pub fn[RIn] mysql_client_layer(
   config : MysqlClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_mysql_client_layer_load(@ffi.js(config))
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_mysql_client_layer_load(@ffi.js(config))
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }
 
 ///|

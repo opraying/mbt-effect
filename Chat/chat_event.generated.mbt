@@ -15,9 +15,14 @@
 /// - A reaction is `reaction/{messageId}/{userId}/{emoji}/{added|removed}`.
 ///
 /// - **Upstream**: `effect/chat/ChatEvent.dedupeKey`
-/// - **TS Signature**: `dedupeKey(event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ...): string`
+/// - **TS Signature**: `dedupeKey(event?: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform: string;…): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatEvent#dedupeKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatEvent.ts#L210
-pub fn event_dedupe_key(event : ChatEventEvent) -> String {
-  ffi_event_dedupe_key(event)
+pub fn event_dedupe_key(event? : ChatEventEvent) -> String {
+  ffi_event_dedupe_key(
+    match event {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
+  )
 }

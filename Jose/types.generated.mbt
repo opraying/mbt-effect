@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Jose. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Jose. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
@@ -14,11 +14,6 @@ pub type Decrypted
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type GenerateKeyPairOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
-pub type JweHeader
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
@@ -68,22 +63,12 @@ pub type JwksMakeRemoteResult
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
-pub type JwsHeader
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
 pub type JwsVerifyWithKeySetResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type JwtClaims
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
-pub type JwtHeader
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.

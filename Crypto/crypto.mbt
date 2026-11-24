@@ -20,8 +20,30 @@ pub fn CryptoError::message(self : CryptoError) -> String {
 }
 
 ///|
+fn decode_crypto_error_val(e : @ffi.Js) -> CryptoError {
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    CryptoError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `CryptoError` into MoonBit
+/// `CryptoError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Crypto`.
+pub fn CryptoError::from_raw(raw : @Effect.RawError) -> CryptoError {
+  decode_crypto_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_crypto_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(CryptoError(message=@ffi.ffi_error_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_crypto_error_val(e))
+  }
 }
 
 // ---- Services & Unified WebCrypto Layer -----------------------------------------

@@ -15,7 +15,7 @@
 /// `LanguageModel.LanguageModel`.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.model`
-/// - **TS Signature**: `model(model: string, config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; ... 35 more ...; readonly strictJsonSchema?: boolean | undefined; }, "model"> | undefined): Model<"openrouter", LanguageModel, OpenRouterClient>`
+/// - **TS Signature**: `model(model: string, config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; readonly deferred_tools?: { readonly …): Layer<LanguageModel | ModelName | ProviderName, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L541
 pub fn[E, RIn] open_router_language_model_model(
@@ -48,7 +48,7 @@ pub fn[E, RIn] open_router_language_model_model(
 /// `config` option are merged with any `Config` service in the context, with
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.make`
-/// - **TS Signature**: `make(args_0?: { readonly model: string; readonly config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; ... 35 more ...; readonly strictJsonSchema?: boolean | undefined; }, "m...): Effect<LanguageModel, never, OpenRouterClient>`
+/// - **TS Signature**: `make(args_0?: { readonly model: string; readonly config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | unde…): Effect<LanguageModel, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L576
 pub fn[E, R] open_router_language_model_make(
@@ -79,7 +79,7 @@ pub fn[E, R] open_router_language_model_make(
 /// layer.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.layer`
-/// - **TS Signature**: `layer(options?: { readonly model: string; readonly config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; ... 35 more ...; readonly strictJsonSchema?: boolean | undefined; }, "m...): Layer<LanguageModel, never, OpenRouterClient>`
+/// - **TS Signature**: `layer(options?: { readonly model: string; readonly config?: Omit<{ readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | unde…): Layer<LanguageModel, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L658
 pub fn[E, RIn] open_router_language_model_layer(
@@ -110,7 +110,7 @@ pub fn[E, RIn] open_router_language_model_layer(
 /// config, and the helper supports both pipe form and
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; ... 35 more ...; readonly strictJsonSchema?: boolean | undefined; }): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; readonly deferred_tools?: { readonly annou…): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L685
 pub fn[A, E, R] open_router_language_model_with_config_override(

@@ -12,8 +12,8 @@
 /// - **TS Signature**: `isPlatformError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PlatformError#isPlatformError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PlatformError.ts#L216
-pub fn platform_error_is_platform_error(u : PlatformErrorU) -> Bool {
-  ffi_platform_error_is_platform_error(u)
+pub fn[A] platform_error_is_platform_error(u : A) -> Bool {
+  ffi_platform_error_is_platform_error(@ffi.js(u))
 }
 
 ///|
@@ -25,18 +25,21 @@ pub fn platform_error_is_platform_error(u : PlatformErrorU) -> Bool {
 /// underlying operation.
 ///
 /// - **Upstream**: `effect/PlatformError.badArgument`
-/// - **TS Signature**: `badArgument(options?: { readonly module: string; readonly method: string; readonly description?: string | undefined; readonly cause?: unknown; }): PlatformError`
+/// - **TS Signature**: `badArgument(options?: { readonly module: string; readonly method: string; readonly description?: string | undefined; readonly cause?: unknown; }): Effect<never, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PlatformError#badArgument
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PlatformError.ts#L252
-pub fn[E, R] platform_error_bad_argument(
+pub fn[R] platform_error_bad_argument(
   options? : PlatformErrorOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_platform_error_bad_argument(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[Unit, PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_platform_error_bad_argument(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    PlatformError::from_raw,
   )
 }

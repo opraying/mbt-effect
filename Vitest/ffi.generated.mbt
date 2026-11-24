@@ -49,13 +49,6 @@ extern "js" fn ffi_layer_run(layer : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
   #| (layer_, options) => import("@effect/vitest").then((m) => m.layer(layer_, options))
 
 ///|
-extern "js" fn ffi_flaky_test_run(
-  self_ : @ffi.Js,
-  timeout : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, timeout) => import("@effect/vitest").then((m) => m.flakyTest(arg_self, timeout))
-
-///|
 extern "js" fn ffi_prop_run(
   name : @ffi.Js,
   arbitraries : @ffi.Js,

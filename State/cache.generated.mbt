@@ -17,13 +17,13 @@
 /// - **TS Signature**: `makeWith<Key, A, E, R, ServiceMode extends "construction" | "lookup">(lookup: (key: Key) => Effect<A, E, R>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Exit<A, E>, key: Key) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<Key, A, E, "lookup" extends ServiceMode ? R : never>, never, "lookup" extends ServiceMode ? never : R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L198
-pub fn[K, E, R] cache_make_with(
-  lookup : (K) -> @Effect.Effect[CacheLookupRet, E, R],
+pub fn[E, R] cache_make_with(
+  lookup : CacheLookup,
   options? : CacheOptions,
-) -> @Effect.Effect[Cache[K, CacheMakeWithResult, E], E, R] {
+) -> @Effect.Effect[Cache[CacheMakeWithResult, CacheMakeWithResult, E], E, R] {
   @Effect.unsafe_from_js(
     ffi_cache_make_with(
-      fn(_fx) { @ffi.js(lookup(_fx.cast())) },
+      lookup,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -47,11 +47,11 @@ pub fn[K, E, R] cache_make_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#getOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L830
 pub fn[K, A, E, R] Cache::get_option(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
   key : K,
 ) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_cache_get_option(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_cache_get_option(@ffi.js(self), @ffi.js(key)), fn(_ev) {
       let _ec : A? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -80,11 +80,11 @@ pub fn[K, A, E, R] Cache::get_option(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#getSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L1084
 pub fn[K, A, E, R] Cache::get_success(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
   key : K,
 ) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_cache_get_success(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_cache_get_success(@ffi.js(self), @ffi.js(key)), fn(_ev) {
       let _ec : A? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -107,12 +107,12 @@ pub fn[K, A, E, R] Cache::get_success(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#invalidateWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2019
 pub fn[K, A, E, R] Cache::invalidate_when(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
   key : K,
   f : (A) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_cache_invalidate_when(@ffi.js(self_), @ffi.js(key), fn(_fx) {
+    ffi_cache_invalidate_when(@ffi.js(self), @ffi.js(key), fn(_fx) {
       f(_fx.cast())
     }),
   )
@@ -131,10 +131,10 @@ pub fn[K, A, E, R] Cache::invalidate_when(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#refresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2279
 pub fn[K, A, E, R] Cache::refresh(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
   key : K,
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_cache_refresh(@ffi.js(self_), @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_cache_refresh(@ffi.js(self), @ffi.js(key)))
 }
 
 ///|
@@ -145,9 +145,9 @@ pub fn[K, A, E, R] Cache::refresh(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#keys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2651
 pub fn[K, A, E, R] Cache::keys(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
 ) -> @Effect.Effect[Iterable, E, R] {
-  @Effect.unsafe_from_js(ffi_cache_keys(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_cache_keys(@ffi.js(self)))
 }
 
 ///|
@@ -159,9 +159,9 @@ pub fn[K, A, E, R] Cache::keys(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#values
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2696
 pub fn[K, A, E, R] Cache::values(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
 ) -> @Effect.Effect[Iterable, E, R] {
-  @Effect.unsafe_from_js(ffi_cache_values(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_cache_values(@ffi.js(self)))
 }
 
 ///|
@@ -178,7 +178,7 @@ pub fn[K, A, E, R] Cache::values(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#entries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2715
 pub fn[K, A, E, R] Cache::entries(
-  self_ : Cache[K, A, E],
+  self : Cache[K, A, E],
 ) -> @Effect.Effect[Iterable, E, R] {
-  @Effect.unsafe_from_js(ffi_cache_entries(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_cache_entries(@ffi.js(self)))
 }

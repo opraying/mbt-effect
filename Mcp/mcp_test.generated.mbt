@@ -15,22 +15,28 @@
 /// Because requests reach handlers through the server runner, the transport
 ///
 /// - **Upstream**: `effect/ai/McpTest.makeClient`
-/// - **TS Signature**: `makeClient<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(registrations: Layer<RA, RE, RR>, options?: { readonly protocols: Protocols; readonly protocolVersion?: Protocols[number]["protocolVersion"] | undefined; readonly name?: string | undefined; readonly version?: string | undefined; readonly instructions?: string | undefined; readonly extensions?: ... | undefined; readonly clientInfo?: Implementation | undefined;...): Effect<Client, RE | IllegalArgumentError, Scope | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<...>>>`
+/// - **TS Signature**: `makeClient<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(registrations: Layer<RA, RE, RR>, options?: { readonly protocols: Protocols; readonly protocolVersion?: Protocols[number]["protocolVersion"] | undefined; readonly name?: string | undefined; readonly version?: string | undefined; readonly instructions?: string | undefined; readonly e…): Effect<Client, RE | IllegalArgumentError, Scope | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<Only<"Requires", RR>, ProvidedServices<Protocols, false>>>>`
+/// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpTest#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpTest.ts#L153
-pub fn[T, U, W, E, R : @Effect.HasScope] test_make_client(
+pub fn[T, U : Error, W, R : @Effect.HasScope] test_make_client(
   registrations : @Effect.Layer[T, U, W],
   options? : McpTestOptions,
-) -> @Effect.Effect[Client, E, R] {
+) -> @Effect.Effect[Client, Error, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_test_make_client(
-      @ffi.js(registrations),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  let _err_u : (U) -> Unit raise = _e => raise _e
+  ignore(_err_u)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_test_make_client(
+        @ffi.js(registrations),
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }

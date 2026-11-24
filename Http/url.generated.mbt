@@ -25,7 +25,7 @@ pub fn url_make(
     },
   )
   if @ffi.ffi_result_is_ok(_jr0) {
-    Ok(@ffi.ffi_result_ok(_jr0).cast())
+    Ok(@ffi.ffi_url_to_string(@ffi.ffi_result_ok(_jr0)))
   } else {
     Err(@ffi.ffi_result_err(_jr0).cast())
   }
@@ -51,7 +51,7 @@ pub fn url_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L122
 pub fn url_from_string(
   url : String,
-  base? : UrlBase,
+  base? : String,
 ) -> Result[String, IllegalArgumentError] {
   let _jr0 = ffi_url_from_string(
     url,
@@ -61,7 +61,7 @@ pub fn url_from_string(
     },
   )
   if @ffi.ffi_result_is_ok(_jr0) {
-    Ok(@ffi.ffi_result_ok(_jr0).cast())
+    Ok(@ffi.ffi_url_to_string(@ffi.ffi_result_ok(_jr0)))
   } else {
     Err(@ffi.ffi_result_err(_jr0).cast())
   }
@@ -75,10 +75,12 @@ pub fn url_from_string(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#mutate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L194
 pub fn url_mutate(self_ : String, f : (String) -> Unit) -> String {
-  ffi_url_mutate(self_, fn(_fx) {
-    f(_fx.cast())
-    @ffi.ffi_undefined()
-  })
+  @ffi.ffi_url_to_string(
+    ffi_url_mutate(@ffi.ffi_url_from_string(self_), fn(_fx) {
+      f(@ffi.ffi_url_to_string(_fx))
+      @ffi.ffi_undefined()
+    }),
+  )
 }
 
 ///|
@@ -89,7 +91,7 @@ pub fn url_mutate(self_ : String, f : (String) -> Unit) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setHash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L266
 pub fn url_set_hash(url : String, hash : String) -> String {
-  ffi_url_set_hash(url, hash)
+  @ffi.ffi_url_to_string(ffi_url_set_hash(@ffi.ffi_url_from_string(url), hash))
 }
 
 ///|
@@ -100,7 +102,7 @@ pub fn url_set_hash(url : String, hash : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L292
 pub fn url_set_host(url : String, host : String) -> String {
-  ffi_url_set_host(url, host)
+  @ffi.ffi_url_to_string(ffi_url_set_host(@ffi.ffi_url_from_string(url), host))
 }
 
 ///|
@@ -111,7 +113,9 @@ pub fn url_set_host(url : String, host : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setHostname
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L318
 pub fn url_set_hostname(url : String, hostname : String) -> String {
-  ffi_url_set_hostname(url, hostname)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_hostname(@ffi.ffi_url_from_string(url), hostname),
+  )
 }
 
 ///|
@@ -122,7 +126,7 @@ pub fn url_set_hostname(url : String, hostname : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setHref
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L344
 pub fn url_set_href(url : String, href : String) -> String {
-  ffi_url_set_href(url, href)
+  @ffi.ffi_url_to_string(ffi_url_set_href(@ffi.ffi_url_from_string(url), href))
 }
 
 ///|
@@ -133,7 +137,9 @@ pub fn url_set_href(url : String, href : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setPassword
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L370
 pub fn url_set_password(url : String, password : RedactedSecret) -> String {
-  ffi_url_set_password(url, password)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_password(@ffi.ffi_url_from_string(url), password),
+  )
 }
 
 ///|
@@ -144,7 +150,9 @@ pub fn url_set_password(url : String, password : RedactedSecret) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setPathname
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L401
 pub fn url_set_pathname(url : String, pathname : String) -> String {
-  ffi_url_set_pathname(url, pathname)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_pathname(@ffi.ffi_url_from_string(url), pathname),
+  )
 }
 
 ///|
@@ -155,7 +163,7 @@ pub fn url_set_pathname(url : String, pathname : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setPort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L427
 pub fn url_set_port(url : String, port : UrlPort) -> String {
-  ffi_url_set_port(url, port)
+  @ffi.ffi_url_to_string(ffi_url_set_port(@ffi.ffi_url_from_string(url), port))
 }
 
 ///|
@@ -166,7 +174,9 @@ pub fn url_set_port(url : String, port : UrlPort) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setProtocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L453
 pub fn url_set_protocol(url : String, protocol : String) -> String {
-  ffi_url_set_protocol(url, protocol)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_protocol(@ffi.ffi_url_from_string(url), protocol),
+  )
 }
 
 ///|
@@ -177,7 +187,9 @@ pub fn url_set_protocol(url : String, protocol : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setSearch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L479
 pub fn url_set_search(url : String, search : String) -> String {
-  ffi_url_set_search(url, search)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_search(@ffi.ffi_url_from_string(url), search),
+  )
 }
 
 ///|
@@ -188,7 +200,9 @@ pub fn url_set_search(url : String, search : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setUsername
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L505
 pub fn url_set_username(url : String, username : String) -> String {
-  ffi_url_set_username(url, username)
+  @ffi.ffi_url_to_string(
+    ffi_url_set_username(@ffi.ffi_url_from_string(url), username),
+  )
 }
 
 ///|
@@ -204,11 +218,10 @@ pub fn url_set_username(url : String, username : String) -> String {
 /// - **TS Signature**: `setUrlParams(url: URL, urlParams: Input): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L553
-pub fn[D : @Effect.ToDuration] url_set_url_params(
-  url : String,
-  url_params : D,
-) -> String {
-  ffi_url_set_url_params(url, @ffi.js(url_params.to_duration()))
+pub fn url_set_url_params(url : String, url_params : Input) -> String {
+  @ffi.ffi_url_to_string(
+    ffi_url_set_url_params(@ffi.ffi_url_from_string(url), url_params),
+  )
 }
 
 ///|
@@ -225,7 +238,7 @@ pub fn[D : @Effect.ToDuration] url_set_url_params(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#urlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L645
 pub fn url_params(url : String) -> UrlParams {
-  ffi_url_params(url)
+  ffi_url_params(@ffi.ffi_url_from_string(url))
 }
 
 ///|
@@ -242,9 +255,8 @@ pub fn url_params(url : String) -> UrlParams {
 /// - **TS Signature**: `modifyUrlParams(url: URL, f: (urlParams: UrlParams) => Input): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#modifyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L673
-pub fn url_modify_url_params(
-  url : String,
-  f : (UrlParams) -> @Effect.Duration,
-) -> String {
-  ffi_url_modify_url_params(url, fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn url_modify_url_params(url : String, f : UrlF) -> String {
+  @ffi.ffi_url_to_string(
+    ffi_url_modify_url_params(@ffi.ffi_url_from_string(url), f),
+  )
 }

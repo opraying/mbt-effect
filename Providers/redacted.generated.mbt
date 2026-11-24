@@ -16,7 +16,7 @@
 /// - **TS Signature**: `isRedacted(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#isRedacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L163
-pub fn redacted_is_redacted(u : @Schema.Unknown) -> Bool {
+pub fn[A] redacted_is_redacted(u : A) -> Bool {
   ffi_redacted_is_redacted(@ffi.js(u))
 }
 
@@ -38,8 +38,8 @@ pub fn redacted_is_redacted(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `wipeUnsafe<T>(self: Redacted<T>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#wipeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L290
-pub fn[T] Redacted::wipe_unsafe(self_ : Redacted[T]) -> Bool {
-  ffi_redacted_wipe_unsafe(@ffi.js(self_))
+pub fn[T] Redacted::wipe_unsafe(self : Redacted[T]) -> Bool {
+  ffi_redacted_wipe_unsafe(@ffi.js(self))
 }
 
 ///|

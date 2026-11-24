@@ -36,10 +36,10 @@ pub fn semaphore_make_unsafe(permits : Int32) -> Semaphore {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#resize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L461
 pub fn[E, R] Semaphore::resize(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_resize(self_, permits))
+  @Effect.unsafe_from_js(ffi_semaphore_resize(self, permits))
 }
 
 ///|
@@ -81,13 +81,13 @@ pub fn[A, E, R] semaphore_with_permit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#withPermitsIfAvailable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L669
 pub fn[A, E, R] Semaphore::with_permits_if_available(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
-      ffi_semaphore_with_permits_if_available(self_, permits, @ffi.js(effect)),
+      ffi_semaphore_with_permits_if_available(self, permits, @ffi.js(effect)),
       fn(_ev) {
         let _ec : A? = {
           let _jo0 = _ev
@@ -121,10 +121,10 @@ pub fn[A, E, R] Semaphore::with_permits_if_available(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L743
 pub fn[E, R] Semaphore::take(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_take(self_, permits))
+  @Effect.unsafe_from_js(ffi_semaphore_take(self, permits))
 }
 
 ///|
@@ -146,12 +146,12 @@ pub fn[E, R] Semaphore::take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#takeScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L828
 pub fn[E, R : @Effect.HasScope] Semaphore::take_scoped(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_semaphore_take_scoped(self_, permits))
+  @Effect.unsafe_from_js(ffi_semaphore_take_scoped(self, permits))
 }
 
 ///|
@@ -173,10 +173,10 @@ pub fn[E, R : @Effect.HasScope] Semaphore::take_scoped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#takeIfAvailable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L928
 pub fn[E, R] Semaphore::take_if_available(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_take_if_available(self_, permits))
+  @Effect.unsafe_from_js(ffi_semaphore_take_if_available(self, permits))
 }
 
 ///|
@@ -198,10 +198,10 @@ pub fn[E, R] Semaphore::take_if_available(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L1008
 pub fn[E, R] Semaphore::release(
-  self_ : Semaphore,
+  self : Semaphore,
   permits : Int32,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_release(self_, permits))
+  @Effect.unsafe_from_js(ffi_semaphore_release(self, permits))
 }
 
 ///|
@@ -223,7 +223,7 @@ pub fn[E, R] Semaphore::release(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#releaseAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L1094
 pub fn[E, R] Semaphore::release_all(
-  self_ : Semaphore,
+  self : Semaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_release_all(self_))
+  @Effect.unsafe_from_js(ffi_semaphore_release_all(self))
 }

@@ -60,11 +60,22 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R] {
 /// - **TS Signature**: `tokenize(input: RawInput): Effect<number[], AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tokenizer#Tokenizer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L95
-pub fn[E, R] Tokenizer::tokenize(
+pub fn[R] Tokenizer::tokenize(
   self : Tokenizer,
   input : RawInput,
-) -> @Effect.Effect[Array[Double], E, R] {
-  @Effect.unsafe_from_js(ffi_svc_tokenizer_tokenize(self, input))
+) -> @Effect.Effect[Array[Double], AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_svc_tokenizer_tokenize(self, input), fn(_ev) {
+        let _ec : Array[Double] = {
+          let _ja0 : FixedArray[Double] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      }),
+    ),
+    AiError::from_raw,
+  )
 }
 
 ///|
@@ -74,12 +85,15 @@ pub fn[E, R] Tokenizer::tokenize(
 /// - **TS Signature**: `truncate(input: RawInput, tokens: number): Effect<Prompt, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tokenizer#Tokenizer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L104
-pub fn[E, R] Tokenizer::truncate(
+pub fn[R] Tokenizer::truncate(
   self : Tokenizer,
   input : RawInput,
-  tokens : Int32,
-) -> @Effect.Effect[Prompt, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_tokenizer_truncate(self, input, tokens))
+  tokens : Double,
+) -> @Effect.Effect[Prompt, AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_tokenizer_truncate(self, input, tokens)),
+    AiError::from_raw,
+  )
 }
 
 ///|

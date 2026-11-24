@@ -11,6 +11,7 @@ import {
   "opraying/effect/Socket",
   "opraying/effect/Sql",
   "opraying/effect/Workflow",
+  "opraying/effect/Config",
 }
 
 supported_targets = "js"

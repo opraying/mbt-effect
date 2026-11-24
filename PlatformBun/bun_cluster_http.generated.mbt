@@ -7,12 +7,14 @@
 /// - **TS Signature**: `layerHttpServer: Layer<Generator | HttpPlatform | HttpServer | BunServices, ServeError, ShardingConfig>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunClusterHttp#layerHttpServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunClusterHttp.ts#L57
-pub fn[E, RIn] cluster_http_layer_http_server() -> @Effect.Layer[
+pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[
   @Effect.NoEnv,
-  E,
+  @Effect.UpstreamError,
   RIn,
 ] {
-  @Effect.Layer::unsafe_from_promise(ffi_cluster_http_layer_http_server)
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(ffi_cluster_http_layer_http_server),
+  )
 }
 
 ///|
@@ -30,20 +32,24 @@ pub fn[E, RIn] cluster_http_layer_http_server() -> @Effect.Layer[
 /// checks, SQL-backed storage is used by default, and `shardingConfig` is
 ///
 /// - **Upstream**: `@effect/platform-bun/BunClusterHttp.layer`
-/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly transport: "http" | "websocket"; readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; ... 4 more ...; readonly shardingConfig?: Partial<...> | undefined; }): ClientOnly extends true ? Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError, ...> : Layer<...>`
+/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly transport: "http" | "websocket"; readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; readonly clientOnly?: ClientOnly | undefined; readonly storage?: …): Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError | ServeError, "local" extends Storage ? never : "byo" extends Storage ? MessageStorage | RunnerStorage : SqlClient>`
+/// - **Error Union**: `ConfigError | ServeError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunClusterHttp#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunClusterHttp.ts#L104
-pub fn[E, RIn] cluster_http_layer(
+pub fn[RIn] cluster_http_layer(
   options? : BunClusterHttpOptions,
-) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_cluster_http_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_cluster_http_layer_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_26e8bd39,
+  )
 }
 
 ///|

@@ -69,37 +69,23 @@ pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(
 /// plain option.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterClient.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly siteReferrer?: Config<string> | undefined; readonly siteTitle?: Config<...> | undefined; readonly transformClient?: ... | undefined; } | undefined): Layer<OpenRouterClient, ConfigError, HttpClient>`
+/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly siteReferrer?: Config<string> | undefined; readonly siteTitle?: Config<string> | undefined; readonly transformClie…): Layer<OpenRouterClient, ConfigError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L351
-pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer_config(
-  api_key? : AiOpenrouterConfig,
-  api_url? : AiOpenrouterConfig,
-  site_referrer? : AiOpenrouterConfig,
-  site_title? : AiOpenrouterConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(
+  options? : OpenRouterClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_client_layer_config_load(
-      ffi_opts_open_router_client_options(
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_open_router_client_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match site_referrer {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match site_title {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }

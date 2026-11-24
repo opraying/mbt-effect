@@ -4,7 +4,7 @@
 /// Creates a `LayerMap` that dynamically provides resources based on a key.
 ///
 /// - **Upstream**: `effect/LayerMap.make`
-/// - **TS Signature**: `make<K, L extends Layer<any, any, any>, PreloadKeys extends Iterable<K> | undefined>(lookup: (key: K) => L, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined; readonly preloadKeys?: PreloadKeys | undefined; } | undefined): Effect<LayerMap<K, Success<L>, Error<L>>, PreloadKeys extends undefined ? never : Error<L>, Scope | Services<...>>`
+/// - **TS Signature**: `make<K, L extends Layer<any, any, any>, PreloadKeys extends Iterable<K> | undefined>(lookup: (key: K) => L, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined; readonly preloadKeys?: PreloadKeys | undefined; } | undefined): Effect<LayerMap<K, Success<L>, Error<L>>, PreloadKeys extends undefined ? never : Error<L>, Scope | Services<L>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L160
 pub fn[E, R : HasScope] layer_map_make(
@@ -36,7 +36,7 @@ pub fn[E, R : HasScope] layer_map_make(
 /// entries may be non-enumerable or inherited.
 ///
 /// - **Upstream**: `effect/LayerMap.fromRecord`
-/// - **TS Signature**: `fromRecord<Layers extends Record<PropertyKey, Layer<any, any, any>>, Preload extends boolean>(layers: Layers, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined; readonly preload?: Preload | undefined; } | undefined): Effect<LayerMap<keyof Layers, Success<Layers[keyof Layers]>, Error<Layers[keyof Layers]>>, Preload extends true ? Error<...> : never, Scope | ...>`
+/// - **TS Signature**: `fromRecord<Layers extends Record<PropertyKey, Layer<any, any, any>>, Preload extends boolean>(layers: Layers, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined; readonly preload?: Preload | undefined; } | undefined): Effect<LayerMap<keyof Layers, Success<Layers[keyof Layers]>, Error<Layers[keyof Layers]>>, Preload extends true ? Error<Layers[keyof Layers]> : never, Scope | (Layers[keyof Layers] extends Layer<infer _A, infer _E, infer _R> ? _R : never)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L270
 pub fn[T, E, R : HasScope] layer_map_from_record(
@@ -67,7 +67,7 @@ pub fn[T, E, R : HasScope] layer_map_from_record(
 /// during preloading; explicitly requested entries may be non-enumerable or inherited.
 ///
 /// - **Upstream**: `effect/LayerMap.Service`
-/// - **TS Signature**: `Service<Self>(): <const Id extends string, const Options extends NoExcessProperties<{ readonly lookup: (key: any) => Layer.Layer<any, any, any>; readonly dependencies?: ReadonlyArray<Layer.Layer<any, any, any>> | undefined; readonly idleTimeToLive?: IdleTimeToLiveInput<any> | undefined; readonly preloadKeys?: Iterable<Options extend...`
+/// - **TS Signature**: `Service<Self>(): <const Id extends string, const Options extends NoExcessProperties<{ readonly lookup: (key: any) => Layer.Layer<any, any, any>; readonly dependencies?: ReadonlyArray<Layer.Layer<any, any, any>> | undefined; readonly idleTimeToLive?: IdleTimeToLiveInput<any> | undefined; readonly preloadKeys?: Iterable<Options extends …`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L424
 pub fn layer_map_service() -> LayerMapServiceOut {

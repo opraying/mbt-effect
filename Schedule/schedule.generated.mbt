@@ -18,40 +18,37 @@
 pub type CurrentMetadata
 
 ///|
-pub impl @Effect.ServiceTag for CurrentMetadata with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentMetadata with fn reference_id() {
   "effect/Schedule/CurrentMetadata"
 }
 
 ///|
-pub extend CurrentMetadata with @Effect.ServiceTag::{service_id}
+pub extend CurrentMetadata with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentMetadata {
-  fn current_metadata_cap(Self) -> @Effect.Provided[CurrentMetadata]
-}
-
-///|
-pub impl HasCurrentMetadata for @Effect.Provided[CurrentMetadata] with fn current_metadata_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentMetadata` from the Effect environment.
+/// Read the override of `CurrentMetadata` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Schedule.CurrentMetadata`
 /// - **TS Signature**: `CurrentMetadata: Reference<Metadata<unknown, unknown>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#CurrentMetadata
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L101
-pub fn[E, R : HasCurrentMetadata] current_metadata() -> @Effect.Effect[
-  CurrentMetadata,
+pub fn[E, R] current_metadata_override() -> @Effect.Effect[
+  CurrentMetadata?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[CurrentMetadata] = HasCurrentMetadata::current_metadata_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentMetadata::current_metadata_cap)
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/Schedule.CurrentMetadata` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentMetadata::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentMetadata,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -61,8 +58,8 @@ pub fn[E, R : HasCurrentMetadata] current_metadata() -> @Effect.Effect[
 /// - **TS Signature**: `isSchedule(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#isSchedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L228
-pub fn is_schedule(u : ScheduleU) -> Bool {
-  ffi_is_schedule(u)
+pub fn[A] is_schedule(u : A) -> Bool {
+  ffi_is_schedule(@ffi.js(u))
 }
 
 ///|
@@ -116,52 +113,6 @@ pub fn[T, U, W, A, E, R] to_step_with_sleep(
 }
 
 ///|
-/// Returns a schedule that runs `self` to completion, then runs `other`, and
-/// merges their outputs.
-///
-/// - **Upstream**: `effect/Schedule.concat`
-/// - **TS Signature**: `concat<Output, Input, Error, Env, Output2, Input2, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, other: Schedule<Output2, Input2, Error2, Env2>): Schedule<Output | Output2, Input & Input2, Error | Error2, Env | Env2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concat
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L568
-pub fn[T, U, W, A, B, C, K] Schedule::concat(
-  self_ : Schedule[T, U, W, A],
-  other : Schedule[Output2, B, C, K],
-) -> Schedule[
-  ScheduleConcatOut,
-  ScheduleConcatOut,
-  ScheduleConcatOut,
-  ScheduleConcatOut,
-] {
-  ffi_schedule_concat(@ffi.js(self_), @ffi.js(other)).cast()
-}
-
-///|
-/// Returns a schedule that runs `self` to completion, then runs `other`, and
-/// preserves which schedule produced each output.
-///
-/// **Details**
-///
-/// The resulting schedule emits a `Result` to indicate which phase produced
-/// each output: outputs from `self` are emitted as `Failure`, and outputs from
-/// `other` are emitted as `Success`.
-///
-/// - **Upstream**: `effect/Schedule.concatResult`
-/// - **TS Signature**: `concatResult<Output, Input, Error, Env, Output2, Input2, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, other: Schedule<Output2, Input2, Error2, Env2>): Schedule<Result<Output2, Output>, Input & Input2, Error | Error2, Env | Env2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concatResult
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L639
-pub fn[T, U, W, A, B, C, K] Schedule::concat_result(
-  self_ : Schedule[T, U, W, A],
-  other : Schedule[Output2, B, C, K],
-) -> Schedule[
-  Result[Output2, T],
-  ScheduleConcatResultOut,
-  ScheduleConcatResultOut,
-  ScheduleConcatResultOut,
-] {
-  ffi_schedule_concat_result(@ffi.js(self_), @ffi.js(other)).cast()
-}
-
-///|
 /// Returns a schedule that recurs once after the specified duration.
 ///
 /// **When to use**
@@ -179,12 +130,7 @@ pub fn[T, U, W, A, B, C, K] Schedule::concat_result(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L926
 pub fn[D : @Effect.ToDuration] duration(
   duration_input : D,
-) -> Schedule[
-  @Effect.Duration,
-  ScheduleDurationOut,
-  @Effect.NoError,
-  @Effect.NoEnv,
-] {
+) -> Schedule[Duration, ScheduleDurationOut, @Effect.NoError, @Effect.NoEnv] {
   ffi_duration(@ffi.js(duration_input.to_duration())).cast()
 }
 
@@ -202,12 +148,7 @@ pub fn[D : @Effect.ToDuration] duration(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L957
 pub fn[D : @Effect.ToDuration] during(
   duration : D,
-) -> Schedule[
-  @Effect.Duration,
-  ScheduleDuringOut,
-  @Effect.NoError,
-  @Effect.NoEnv,
-] {
+) -> Schedule[Duration, ScheduleDuringOut, @Effect.NoError, @Effect.NoEnv] {
   ffi_during(@ffi.js(duration.to_duration())).cast()
 }
 
@@ -222,49 +163,8 @@ pub fn[D : @Effect.ToDuration] during(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1092
 pub fn[D : @Effect.ToDuration] fibonacci(
   one : D,
-) -> Schedule[
-  @Effect.Duration,
-  ScheduleFibonacciOut,
-  @Effect.NoError,
-  @Effect.NoEnv,
-] {
+) -> Schedule[Duration, ScheduleFibonacciOut, @Effect.NoError, @Effect.NoEnv] {
   ffi_fibonacci(@ffi.js(one.to_duration())).cast()
-}
-
-///|
-/// Returns a new `Schedule` that modifies the delay of the next recurrence
-/// of the schedule using the specified effectful function.
-///
-/// - **Upstream**: `effect/Schedule.modifyDelay`
-/// - **TS Signature**: `modifyDelay<Output, Input, Error, Env, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, f: (metadata: Metadata<Output, Input>) => Effect<Input, Error2, Env2>): Schedule<Output, Input, Error | Error2, Env | Env2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#modifyDelay
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1318
-pub fn[T, U, W, A] Schedule::modify_delay(
-  self_ : Schedule[T, U, W, A],
-  f : ScheduleF,
-) -> Schedule[T, U, ScheduleModifyDelayOut, ScheduleModifyDelayOut] {
-  ffi_schedule_modify_delay(@ffi.js(self_), f).cast()
-}
-
-///|
-/// Returns a new `Schedule` that allows execution of an effectful function for
-/// every decision of the schedule, but does not alter the inputs and outputs of
-/// the schedule.
-///
-/// **Details**
-///
-/// The callback receives the full schedule metadata, including the input, output,
-/// computed delay duration, current attempt, and elapsed timing information.
-///
-/// - **Upstream**: `effect/Schedule.tap`
-/// - **TS Signature**: `tap<Output, Input, Error, Env, X, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, f: (metadata: Metadata<Output, Input>) => Effect<X, Error2, Env2>): Schedule<Output, Input, Error | Error2, Env | Env2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#tap
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1564
-pub fn[T, U, W, A] Schedule::tap(
-  self_ : Schedule[T, U, W, A],
-  f : ScheduleF,
-) -> Schedule[T, U, ScheduleTapOut, ScheduleTapOut] {
-  ffi_schedule_tap_2(@ffi.js(self_), f).cast()
 }
 
 ///|

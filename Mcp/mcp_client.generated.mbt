@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isMcpClient(value: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#isMcpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L233
-pub fn client_is_mcp_client(value : @Schema.Unknown) -> Bool {
+pub fn[A] client_is_mcp_client(value : A) -> Bool {
   ffi_client_is_mcp_client(@ffi.js(value))
 }
 
@@ -26,21 +26,24 @@ pub fn client_is_mcp_client(value : @Schema.Unknown) -> Bool {
 /// supplied.
 ///
 /// - **Upstream**: `effect/ai/McpClient.make`
-/// - **TS Signature**: `make(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: ... | undefined; readonly timeout?: Input | undefined; readonly discoveryLimits?: ... | undefined; readonly extensions?: ... | ...): Effect<McpClient, McpClientError, Scope | Transport>`
+/// - **TS Signature**: `make(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly timeout?: I…): Effect<McpClient, McpClientError, Scope | Transport>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L266
-pub fn[E, R : @Effect.HasScope] client_make(
+pub fn[R : @Effect.HasScope] client_make(
   options? : McpClientOptions,
-) -> @Effect.Effect[McpClient, E, R] {
+) -> @Effect.Effect[McpClient, McpError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_client_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_client_make(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -113,18 +116,21 @@ pub fn[E, R : HasToolDescriptor] tool_descriptor() -> @Effect.Effect[
 /// - **TS Signature**: `toolkit(client: McpClient, prefix?: string | undefined): Effect<WithHandler<Record<string, Tool<string, { readonly parameters: Unknown; readonly success: String; readonly failure: typeof McpClientError; readonly failureMode: "error"; }, never, Execution>>>, McpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#toolkit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L720
-pub fn[E, R] client_toolkit(
+pub fn[R] client_toolkit(
   client : McpClient,
   prefix? : String,
-) -> @Effect.Effect[WithHandler, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_client_toolkit(
-      client,
-      match prefix {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[WithHandler, McpError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_client_toolkit(
+        client,
+        match prefix {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -182,23 +188,26 @@ pub fn[E, R : HasTransport] transport() -> @Effect.Effect[Transport, E, R] {
 /// - **TS Signature**: `request(message?: { readonly jsonrpc: "2.0"; readonly id: string | number; readonly method: string; readonly params?: { readonly [x: string]: unknown; } | undefined; }, tool?: Tool | undefined): Effect<JsonRpcResponse, McpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#Transport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L841
-pub fn[E, R] Transport::request(
+pub fn[R] Transport::request(
   self : Transport,
-  message? : TransportRequestMessage,
+  message? : TransportMessage,
   tool? : Tool,
-) -> @Effect.Effect[JsonRpcResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_transport_request(
-      self,
-      match message {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-      match tool {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[JsonRpcResponse, McpError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_transport_request(
+        self,
+        match message {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        match tool {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -209,11 +218,14 @@ pub fn[E, R] Transport::request(
 /// - **TS Signature**: `notify(message: JsonRpcNotification): Effect<void, McpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#Transport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L846
-pub fn[E, R] Transport::notify(
+pub fn[R] Transport::notify(
   self : Transport,
   message : JsonRpcNotification,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_transport_notify(self, message))
+) -> @Effect.Effect[Unit, McpError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_transport_notify(self, message)),
+    McpError::from_raw,
+  )
 }
 
 ///|
@@ -224,7 +236,7 @@ pub fn[E, R] Transport::notify(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#Transport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L848
 pub fn Transport::is_callable(self : Transport, tool : Tool) -> Bool {
-  ffi_svc_transport_is_callable(self, tool).cast()
+  @ffi.ffi_to_bool(ffi_svc_transport_is_callable(self, tool))
 }
 
 ///|
@@ -234,22 +246,25 @@ pub fn Transport::is_callable(self : Transport, tool : Tool) -> Bool {
 /// - **TS Signature**: `stdio(options?: { readonly command: Command; readonly protocol: ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>; readonly maxMessageBytes?: Input | undefined; }): Effect<Transport, McpClientError, ChildProcessSpawner | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#stdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L858
-pub fn[E, R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(
+pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(
   options? : McpClientOptions,
-) -> @Effect.Effect[Transport, E, R] {
+) -> @Effect.Effect[Transport, McpError, R] {
   let _cap_child_process_spawner : (R) -> @Effect.Provided[
     @Process.ChildProcessSpawner,
   ] = @Process.HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_client_stdio(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_client_stdio(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -262,23 +277,26 @@ pub fn[E, R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(
 /// {@link make} and {@link stdio}.
 ///
 /// - **Upstream**: `effect/ai/McpClient.layerStdio`
-/// - **TS Signature**: `layerStdio(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: ... | undefined; ... 5 more ...; readonly maxMessageBytes?: Input | undefined; }): Layer<McpClient, McpClientError, ChildProcessSpawner>`
+/// - **TS Signature**: `layerStdio(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly timeout?: I…): Layer<McpClient, McpClientError, ChildProcessSpawner>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#layerStdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L999
-pub fn[E, RIn : @Process.HasChildProcessSpawner] client_layer_stdio(
+pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(
   options? : McpClientOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn] {
   let _cap_child_process_spawner : (RIn) -> @Effect.Provided[
     @Process.ChildProcessSpawner,
   ] = @Process.HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
-  @Effect.unsafe_layer_from_js(
-    ffi_client_layer_stdio(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_client_layer_stdio(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -286,23 +304,26 @@ pub fn[E, RIn : @Process.HasChildProcessSpawner] client_layer_stdio(
 /// Creates a Streamable HTTP transport with request-owned JSON or SSE responses.
 ///
 /// - **Upstream**: `effect/ai/McpClient.http`
-/// - **TS Signature**: `http(options?: { readonly url: string | URL; readonly protocol: ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>; readonly headers?: Readonly<...> | undefined; readonly maxMessageBytes?: Input | undefined; }): Effect<Transport, McpClientError, HttpClient | Scope>`
+/// - **TS Signature**: `http(options?: { readonly url: string | URL; readonly protocol: ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>; readonly headers?: Readonly<Record<string, string>> | undefined; readonly maxMessageBytes?: Input | undefined; }): Effect<Transport, McpClientError, HttpClient | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#http
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L1030
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] client_http(
+pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(
   options? : McpClientOptions,
-) -> @Effect.Effect[Transport, E, R] {
+) -> @Effect.Effect[Transport, McpError, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_client_http(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_client_http(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }
 
@@ -315,20 +336,23 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] client_http(
 /// {@link make} and {@link http}.
 ///
 /// - **Upstream**: `effect/ai/McpClient.layerHttp`
-/// - **TS Signature**: `layerHttp(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: ... | undefined; ... 6 more ...; readonly maxMessageBytes?: Input | undefined; }): Layer<McpClient, McpClientError, HttpClient>`
+/// - **TS Signature**: `layerHttp(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: readonly Icon[] | undefined; readonly timeout?: I…): Layer<McpClient, McpClientError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L1240
-pub fn[E, RIn : @Http.HasHttpClient] client_layer_http(
+pub fn[RIn : @Http.HasHttpClient] client_layer_http(
   options? : McpClientOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_layer_from_js(
-    ffi_client_layer_http(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_client_layer_http(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    McpError::from_raw,
   )
 }

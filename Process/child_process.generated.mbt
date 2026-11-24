@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isCommand(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#isCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L636
-pub fn child_process_is_command(u : @Schema.Unknown) -> Bool {
+pub fn[A] child_process_is_command(u : A) -> Bool {
   ffi_child_process_is_command(@ffi.js(u))
 }
 
@@ -41,28 +41,30 @@ pub fn child_process_is_piped_command(command : Command) -> Bool {
 /// For pipelines, only the leftmost command is prefixed.
 ///
 /// - **Upstream**: `effect/process/ChildProcess.prefix`
-/// - **TS Signature**: `prefix(self: Command, command: string, args?: readonly Word[] | undefined): Command`
+/// - **TS Signature**: `prefix(self: Command, command: string, args?: readonly Word[] | undefined): Effect<ChildProcessHandle, PlatformError, ChildProcessSpawner | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#prefix
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1131
-pub fn[E, R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(
-  self_ : Command,
+pub fn[R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(
+  self : Command,
   command : String,
-  args? : Array[Word],
-) -> @Effect.Effect[ChildProcessHandle, E, R] {
+  args? : ArrayView[Word],
+) -> @Effect.Effect[ChildProcessHandle, @FileSystem.PlatformError, R] {
   let _cap_child_process_spawner : (R) -> @Effect.Provided[ChildProcessSpawner] = HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_command_prefix(
-      self_,
-      command,
-      match args {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_command_prefix(
+        self,
+        command,
+        match args {
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }
 
@@ -74,8 +76,13 @@ pub fn[E, R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(
 /// - **TS Signature**: `parseFdName(name: string): number | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#parseFdName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1446
-pub fn child_process_parse_fd_name(name : String) -> Double {
-  ffi_child_process_parse_fd_name(name)
+pub fn child_process_parse_fd_name(name : String) -> Double? {
+  let _jo0 = ffi_child_process_parse_fd_name(name)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|

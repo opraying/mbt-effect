@@ -14,13 +14,13 @@
 /// owning `Scope`.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiTest.groups`
-/// - **TS Signature**: `groups<ApiId extends string, Groups extends Constraint, Identifiers extends readonly Identifier<Groups>[], SelectedGroups extends Constraint>(api: HttpApi<ApiId, Groups>, groupIdentifiers: Identifiers, options?: { readonly baseUrl?: string | URL | undefined; } | undefined): Effect<Simplify<{ readonly [Group in Extract<Groups, { readonly topLevel: false; }> as Identifier<Group>]: GroupByEndpoint<Group, never, never>; } & TopLevelMethods<...>>, never, FileSystem | ... 6 more ... | ToService<...>>`
+/// - **TS Signature**: `groups<ApiId extends string, Groups extends Constraint, Identifiers extends readonly Identifier<Groups>[], SelectedGroups extends Constraint>(api: HttpApi<ApiId, Groups>, groupIdentifiers: Identifiers, options?: { readonly baseUrl?: string | URL | undefined; } | undefined): Effect<Simplify<{ readonly [Group in Extract<Groups, { readonly topLevel: false; }> as Identifier<Group>]: GroupByEndpoint<Group, never, never>; } & TopLevelMethods<Groups, never, never>>, never, FileSystem | Generator | HttpPlatform | Path | Scope | Middleware<Endpoints<Groups>> | MiddlewareClient<Middleware<Endpoints<Groups>>> | ToService<ApiId, SelectedGroups>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiTest#groups
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiTest.ts#L57
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test_groups(
   api : HttpApi,
   group_identifiers : Identifiers,
-  options? : HttpApiTestOptions,
+  base_url? : String,
 ) -> @Effect.Effect[Simplify, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -32,10 +32,12 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test
     ffi_test_groups(
       api,
       group_identifiers,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_api_client_options(
+        match base_url {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

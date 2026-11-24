@@ -62,7 +62,7 @@ pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[
 /// Creates the initial `IndexedDbSchema` from a version and an initialization migration run during database upgrade.
 ///
 /// - **Upstream**: `@effect/platform-browser/IndexedDbDatabase.make`
-/// - **TS Signature**: `make<InitialVersion extends AnyWithProps, Error>(initialVersion: InitialVersion, init: (toQuery: Transaction<InitialVersion>) => Effect<void, Error, never>): IndexedDbSchema<never, InitialVersion, Error>`
+/// - **TS Signature**: `make<InitialVersion extends AnyWithProps, Error>(initialVersion: InitialVersion, init: (toQuery: Transaction<InitialVersion>) => Effect<void, Error, never>): Effect<IndexedDbQueryBuilder<InitialVersion>, never, IndexedDbDatabase>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbDatabase#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbDatabase.ts#L304
 pub fn[E, R] indexed_db_database_make(

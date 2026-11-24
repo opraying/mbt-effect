@@ -45,7 +45,7 @@ pub fn kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Kdf#argon2id
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Kdf.ts#L177
 pub fn kdf_argon2id(
-  memory? : Int32,
+  memory? : Double,
   passes? : Int32,
   parallelism? : Int32,
 ) -> Argon2id {
@@ -115,22 +115,25 @@ pub fn[E, R : HasKdf] kdf() -> @Effect.Effect[Kdf, E, R] {
 /// - **TS Signature**: `derive(algorithm: Algorithm, secret: Uint8Array<ArrayBufferLike>, options?: { readonly salt: Uint8Array<ArrayBufferLike>; readonly length: number; readonly info?: Uint8Array<ArrayBufferLike> | undefined; }): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Kdf#Kdf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Kdf.ts#L215
-pub fn[E, R] Kdf::derive_(
+pub fn[R] Kdf::derive_(
   self : Kdf,
   algorithm : Algorithm,
   secret : Bytes,
-  options? : KdfDeriveOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_kdf_derive_(
-      self,
-      algorithm,
-      secret,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : KdfOptions,
+) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_kdf_derive_(
+        self,
+        algorithm,
+        secret,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    CryptoError::from_raw,
   )
 }
 

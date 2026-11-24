@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isResult<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#isResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L505
-pub fn is_result(u : @Schema.Unknown) -> Bool {
+pub fn[A] is_result(u : A) -> Bool {
   ffi_is_result(@ffi.js(u))
 }
 
@@ -132,7 +132,7 @@ pub fn[A, E, R : @Effect.HasScope] with_compensation(
 /// stop execution until it is resumed.
 ///
 /// - **Upstream**: `effect/workflow/Workflow.suspend`
-/// - **TS Signature**: `suspend(instance?: { readonly executionId: string; readonly workflow: Any; readonly scope: Closeable; suspended: boolean; interrupted: boolean; abandoned: boolean; cause: Cause<never> | undefined; failed: boolean; readonly awaitedDeferreds: Map<...>; readonly completedDeferreds: Set<...>; readonly activityState: ...; }): Effect<never, never, never>`
+/// - **TS Signature**: `suspend(instance?: { readonly executionId: string; readonly workflow: Any; readonly scope: Closeable; suspended: boolean; interrupted: boolean; abandoned: boolean; cause: Cause<never> | undefined; failed: boolean; readonly awaitedDeferreds: Map<string, numbe…): Effect<never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#suspend
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1037
 pub fn[E, R] suspend(
@@ -159,55 +159,45 @@ pub fn[E, R] suspend(
 /// - **TS Signature**: `CaptureDefects: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#CaptureDefects
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1055
-#external
-pub type CaptureDefects
+pub(all) struct CaptureDefects(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for CaptureDefects with fn service_id() {
+pub impl @Effect.UpstreamReference for CaptureDefects with fn reference_id() {
   "effect/workflow/Workflow/CaptureDefects"
 }
 
 ///|
-pub extend CaptureDefects with @Effect.ServiceTag::{service_id}
+pub extend CaptureDefects with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCaptureDefects {
-  fn capture_defects_cap(Self) -> @Effect.Provided[CaptureDefects]
+/// Generated upstream default value for `effect/workflow/Workflow.CaptureDefects`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn CaptureDefects::default_value() -> CaptureDefects {
+  CaptureDefects(true)
 }
 
 ///|
-pub impl HasCaptureDefects for @Effect.Provided[CaptureDefects] with fn capture_defects_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CaptureDefects` from the Effect environment.
+/// Read `CaptureDefects` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/workflow/Workflow.CaptureDefects`
 /// - **TS Signature**: `CaptureDefects: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#CaptureDefects
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1055
-pub fn[E, R : HasCaptureDefects] capture_defects() -> @Effect.Effect[
-  CaptureDefects,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CaptureDefects] = HasCaptureDefects::capture_defects_cap
-  ignore(_cap)
-  @Effect.service(HasCaptureDefects::capture_defects_cap)
+pub fn[E, R] capture_defects() -> @Effect.Effect[CaptureDefects, E, R] {
+  let _ov : @Effect.Effect[CaptureDefects?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(CaptureDefects::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/workflow/Workflow.CaptureDefects` for `eff`.
 ///
-/// - **Upstream**: `effect/workflow/Workflow.CaptureDefects.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#CaptureDefects
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1055
-pub fn CaptureDefects::value_of(self : CaptureDefects) -> Bool {
-  ffi_svc_capture_defects_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CaptureDefects::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CaptureDefects,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -221,53 +211,43 @@ pub fn CaptureDefects::value_of(self : CaptureDefects) -> Bool {
 /// - **TS Signature**: `SuspendOnFailure: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#SuspendOnFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1073
-#external
-pub type SuspendOnFailure
+pub(all) struct SuspendOnFailure(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for SuspendOnFailure with fn service_id() {
+pub impl @Effect.UpstreamReference for SuspendOnFailure with fn reference_id() {
   "effect/workflow/Workflow/SuspendOnFailure"
 }
 
 ///|
-pub extend SuspendOnFailure with @Effect.ServiceTag::{service_id}
+pub extend SuspendOnFailure with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasSuspendOnFailure {
-  fn suspend_on_failure_cap(Self) -> @Effect.Provided[SuspendOnFailure]
+/// Generated upstream default value for `effect/workflow/Workflow.SuspendOnFailure`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn SuspendOnFailure::default_value() -> SuspendOnFailure {
+  SuspendOnFailure(false)
 }
 
 ///|
-pub impl HasSuspendOnFailure for @Effect.Provided[SuspendOnFailure] with fn suspend_on_failure_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `SuspendOnFailure` from the Effect environment.
+/// Read `SuspendOnFailure` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/workflow/Workflow.SuspendOnFailure`
 /// - **TS Signature**: `SuspendOnFailure: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#SuspendOnFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1073
-pub fn[E, R : HasSuspendOnFailure] suspend_on_failure() -> @Effect.Effect[
-  SuspendOnFailure,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[SuspendOnFailure] = HasSuspendOnFailure::suspend_on_failure_cap
-  ignore(_cap)
-  @Effect.service(HasSuspendOnFailure::suspend_on_failure_cap)
+pub fn[E, R] suspend_on_failure() -> @Effect.Effect[SuspendOnFailure, E, R] {
+  let _ov : @Effect.Effect[SuspendOnFailure?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(SuspendOnFailure::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/workflow/Workflow.SuspendOnFailure` for `eff`.
 ///
-/// - **Upstream**: `effect/workflow/Workflow.SuspendOnFailure.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#SuspendOnFailure
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1073
-pub fn SuspendOnFailure::value_of(self : SuspendOnFailure) -> Bool {
-  ffi_svc_suspend_on_failure_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] SuspendOnFailure::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : SuspendOnFailure,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

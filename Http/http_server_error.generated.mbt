@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isHttpServerError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerError#isHttpServerError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerError.ts#L196
-pub fn server_error_is_http_server_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] server_error_is_http_server_error(u : A) -> Bool {
   ffi_server_error_is_http_server_error(@ffi.js(u))
 }
 
@@ -62,17 +62,6 @@ pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[
   let _cap : (R) -> @Effect.Provided[ClientAbort] = HasClientAbort::client_abort_cap
   ignore(_cap)
   @Effect.service(HasClientAbort::client_abort_cap)
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/http/HttpServerError.ClientAbort.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerError#ClientAbort
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerError.ts#L272
-pub fn ClientAbort::value_of(self : ClientAbort) -> Bool {
-  ffi_svc_client_abort_value_of(self).cast()
 }
 
 ///|

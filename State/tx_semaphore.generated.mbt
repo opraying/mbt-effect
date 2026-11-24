@@ -29,9 +29,9 @@ pub fn[E, R] tx_semaphore_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#available
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L177
 pub fn[E, R] TxSemaphore::available(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_available(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_available(self))
 }
 
 ///|
@@ -46,9 +46,9 @@ pub fn[E, R] TxSemaphore::available(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L211
 pub fn[E, R] TxSemaphore::capacity(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_capacity(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_capacity(self))
 }
 
 ///|
@@ -65,9 +65,9 @@ pub fn[E, R] TxSemaphore::capacity(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#acquire
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L248
 pub fn[E, R] TxSemaphore::acquire(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire(self))
 }
 
 ///|
@@ -88,10 +88,10 @@ pub fn[E, R] TxSemaphore::acquire(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#acquireN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L299
 pub fn[E, R] TxSemaphore::acquire_n(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire_n(self_, n))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire_n(self, n))
 }
 
 ///|
@@ -108,9 +108,9 @@ pub fn[E, R] TxSemaphore::acquire_n(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#tryAcquire
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L434
 pub fn[E, R] TxSemaphore::try_acquire(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire(self))
 }
 
 ///|
@@ -128,10 +128,10 @@ pub fn[E, R] TxSemaphore::try_acquire(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#tryAcquireN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L478
 pub fn[E, R] TxSemaphore::try_acquire_n(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire_n(self_, n))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire_n(self, n))
 }
 
 ///|
@@ -152,9 +152,9 @@ pub fn[E, R] TxSemaphore::try_acquire_n(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L606
 pub fn[E, R] TxSemaphore::release(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_release(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_release(self))
 }
 
 ///|
@@ -175,10 +175,10 @@ pub fn[E, R] TxSemaphore::release(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#releaseN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L652
 pub fn[E, R] TxSemaphore::release_n(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_release_n(self_, n))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_release_n(self, n))
 }
 
 ///|
@@ -200,10 +200,10 @@ pub fn[E, R] TxSemaphore::release_n(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L816
 pub fn[A, E, R] TxSemaphore::with_permit(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit(self_, @ffi.js(effect)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit(self, @ffi.js(effect)))
 }
 
 ///|
@@ -225,12 +225,12 @@ pub fn[A, E, R] TxSemaphore::with_permit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermits
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L981
 pub fn[A, E, R] TxSemaphore::with_permits(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
   n : Int32,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_semaphore_with_permits(self_, n, @ffi.js(effect)),
+    ffi_tx_semaphore_with_permits(self, n, @ffi.js(effect)),
   )
 }
 
@@ -253,11 +253,11 @@ pub fn[A, E, R] TxSemaphore::with_permits(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermitScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L1150
 pub fn[E, R : @Effect.HasScope] TxSemaphore::with_permit_scoped(
-  self_ : TxSemaphore,
+  self : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit_scoped(self_))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit_scoped(self))
 }
 
 ///|
@@ -271,6 +271,6 @@ pub fn[E, R : @Effect.HasScope] TxSemaphore::with_permit_scoped(
 /// - **TS Signature**: `isTxSemaphore(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#isTxSemaphore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L1193
-pub fn tx_semaphore_is_tx_semaphore(u : TxSemaphoreU) -> Bool {
-  ffi_tx_semaphore_is_tx_semaphore(u)
+pub fn[A] tx_semaphore_is_tx_semaphore(u : A) -> Bool {
+  ffi_tx_semaphore_is_tx_semaphore(@ffi.js(u))
 }

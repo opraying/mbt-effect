@@ -4,33 +4,36 @@
 /// Creates a Bun `Dns` service whose resolver lives as long as the scope.
 ///
 /// - **Upstream**: `@effect/platform-bun/BunDns.make`
-/// - **TS Signature**: `make(options?: Options | undefined): Effect<{ lookup<F extends NetAddress.IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>; lookup(host: DomainNameInput, options?: LookupOptions | undefined): Effect<...>; resolve<T extends Dns.RecordType>(name: DomainNameInpu...`
+/// - **TS Signature**: `make(options?: Options | undefined): Effect<{ lookup<F extends NetAddress.IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>; lookup(host: DomainNameInput, options?: LookupOptions | undefine…, NetAddressError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDns#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDns.ts#L49
-pub fn[E, R : @Effect.HasScope] dns_make(
+pub fn[R : @Effect.HasScope] dns_make(
   timeout? : @Effect.Duration,
   tries? : Int32,
-) -> @Effect.Effect[BunDnsMakeResult, E, R] {
+) -> @Effect.Effect[BunDnsMakeResult, @Net.NetAddressError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_dns_make_run(
-          ffi_opts_bun_dns_options(
-            match timeout {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match tries {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-          ),
-        )
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_dns_make_run(
+            ffi_opts_bun_dns_options(
+              match timeout {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+              match tries {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+            ),
+          )
+        }),
+        fn(eff) { eff },
+      ),
     ),
+    @Net.NetAddressError::from_raw,
   )
 }
 
@@ -51,18 +54,22 @@ pub fn[E, RIn] dns_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// from configuration.
 ///
 /// - **Upstream**: `@effect/platform-bun/BunDns.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: Config<Options> | { readonly nameServers?: Config<readonly (string | InetAddressParts<IpAddressInput> | InetAddressV4 | InetAddressV6 | ... 5 more ... | ...)[] | undefined> | undefined; readonly timeout?: Config<...> | undefined; readonly tries?: Config<...> | undefined; }): Layer<Dns, ConfigError | NetAddressError, never>`
+/// - **TS Signature**: `layerConfig(options?: Config<Options> | { readonly nameServers?: Config<readonly (string | InetAddressParts<IpAddressInput> | InetAddressV4 | InetAddressV6 | Ipv4Address | Ipv6Address | Uint8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | readonly [numbe…): Layer<Dns, ConfigError | NetAddressError, never>`
+/// - **Error Union**: `ConfigError | NetAddressError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDns#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDns.ts#L79
-pub fn[E, RIn] dns_layer_config(
+pub fn[RIn] dns_layer_config(
   options? : BunDnsOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_dns_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_dns_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_6809d717,
+  )
 }

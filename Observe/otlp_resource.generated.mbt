@@ -60,7 +60,7 @@ pub fn[E, R] otlp_resource_from_config(
 ) -> @Effect.Effect[Resource, E, R] {
   @Effect.unsafe_from_js(
     ffi_otlp_resource_from_config(
-      ffi_opts_otlp_resource_options_2(
+      ffi_opts_otlp_resource_options(
         match service_name {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -106,11 +106,12 @@ pub fn otlp_resource_service_name_unsafe(resource : Resource) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#entriesToAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L170
 pub fn otlp_resource_entries_to_attributes(
-  entries : Array[OtlpResourceEntriesItem],
+  entries : ArrayView[OtlpResourceEntriesItem],
 ) -> Array[KeyValue] {
-  ffi_otlp_resource_entries_to_attributes(
-    FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
+  let _ja0 : FixedArray[KeyValue] = ffi_otlp_resource_entries_to_attributes(
+    @ffi.js(FixedArray::from_array(entries)),
   ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|

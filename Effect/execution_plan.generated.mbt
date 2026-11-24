@@ -18,8 +18,8 @@
 /// - **TS Signature**: `isExecutionPlan(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ExecutionPlan#isExecutionPlan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ExecutionPlan.ts#L68
-pub fn execution_plan_is_execution_plan(u : ExecutionPlanU) -> Bool {
-  ffi_execution_plan_is_execution_plan(u)
+pub fn[A] execution_plan_is_execution_plan(u : A) -> Bool {
+  ffi_execution_plan_is_execution_plan(@ffi.js(u))
 }
 
 ///|
@@ -39,41 +39,31 @@ pub fn execution_plan_is_execution_plan(u : ExecutionPlanU) -> Bool {
 pub type CurrentMetadata
 
 ///|
-pub impl ServiceTag for CurrentMetadata with fn service_id() {
+pub impl UpstreamReference for CurrentMetadata with fn reference_id() {
   "effect/ExecutionPlan/CurrentMetadata"
 }
 
 ///|
-pub extend CurrentMetadata with ServiceTag::{service_id}
+pub extend CurrentMetadata with UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentMetadata {
-  fn current_metadata_cap(Self) -> Provided[CurrentMetadata]
-}
-
-///|
-pub impl HasCurrentMetadata for Provided[CurrentMetadata] with fn current_metadata_cap(
-  self,
-) {
-  self
-}
-
-///|
-pub extend Provided with HasCurrentMetadata::{current_metadata_cap}
-
-///|
-/// Retrieve `CurrentMetadata` from the Effect environment.
+/// Read the override of `CurrentMetadata` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/ExecutionPlan.CurrentMetadata`
 /// - **TS Signature**: `CurrentMetadata: Reference<Metadata>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ExecutionPlan#CurrentMetadata
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ExecutionPlan.ts#L414
-pub fn[E, R : HasCurrentMetadata] current_metadata() -> Effect[
-  CurrentMetadata,
-  E,
-  R,
-] {
-  let _cap : (R) -> Provided[CurrentMetadata] = HasCurrentMetadata::current_metadata_cap
-  ignore(_cap)
-  service(HasCurrentMetadata::current_metadata_cap)
+pub fn[E, R] current_metadata_override() -> Effect[CurrentMetadata?, E, R] {
+  upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/ExecutionPlan.CurrentMetadata` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentMetadata::provide(
+  eff : Effect[A, E, R],
+  value : CurrentMetadata,
+) -> Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

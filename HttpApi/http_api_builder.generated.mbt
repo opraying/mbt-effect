@@ -10,7 +10,7 @@
 /// requirements. Pass the result to `handlers.handle` when implementing the group.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiBuilder.handler`
-/// - **TS Signature**: `handler<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"], R>(_api: HttpApi<ApiId, Groups>, _groupIdentifier: GroupIdentifier, _endpointIdentifier: EndpointIdentifier, f: HandlerWithIdentifier<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, EndpointIdentifier, MiddlewareError<Extract<Endpoints<Extract<Groups, ...>>, ...>>, R>): HandlerWithIdentifier<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, EndpointIdentifier, MiddlewareError<Extract<Endpoints<Extract<Groups, ...>>, ...>>, R>`
+/// - **TS Signature**: `handler<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"], R>(_api: HttpApi<ApiId, Groups>, _groupIdentifier: GroupIdentifier, _endpointIdentifier: EndpointIdentifier, f: HandlerWithIdentifier<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, EndpointIdentifier, MiddlewareError<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, { readonly identifier: Endpoint…): HandlerWithIdentifier<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, EndpointIdentifier, MiddlewareError<Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, { readonly identifier: EndpointIdentifier; }>>, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#handler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L194
 pub fn builder_handler(
@@ -23,37 +23,6 @@ pub fn builder_handler(
 }
 
 ///|
-/// Builds the server-side HTTP effect for a single endpoint in an API group using
-/// the endpoint metadata, middleware, codecs, and supplied handler.
-///
-/// - **Upstream**: `effect/http-api/HttpApiBuilder.endpoint`
-/// - **TS Signature**: `endpoint<ApiId extends string, Groups extends Constraint, GroupIdentifier extends Identifier<Groups>, EndpointIdentifier extends Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>["identifier"], R>(api: HttpApi<ApiId, Groups>, groupIdentifier: GroupIdentifier, endpointIdentifier: EndpointIdentifier, handler: HandlerWithIdentifier<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, EndpointIdentifier, never, R>): EndpointReturn<Groups, GroupIdentifier, EndpointIdentifier, R, Extract<Endpoints<Extract<Groups, { readonly identifier: GroupIdentifier; }>>, ...>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#endpoint
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L526
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] builder_endpoint(
-  api : HttpApi,
-  group_identifier : GroupIdentifier,
-  endpoint_identifier : EndpointIdentifier,
-  handler : HandlerWithIdentifier,
-) -> @Effect.Effect[
-  @Effect.Effect[
-    HttpServerResponse,
-    @Effect.NoError,
-    HttpApiBuilderEndpointResult,
-  ],
-  E,
-  R,
-] {
-  let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
-  ignore(_cap_file_system)
-  let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
-  ignore(_cap_path)
-  @Effect.unsafe_from_js(
-    ffi_builder_endpoint(api, group_identifier, endpoint_identifier, handler),
-  )
-}
-
-///|
 /// Decodes credentials for an HTTP API security scheme from the current request,
 /// supporting bearer, API key, and basic authentication inputs.
 ///
@@ -62,9 +31,9 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] builder_endpoint(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#securityDecode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L568
 pub fn[E, R] Security::security_decode(
-  self_ : Security,
+  self : Security,
 ) -> @Effect.Effect[Type, E, R] {
-  @Effect.unsafe_from_js(ffi_security_security_decode(self_))
+  @Effect.unsafe_from_js(ffi_security_security_decode(self))
 }
 
 ///|
@@ -72,23 +41,25 @@ pub fn[E, R] Security::security_decode(
 /// response, defaulting the cookie to `secure` and `httpOnly` unless overridden.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiBuilder.securitySetCookie`
-/// - **TS Signature**: `securitySetCookie(self: ApiKey, value: string | Redacted<string>, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): Effect<void, never, HttpServerRequest>`
+/// - **TS Signature**: `securitySetCookie(self: ApiKey, value: string | Redacted<string>, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; readonly httpOnly?: boolean | …): Effect<void, never, HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#securitySetCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L635
-pub fn[E, R] ApiKey::security_set_cookie(
+pub fn[E, R] builder_security_set_cookie(
   self_ : ApiKey,
   value : @Providers.Redacted[String],
   domain? : String,
   expires? : @Data.Utc,
   max_age? : @Effect.Duration,
   path? : String,
+  priority? : @Http.CookiePriority,
   http_only? : Bool,
   secure? : Bool,
   partitioned? : Bool,
+  same_site? : @Http.SameSite,
   host_only? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_api_key_security_set_cookie(
+    ffi_builder_security_set_cookie(
       self_,
       @ffi.js(value),
       ffi_opts_http_api_builder_options(
@@ -97,7 +68,7 @@ pub fn[E, R] ApiKey::security_set_cookie(
           None => @ffi.ffi_undefined()
         },
         match expires {
-          Some(_ov) => @ffi.js(_ov)
+          Some(_ov) => @ffi.ffi_date_from_utc(@ffi.js(_ov))
           None => @ffi.ffi_undefined()
         },
         match max_age {
@@ -106,6 +77,10 @@ pub fn[E, R] ApiKey::security_set_cookie(
         },
         match path {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match priority {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
         match http_only {
@@ -118,6 +93,10 @@ pub fn[E, R] ApiKey::security_set_cookie(
         },
         match partitioned {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match same_site {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
         match host_only {

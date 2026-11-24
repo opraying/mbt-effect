@@ -59,15 +59,27 @@ pub fn[E, R : HasAddressResolver] address_resolver() -> @Effect.Effect[
 ///
 /// - **Upstream**: `effect/net/AddressResolver.AddressResolver.resolve`
 /// - **TS Signature**: `resolve<F extends IpFamily>(target: HostPortInput | InetAddress, options: ResolveOptions & { readonly family: F; }): Effect<readonly [Inet<FamilyAddress<F>>, ...Inet<FamilyAddress<F>>[]], DnsError | NetAddressError, never>`
+/// - **Error Union**: `DnsError | NetAddressError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/AddressResolver#AddressResolver
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/AddressResolver.ts#L37
-pub fn[E, R] AddressResolver::resolve(
+pub fn[R] AddressResolver::resolve(
   self : AddressResolver,
-  target : AddressResolverResolveTarget,
-  options : AddressResolverResolveOptions,
-) -> @Effect.Effect[Array[Inet], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_address_resolver_resolve(self, target, options),
+  target : AddressResolverTarget,
+  options : AddressResolverOptions,
+) -> @Effect.Effect[Array[Inet], Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_svc_address_resolver_resolve(self, target, options), fn(
+        _ev,
+      ) {
+        let _ec : Array[Inet] = {
+          let _ja0 : FixedArray[Inet] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      }),
+    ),
+    _gen_try_decode_union_0e050eb4,
   )
 }
 
@@ -76,7 +88,7 @@ pub fn[E, R] AddressResolver::resolve(
 /// service.
 ///
 /// - **Upstream**: `effect/net/AddressResolver.make`
-/// - **TS Signature**: `make(dns?: { lookup<F extends NetAddress.IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>; lookup(host: DomainNameInput, options?: LookupOptions | undefined): Effect<...>; resolve<T extends RecordType>(name: DomainNameInput, type: T)..., options?: MakeOptions | undefined): { resolve<F extends NetAddress.IpFamily>(target: HostPortInput | InetAddress, options: ResolveOptions & { readonly family: F; }): Effect<...>; resolve(target: HostPortInput | InetAddress, options?: ResolveOptions | undefined): Effect<...>; resolve(target: HostPortInput | SocketAddress, options?: ResolveOptions | und...`
+/// - **TS Signature**: `make(dns?: { lookup<F extends NetAddress.IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>; lookup(host: DomainNameInput, options?: LookupOptions | undefine…, options?: MakeOptions | undefined): { resolve<F extends NetAddress.IpFamily>(target: HostPortInput | InetAddress, options: ResolveOptions & { readonly family: F; }): Effect<readonly [Inet<FamilyAddress<F>>, ...Inet<FamilyAddress<F>>[]], DnsError | NetAddressError, never>; resolve(target: HostPortInput | InetAddress, options?: ResolveOptions | undefined)…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/AddressResolver#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/AddressResolver.ts#L156
 pub fn address_resolver_make(

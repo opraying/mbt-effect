@@ -15,7 +15,8 @@
 /// either a numeric code (for example, `201`) or a common literal name
 ///
 /// - **Upstream**: `effect/http-api/HttpApiSchema.status`
-/// - **TS Signature**: `status(code: "Accepted" | "AlreadyReported" | "BadGateway" | "BadRequest" | "Conflict" | "Continue" | "Created" | "EarlyHints" | "ExpectationFailed" | "FailedDependency" | "Forbidden" | ... 50 more ... | "VariantAlsoNegotiates"): <S extends Schema.Top>(self: S) => S["Rebuild"]`
+/// - **TS Signature**: `status(code: "Accepted" | "AlreadyReported" | "BadGateway" | "BadRequest" | "Conflict" | "Continue" | "Created" | "EarlyHints" | "ExpectationFailed" | "FailedDependency" | "Forbidden" | "Found" | "GatewayTimeout" | "Gone" | "HttpVersionNotSupported" | …): <S extends Schema.Top>(self: S) => S["Rebuild"]`
+/// - **Allowed `code`**: `"Accepted"` | `"AlreadyReported"` | `"BadGateway"` | `"BadRequest"` | `"Conflict"` | `"Continue"` | `"Created"` | `"EarlyHints"` | `"ExpectationFailed"` | `"FailedDependency"` | `"Forbidden"` | `"Found"` | `"GatewayTimeout"` | `"Gone"` | `"HttpVersionNotSupported"` | `"ImATeapot"` | `"ImUsed"` | `"InsufficientStorage"` | `"InternalServerError"` | `"LengthRequired"` | `"Locked"` | `"LoopDetected"` | `"MethodNotAllowed"` | `"MisdirectedRequest"` | `"MovedPermanently"` | `"MultiStatus"` | `"MultipleChoices"` | `"NetworkAuthenticationRequired"` | `"NoContent"` | `"NonAuthoritativeInformation"` | `"NotAcceptable"` | `"NotExtended"` | `"NotFound"` | `"NotImplemented"` | `"NotModified"` | `"OK"` | `"Ok"` | `"PartialContent"` | `"PayloadTooLarge"` | `"PaymentRequired"` | `"PermanentRedirect"` | `"PreconditionFailed"` | `"PreconditionRequired"` | `"Processing"` | `"ProxyAuthenticationRequired"` | `"RangeNotSatisfiable"` | `"RequestHeaderFieldsTooLarge"` | `"RequestTimeout"` | `"ResetContent"` | `"SeeOther"` | `"ServiceUnavailable"` | `"SwitchingProtocols"` | `"TemporaryRedirect"` | `"TooEarly"` | `"TooManyRequests"` | `"Unauthorized"` | `"UnavailableForLegalReasons"` | `"UnprocessableEntity"` | `"UnsupportedMediaType"` | `"UpgradeRequired"` | `"UriTooLong"` | `"VariantAlsoNegotiates"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#status
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L143
 pub fn schema_status(code : String) -> HttpApiSchemaStatusOut {
@@ -108,12 +109,12 @@ pub fn schema_stream_sse(options? : HttpApiSchemaOptions) -> StreamSse {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#StreamUint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L454
 pub fn schema_stream_uint8_array(
-  max_bytes? : @Effect.Duration,
+  content_type? : ArrayView[String],
 ) -> StreamUint8Array {
   ffi_schema_stream_uint8_array(
     ffi_opts_http_api_schema_options(
-      match max_bytes {
-        Some(_ov) => @ffi.js(_ov)
+      match content_type {
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -212,7 +213,7 @@ pub fn schema_with_headers_2(options : HttpApiSchemaOptions) -> WithHeaders {
 /// - **TS Signature**: `isWithHeaders(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#isWithHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1137
-pub fn schema_is_with_headers(u : @Schema.Unknown) -> Bool {
+pub fn[A] schema_is_with_headers(u : A) -> Bool {
   ffi_schema_is_with_headers(@ffi.js(u))
 }
 
@@ -221,7 +222,7 @@ pub fn schema_is_with_headers(u : @Schema.Unknown) -> Bool {
 /// pair while decoding to the source schema type.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiSchema.encodeToWithHeaders`
-/// - **TS Signature**: `encodeToWithHeaders<S extends Top, Body extends Top, Headers extends Fields>(options: { readonly body: Body; readonly headers: Headers; }, transformation: { readonly decode: (value: View<{ readonly body: Body; readonly headers: Struct<Headers>; }, "Type", Body extends { readonly "~type.optionality": "optional"; } ? "body" : never, ...>) => S["Type"]; readonly encode: ...; }): (self: S) => encodeToWithHeaders<S, Body, Headers>`
+/// - **TS Signature**: `encodeToWithHeaders<S extends Top, Body extends Top, Headers extends Fields>(options: { readonly body: Body; readonly headers: Headers; }, transformation: { readonly decode: (value: View<{ readonly body: Body; readonly headers: Struct<Headers>; }, "Type", Body extends { readonly "~type.optionality": "optional"; } ? "body" : never, Body extends { readonly "~type.mutability": "mutable"; } ? "b…): (self: S) => encodeToWithHeaders<S, Body, Headers>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#encodeToWithHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1163
 pub fn schema_encode_to_with_headers(
@@ -240,10 +241,7 @@ pub fn schema_encode_to_with_headers(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1298
 pub fn schema_as_multipart(
   max_parts? : Int32,
-  max_field_size? : @Effect.Duration,
-  max_file_size? : @Effect.Duration,
-  max_total_size? : @Effect.Duration,
-  field_mime_types? : Array[String],
+  field_mime_types? : ArrayView[String],
 ) -> HttpApiSchemaAsMultipartOut {
   ffi_schema_as_multipart(
     ffi_opts_http_api_schema_options_2(
@@ -251,21 +249,8 @@ pub fn schema_as_multipart(
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
-      match max_field_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_file_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_total_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
       match field_mime_types {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -281,32 +266,16 @@ pub fn schema_as_multipart(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1346
 pub fn schema_as_multipart_stream(
   max_parts? : Int32,
-  max_field_size? : @Effect.Duration,
-  max_file_size? : @Effect.Duration,
-  max_total_size? : @Effect.Duration,
-  field_mime_types? : Array[String],
+  field_mime_types? : ArrayView[String],
 ) -> HttpApiSchemaAsMultipartStreamOut {
   ffi_schema_as_multipart_stream(
-    ffi_opts_http_api_schema_options_3(
+    ffi_opts_http_api_schema_options_2(
       match max_parts {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
-      match max_field_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_file_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_total_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
       match field_mime_types {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -322,7 +291,7 @@ pub fn schema_as_multipart_stream(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1403
 pub fn schema_as_json(content_type? : String) -> HttpApiSchemaAsJsonOut {
   ffi_schema_as_json(
-    ffi_opts_http_api_schema_options_4(
+    ffi_opts_http_api_schema_options(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -352,7 +321,7 @@ pub fn schema_as_form_url_encoded(
   content_type? : String,
 ) -> HttpApiSchemaAsFormUrlEncodedOut {
   ffi_schema_as_form_url_encoded(
-    ffi_opts_http_api_schema_options_5(
+    ffi_opts_http_api_schema_options(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -374,7 +343,7 @@ pub fn schema_as_form_url_encoded(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1445
 pub fn schema_as_text(content_type? : String) -> HttpApiSchemaAsTextOut {
   ffi_schema_as_text(
-    ffi_opts_http_api_schema_options_6(
+    ffi_opts_http_api_schema_options(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -398,7 +367,7 @@ pub fn schema_as_uint8_array(
   content_type? : String,
 ) -> HttpApiSchemaAsUint8ArrayOut {
   ffi_schema_as_uint8_array(
-    ffi_opts_http_api_schema_options_7(
+    ffi_opts_http_api_schema_options(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -444,7 +413,12 @@ pub fn schema_is_no_content(ast : AST) -> Bool {
 pub fn schema_get_encode_to_with_headers_parts(
   schema : Constraint,
 ) -> HttpApiSchemaGetEncodeToWithHeadersPartsOut? {
-  ffi_schema_get_encode_to_with_headers_parts(schema).cast()
+  let _jo0 = ffi_schema_get_encode_to_with_headers_parts(schema)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|

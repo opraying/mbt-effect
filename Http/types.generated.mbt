@@ -1,19 +1,9 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Http. Do not edit.
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type ArrayIterator
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Http. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type BaseConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type BigIntToLocaleStringOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -34,11 +24,6 @@ pub type Codec
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type Compression
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CompressionAlgorithm
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -78,127 +63,12 @@ pub type CookiesError
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type CurrentRedactedNamesAtOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFilterPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFindIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFindLastIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFindLastPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFindPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesFlatMapCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesIncludesSearchElement
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesIndexOfSearchElement
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesLastIndexOfSearchElement
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesReduceCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesReduceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesReduceRightCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesReduceRightOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesSliceOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesSomePredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesToReversedOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesToSortedCompareFn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesToSortedOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesWithOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type CurrentRedactedNamesWithValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type DateTime
+
+///|
+/// - **Extension**: Generated opaque handle for `Http`.
+#external
+pub type Duration
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -228,77 +98,7 @@ pub type ExtractTag
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type FieldMimeTypesEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFilterPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFindIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFindLastIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFindLastPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFindPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesFlatMapCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesReduceCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesReduceRightCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesSomePredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FieldMimeTypesToSortedCompareFn
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type FileLike
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type FlatArray
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -348,11 +148,6 @@ pub type HttpClientOrElse
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpClientOrElseRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpClientRequestMakeOut
 
 ///|
@@ -363,17 +158,7 @@ pub type HttpClientRequestOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpClientRequestUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpClientResponseMatchStatusOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpClientResponseOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -398,11 +183,6 @@ pub type HttpClientResponseSchemaNoBodyOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpClientUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpConfig
 
 ///|
@@ -418,17 +198,7 @@ pub type HttpEffectHandleResponse
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpEffectHandlerRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpEffectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpEffectSelf
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -443,22 +213,12 @@ pub type HttpEffectToWebHandlerLayerWithOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpEffectToWebHandlerOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpEffectToWebHandlerWithOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HttpIncomingMessage
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpIncomingMessageOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -474,11 +234,6 @@ pub type HttpIncomingMessageSchemaBodyUrlParamsOut
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HttpIncomingMessageSchemaHeadersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpMethod
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -503,11 +258,6 @@ pub type HttpMiddlewareDecompressionOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpMiddlewareHttpApp
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpMiddlewareOptions
 
 ///|
@@ -524,16 +274,6 @@ pub type HttpObject
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HttpPlatformCompressionTransformWebOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpPlatformFileResponseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpPlatformFileWebResponseOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -593,16 +333,6 @@ pub type HttpServerResponseF
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpServerResponseLocation
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpServerResponseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpServerResponseSchemaJsonOut
 
 ///|
@@ -633,17 +363,12 @@ pub type Info
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type LocalesArgument
+pub type Input
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type MultipartError
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type MultipartOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -738,16 +463,6 @@ pub type Refinement
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type RegExp
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type RegExpStringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type Request
 
 ///|
@@ -783,72 +498,17 @@ pub type Span
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type StreamBodyFallbackMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StreamBodyFallbackToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type StringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type TemplateStringsArray
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type THandle
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type TrustedProxyOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type UrlBase
+pub type UrlError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type UrlError
+pub type UrlF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -904,3 +564,98 @@ pub type Utc
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type With
+
+///|
+/// String-literal union `CompressionAlgorithm` from `effect/http/HttpClientRequest`.
+///
+/// - **Extension**: Generated named string-union enum for `Http`.
+#derive(Eq)
+pub(all) enum CompressionAlgorithm {
+  Deflate
+  Gzip
+}
+
+///|
+pub extend CompressionAlgorithm with Eq::{equal, not_equal}
+
+///|
+pub impl Show for CompressionAlgorithm with fn output(self, logger) {
+  let s = match self {
+    Deflate => "deflate"
+    Gzip => "gzip"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend CompressionAlgorithm with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `CompressionAlgorithm`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn CompressionAlgorithm::from_string(s : String) -> CompressionAlgorithm? {
+  match s {
+    "deflate" => Some(Deflate)
+    "gzip" => Some(Gzip)
+    _ => None
+  }
+}
+
+///|
+/// String-literal union `HttpMethod` from `effect/http/HttpMethod`.
+///
+/// - **Extension**: Generated named string-union enum for `Http`.
+#derive(Eq)
+pub(all) enum HttpMethod {
+  DELETE
+  GET
+  HEAD
+  OPTIONS
+  PATCH
+  POST
+  PUT
+  QUERY
+  TRACE
+}
+
+///|
+pub extend HttpMethod with Eq::{equal, not_equal}
+
+///|
+pub impl Show for HttpMethod with fn output(self, logger) {
+  let s = match self {
+    DELETE => "DELETE"
+    GET => "GET"
+    HEAD => "HEAD"
+    OPTIONS => "OPTIONS"
+    PATCH => "PATCH"
+    POST => "POST"
+    PUT => "PUT"
+    QUERY => "QUERY"
+    TRACE => "TRACE"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend HttpMethod with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `HttpMethod`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn HttpMethod::from_string(s : String) -> HttpMethod? {
+  match s {
+    "DELETE" => Some(DELETE)
+    "GET" => Some(GET)
+    "HEAD" => Some(HEAD)
+    "OPTIONS" => Some(OPTIONS)
+    "PATCH" => Some(PATCH)
+    "POST" => Some(POST)
+    "PUT" => Some(PUT)
+    "QUERY" => Some(QUERY)
+    "TRACE" => Some(TRACE)
+    _ => None
+  }
+}

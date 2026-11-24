@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isFiberSet(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#isFiberSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L96
-pub fn fiber_set_is_fiber_set(u : FiberSetU) -> Bool {
-  ffi_fiber_set_is_fiber_set(u)
+pub fn[A] fiber_set_is_fiber_set(u : A) -> Bool {
+  ffi_fiber_set_is_fiber_set(@ffi.js(u))
 }
 
 ///|
@@ -81,12 +81,12 @@ pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime_promise() -> @Effect.Effe
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#addUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L318
 pub fn[A, T, XA, XE] FiberSet::add_unsafe(
-  self_ : FiberSet[A, T],
+  self : FiberSet[A, T],
   fiber : @Effect.Fiber[XA, XE],
   propagate_interruption? : Bool,
 ) -> Unit {
   ffi_fiber_set_add_unsafe(
-    @ffi.js(self_),
+    @ffi.js(self),
     @ffi.js(fiber),
     ffi_opts_fiber_set_options(
       match propagate_interruption {
@@ -110,15 +110,15 @@ pub fn[A, T, XA, XE] FiberSet::add_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L474
 pub fn[A, XA, XE, E, R] FiberSet::add(
-  self_ : FiberSet[A, E],
+  self : FiberSet[A, E],
   fiber : @Effect.Fiber[XA, XE],
   propagate_interruption? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_fiber_set_add(
-      @ffi.js(self_),
+      @ffi.js(self),
       @ffi.js(fiber),
-      ffi_opts_fiber_set_options_2(
+      ffi_opts_fiber_set_options(
         match propagate_interruption {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -136,11 +136,11 @@ pub fn[A, XA, XE, E, R] FiberSet::add(
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
 /// - **Upstream**: `effect/FiberSet.runtime`
-/// - **TS Signature**: `runtime<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Fiber<...>, never, R>`
+/// - **TS Signature**: `runtime<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Fiber<XA, XE>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#runtime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L839
-pub fn[A, T] FiberSet::runtime(self_ : FiberSet[A, T]) -> FiberSetRuntimeOut {
-  ffi_fiber_set_runtime(@ffi.js(self_))
+pub fn[A, T] FiberSet::runtime(self : FiberSet[A, T]) -> FiberSetRuntimeOut {
+  ffi_fiber_set_runtime(@ffi.js(self))
 }
 
 ///|
@@ -158,11 +158,11 @@ pub fn[A, T] FiberSet::runtime(self_ : FiberSet[A, T]) -> FiberSetRuntimeOut {
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
 /// - **Upstream**: `effect/FiberSet.runtimePromise`
-/// - **TS Signature**: `runtimePromise<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Promise<...>, never, R>`
+/// - **TS Signature**: `runtimePromise<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Promise<XA>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#runtimePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L911
 pub fn[A, T] FiberSet::runtime_promise(
-  self_ : FiberSet[A, T],
+  self : FiberSet[A, T],
 ) -> FiberSetRuntimePromiseOut {
-  ffi_fiber_set_runtime_promise(@ffi.js(self_))
+  ffi_fiber_set_runtime_promise(@ffi.js(self))
 }

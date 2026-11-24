@@ -40,7 +40,7 @@ pub fn signature_rsa_pkcs1v15(options : SignatureOptions) -> RsaPkcs1v15 {
 /// - **TS Signature**: `isPrivateKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#isPrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L329
-pub fn signature_is_private_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] signature_is_private_key(u : A) -> Bool {
   ffi_signature_is_private_key(@ffi.js(u))
 }
 
@@ -51,7 +51,7 @@ pub fn signature_is_private_key(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isPublicKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#isPublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L338
-pub fn signature_is_public_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] signature_is_public_key(u : A) -> Bool {
   ffi_signature_is_public_key(@ffi.js(u))
 }
 
@@ -92,11 +92,14 @@ pub fn[E, RIn : HasSecureRandom] signature_layer_web_crypto() -> @Effect.Layer[
 /// - **TS Signature**: `privateKey<A extends Ed25519>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<PrivateKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#privateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L566
-pub fn[A, E, R] signature_private_key(
+pub fn[A, R] signature_private_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(ffi_signature_private_key(@ffi.js(algorithm), bytes))
+) -> @Effect.Effect[PrivateKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_signature_private_key(@ffi.js(algorithm), bytes)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -116,11 +119,14 @@ pub fn[A, E, R] signature_private_key(
 /// - **TS Signature**: `publicKey<A extends Ecdsa<Curve> | Ed25519>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#publicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L598
-pub fn[A, E, R] signature_public_key(
+pub fn[A, R] signature_public_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(ffi_signature_public_key(@ffi.js(algorithm), bytes))
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_signature_public_key(@ffi.js(algorithm), bytes)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -139,12 +145,15 @@ pub fn[A, E, R] signature_public_key(
 /// - **TS Signature**: `privateKeyFromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<PrivateKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#privateKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L631
-pub fn[A, E, R] signature_private_key_from_crypto_key(
+pub fn[A, R] signature_private_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_signature_private_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[PrivateKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_signature_private_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -162,12 +171,15 @@ pub fn[A, E, R] signature_private_key_from_crypto_key(
 /// - **TS Signature**: `publicKeyFromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#publicKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L651
-pub fn[A, E, R] signature_public_key_from_crypto_key(
+pub fn[A, R] signature_public_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_signature_public_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_signature_public_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -186,8 +198,11 @@ pub fn[A, E, R] signature_public_key_from_crypto_key(
 /// - **TS Signature**: `toBytes(key: PrivateKey<Algorithm> | PublicKey<Algorithm>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L672
-pub fn[E, R] signature_to_bytes(
+pub fn[R] signature_to_bytes(
   key : PrivateKey,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_signature_to_bytes(key))
+) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_signature_to_bytes(key)),
+    CryptoError::from_raw,
+  )
 }

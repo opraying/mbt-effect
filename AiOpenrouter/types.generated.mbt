@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AiOpenrouter. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AiOpenrouter. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -19,6 +19,11 @@ pub type HttpClientResponse
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterClientError
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
+#external
+pub type OpenRouterClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.

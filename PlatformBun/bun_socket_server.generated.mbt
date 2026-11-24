@@ -56,8 +56,8 @@ pub fn[E, R : HasIncomingMessage] incoming_message() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::set_timeout(
   self : IncomingMessage,
-  msecs : Int32,
-  callback? : IncomingMessageSetTimeoutCallback,
+  msecs : Double,
+  callback? : IncomingMessageCallback,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_set_timeout(
     self,
@@ -99,7 +99,7 @@ pub fn IncomingMessage::destroy(
 pub fn[T] IncomingMessage::add_listener(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessageAddListenerListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_add_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -114,7 +114,7 @@ pub fn[T] IncomingMessage::add_listener(
 pub fn[T] IncomingMessage::listener_count(
   self : IncomingMessage,
   event_name : T,
-  listener? : IncomingMessageListenerCountListener,
+  listener? : IncomingMessageListener,
 ) -> Double {
   ffi_svc_incoming_message_listener_count(
     self,
@@ -150,7 +150,7 @@ pub fn[T] IncomingMessage::listeners(
 pub fn[T] IncomingMessage::off(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessageOffListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_off(self, @ffi.js(event_name), listener).cast()
 }
@@ -165,7 +165,7 @@ pub fn[T] IncomingMessage::off(
 pub fn[T] IncomingMessage::on(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessageOnListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_on(self, @ffi.js(event_name), listener).cast()
 }
@@ -180,7 +180,7 @@ pub fn[T] IncomingMessage::on(
 pub fn[T] IncomingMessage::once(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessageOnceListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_once(self, @ffi.js(event_name), listener).cast()
 }
@@ -195,7 +195,7 @@ pub fn[T] IncomingMessage::once(
 pub fn[T] IncomingMessage::prepend_listener(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessagePrependListenerListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_prepend_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -210,7 +210,7 @@ pub fn[T] IncomingMessage::prepend_listener(
 pub fn[T] IncomingMessage::prepend_once_listener(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessagePrependOnceListenerListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_prepend_once_listener(
     self,
@@ -263,7 +263,7 @@ pub fn[T] IncomingMessage::remove_all_listeners(
 pub fn[T] IncomingMessage::remove_listener(
   self : IncomingMessage,
   event_name : T,
-  listener : IncomingMessageRemoveListenerListener,
+  listener : IncomingMessageListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_remove_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -278,7 +278,10 @@ pub fn[T] IncomingMessage::remove_listener(
 pub fn IncomingMessage::event_names(
   self : IncomingMessage,
 ) -> Array[IncomingMessageEventNamesOutItem] {
-  ffi_svc_incoming_message_event_names(self).cast()
+  let _ja0 : FixedArray[IncomingMessageEventNamesOutItem] = ffi_svc_incoming_message_event_names(
+    self,
+  ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -301,7 +304,7 @@ pub fn IncomingMessage::get_max_listeners(self : IncomingMessage) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::set_max_listeners(
   self : IncomingMessage,
-  n : Int32,
+  n : Double,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_set_max_listeners(self, n).cast()
 }
@@ -319,7 +322,7 @@ pub fn[T] IncomingMessage::pipe(
   ffi_svc_incoming_message_pipe(
     self,
     @ffi.js(destination),
-    ffi_opts_incoming_message_pipe_options(
+    ffi_opts_net_socket_options(
       match end {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -333,7 +336,7 @@ pub fn[T] IncomingMessage::pipe(
 /// - **TS Signature**: `_read(size: number): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn IncomingMessage::read(self : IncomingMessage, size : Int32) -> Unit {
+pub fn IncomingMessage::read(self : IncomingMessage, size : Double) -> Unit {
   ignore(ffi_svc_incoming_message_read(self, size))
 }
 
@@ -342,11 +345,12 @@ pub fn IncomingMessage::read(self : IncomingMessage, size : Int32) -> Unit {
 ///
 /// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.setEncoding`
 /// - **TS Signature**: `setEncoding(encoding: BufferEncoding): IncomingMessage`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::set_encoding(
   self : IncomingMessage,
-  encoding : BufferEncoding,
+  encoding : String,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_set_encoding(self, encoding).cast()
 }
@@ -381,7 +385,7 @@ pub fn IncomingMessage::resume_(self : IncomingMessage) -> IncomingMessage {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::is_paused(self : IncomingMessage) -> Bool {
-  ffi_svc_incoming_message_is_paused(self).cast()
+  @ffi.ffi_to_bool(ffi_svc_incoming_message_is_paused(self))
 }
 
 ///|
@@ -409,12 +413,13 @@ pub fn IncomingMessage::unpipe(
 ///
 /// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.unshift`
 /// - **TS Signature**: `unshift(chunk: any, encoding?: BufferEncoding | undefined): void`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::unshift(
   self : IncomingMessage,
   chunk : @Schema.Unknown,
-  encoding? : BufferEncoding,
+  encoding? : String,
 ) -> Unit {
   ignore(
     ffi_svc_incoming_message_unshift(
@@ -445,33 +450,36 @@ pub fn IncomingMessage::wrap(
 ///|
 /// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.push`
 /// - **TS Signature**: `push(chunk: any, encoding?: BufferEncoding | undefined): boolean`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::push(
   self : IncomingMessage,
   chunk : @Schema.Unknown,
-  encoding? : BufferEncoding,
+  encoding? : String,
 ) -> Bool {
-  ffi_svc_incoming_message_push(
-    self,
-    @ffi.js(chunk),
-    match encoding {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  @ffi.ffi_to_bool(
+    ffi_svc_incoming_message_push(
+      self,
+      @ffi.js(chunk),
+      match encoding {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// ```js
 ///
 /// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.compose`
-/// - **TS Signature**: `compose(stream: TransformStream<any, any> | NodeJS.WritableStream | WritableStream<...> | ((source: any) => void), options?: Abortable | undefined): Duplex`
+/// - **TS Signature**: `compose(stream: TransformStream<any, any> | NodeJS.WritableStream | import("node:stream/web").WritableStream<any> | ((source: any) => void), options?: Abortable | undefined): Duplex`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::compose(
   self : IncomingMessage,
-  stream : IncomingMessageComposeStream,
+  stream : IncomingMessageStream,
   options? : Abortable,
 ) -> Duplex {
   ffi_svc_incoming_message_compose(
@@ -497,7 +505,7 @@ pub fn IncomingMessage::iterator(
 ) -> AsyncIterator {
   ffi_svc_incoming_message_iterator(
     self,
-    ffi_opts_incoming_message_iterator_options(
+    ffi_opts_net_socket_options_2(
       match destroy_on_return {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -515,9 +523,9 @@ pub fn IncomingMessage::iterator(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::map(
   self : IncomingMessage,
-  fn_? : IncomingMessageMapFn,
-  concurrency? : Int32,
-  high_water_mark? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
+  high_water_mark? : Double,
 ) -> Readable {
   ffi_svc_incoming_message_map(
     self,
@@ -525,7 +533,7 @@ pub fn IncomingMessage::map(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_map_options(
+    ffi_opts_net_socket_options_3(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -547,9 +555,9 @@ pub fn IncomingMessage::map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::filter(
   self : IncomingMessage,
-  fn_? : IncomingMessageFilterFn,
-  concurrency? : Int32,
-  high_water_mark? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
+  high_water_mark? : Double,
 ) -> Readable {
   ffi_svc_incoming_message_filter(
     self,
@@ -557,7 +565,7 @@ pub fn IncomingMessage::filter(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_filter_options(
+    ffi_opts_net_socket_options_3(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -579,8 +587,8 @@ pub fn IncomingMessage::filter(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::for_each(
   self : IncomingMessage,
-  fn_? : IncomingMessageForEachFn,
-  concurrency? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
 ) -> IncomingMessageForEachOut {
   ffi_svc_incoming_message_for_each(
     self,
@@ -588,7 +596,7 @@ pub fn IncomingMessage::for_each(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_for_each_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -626,8 +634,8 @@ pub fn IncomingMessage::to_array(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::some(
   self : IncomingMessage,
-  fn_? : IncomingMessageSomeFn,
-  concurrency? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
 ) -> IncomingMessageSomeOut {
   ffi_svc_incoming_message_some(
     self,
@@ -635,7 +643,7 @@ pub fn IncomingMessage::some(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_some_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -653,8 +661,8 @@ pub fn IncomingMessage::some(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::find(
   self : IncomingMessage,
-  fn_? : IncomingMessageFindFn,
-  concurrency? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
 ) -> IncomingMessageFindOut {
   ffi_svc_incoming_message_find(
     self,
@@ -662,7 +670,7 @@ pub fn IncomingMessage::find(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_find_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -680,8 +688,8 @@ pub fn IncomingMessage::find(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::every(
   self : IncomingMessage,
-  fn_? : IncomingMessageEveryFn,
-  concurrency? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
 ) -> IncomingMessageEveryOut {
   ffi_svc_incoming_message_every(
     self,
@@ -689,7 +697,7 @@ pub fn IncomingMessage::every(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_every_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -707,8 +715,8 @@ pub fn IncomingMessage::every(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::flat_map(
   self : IncomingMessage,
-  fn_? : IncomingMessageFlatMapFn,
-  concurrency? : Int32,
+  fn_? : IncomingMessageFn,
+  concurrency? : Double,
 ) -> Readable {
   ffi_svc_incoming_message_flat_map(
     self,
@@ -716,7 +724,7 @@ pub fn IncomingMessage::flat_map(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_incoming_message_flat_map_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -734,7 +742,7 @@ pub fn IncomingMessage::flat_map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::drop(
   self : IncomingMessage,
-  limit : Int32,
+  limit : Double,
   options? : Abortable,
 ) -> Readable {
   ffi_svc_incoming_message_drop(
@@ -756,7 +764,7 @@ pub fn IncomingMessage::drop(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::take(
   self : IncomingMessage,
-  limit : Int32,
+  limit : Double,
   options? : Abortable,
 ) -> Readable {
   ffi_svc_incoming_message_take(
@@ -778,7 +786,7 @@ pub fn IncomingMessage::take(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
 pub fn IncomingMessage::reduce(
   self : IncomingMessage,
-  fn_? : IncomingMessageReduceFn,
+  fn_? : IncomingMessageFn,
 ) -> IncomingMessageReduceOut {
   ffi_svc_incoming_message_reduce(
     self,
@@ -790,40 +798,40 @@ pub fn IncomingMessage::reduce(
 }
 
 ///|
-/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@asyncIterator@281474976787107`
-/// - **TS Signature**: `__@asyncIterator@281474976787107(): AsyncIterator<any, undefined, any>`
+/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@asyncIterator@281474976722267`
+/// - **TS Signature**: `__@asyncIterator@281474976722267(): AsyncIterator<any, undefined, any>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn IncomingMessage::async_iterator_281474976787107(
+pub fn IncomingMessage::async_iterator_281474976722267(
   self : IncomingMessage,
 ) -> AsyncIterator {
-  ffi_svc_incoming_message_async_iterator_281474976787107(self).cast()
+  ffi_svc_incoming_message_async_iterator_281474976722267(self).cast()
 }
 
 ///|
 /// When the `--experimental-stream-iter` flag is enabled, `Readable` streams
 ///
-/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@toAsyncStreamable@281474979392991`
-/// - **TS Signature**: `__@toAsyncStreamable@281474979392991(): ByteReadableStream`
+/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@toAsyncStreamable@281474983739364`
+/// - **TS Signature**: `__@toAsyncStreamable@281474983739364(): ByteReadableStream`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn IncomingMessage::to_async_streamable_281474979392991(
+pub fn IncomingMessage::to_async_streamable_281474983739364(
   self : IncomingMessage,
 ) -> ByteReadableStream {
-  ffi_svc_incoming_message_to_async_streamable_281474979392991(self).cast()
+  ffi_svc_incoming_message_to_async_streamable_281474983739364(self).cast()
 }
 
 ///|
 /// Calls `readable.destroy()` with an `AbortError` and returns
 ///
-/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@asyncDispose@281474976727472`
-/// - **TS Signature**: `__@asyncDispose@281474976727472(): Promise<void>`
+/// - **Upstream**: `@effect/platform-bun/BunSocketServer.IncomingMessage.__@asyncDispose@281474976734850`
+/// - **TS Signature**: `__@asyncDispose@281474976734850(): Promise<void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn IncomingMessage::async_dispose_281474976727472(
+pub fn IncomingMessage::async_dispose_281474976734850(
   self : IncomingMessage,
-) -> IncomingMessageAsyncDispose281474976727472Out {
-  ffi_svc_incoming_message_async_dispose_281474976727472(self).cast()
+) -> IncomingMessageAsyncDispose281474976734850Out {
+  ffi_svc_incoming_message_async_dispose_281474976734850(self).cast()
 }
 
 ///|
@@ -833,15 +841,17 @@ pub fn IncomingMessage::async_dispose_281474976727472(
 /// - **TS Signature**: `make(options: ServerOpts & ListenOptions): Effect<{ readonly address: SocketAddress; readonly run: <R, E, _>(handler: (socket: Socket) => Effect<_, E, R>) => Effect<never, SocketServerError, R>; }, SocketServerError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, R : @Effect.HasScope] socket_server_make(
+pub fn[R : @Effect.HasScope] socket_server_make(
   options : BunSocketServerOptions,
-) -> @Effect.Effect[BunSocketServerMakeResult, E, R] {
+) -> @Effect.Effect[BunSocketServerMakeResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_socket_server_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_socket_server_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }
@@ -853,12 +863,14 @@ pub fn[E, R : @Effect.HasScope] socket_server_make(
 /// - **TS Signature**: `layer(options: ServerOpts & ListenOptions): Layer<SocketServer, SocketServerError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, RIn] socket_server_layer(
+pub fn[RIn] socket_server_layer(
   options : BunSocketServerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_server_layer_load(@ffi.js(options))
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_socket_server_layer_load(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
@@ -868,15 +880,19 @@ pub fn[E, RIn] socket_server_layer(
 /// - **TS Signature**: `makeTls(options: TlsOptions & ListenOptions): Effect<{ readonly address: SocketAddress; readonly run: <R, E, _>(handler: (socket: Socket) => Effect<_, E, R>) => Effect<never, SocketServerError, R>; }, SocketServerError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#makeTls
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, R : @Effect.HasScope] socket_server_make_tls(
+pub fn[R : @Effect.HasScope] socket_server_make_tls(
   options : BunSocketServerOptions,
-) -> @Effect.Effect[BunSocketServerMakeTlsResult, E, R] {
+) -> @Effect.Effect[BunSocketServerMakeTlsResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_socket_server_make_tls_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_socket_server_make_tls_run(@ffi.js(options))
+        }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }
@@ -888,12 +904,14 @@ pub fn[E, R : @Effect.HasScope] socket_server_make_tls(
 /// - **TS Signature**: `layerTls(options: TlsOptions & ListenOptions): Layer<SocketServer, SocketServerError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#layerTls
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, RIn] socket_server_layer_tls(
+pub fn[RIn] socket_server_layer_tls(
   options : BunSocketServerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_server_layer_tls_load(@ffi.js(options))
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_socket_server_layer_tls_load(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
@@ -903,17 +921,23 @@ pub fn[E, RIn] socket_server_layer_tls(
 /// - **TS Signature**: `makeWebSocket(options: ServerOptions<typeof WebSocket, typeof IncomingMessage>): Effect<{ readonly address: SocketAddress; readonly run: <R, E, _>(handler: (socket: Socket) => Effect<_, E, R>) => Effect<never, SocketServerError, R>; }, SocketServerError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#makeWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, R : @Effect.HasScope] socket_server_make_web_socket(
+pub fn[R : @Effect.HasScope] socket_server_make_web_socket(
   options : ServerOptions,
-) -> @Effect.Effect[BunSocketServerMakeWebSocketResult, E, R] {
+) -> @Effect.Effect[
+  BunSocketServerMakeWebSocketResult,
+  @Effect.UpstreamError,
+  R,
+] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_socket_server_make_web_socket_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_socket_server_make_web_socket_run(@ffi.js(options))
+        }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }
@@ -925,10 +949,12 @@ pub fn[E, R : @Effect.HasScope] socket_server_make_web_socket(
 /// - **TS Signature**: `layerWebSocket(options: ServerOptions<typeof WebSocket, typeof IncomingMessage>): Layer<SocketServer, SocketServerError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocketServer#layerWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocketServer.ts
-pub fn[E, RIn] socket_server_layer_web_socket(
+pub fn[RIn] socket_server_layer_web_socket(
   options : ServerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_server_layer_web_socket_load(@ffi.js(options))
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_socket_server_layer_web_socket_load(@ffi.js(options))
+    }),
+  )
 }

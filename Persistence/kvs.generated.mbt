@@ -74,7 +74,7 @@ pub fn[R] KeyValueStore::get(
 ) -> @Effect.Effect[String?, KeyValueStoreError, R] {
   lift(
     @ffi.ffi_map(ffi_get(@ffi.js(self), key), fn(v) {
-      let o : String? = if @ffi.ffi_is_undefined(v) {
+      let o : String? = if @ffi.ffi_is_nullish(v) {
         None
       } else {
         Some(v.cast())
@@ -97,7 +97,7 @@ pub fn[R] KeyValueStore::get_uint8_array(
 ) -> @Effect.Effect[Bytes?, KeyValueStoreError, R] {
   lift(
     @ffi.ffi_map(ffi_get_uint8_array(@ffi.js(self), key), fn(v) {
-      let o : Bytes? = if @ffi.ffi_is_undefined(v) {
+      let o : Bytes? = if @ffi.ffi_is_nullish(v) {
         None
       } else {
         Some(v.cast())

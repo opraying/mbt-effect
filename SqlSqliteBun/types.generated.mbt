@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlSqliteBun. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlSqliteBun. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -38,7 +38,7 @@ pub type ResolvedMigration
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientAndClausesItem
+pub type SqliteClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -48,17 +48,12 @@ pub type SqliteClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type SqliteClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
+#external
+pub type SqliteClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -68,12 +63,7 @@ pub type SqliteClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientOnDialectOrElseOptions
+pub type SqliteClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -88,22 +78,17 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientOrClausesItem
+pub type SqliteClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientReactiveKeys
+pub type SqliteClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientReactiveMailboxKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientUpdateOmitItem
+pub type SqliteClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -123,19 +108,9 @@ pub type SqliteMigratorMigrationsVal
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteMigratorMigrationsValRet
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type SqliteMigratorRunResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
 pub type SqliteMigratorT0
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type TemplateStringsArray

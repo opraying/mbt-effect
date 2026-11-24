@@ -175,7 +175,7 @@ pub fn pull_filter_done_leftover(
 /// If the done signal is the only failure in the cause, its leftover becomes
 ///
 /// - **Upstream**: `effect/Pull.doneExitFromCause`
-/// - **TS Signature**: `doneExitFromCause<E>(cause: Cause<E>): Exit<Extract<E>, Exclude<E, Done<any>>>`
+/// - **TS Signature**: `doneExitFromCause<E>(cause: Cause<E>): Effect<Extract<E>, Exclude<E, Done<any>>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#doneExitFromCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L406
 pub fn[E, R] pull_done_exit_from_cause(
@@ -192,12 +192,12 @@ pub fn[E, R] pull_done_exit_from_cause(
 /// Use to handle all three `Pull` outcomes with effectful handlers.
 ///
 /// - **Upstream**: `effect/Pull.matchEffect`
-/// - **TS Signature**: `matchEffect<A, E, L, R, AS, ES, RS, AF, EF, RF, AH, EH, RH>(self: Pull<A, E, L, R>, options: { readonly onSuccess: (value: A) => Effect<AS, ES, RS>; readonly onFailure: (failure: Cause<E>) => Effect<AF, EF, RF>; readonly onDone: ...; }): Effect<AF | AH | AS, EF | EH | ES, R | RF | RH | RS>`
+/// - **TS Signature**: `matchEffect<A, E, L, R, AS, ES, RS, AF, EF, RF, AH, EH, RH>(self: Pull<A, E, L, R>, options: { readonly onSuccess: (value: A) => Effect<AS, ES, RS>; readonly onFailure: (failure: Cause<E>) => Effect<AF, EF, RF>; readonly onDone: (leftover: L) => Effect<AH, EH, RH>; }): Effect<AF | AH | AS, EF | EH | ES, R | RF | RH | RS>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#matchEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L438
 pub fn[E, R] Pull::match_effect(
-  self_ : Pull,
+  self : Pull,
   options : PullOptions,
 ) -> @Effect.Effect[PullMatchEffectResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pull_match_effect(self_, options))
+  @Effect.unsafe_from_js(ffi_pull_match_effect(self, options))
 }

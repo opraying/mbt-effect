@@ -60,16 +60,17 @@ pub fn HttpRouter::prefixed(self : HttpRouter, prefix : String) -> HttpRouter {
 
 ///|
 /// - **Upstream**: `effect/http/HttpRouter.HttpRouter.add`
-/// - **TS Signature**: `add<E, R>(method: "*" | "DELETE" | "GET" | "OPTIONS" | "PATCH" | "POST" | "PUT" | "QUERY", path: PathInput, handler: Effect<HttpServerResponse, E, R> | HttpServerResponse | ((request: HttpServerRequest) => Effect<HttpServerResponse, E, R>), options?: { readonly uninterruptible?: boolean | undefined; readonly redactedParams?: readonly string[] | undefined; } | undefined): Effect<void, never, Request.From<"Error", E> | Request.From<"Requires", Exclude<R, Provided>>>`
+/// - **TS Signature**: `add<E, R>(method: "*" | "DELETE" | "GET" | "OPTIONS" | "PATCH" | "POST" | "PUT" | "QUERY", path: PathInput, handler: Effect<HttpServerResponse, E, R> | HttpServerResponse | ((request: HttpServerRequest) => Effect<HttpServerResponse, E, R>), options?: { readonly uninterruptible?: boolean | undefined; readonly redactedParams?: readonly string[] | undefined; } | undefined): Effect<void, never, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Error", E> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Requires", Exclude<R, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Provided>>>`
+/// - **Allowed `method_`**: `"*"` | `"DELETE"` | `"GET"` | `"OPTIONS"` | `"PATCH"` | `"POST"` | `"PUT"` | `"QUERY"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#HttpRouter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L59
 pub fn[E, R] HttpRouter::add(
   self : HttpRouter,
   method_ : String,
   path : PathInput,
-  handler : HttpRouterAddHandler,
+  handler : HttpRouterHandler,
   uninterruptible? : Bool,
-  redacted_params? : Array[String],
+  redacted_params? : ArrayView[String],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_router_add(
@@ -77,14 +78,13 @@ pub fn[E, R] HttpRouter::add(
       method_,
       path,
       handler,
-      ffi_opts_http_router_add_options(
+      ffi_opts_http_router_options(
         match uninterruptible {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match redacted_params {
-          Some(_ov) =>
-            @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
           None => @ffi.ffi_undefined()
         },
       ),
@@ -94,7 +94,7 @@ pub fn[E, R] HttpRouter::add(
 
 ///|
 /// - **Upstream**: `effect/http/HttpRouter.HttpRouter.addAll`
-/// - **TS Signature**: `addAll<Routes extends readonly Route<any, any>[]>(routes: Routes): Effect<void, never, Request.From<...> | Request.From<...>>`
+/// - **TS Signature**: `addAll<Routes extends readonly Route<any, any>[]>(routes: Routes): Effect<void, never, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Error", import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Route.Error<Routes[number]>> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Requires", Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Route.Context<Routes[number]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Provided>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#HttpRouter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L76
 pub fn[T, E, R] HttpRouter::add_all(
@@ -106,12 +106,12 @@ pub fn[T, E, R] HttpRouter::add_all(
 
 ///|
 /// - **Upstream**: `effect/http/HttpRouter.HttpRouter.addGlobalMiddleware`
-/// - **TS Signature**: `addGlobalMiddleware<E, R>(middleware: ((effect: Effect<HttpServerResponse, unhandled, never>) => Effect<HttpServerResponse, E, R>) & ...): Effect<void, never, Request.From<...> | Request.From<...>>`
+/// - **TS Signature**: `addGlobalMiddleware<E, R>(middleware: ((effect: Effect<HttpServerResponse, unhandled, never>) => Effect<HttpServerResponse, E, R>) & (unhandled extends E ? unknown : "You cannot handle any errors")): Effect<void, never, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"GlobalError", Exclude<E, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").unhandled>> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"GlobalRequires", Exclude<R, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").GlobalProvided>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#HttpRouter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L85
 pub fn[E, R] HttpRouter::add_global_middleware(
   self : HttpRouter,
-  middleware : HttpRouterAddGlobalMiddlewareMiddleware,
+  middleware : HttpRouterMiddleware,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_router_add_global_middleware(self, middleware),
@@ -153,40 +153,33 @@ pub fn[E, R : @Effect.HasScope] HttpRouter::as_http_effect(
 pub type RouterConfig
 
 ///|
-pub impl @Effect.ServiceTag for RouterConfig with fn service_id() {
+pub impl @Effect.UpstreamReference for RouterConfig with fn reference_id() {
   "effect/http/HttpRouter/RouterConfig"
 }
 
 ///|
-pub extend RouterConfig with @Effect.ServiceTag::{service_id}
+pub extend RouterConfig with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasRouterConfig {
-  fn router_config_cap(Self) -> @Effect.Provided[RouterConfig]
-}
-
-///|
-pub impl HasRouterConfig for @Effect.Provided[RouterConfig] with fn router_config_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `RouterConfig` from the Effect environment.
+/// Read the override of `RouterConfig` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/HttpRouter.RouterConfig`
 /// - **TS Signature**: `RouterConfig: Reference<Partial<RouterConfig>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#RouterConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L349
-pub fn[E, R : HasRouterConfig] router_config() -> @Effect.Effect[
-  RouterConfig,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[RouterConfig] = HasRouterConfig::router_config_cap
-  ignore(_cap)
-  @Effect.service(HasRouterConfig::router_config_cap)
+pub fn[E, R] router_config_override() -> @Effect.Effect[RouterConfig?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/http/HttpRouter.RouterConfig` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] RouterConfig::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : RouterConfig,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -256,21 +249,54 @@ pub fn[E, R : HasRouteContext] route_context() -> @Effect.Effect[
 /// fails if the body cannot be parsed or the schema decode fails.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.schemaJson`
-/// - **TS Signature**: `schemaJson<A, I extends Partial<{ readonly method: HttpMethod; readonly url: string; readonly cookies: Readonly<Record<string, string | undefined>>; readonly headers: Readonly<Record<string, string | undefined>>; readonly pathParams: Readonly<...>; readonly searchParams: Readonly<...>; readonly body: any; }>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: (ParseOptions & JsonOptions) | undefined): Effect<A, HttpServerError | SchemaError, RD | HttpServerRequest | ParsedSearchParams | RouteContext>`
+/// - **TS Signature**: `schemaJson<A, I extends Partial<{ readonly method: HttpMethod; readonly url: string; readonly cookies: Readonly<Record<string, string | undefined>>; readonly headers: Readonly<Record<string, string | undefined>>; …, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: (ParseOptions & JsonOptions) | undefined): Effect<A, HttpServerError | SchemaError, RD | HttpServerRequest | ParsedSearchParams | RouteContext>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
+/// - **Error Union**: `HttpServerError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L404
-pub fn[E, R] http_router_schema_json(
+pub fn[R] http_router_schema_json(
   schema : ConstraintCodec,
-  options? : HttpRouterOptions,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_http_router_schema_json(
-      schema,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_http_router_schema_json(
+        schema,
+        ffi_opts_http_router_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -283,28 +309,53 @@ pub fn[E, R] http_router_schema_json(
 /// cookies, path parameters, and search parameters.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.schemaNoBody`
-/// - **TS Signature**: `schemaNoBody<A, I extends Partial<{ readonly method: HttpMethod; readonly url: string; readonly cookies: Readonly<Record<string, string | undefined>>; readonly headers: Readonly<Record<string, string | undefined>>; readonly pathParams: Readonly<...>; readonly searchParams: Readonly<...>; }>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | HttpServerRequest | ParsedSearchParams | RouteContext>`
+/// - **TS Signature**: `schemaNoBody<A, I extends Partial<{ readonly method: HttpMethod; readonly url: string; readonly cookies: Readonly<Record<string, string | undefined>>; readonly headers: Readonly<Record<string, string | undefined>>; …, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | HttpServerRequest | ParsedSearchParams | RouteContext>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#schemaNoBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L461
-pub fn[E, R] http_router_schema_no_body(
+pub fn[R] http_router_schema_no_body(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_http_router_schema_no_body(
-      schema,
-      ffi_opts_http_router_options(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_http_router_schema_no_body(
+        schema,
+        ffi_opts_http_router_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -317,27 +368,52 @@ pub fn[E, R] http_router_schema_no_body(
 ///
 /// - **Upstream**: `effect/http/HttpRouter.schemaParams`
 /// - **TS Signature**: `schemaParams<A, I extends Readonly<Record<string, string | readonly string[] | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | ParsedSearchParams | RouteContext>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#schemaParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L513
-pub fn[E, R] http_router_schema_params(
+pub fn[R] http_router_schema_params(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_http_router_schema_params(
-      schema,
-      ffi_opts_http_router_options_2(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_http_router_schema_params(
+        schema,
+        ffi_opts_http_router_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -347,27 +423,52 @@ pub fn[E, R] http_router_schema_params(
 ///
 /// - **Upstream**: `effect/http/HttpRouter.schemaPathParams`
 /// - **TS Signature**: `schemaPathParams<A, I extends Readonly<Record<string, string | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | RouteContext>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#schemaPathParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L533
-pub fn[E, R] http_router_schema_path_params(
+pub fn[R] http_router_schema_path_params(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_http_router_schema_path_params(
-      schema,
-      ffi_opts_http_router_options_3(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_http_router_schema_path_params(
+        schema,
+        ffi_opts_http_router_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -401,7 +502,8 @@ pub fn[E, RIn] http_router_use_(
 /// path params to redact in server spans and logs.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.add`
-/// - **TS Signature**: `add<E, R>(method: "*" | "DELETE" | "GET" | "OPTIONS" | "PATCH" | "POST" | "PUT" | "QUERY", path: PathInput, handler: Effect<HttpServerResponse, E, R> | HttpServerResponse | ((request: HttpServerRequest) => Effect<HttpServerResponse, E, R>), options?: { readonly uninterruptible?: boolean | undefined; readonly redactedParams?: readonly string[] | undefined; } | undefined): Layer<never, never, HttpRouter | Request.From<"Error", E> | Request.From<...>>`
+/// - **TS Signature**: `add<E, R>(method: "*" | "DELETE" | "GET" | "OPTIONS" | "PATCH" | "POST" | "PUT" | "QUERY", path: PathInput, handler: Effect<HttpServerResponse, E, R> | HttpServerResponse | ((request: HttpServerRequest) => Effect<HttpServerResponse, E, R>), options?: { readonly uninterruptible?: boolean | undefined; readonly redactedParams?: readonly string[] | undefined; } | undefined): Layer<never, never, HttpRouter | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Error", E> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Requires", Exclude<R, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Provided>>>`
+/// - **Allowed `method_`**: `"*"` | `"DELETE"` | `"GET"` | `"OPTIONS"` | `"PATCH"` | `"POST"` | `"PUT"` | `"QUERY"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L608
 pub fn[E, RIn] http_router_add(
@@ -409,21 +511,20 @@ pub fn[E, RIn] http_router_add(
   path : PathInput,
   handler : HttpRouterHandler,
   uninterruptible? : Bool,
-  redacted_params? : Array[String],
+  redacted_params? : ArrayView[String],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_http_router_add(
       method_,
       path,
       handler,
-      ffi_opts_http_router_options_4(
+      ffi_opts_http_router_options(
         match uninterruptible {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match redacted_params {
-          Some(_ov) =>
-            @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
           None => @ffi.ffi_undefined()
         },
       ),
@@ -435,7 +536,7 @@ pub fn[E, RIn] http_router_add(
 /// Create a layer that adds multiple routes to the HTTP router.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.addAll`
-/// - **TS Signature**: `addAll<Routes extends readonly Route<any, any>[], EX, RX>(routes: Routes | Effect<Routes, EX, RX>, options?: { readonly prefix?: string | undefined; } | undefined): Layer<never, EX, HttpRouter | Exclude<RX, Scope> | Request.From<...> | Request.From<...>>`
+/// - **TS Signature**: `addAll<Routes extends readonly Route<any, any>[], EX, RX>(routes: Routes | Effect<Routes, EX, RX>, options?: { readonly prefix?: string | undefined; } | undefined): Layer<never, EX, HttpRouter | Exclude<RX, Scope> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Error", import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Route.Error<Routes[number]>> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.From<"Requires", Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Route.Context<Routes[number]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Provided>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#addAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L645
 pub fn[E, RIn] http_router_add_all(
@@ -445,7 +546,7 @@ pub fn[E, RIn] http_router_add_all(
   @Effect.unsafe_layer_from_js(
     ffi_http_router_add_all(
       routes,
-      ffi_opts_http_router_options_5(
+      ffi_opts_http_router_options_3(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -481,16 +582,12 @@ pub fn[E, RIn] http_router_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// The layer is built with a forked `MemoMap`, so calling `toHttpEffect` twice
 ///
 /// - **Upstream**: `effect/http/HttpRouter.toHttpEffect`
-/// - **TS Signature**: `toHttpEffect<A, E, R>(appLayer: Layer<A, E, R>): Effect<Effect<HttpServerResponse, HttpServerError | Request.Only<"Error", R> | Request.Only<...>, HttpServerRequest | ... 2 more ... | Only<...>>, Without<...>, Scope | Exclude<...>>`
+/// - **TS Signature**: `toHttpEffect<A, E, R>(appLayer: Layer<A, E, R>): Effect<Effect<HttpServerResponse, HttpServerError | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.Only<"Error", R> | import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/…, Without<E>, Scope | Exclude<Without<R>, HttpRouter>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#toHttpEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L695
 pub fn[A, E, R : @Effect.HasScope] http_router_to_http_effect(
   app_layer : @Effect.Layer[A, E, R],
-) -> @Effect.Effect[
-  @Effect.Effect[HttpServerResponse, Only, HttpRouterToHttpEffectResult],
-  E,
-  R,
-] {
+) -> @Effect.Effect[@Effect.Effect[HttpServerResponse, Only, Only], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(ffi_http_router_to_http_effect(@ffi.js(app_layer)))
@@ -512,27 +609,27 @@ pub fn[A, E, R : @Effect.HasScope] http_router_to_http_effect(
 ///
 /// - **Upstream**: `effect/http/HttpRouter.route`
 /// - **TS Signature**: `route<E, R>(method: "*" | HttpMethod, path: PathInput, handler: Effect<HttpServerResponse, E, R> | HttpServerResponse | ((request: HttpServerRequest) => Effect<HttpServerResponse, E, R>), options?: { readonly uninterruptible?: boolean | undefined; readonly redactedParams?: readonly string[] | undefined; } | undefined): Route<E, Exclude<R, Provided>>`
+/// - **Allowed `method_`**: `"*"` | `"DELETE"` | `"GET"` | `"HEAD"` | `"OPTIONS"` | `"PATCH"` | `"POST"` | `"PUT"` | `"QUERY"` | `"TRACE"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#route
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L824
 pub fn http_router_route(
-  method_ : HttpRouterMethod,
+  method_ : String,
   path : PathInput,
   handler : HttpRouterHandler,
   uninterruptible? : Bool,
-  redacted_params? : Array[String],
+  redacted_params? : ArrayView[String],
 ) -> Route {
   ffi_http_router_route(
     method_,
     path,
     handler,
-    ffi_opts_http_router_options_6(
+    ffi_opts_http_router_options(
       match uninterruptible {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
       match redacted_params {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -568,55 +665,53 @@ pub fn http_router_prefix_path(self_ : String, prefix : String) -> String {
 /// - **TS Signature**: `prefixRoute<E, R>(self: Route<E, R>, prefix: string): Route<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#prefixRoute
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L921
-pub fn Route::prefix_route(self_ : Route, prefix : String) -> Route {
-  ffi_route_prefix_route(self_, prefix)
-}
-
-///|
-/// Create a middleware layer that can be used to modify requests and responses.
-///
-/// **Details**
-///
-/// By default, the middleware only affects the routes that it is provided to.
-///
-/// If you want to create a middleware that applies globally to all routes, pass
-/// the `global` option as `true`.
-///
-/// - **Upstream**: `effect/http/HttpRouter.middleware`
-/// - **TS Signature**: `middleware<E, R, EX, RX, Global extends boolean>(middleware: Effect<(effect: Effect<HttpServerResponse, unhandled, never>) => Effect<HttpServerResponse, E, R> & ..., EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Global extends true ? Layer<never, EX, HttpRouter | Exclude<RX, Scope> | Request.From<...> | Request.From<...>> : Middleware<...>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#middleware
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1140
-pub fn[T] http_router_middleware(
-  middleware : @Effect.Effect[HttpRouterMiddleware, T, HttpRouterMiddleware],
-  global? : @Schema.Unknown,
-) -> HttpRouterMiddlewareOut {
-  ffi_http_router_middleware(
-    @ffi.js(middleware),
-    ffi_opts_http_router_options_7(
-      match global {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
+pub fn Route::prefix_route(self : Route, prefix : String) -> Route {
+  ffi_route_prefix_route(self, prefix)
 }
 
 ///|
 /// Middleware that applies CORS headers to the HTTP response.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.cors`
-/// - **TS Signature**: `cors(options?: { readonly allowedOrigins?: readonly string[] | undefined; readonly allowedMethods?: readonly string[] | undefined; readonly allowedHeaders?: readonly string[] | undefined; readonly exposedHeaders?: readonly string[] | undefined; readonly maxAge?: number | undefined; readonly credentials?: boolean | undefined; } | u...): Layer<never, never, HttpRouter>`
+/// - **TS Signature**: `cors(options?: { readonly allowedOrigins?: readonly string[] | undefined; readonly allowedMethods?: readonly string[] | undefined; readonly allowedHeaders?: readonly string[] | undefined; readonly exposedHeaders?: readonly string[] | undefined; readonly …): Layer<never, never, HttpRouter>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#cors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1378
 pub fn[E, RIn] http_router_cors(
-  options? : HttpRouterOptions,
+  allowed_origins? : ArrayView[String],
+  allowed_methods? : ArrayView[String],
+  allowed_headers? : ArrayView[String],
+  exposed_headers? : ArrayView[String],
+  max_age? : Double,
+  credentials? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_http_router_cors(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_router_options_4(
+        match allowed_origins {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match allowed_methods {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match allowed_headers {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match exposed_headers {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match max_age {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match credentials {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -663,27 +758,20 @@ pub fn[A2, E2, R2] http_router_provide_request(
 /// build the same layer twice.
 ///
 /// - **Upstream**: `effect/http/HttpRouter.serve`
-/// - **TS Signature**: `serve<A, E, R, HE, HR>(appLayer: Layer<A, E, R>, options?: { readonly routerConfig?: Partial<RouterConfig> | undefined; readonly disableLogger?: boolean | undefined; readonly disableListenLog?: boolean | undefined; readonly middleware?: ... | undefined; } | undefined): Layer<A, Without<E>, HttpServer | Exclude<...> | Exclude<...>>`
+/// - **TS Signature**: `serve<A, E, R, HE, HR>(appLayer: Layer<A, E, R>, options?: { readonly routerConfig?: Partial<RouterConfig> | undefined; readonly disableLogger?: boolean | undefined; readonly disableListenLog?: boolean | undefined; readonly middleware?: ((effect: Effect<HttpServerResponse, HttpServerError | import…): Layer<A, Without<E>, HttpServer | Exclude<Exclude<HR, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").GlobalProvided>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").HttpRouter> | Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").Request.Without<R>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/http/HttpRouter").HttpRouter>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#serve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1458
 pub fn[A, T, E, RIn] http_router_serve(
   app_layer : @Effect.Layer[A, E, T],
-  disable_logger? : Bool,
-  disable_listen_log? : Bool,
+  options? : HttpRouterOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_http_router_serve(
       @ffi.js(app_layer),
-      ffi_opts_http_router_options_8(
-        match disable_logger {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match disable_listen_log {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

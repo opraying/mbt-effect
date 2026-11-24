@@ -7,11 +7,15 @@
 /// - **TS Signature**: `stream(source: Request): Stream<Part, MultipartError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunMultipart#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunMultipart.ts#L27
-pub fn[E, R] multipart_stream(source : Request) -> @Stream.Stream[Part, E, R] {
+pub fn[R] multipart_stream(
+  source : Request,
+) -> @Stream.Stream[Part, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_multipart_stream_run(@ffi.js(source)) }),
-      fn(s) { s },
+    @ffi.ffi_stream_map_error(
+      @ffi.ffi_stream_unwrap(
+        @ffi.ffi_promise(fn() { ffi_multipart_stream_run(@ffi.js(source)) }),
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }
@@ -23,19 +27,21 @@ pub fn[E, R] multipart_stream(source : Request) -> @Stream.Stream[Part, E, R] {
 /// - **TS Signature**: `persisted(source: Request): Effect<Persisted, MultipartError, FileSystem | Path | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunMultipart#persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunMultipart.ts#L48
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(
   source : Request,
-) -> @Effect.Effect[Persisted, E, R] {
+) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_multipart_persisted_run(@ffi.js(source)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_multipart_persisted_run(@ffi.js(source)) }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }

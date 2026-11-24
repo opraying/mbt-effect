@@ -14,19 +14,23 @@
 ///
 /// - **Upstream**: `effect/reactivity/Hydration.dehydrate`
 /// - **TS Signature**: `dehydrate(registry: AtomRegistry, options?: { readonly encodeInitialAs?: "ignore" | "promise" | "value-only" | undefined; } | undefined): DehydratedAtom[]`
+/// - **Allowed `encode_initial_as`**: `"ignore"` | `"promise"` | `"value-only"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Hydration#dehydrate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Hydration.ts#L94
 pub fn hydration_dehydrate(
   registry : Registry,
-  options? : HydrationOptions,
+  encode_initial_as? : String,
 ) -> Array[DehydratedAtom] {
-  ffi_hydration_dehydrate(
+  let _ja0 : FixedArray[DehydratedAtom] = ffi_hydration_dehydrate(
     registry,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_hydration_options(
+      match encode_initial_as {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -37,11 +41,12 @@ pub fn hydration_dehydrate(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Hydration#toValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Hydration.ts#L146
 pub fn hydration_to_values(
-  state : Array[DehydratedAtom],
+  state : ArrayView[DehydratedAtom],
 ) -> Array[DehydratedAtomValue] {
-  ffi_hydration_to_values(
-    FixedArray::from_array(state.map(fn(x) { @ffi.js(x) })),
+  let _ja0 : FixedArray[DehydratedAtomValue] = ffi_hydration_to_values(
+    @ffi.js(FixedArray::from_array(state)),
   ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -64,10 +69,10 @@ pub fn hydration_to_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Hydration.ts#L166
 pub fn hydration_hydrate(
   registry : Registry,
-  dehydrated_state : Array[DehydratedAtom],
+  dehydrated_state : ArrayView[DehydratedAtom],
 ) -> Unit {
   ffi_hydration_hydrate(
     registry,
-    FixedArray::from_array(dehydrated_state.map(fn(x) { @ffi.js(x) })),
+    @ffi.js(FixedArray::from_array(dehydrated_state)),
   )
 }

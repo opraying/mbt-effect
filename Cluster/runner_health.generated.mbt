@@ -155,7 +155,7 @@ pub fn[E, RIn] runner_health_layer_k8s(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_runner_health_layer_k8s(
-      ffi_opts_runner_health_options_2(
+      ffi_opts_runner_health_options(
         match namespace_ {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

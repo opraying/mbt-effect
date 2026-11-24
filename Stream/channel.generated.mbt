@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isChannel(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#isChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L87
-pub fn channel_is_channel(u : ChannelU) -> Bool {
-  ffi_channel_is_channel(u)
+pub fn[A] channel_is_channel(u : A) -> Bool {
+  ffi_channel_is_channel(@ffi.js(u))
 }
 
 ///|
@@ -26,11 +26,11 @@ pub fn channel_from_transform(transform : ChannelTransform) -> Channel {
 /// Transforms a Channel by applying a function to its Pull implementation.
 ///
 /// - **Upstream**: `effect/Channel.transformPull`
-/// - **TS Signature**: `transformPull<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, Env2, OutErrX, EnvX>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (pull: Pull<OutElem, OutErr, OutDone, never>, scope: Scope) => Effect<Pull<OutElem2, OutErr2, OutDone2, Env2>, OutErrX, EnvX>): Channel<OutElem2, OutErrX | Exclude<OutErr2, Done<any>>, OutDone2, InElem, InErr, InDone, Env | ... 1 more ... | EnvX>`
+/// - **TS Signature**: `transformPull<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, Env2, OutErrX, EnvX>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (pull: Pull<OutElem, OutErr, OutDone, never>, scope: Scope) => Effect<Pull<OutElem2, OutErr2, OutDone2, Env2>, OutErrX, EnvX>): Channel<OutElem2, OutErrX | Exclude<OutErr2, Done<any>>, OutDone2, InElem, InErr, InDone, Env | Env2 | EnvX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#transformPull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L339
-pub fn Channel::transform_pull(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_transform_pull(self_, f)
+pub fn Channel::transform_pull(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_transform_pull(self, f)
 }
 
 ///|
@@ -72,50 +72,6 @@ pub fn channel_from_transform_bracket(f : ChannelF) -> Channel {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L451
 pub fn channel_to_transform(channel : Channel) -> ChannelToTransformOut {
   ffi_channel_to_transform(channel)
-}
-
-///|
-/// Creates a `Channel` that interacts with a callback function using a queue.
-///
-/// - **Upstream**: `effect/Channel.callback`
-/// - **TS Signature**: `callback<A, E, R>(f: (queue: Queue<A, E | Done<void>>) => Effect<unknown, E, R | Scope>, options?: { readonly bufferSize?: number | undefined; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; } | undefined): Channel<A, E, void, unknown, unknown, unknown, Exclude<R, Scope>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#callback
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L519
-pub fn[A] channel_callback(
-  f : (@State.Queue[A]) -> @Effect.Effect[ChannelFRet, ChannelFRet, ChannelFRet],
-  buffer_size? : Int32,
-) -> Channel {
-  ffi_channel_callback(
-    fn(_fx) { @ffi.js(f(_fx.cast())) },
-    ffi_opts_channel_options(
-      match buffer_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Creates a `Channel` that interacts with a callback function using a queue, emitting arrays.
-///
-/// - **Upstream**: `effect/Channel.callbackArray`
-/// - **TS Signature**: `callbackArray<A, E, R>(f: (queue: Queue<A, E | Done<void>>) => Effect<unknown, E, R | Scope>, options?: { readonly bufferSize?: number | undefined; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; } | undefined): Channel<readonly [A, ...A[]], E, void, unknown, unknown, unknown, Exclude<R, Scope>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#callbackArray
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L548
-pub fn[A] channel_callback_array(
-  f : (@State.Queue[A]) -> @Effect.Effect[ChannelFRet, ChannelFRet, ChannelFRet],
-  buffer_size? : Int32,
-) -> Channel {
-  ffi_channel_callback_array(
-    fn(_fx) { @ffi.js(f(_fx.cast())) },
-    ffi_opts_channel_options_2(
-      match buffer_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
 }
 
 ///|
@@ -165,11 +121,11 @@ pub fn[A, T, U] channel_acquire_use_release(
 /// - **TS Signature**: `acquireRelease<Z, E, R>(self: Effect<Z, E, R>, release: (z: Z, e: Exit<unknown, unknown>) => Effect<unknown, never, never>): Channel<Z, E, void, unknown, unknown, unknown, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#acquireRelease
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L653
-pub fn[Z, T, U] channel_acquire_release(
-  self_ : @Effect.Effect[Z, T, U],
+pub fn[Z, T, U] Channel::acquire_release(
+  input : @Effect.Effect[Z, T, U],
   release : ChannelRelease,
 ) -> Channel {
-  ffi_channel_acquire_release(@ffi.js(self_), release)
+  ffi_channel_acquire_release(@ffi.js(input), release)
 }
 
 ///|
@@ -190,10 +146,8 @@ pub fn channel_from_iterator(iterator : LazyArg) -> Channel {
 /// - **TS Signature**: `fromArray<A>(array: readonly A[]): Channel<A, never, void, unknown, unknown, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#fromArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L766
-pub fn[A] channel_from_array(array : Array[A]) -> Channel {
-  ffi_channel_from_array(
-    FixedArray::from_array(array.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn[A] channel_from_array(array : ArrayView[A]) -> Channel {
+  ffi_channel_from_array(@ffi.js(FixedArray::from_array(array)))
 }
 
 ///|
@@ -239,10 +193,10 @@ pub fn channel_from_iterator_array(
 /// - **TS Signature**: `fromIterable<A, L>(iterable: Iterable<A, L>): Channel<A, never, L, unknown, unknown, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L889
-pub fn channel_from_iterable(iterable : Array[ChannelIterableItem]) -> Channel {
-  ffi_channel_from_iterable(
-    FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn channel_from_iterable(
+  iterable : ArrayView[ChannelIterableItem],
+) -> Channel {
+  ffi_channel_from_iterable(@ffi.js(FixedArray::from_array(iterable)))
 }
 
 ///|
@@ -258,11 +212,11 @@ pub fn channel_from_iterable(iterable : Array[ChannelIterableItem]) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#fromIterableArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L914
 pub fn channel_from_iterable_array(
-  iterable : Array[ChannelIterableItem],
+  iterable : ArrayView[ChannelIterableItem],
   chunk_size? : Int32,
 ) -> Channel {
   ffi_channel_from_iterable_array(
-    FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
+    @ffi.js(FixedArray::from_array(iterable)),
     match chunk_size {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -679,8 +633,8 @@ pub fn channel_from_async_iterable_array(
 /// - **TS Signature**: `map<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (o: OutElem, i: number) => OutElem2): Channel<OutElem2, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2112
-pub fn Channel::map(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_map(self_, f)
+pub fn Channel::map(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map(self, f)
 }
 
 ///|
@@ -690,8 +644,8 @@ pub fn Channel::map(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `mapDone<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutDone2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (o: OutDone) => OutDone2): Channel<OutElem, OutErr, OutDone2, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2222
-pub fn Channel::map_done(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_map_done(self_, f)
+pub fn Channel::map_done(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map_done(self, f)
 }
 
 ///|
@@ -706,8 +660,8 @@ pub fn Channel::map_done(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `mapDoneEffect<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutDone2, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (o: OutDone) => Effect<OutDone2, E, R>): Channel<OutElem, E | OutErr, OutDone2, InElem, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapDoneEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2264
-pub fn Channel::map_done_effect(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_map_done_effect(self_, f)
+pub fn Channel::map_done_effect(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map_done_effect(self, f)
 }
 
 ///|
@@ -729,14 +683,24 @@ pub fn Channel::map_done_effect(self_ : Channel, f : ChannelF) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2346
 pub fn Channel::map_effect(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
+  concurrency? : @Effect.Concurrency,
   unordered? : Bool,
 ) -> Channel {
   ffi_channel_map_effect(
-    self_,
+    self,
     f,
-    ffi_opts_channel_options_3(
+    ffi_opts_channel_options(
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
       match unordered {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -753,8 +717,8 @@ pub fn Channel::map_effect(
 /// - **TS Signature**: `mapInput<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, InElem2, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (i: InElem2) => Effect<InElem, InErr, R>): Channel<OutElem, OutErr, OutDone, InElem2, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2574
-pub fn Channel::map_input(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_map_input(self_, f)
+pub fn Channel::map_input(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map_input(self, f)
 }
 
 ///|
@@ -765,11 +729,8 @@ pub fn Channel::map_input(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `mapInputError<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, InErr2, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (i: InErr2) => Effect<InErr, InErr, R>): Channel<OutElem, OutErr, OutDone, InElem, InErr2, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapInputError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2617
-pub fn[C] Channel::map_input_error(
-  self_ : Channel,
-  f : (C) -> @Effect.Effect[ChannelFRet, ChannelFRet, ChannelFRet],
-) -> Channel {
-  ffi_channel_map_input_error(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn Channel::map_input_error(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map_input_error(self, f)
 }
 
 ///|
@@ -787,17 +748,24 @@ pub fn[C] Channel::map_input_error(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#tap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2691
 pub fn Channel::tap(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
-  options? : ChannelOptions,
+  concurrency? : @Effect.Concurrency,
 ) -> Channel {
   ffi_channel_tap(
-    self_,
+    self,
     f,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_channel_options_2(
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -817,14 +785,24 @@ pub fn Channel::tap(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L2828
 pub fn Channel::flat_map(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
+  concurrency? : @Effect.Concurrency,
   buffer_size? : Int32,
 ) -> Channel {
   ffi_channel_flat_map(
-    self_,
+    self,
     f,
-    ffi_opts_channel_options_4(
+    ffi_opts_channel_options_3(
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
       match buffer_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -841,8 +819,8 @@ pub fn Channel::flat_map(
 /// - **TS Signature**: `concatWith<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (leftover: NoInfer<OutDone>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr | OutErr1, OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#concatWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3103
-pub fn Channel::concat_with(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_concat_with(self_, f)
+pub fn Channel::concat_with(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_concat_with(self, f)
 }
 
 ///|
@@ -853,8 +831,8 @@ pub fn Channel::concat_with(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `concat<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, that: Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr | OutErr1, OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#concat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3268
-pub fn Channel::concat(self_ : Channel, that : Channel) -> Channel {
-  ffi_channel_concat(self_, that)
+pub fn Channel::concat(self : Channel, that : Channel) -> Channel {
+  ffi_channel_concat(self, that)
 }
 
 ///|
@@ -872,16 +850,16 @@ pub fn Channel::concat(self_ : Channel, that : Channel) -> Channel {
 /// next state.
 ///
 /// - **Upstream**: `effect/Channel.combine`
-/// - **TS Signature**: `combine<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2, S, A, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, that: Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>, s: LazyArg<S>, f: (s: S, pullLeft: Pull<OutElem, OutErr, OutDone, never>, pullRight: Pull<OutElem2, OutErr2, OutDone2, never>) => Effect<...>): Channel<A, Exclude<E, Done<any>>, Extract<E>, InElem & InElem2, InErr & InErr2, InDone & InDone2, Env | ... 1 more ... | R>`
+/// - **TS Signature**: `combine<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2, S, A, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, that: Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>, s: LazyArg<S>, f: (s: S, pullLeft: Pull<OutElem, OutErr, OutDone, never>, pullRight: Pull<OutElem2, OutErr2, OutDone2, never>) => Effect<readonly [A, S], E, R>): Channel<A, Exclude<E, Done<any>>, Extract<E>, InElem & InElem2, InErr & InErr2, InDone & InDone2, Env | Env2 | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#combine
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3407
 pub fn Channel::combine(
-  self_ : Channel,
+  self : Channel,
   that : Channel,
   s : LazyArg,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_combine(self_, that, s, f)
+  ffi_channel_combine(self, that, s, f)
 }
 
 ///|
@@ -898,8 +876,8 @@ pub fn Channel::combine(
 /// - **TS Signature**: `orElseIfEmpty<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (leftover: NoInfer<OutDone>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr | OutErr1, OutDone | OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#orElseIfEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3562
-pub fn Channel::or_else_if_empty(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_or_else_if_empty(self_, f)
+pub fn Channel::or_else_if_empty(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_or_else_if_empty(self, f)
 }
 
 ///|
@@ -920,8 +898,8 @@ pub fn channel_flatten(channels : Channel) -> Channel {
 /// - **TS Signature**: `flattenArray<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<readonly OutElem[], OutErr, OutDone, InElem, InErr, InDone, Env>): Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#flattenArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3770
-pub fn Channel::flatten_array(self_ : Channel) -> Channel {
-  ffi_channel_flatten_array(self_)
+pub fn Channel::flatten_array(self : Channel) -> Channel {
+  ffi_channel_flatten_array(self)
 }
 
 ///|
@@ -937,8 +915,8 @@ pub fn Channel::flatten_array(self_ : Channel) -> Channel {
 /// - **TS Signature**: `flattenTake<OutElem, OutErr, OutDone, OutErr2, OutDone2, InElem, InErr, InDone, Env>(self: Channel<Take<OutElem, OutErr, OutDone>, OutErr2, OutDone2, InElem, InErr, InDone, Env>): Channel<readonly [OutElem, ...OutElem[]], OutErr | OutErr2, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#flattenTake
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3822
-pub fn Channel::flatten_take(self_ : Channel) -> Channel {
-  ffi_channel_flatten_take(self_)
+pub fn Channel::flatten_take(self : Channel) -> Channel {
+  ffi_channel_flatten_take(self)
 }
 
 ///|
@@ -949,19 +927,19 @@ pub fn Channel::flatten_take(self_ : Channel) -> Channel {
 /// - **TS Signature**: `drain<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>): Channel<never, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#drain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3859
-pub fn Channel::drain(self_ : Channel) -> Channel {
-  ffi_channel_drain(self_)
+pub fn Channel::drain(self : Channel) -> Channel {
+  ffi_channel_drain(self)
 }
 
 ///|
 /// Repeats this channel according to the provided schedule.
 ///
 /// - **Upstream**: `effect/Channel.repeat`
-/// - **TS Signature**: `repeat<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, SO, SE, SR>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, schedule: Schedule<SO, OutDone, SE, SR> | (($: <SO, SE, SR>(_: Schedule<SO, NoInfer<OutDone>, SE, SR>) => Schedule<SO, OutDone, SE, SR>) => Schedule<...>)): Channel<OutElem, OutErr | SE, OutDone, InElem, InErr, InDone, Env | SR>`
+/// - **TS Signature**: `repeat<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, SO, SE, SR>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, schedule: Schedule<SO, OutDone, SE, SR> | (($: <SO, SE, SR>(_: Schedule<SO, NoInfer<OutDone>, SE, SR>) => Schedule<SO, OutDone, SE, SR>) => Schedule<SO, NoInfer<OutDone>, SE, SR>)): Channel<OutElem, OutErr | SE, OutDone, InElem, InErr, InDone, Env | SR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#repeat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3887
-pub fn Channel::repeat(self_ : Channel, schedule : ChannelSchedule) -> Channel {
-  ffi_channel_repeat(self_, schedule)
+pub fn Channel::repeat(self : Channel, schedule : ChannelSchedule) -> Channel {
+  ffi_channel_repeat(self, schedule)
 }
 
 ///|
@@ -971,8 +949,8 @@ pub fn Channel::repeat(self_ : Channel, schedule : ChannelSchedule) -> Channel {
 /// - **TS Signature**: `forever<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>): Channel<OutElem, OutErr, never, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#forever
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3975
-pub fn Channel::forever(self_ : Channel) -> Channel {
-  ffi_channel_forever(self_)
+pub fn Channel::forever(self : Channel) -> Channel {
+  ffi_channel_forever(self)
 }
 
 ///|
@@ -991,10 +969,10 @@ pub fn Channel::forever(self_ : Channel) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#schedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L3995
 pub fn[C, K, V] Channel::schedule(
-  self_ : Channel,
+  self : Channel,
   schedule : @Schedule.Schedule[C, OutElem, K, V],
 ) -> Channel {
-  ffi_channel_schedule(self_, @ffi.js(schedule))
+  ffi_channel_schedule(self, @ffi.js(schedule))
 }
 
 ///|
@@ -1005,8 +983,8 @@ pub fn[C, K, V] Channel::schedule(
 /// - **TS Signature**: `filter<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, B extends OutElem>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, refinement: Refinement<OutElem, B>): Channel<B, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4083
-pub fn Channel::filter(self_ : Channel, refinement : Refinement) -> Channel {
-  ffi_channel_filter(self_, refinement)
+pub fn Channel::filter(self : Channel, refinement : Refinement) -> Channel {
+  ffi_channel_filter(self, refinement)
 }
 
 ///|
@@ -1027,8 +1005,8 @@ pub fn Channel::filter(self_ : Channel, refinement : Refinement) -> Channel {
 /// - **TS Signature**: `filterMap<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, B, X>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, filter: Filter<OutElem, B, X>): Channel<B, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4252
-pub fn Channel::filter_map(self_ : Channel, filter : Filter) -> Channel {
-  ffi_channel_filter_map(self_, filter)
+pub fn Channel::filter_map(self : Channel, filter : Filter) -> Channel {
+  ffi_channel_filter_map(self, filter)
 }
 
 ///|
@@ -1050,10 +1028,10 @@ pub fn Channel::filter_map(self_ : Channel, filter : Filter) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4339
 pub fn Channel::filter_effect(
-  self_ : Channel,
+  self : Channel,
   predicate : ChannelPredicate,
 ) -> Channel {
-  ffi_channel_filter_effect(self_, predicate)
+  ffi_channel_filter_effect(self, predicate)
 }
 
 ///|
@@ -1075,10 +1053,10 @@ pub fn Channel::filter_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterMapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4426
 pub fn Channel::filter_map_effect(
-  self_ : Channel,
+  self : Channel,
   filter : FilterEffect,
 ) -> Channel {
-  ffi_channel_filter_map_effect(self_, filter)
+  ffi_channel_filter_map_effect(self, filter)
 }
 
 ///|
@@ -1090,10 +1068,10 @@ pub fn Channel::filter_map_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4537
 pub fn Channel::filter_array(
-  self_ : Channel,
+  self : Channel,
   refinement : Refinement,
 ) -> Channel {
-  ffi_channel_filter_array(self_, refinement)
+  ffi_channel_filter_array(self, refinement)
 }
 
 ///|
@@ -1109,8 +1087,8 @@ pub fn Channel::filter_array(
 /// - **TS Signature**: `filterMapArray<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, B, X>(self: Channel<readonly [OutElem, ...OutElem[]], OutErr, OutDone, InElem, InErr, InDone, Env>, filter: Filter<OutElem, B, X>): Channel<readonly [B, ...B[]], OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterMapArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4733
-pub fn Channel::filter_map_array(self_ : Channel, filter : Filter) -> Channel {
-  ffi_channel_filter_map_array(self_, filter)
+pub fn Channel::filter_map_array(self : Channel, filter : Filter) -> Channel {
+  ffi_channel_filter_map_array(self, filter)
 }
 
 ///|
@@ -1132,10 +1110,10 @@ pub fn Channel::filter_map_array(self_ : Channel, filter : Filter) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterArrayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4807
 pub fn Channel::filter_array_effect(
-  self_ : Channel,
+  self : Channel,
   predicate : ChannelPredicate,
 ) -> Channel {
-  ffi_channel_filter_array_effect(self_, predicate)
+  ffi_channel_filter_array_effect(self, predicate)
 }
 
 ///|
@@ -1157,10 +1135,10 @@ pub fn Channel::filter_array_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#filterMapArrayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4888
 pub fn Channel::filter_map_array_effect(
-  self_ : Channel,
+  self : Channel,
   filter : FilterEffect,
 ) -> Channel {
-  ffi_channel_filter_map_array_effect(self_, filter)
+  ffi_channel_filter_map_array_effect(self, filter)
 }
 
 ///|
@@ -1171,13 +1149,13 @@ pub fn Channel::filter_map_array_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapAccum
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L4991
 pub fn Channel::map_accum(
-  self_ : Channel,
+  self : Channel,
   initial : LazyArg,
   f : ChannelF,
   options? : ChannelOptions,
 ) -> Channel {
   ffi_channel_map_accum(
-    self_,
+    self,
     initial,
     f,
     match options {
@@ -1195,8 +1173,8 @@ pub fn Channel::map_accum(
 /// - **TS Signature**: `scan<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, S>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, initial: S, f: (s: S, a: NoInfer<OutElem>) => S): Channel<S, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#scan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5203
-pub fn[S] Channel::scan(self_ : Channel, initial : S, f : ChannelF) -> Channel {
-  ffi_channel_scan(self_, @ffi.js(initial), f)
+pub fn[S] Channel::scan(self : Channel, initial : S, f : ChannelF) -> Channel {
+  ffi_channel_scan(self, @ffi.js(initial), f)
 }
 
 ///|
@@ -1213,11 +1191,11 @@ pub fn[S] Channel::scan(self_ : Channel, initial : S, f : ChannelF) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#scanEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5344
 pub fn[S] Channel::scan_effect(
-  self_ : Channel,
+  self : Channel,
   initial : S,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_scan_effect(self_, @ffi.js(initial), f)
+  ffi_channel_scan_effect(self, @ffi.js(initial), f)
 }
 
 ///|
@@ -1228,8 +1206,8 @@ pub fn[S] Channel::scan_effect(
 /// - **TS Signature**: `catchCause<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (d: Cause<OutErr>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr1, OutDone | OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5528
-pub fn Channel::catch_cause(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_catch_cause(self_, f)
+pub fn Channel::catch_cause(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_catch_cause(self, f)
 }
 
 ///|
@@ -1249,8 +1227,8 @@ pub fn Channel::catch_cause(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `catchDefect<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (defect: unknown) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr | OutErr1, OutDone | OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchDefect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5727
-pub fn Channel::catch_defect(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_catch_defect(self_, f)
+pub fn Channel::catch_defect(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_catch_defect(self, f)
 }
 
 ///|
@@ -1271,8 +1249,8 @@ pub fn Channel::catch_defect(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `tapCause<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, A, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (d: Cause<OutErr>) => Effect<A, E, R>): Channel<OutElem, E | OutErr, void | OutDone, InElem, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#tapCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5872
-pub fn Channel::tap_cause(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_tap_cause(self_, f)
+pub fn Channel::tap_cause(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_tap_cause(self, f)
 }
 
 ///|
@@ -1294,11 +1272,11 @@ pub fn Channel::tap_cause(self_ : Channel, f : ChannelF) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchCauseIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L5995
 pub fn Channel::catch_cause_if(
-  self_ : Channel,
+  self : Channel,
   predicate : Predicate,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_catch_cause_if(self_, predicate, f)
+  ffi_channel_catch_cause_if(self, predicate, f)
 }
 
 ///|
@@ -1320,11 +1298,11 @@ pub fn Channel::catch_cause_if(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchCauseFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L6168
 pub fn Channel::catch_cause_filter(
-  self_ : Channel,
+  self : Channel,
   filter : Filter,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_catch_cause_filter(self_, filter, f)
+  ffi_channel_catch_cause_filter(self, filter, f)
 }
 
 ///|
@@ -1340,11 +1318,8 @@ pub fn Channel::catch_cause_filter(
 /// - **TS Signature**: `tapError<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, A, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (d: OutErr) => Effect<A, E, R>): Channel<OutElem, E | OutErr, void | OutDone, InElem, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#tapError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L6439
-pub fn[T] Channel::tap_error(
-  self_ : Channel,
-  f : (T) -> @Effect.Effect[ChannelFRet, ChannelFRet, ChannelFRet],
-) -> Channel {
-  ffi_channel_tap_error(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn Channel::tap_error(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_tap_error(self, f)
 }
 
 ///|
@@ -1362,17 +1337,17 @@ pub fn[T] Channel::tap_error(
 /// are re-failed.
 ///
 /// - **Upstream**: `effect/Channel.catchIf`
-/// - **TS Signature**: `catchIf<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, EB extends OutErr, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, refinement: Refinement<NoInfer<OutErr>, EB>, f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((failure: Exclude<OutErr, EB>) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? Exclude<...> : never), ... 4 more ..., Env | ... 1 more ... | Env2>`
+/// - **TS Signature**: `catchIf<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, EB extends OutErr, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, refinement: Refinement<NoInfer<OutErr>, EB>, f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((failure: Exclude<OutErr, EB>) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? Exclude<OutErr, EB> : never), OutDone | OutDone1 | OutDone2, InElem & InElem1 & InElem2, InErr & InErr1 & InErr2, InDone & InDone1 & InDone2, Env | Env1 | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L6566
 pub fn Channel::catch_if(
-  self_ : Channel,
+  self : Channel,
   refinement : Refinement,
   f : ChannelF,
   or_else? : ChannelOrElse,
 ) -> Channel {
   ffi_channel_catch_if(
-    self_,
+    self,
     refinement,
     f,
     match or_else {
@@ -1397,17 +1372,17 @@ pub fn Channel::catch_if(
 /// failed filter results are re-failed.
 ///
 /// - **Upstream**: `effect/Channel.catchFilter`
-/// - **TS Signature**: `catchFilter<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, EB, X, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, filter: Filter<OutErr, EB, X>, f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((failure: X) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? X : never), ... 4 more ..., Env | ... 1 more ... | Env2>`
+/// - **TS Signature**: `catchFilter<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, EB, X, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, filter: Filter<OutErr, EB, X>, f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((failure: X) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? X : never), OutDone | OutDone1 | OutDone2, InElem & InElem1 & InElem2, InErr & InErr1 & InErr2, InDone & InDone1 & InDone2, Env | Env1 | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L6932
 pub fn Channel::catch_filter(
-  self_ : Channel,
+  self : Channel,
   filter : Filter,
   f : ChannelF,
   or_else? : ChannelOrElse,
 ) -> Channel {
   ffi_channel_catch_filter(
-    self_,
+    self,
     filter,
     f,
     match or_else {
@@ -1432,17 +1407,17 @@ pub fn Channel::catch_filter(
 /// is converted to a defect, preserving reason order and interrupts. An
 ///
 /// - **Upstream**: `effect/Channel.catchTag`
-/// - **TS Signature**: `catchTag<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends readonly [Tags<OutErr>, ...Tags<OutErr>[]] | Tags<OutErr>, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, k: K, f: (e: ExtractTag<NoInfer<OutErr>, K extends readonly [string, ...string[]] ? K[number] : K>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((e: Exclude<NoInfer<OutErr>, { readonly _tag: K extends readonly [string, ...string[]] ? K[number] : K; }>) => Channel<OutElem2, OutErr2, ... 4 more ..., Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? Exclude<...> : never), ... 4 more ..., Env | ... 1 more ... | Env2>`
+/// - **TS Signature**: `catchTag<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends readonly [Tags<OutErr>, ...Tags<OutErr>[]] | Tags<OutErr>, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, k: K, f: (e: ExtractTag<NoInfer<OutErr>, K extends readonly [string, ...string[]] ? K[number] : K>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((e: Exclude<NoInfer<OutErr>, { readonly _tag: K extends readonly [string, ...string[]] ? K[number] : K; }>) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | (OutElem2 extends unassigned ? Exclude<OutErr, { readonly _tag: K extends readonly [string, ...string[]] ? K[number] : K; }> : never), OutDone | OutDone1 | OutDone2, InElem & InElem1 & InElem2, InErr & InErr1 & InErr2, InDone & InDone1 & I…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchTag
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L7154
 pub fn[K] Channel::catch_tag(
-  self_ : Channel,
+  self : Channel,
   k : K,
   f : ChannelF,
   or_else? : ChannelOrElse,
 ) -> Channel {
   ffi_channel_catch_tag(
-    self_,
+    self,
     @ffi.js(k),
     f,
     match or_else {
@@ -1462,18 +1437,18 @@ pub fn[K] Channel::catch_tag(
 /// interruption alongside a typed error does not prevent recovery.
 ///
 /// - **Upstream**: `effect/Channel.catchReason`
-/// - **TS Signature**: `catchReason<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends Tags<OutErr>, RK extends ReasonTags<ExtractTag<NoInfer<OutErr>, K>>, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, errorTag: K, reasonTag: RK, f: (reason: ExtractReason<ExtractTag<NoInfer<OutErr>, K>, RK>, error: NarrowReason<ExtractTag<NoInfer<OutErr>, K>, RK>) => Channel<...>, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<OutErr>, K>, RK>, error: OmitReason<ExtractTag<NoInfer<OutErr>, K>, RK>) => Channel<...>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | Exclude<OutErr, { readonly _tag: K; }> | ..., ... 4 more ..., Env | ... 1 more ... | Env2>`
+/// - **TS Signature**: `catchReason<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends Tags<OutErr>, RK extends ReasonTags<ExtractTag<NoInfer<OutErr>, K>>, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, errorTag: K, reasonTag: RK, f: (reason: ExtractReason<ExtractTag<NoInfer<OutErr>, K>, RK>, error: NarrowReason<ExtractTag<NoInfer<OutErr>, K>, RK>) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<OutErr>, K>, RK>, error: OmitReason<ExtractTag<NoInfer<OutErr>, K>, RK>) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>) | undefined): Channel<OutElem | OutElem1 | Exclude<OutElem2, unassigned>, OutErr1 | OutErr2 | Exclude<OutErr, { readonly _tag: K; }> | (OutElem2 extends unassigned ? ExtractTag<OutErr, K> : never), OutDone | OutDone1 | OutDone2, InElem & InElem1 & InElem2, InErr & InErr1 & InErr2, InDone & InDone1 & InDone2, Env | Env1 | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L7377
 pub fn[K, C] Channel::catch_reason(
-  self_ : Channel,
+  self : Channel,
   error_tag : K,
   reason_tag : C,
   f : ChannelF,
   or_else? : ChannelOrElse,
 ) -> Channel {
   ffi_channel_catch_reason(
-    self_,
+    self,
     @ffi.js(error_tag),
     @ffi.js(reason_tag),
     f,
@@ -1494,17 +1469,17 @@ pub fn[K, C] Channel::catch_reason(
 /// interruption alongside a typed error does not prevent recovery.
 ///
 /// - **Upstream**: `effect/Channel.catchReasons`
-/// - **TS Signature**: `catchReasons<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends Tags<OutErr>, Cases extends { [RK in ReasonTags<ExtractTag<OutErr, K>>]+?: ((reason: ExtractReason<ExtractTag<OutErr, K>, RK>, error: NarrowReason<...>) => Channel<...>) | undefined; }, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, errorTag: K, cases: Cases, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<OutErr>, K>, Extract<keyof Cases, string>>, error: OmitReason<ExtractTag<NoInfer<OutErr>, K>, Extract<...>>) => Channel<...>) | undefined): Channel<OutElem | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Channel<infer OutElem1, any, any, any, any, any, any> ? OutElem1 : never; }[keyof Cases] | Exclude<...>, ... 5 more ..., Env | ... 1 more ... | ...[keyof Cases]>`
+/// - **TS Signature**: `catchReasons<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends Tags<OutErr>, Cases extends { [RK in ReasonTags<ExtractTag<OutErr, K>>]+?: ((reason: ExtractReason<ExtractTag<OutErr, K>, RK>, error: NarrowReason<ExtractTag<OutErr, K>, RK>) => Channel<any, any, any, any, any, an…, OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, errorTag: K, cases: Cases, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<OutErr>, K>, Extract<keyof Cases, string>>, error: OmitReason<ExtractTag<NoInfer<OutErr>, K>, Extract<keyof Cases, string>>) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>…): Channel<OutElem | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Channel<infer OutElem1, any, any, any, any, any, any> ? OutElem1 : never; }[keyof Cases] | Exclude<OutElem2, unassigned>, OutErr2 | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Channel<any, infer OutErr1, any, any, any, any,…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catchReasons
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L7647
 pub fn[K, C] Channel::catch_reasons(
-  self_ : Channel,
+  self : Channel,
   error_tag : K,
   cases : C,
   or_else? : ChannelOrElse,
 ) -> Channel {
   ffi_channel_catch_reasons(
-    self_,
+    self,
     @ffi.js(error_tag),
     @ffi.js(cases),
     match or_else {
@@ -1521,8 +1496,8 @@ pub fn[K, C] Channel::catch_reasons(
 /// - **TS Signature**: `unwrapReason<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, K extends TagsWithReason<OutErr>>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, errorTag: K): Channel<OutElem, Exclude<OutErr, { readonly _tag: K; }> | ReasonOf<ExtractTag<OutErr, K>>, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#unwrapReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L7874
-pub fn[K] Channel::unwrap_reason(self_ : Channel, error_tag : K) -> Channel {
-  ffi_channel_unwrap_reason(self_, @ffi.js(error_tag))
+pub fn[K] Channel::unwrap_reason(self : Channel, error_tag : K) -> Channel {
+  ffi_channel_unwrap_reason(self, @ffi.js(error_tag))
 }
 
 ///|
@@ -1537,8 +1512,8 @@ pub fn[K] Channel::unwrap_reason(self_ : Channel, error_tag : K) -> Channel {
 /// - **TS Signature**: `mapError<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutErr2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (err: OutErr) => OutErr2): Channel<OutElem, OutErr2, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mapError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8012
-pub fn Channel::map_error(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_map_error(self_, f)
+pub fn Channel::map_error(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_map_error(self, f)
 }
 
 ///|
@@ -1549,70 +1524,8 @@ pub fn Channel::map_error(self_ : Channel, f : ChannelF) -> Channel {
 /// - **TS Signature**: `orDie<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>): Channel<OutElem, never, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#orDie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8080
-pub fn Channel::or_die(self_ : Channel) -> Channel {
-  ffi_channel_or_die(self_)
-}
-
-///|
-/// Ignores all errors in the channel, converting them to an empty channel.
-///
-/// **Details**
-///
-/// Use the `log` option to emit the full {@link Cause} when the channel fails.
-/// Set `log: "Unhandled"` to read `References.UnhandledLogLevel` when the
-/// failure occurs; `undefined` disables logging. Minimum log level filtering
-/// still applies.
-///
-/// **Gotchas**
-///
-/// Defects take precedence over typed errors. If the cause also contains a
-///
-/// - **Upstream**: `effect/Channel.ignore`
-/// - **TS Signature**: `ignore<Arg extends Channel<any, any, any, any, any, any, any> | { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined>(selfOrOptions: Arg, options?: { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined): [Arg] extends [Channel<infer OutElem, infer _OutErr, infer OutDone, infer InElem, infer InErr, infer InDone, infer Env>] ? Channel<OutElem, never, ... 4 more ..., Env> : ...`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#ignore
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8113
-pub fn[T] channel_ignore_(
-  self_or_options : T,
-  options? : ChannelOptions,
-) -> ChannelIgnoreOut {
-  ffi_channel_ignore_(
-    @ffi.js(self_or_options),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  )
-}
-
-///|
-/// Ignores all errors in the channel including defects, converting them to an empty channel.
-///
-/// **When to use**
-///
-/// Use when a channel should become best-effort and all failure causes, including
-/// defects and interruptions, can be converted to empty output.
-///
-/// **Details**
-///
-/// Use the `log` option to emit the full {@link Cause} when the channel fails.
-/// Set `log: "Unhandled"` to read `References.UnhandledLogLevel` when the
-/// failure occurs; `undefined` disables logging. Minimum log level filtering
-///
-/// - **Upstream**: `effect/Channel.ignoreCause`
-/// - **TS Signature**: `ignoreCause<Arg extends Channel<any, any, any, any, any, any, any> | { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined>(selfOrOptions: Arg, options?: { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined): [Arg] extends [Channel<infer OutElem, infer _OutErr, infer OutDone, infer InElem, infer InErr, infer InDone, infer Env>] ? Channel<OutElem, never, ... 4 more ..., Env> : ...`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#ignoreCause
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8179
-pub fn[T] channel_ignore_cause(
-  self_or_options : T,
-  options? : ChannelOptions,
-) -> ChannelIgnoreCauseOut {
-  ffi_channel_ignore_cause(
-    @ffi.js(self_or_options),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  )
+pub fn Channel::or_die(self : Channel) -> Channel {
+  ffi_channel_or_die(self)
 }
 
 ///|
@@ -1626,11 +1539,11 @@ pub fn[T] channel_ignore_cause(
 /// defect. A typed error alongside an interruption is retried.
 ///
 /// - **Upstream**: `effect/Channel.retry`
-/// - **TS Signature**: `retry<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, SO, SE, SR>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, schedule: Schedule<SO, OutErr, SE, SR> | (($: <SO, SE, SR>(_: Schedule<SO, NoInfer<OutErr>, SE, SR>) => Schedule<SO, OutErr, SE, SR>) => Schedule<...>)): Channel<OutElem, OutErr | SE, OutDone, InElem, InErr, InDone, Env | SR>`
+/// - **TS Signature**: `retry<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, SO, SE, SR>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, schedule: Schedule<SO, OutErr, SE, SR> | (($: <SO, SE, SR>(_: Schedule<SO, NoInfer<OutErr>, SE, SR>) => Schedule<SO, OutErr, SE, SR>) => Schedule<SO, NoInfer<OutErr>, SE, SR>)): Channel<OutElem, OutErr | SE, OutDone, InElem, InErr, InDone, Env | SR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8221
-pub fn Channel::retry(self_ : Channel, schedule : ChannelSchedule) -> Channel {
-  ffi_channel_retry(self_, schedule)
+pub fn Channel::retry(self : Channel, schedule : ChannelSchedule) -> Channel {
+  ffi_channel_retry(self, schedule)
 }
 
 ///|
@@ -1648,14 +1561,24 @@ pub fn Channel::retry(self_ : Channel, schedule : ChannelSchedule) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#switchMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L8339
 pub fn Channel::switch_map(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
+  concurrency? : @Effect.Concurrency,
   buffer_size? : Int32,
 ) -> Channel {
   ffi_channel_switch_map(
-    self_,
+    self,
     f,
-    ffi_opts_channel_options_5(
+    ffi_opts_channel_options_3(
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
       match buffer_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -1700,15 +1623,17 @@ pub fn channel_merge_all(
 pub fn channel_merge(
   left : Channel,
   right : Channel,
-  options? : ChannelOptions,
+  halt_strategy? : HaltStrategy,
 ) -> Channel {
   ffi_channel_merge(
     left,
     right,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_channel_options_4(
+      match halt_strategy {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1731,10 +1656,10 @@ pub fn channel_merge(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mergeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9020
 pub fn[X, C, K] Channel::merge_effect(
-  self_ : Channel,
+  self : Channel,
   effect : @Effect.Effect[X, C, K],
 ) -> Channel {
-  ffi_channel_merge_effect(self_, @ffi.js(effect))
+  ffi_channel_merge_effect(self, @ffi.js(effect))
 }
 
 ///|
@@ -1781,7 +1706,7 @@ pub fn channel_decode_text(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_channel_options_6(
+    ffi_opts_channel_options_5(
       match fatal {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -1819,8 +1744,8 @@ pub fn channel_encode_text() -> Channel {
 /// - **TS Signature**: `pipeTo<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, that: Channel<OutElem2, OutErr2, OutDone2, OutElem, OutErr, OutDone, Env2>): Channel<OutElem2, OutErr2, OutDone2, InElem, InErr, InDone, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#pipeTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9296
-pub fn Channel::pipe_to(self_ : Channel, that : Channel) -> Channel {
-  ffi_channel_pipe_to(self_, that)
+pub fn Channel::pipe_to(self : Channel, that : Channel) -> Channel {
+  ffi_channel_pipe_to(self, that)
 }
 
 ///|
@@ -1832,8 +1757,8 @@ pub fn Channel::pipe_to(self_ : Channel, that : Channel) -> Channel {
 /// - **TS Signature**: `pipeToOrFail<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem2, OutErr2, OutDone2, Env2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, that: Channel<OutElem2, OutErr2, OutDone2, OutElem, never, OutDone, Env2>): Channel<OutElem2, OutErr | OutErr2, OutDone2, InElem, InErr, InDone, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#pipeToOrFail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9402
-pub fn Channel::pipe_to_or_fail(self_ : Channel, that : Channel) -> Channel {
-  ffi_channel_pipe_to_or_fail(self_, that)
+pub fn Channel::pipe_to_or_fail(self : Channel, that : Channel) -> Channel {
+  ffi_channel_pipe_to_or_fail(self, that)
 }
 
 ///|
@@ -1856,8 +1781,8 @@ pub fn[B, C] channel_unwrap(channel : @Effect.Effect[Channel, B, C]) -> Channel 
 /// - **TS Signature**: `scoped<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>): Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Exclude<Env, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#scoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9573
-pub fn Channel::scoped(self_ : Channel) -> Channel {
-  ffi_channel_scoped(self_)
+pub fn Channel::scoped(self : Channel) -> Channel {
+  ffi_channel_scoped(self)
 }
 
 ///|
@@ -1873,8 +1798,8 @@ pub fn Channel::scoped(self_ : Channel) -> Channel {
 /// - **TS Signature**: `embedInput<OutElem, OutErr, OutDone, Env, InErr, InElem, InDone, R>(self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>, input: (upstream: Pull<InElem, InErr, InDone, never>) => Effect<void, never, R>): Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#embedInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9616
-pub fn Channel::embed_input(self_ : Channel, input : ChannelInput) -> Channel {
-  ffi_channel_embed_input(self_, input)
+pub fn Channel::embed_input(self : Channel, input : ChannelInput) -> Channel {
+  ffi_channel_embed_input(self, input)
 }
 
 ///|
@@ -1895,9 +1820,9 @@ pub fn Channel::embed_input(self_ : Channel, input : ChannelInput) -> Channel {
 /// - **TS Signature**: `buffer<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, options?: { readonly capacity: "unbounded"; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; }): Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#buffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9738
-pub fn Channel::buffer(self_ : Channel, options? : ChannelOptions) -> Channel {
+pub fn Channel::buffer(self : Channel, options? : ChannelOptions) -> Channel {
   ffi_channel_buffer(
-    self_,
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1924,11 +1849,11 @@ pub fn Channel::buffer(self_ : Channel, options? : ChannelOptions) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#bufferArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9857
 pub fn Channel::buffer_array(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> Channel {
   ffi_channel_buffer_array(
-    self_,
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1955,10 +1880,10 @@ pub fn Channel::buffer_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#interruptWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L9970
 pub fn[C] Channel::interrupt_when(
-  self_ : Channel,
+  self : Channel,
   effect : @Effect.Effect[OutDone2, OutErr2, C],
 ) -> Channel {
-  ffi_channel_interrupt_when(self_, @ffi.js(effect))
+  ffi_channel_interrupt_when(self, @ffi.js(effect))
 }
 
 ///|
@@ -1976,10 +1901,10 @@ pub fn[C] Channel::interrupt_when(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#haltWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10038
 pub fn[C] Channel::halt_when(
-  self_ : Channel,
+  self : Channel,
   effect : @Effect.Effect[OutDone2, OutErr2, C],
 ) -> Channel {
-  ffi_channel_halt_when(self_, @ffi.js(effect))
+  ffi_channel_halt_when(self, @ffi.js(effect))
 }
 
 ///|
@@ -1995,10 +1920,10 @@ pub fn[C] Channel::halt_when(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#onError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10104
 pub fn Channel::on_error(
-  self_ : Channel,
+  self : Channel,
   finalizer : ChannelFinalizer,
 ) -> Channel {
-  ffi_channel_on_error(self_, finalizer)
+  ffi_channel_on_error(self, finalizer)
 }
 
 ///|
@@ -2010,10 +1935,10 @@ pub fn Channel::on_error(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#onExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10173
 pub fn Channel::on_exit(
-  self_ : Channel,
+  self : Channel,
   finalizer : ChannelFinalizer,
 ) -> Channel {
-  ffi_channel_on_exit(self_, finalizer)
+  ffi_channel_on_exit(self, finalizer)
 }
 
 ///|
@@ -2029,10 +1954,10 @@ pub fn Channel::on_exit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#onStart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10263
 pub fn[A, K, V] Channel::on_start(
-  self_ : Channel,
+  self : Channel,
   on_start : @Effect.Effect[A, K, V],
 ) -> Channel {
-  ffi_channel_on_start(self_, @ffi.js(on_start))
+  ffi_channel_on_start(self, @ffi.js(on_start))
 }
 
 ///|
@@ -2053,8 +1978,8 @@ pub fn[A, K, V] Channel::on_start(
 /// - **TS Signature**: `onFirst<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, A, E, R>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, onFirst: (element: NoInfer<OutElem>) => Effect<A, E, R>): Channel<OutElem, E | OutErr, OutDone, InElem, InErr, InDone, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#onFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10318
-pub fn Channel::on_first(self_ : Channel, on_first : ChannelOnFirst) -> Channel {
-  ffi_channel_on_first(self_, on_first)
+pub fn Channel::on_first(self : Channel, on_first : ChannelOnFirst) -> Channel {
+  ffi_channel_on_first(self, on_first)
 }
 
 ///|
@@ -2071,10 +1996,10 @@ pub fn Channel::on_first(self_ : Channel, on_first : ChannelOnFirst) -> Channel 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#onEnd
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10389
 pub fn[A, K, V] Channel::on_end(
-  self_ : Channel,
+  self : Channel,
   on_end : @Effect.Effect[A, K, V],
 ) -> Channel {
-  ffi_channel_on_end(self_, @ffi.js(on_end))
+  ffi_channel_on_end(self, @ffi.js(on_end))
 }
 
 ///|
@@ -2086,10 +2011,10 @@ pub fn[A, K, V] Channel::on_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#ensuring
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10462
 pub fn[C] Channel::ensuring(
-  self_ : Channel,
+  self : Channel,
   finalizer : @Effect.Effect[ChannelFinalizer, @Effect.NoError, C],
 ) -> Channel {
-  ffi_channel_ensuring(self_, @ffi.js(finalizer))
+  ffi_channel_ensuring(self, @ffi.js(finalizer))
 }
 
 ///|
@@ -2111,8 +2036,8 @@ pub fn channel_context_with(f : ChannelF) -> Channel {
 /// - **TS Signature**: `provideContext<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, R2>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, context: Context<R2>): Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Exclude<Env, R2>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#provideContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10578
-pub fn Channel::provide_context(self_ : Channel, context : Context) -> Channel {
-  ffi_channel_provide_context(self_, context)
+pub fn Channel::provide_context(self : Channel, context : Context) -> Channel {
+  ffi_channel_provide_context(self, context)
 }
 
 ///|
@@ -2124,11 +2049,11 @@ pub fn Channel::provide_context(self_ : Channel, context : Context) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#provideService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10621
 pub fn Channel::provide_service(
-  self_ : Channel,
+  self : Channel,
   key : Key,
   service : NoInfer,
 ) -> Channel {
-  ffi_channel_provide_service(self_, key, service)
+  ffi_channel_provide_service(self, key, service)
 }
 
 ///|
@@ -2149,11 +2074,11 @@ pub fn Channel::provide_service(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#provideServiceEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10675
 pub fn[C, K] Channel::provide_service_effect(
-  self_ : Channel,
+  self : Channel,
   key : Key,
   service : @Effect.Effect[NoInfer, C, K],
 ) -> Channel {
-  ffi_channel_provide_service_effect(self_, key, @ffi.js(service))
+  ffi_channel_provide_service_effect(self, key, @ffi.js(service))
 }
 
 ///|
@@ -2171,14 +2096,14 @@ pub fn[C, K] Channel::provide_service_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#provide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10744
 pub fn Channel::provide(
-  self_ : Channel,
+  self : Channel,
   layer : Context,
   local_? : Bool,
 ) -> Channel {
   ffi_channel_provide(
-    self_,
+    self,
     layer,
-    ffi_opts_channel_options_7(
+    ffi_opts_channel_options_6(
       match local_ {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2200,8 +2125,8 @@ pub fn Channel::provide(
 /// - **TS Signature**: `updateContext<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, R2>(self: Channel<OutElem, InElem, OutErr, InErr, OutDone, InDone, Env>, f: (context: Context<R2>) => Context<Env>): Channel<OutElem, InElem, OutErr, InErr, OutDone, InDone, R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#updateContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10821
-pub fn Channel::update_context(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_update_context(self_, f)
+pub fn Channel::update_context(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_update_context(self, f)
 }
 
 ///|
@@ -2217,11 +2142,11 @@ pub fn Channel::update_context(self_ : Channel, f : ChannelF) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#updateService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10878
 pub fn Channel::update_service(
-  self_ : Channel,
+  self : Channel,
   service : Key,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_update_service(self_, service, f)
+  ffi_channel_update_service(self, service, f)
 }
 
 ///|
@@ -2234,24 +2159,35 @@ pub fn Channel::update_service(
 ///
 /// - **Upstream**: `effect/Channel.withSpan`
 /// - **TS Signature**: `withSpan<OutElem, OutErr, OutDone, InElem, InErr, InDone, R>(self: Channel<OutElem, InElem, OutErr, InErr, OutDone, InDone, R>, name: string, options?: SpanOptions | undefined): Channel<OutElem, InElem, OutErr, InErr, OutDone, InDone, Exclude<R, ParentSpan>>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L10935
 pub fn Channel::with_span(
-  self_ : Channel,
+  self : Channel,
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : @Effect.LogLevel,
 ) -> Channel {
   ffi_channel_with_span(
-    self_,
+    self,
     name,
-    ffi_opts_channel_options_8(
+    ffi_opts_channel_options_7(
       match root {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match kind {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
       match sampled {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match level {
+        Some(_ov) => @ffi.js(_ov.to_string())
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2273,16 +2209,26 @@ pub fn Channel::with_span(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#bind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11074
 pub fn Channel::bind(
-  self_ : Channel,
+  self : Channel,
   name : ChannelName,
   f : ChannelF,
+  concurrency? : @Effect.Concurrency,
   buffer_size? : Int32,
 ) -> Channel {
   ffi_channel_bind(
-    self_,
+    self,
     name,
     f,
-    ffi_opts_channel_options_9(
+    ffi_opts_channel_options_3(
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
       match buffer_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2303,8 +2249,8 @@ pub fn Channel::bind(
 /// - **TS Signature**: `bindTo<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, N extends string>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, name: N): Channel<{ [K in N]: OutElem; }, OutErr, OutDone, InElem, InErr, InDone, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#bindTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11209
-pub fn[N] Channel::bind_to(self_ : Channel, name : N) -> Channel {
-  ffi_channel_bind_to(self_, @ffi.js(name))
+pub fn Channel::bind_to(self : Channel, name : String) -> Channel {
+  ffi_channel_bind_to(self, name)
 }
 
 ///|
@@ -2314,10 +2260,8 @@ pub fn[N] Channel::bind_to(self_ : Channel, name : N) -> Channel {
 /// - **TS Signature**: `runCount<OutElem, OutErr, OutDone, Env>(self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>): Effect<number, OutErr, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runCount
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11303
-pub fn[E, R] Channel::run_count(
-  self_ : Channel,
-) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_count(self_))
+pub fn[E, R] Channel::run_count(self : Channel) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_channel_run_count(self))
 }
 
 ///|
@@ -2328,9 +2272,9 @@ pub fn[E, R] Channel::run_count(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runDrain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11333
 pub fn[E, R] Channel::run_drain(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[OutDone, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_drain(self_))
+  @Effect.unsafe_from_js(ffi_channel_run_drain(self))
 }
 
 ///|
@@ -2341,10 +2285,10 @@ pub fn[E, R] Channel::run_drain(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runForEach
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11367
 pub fn[E, R] Channel::run_for_each(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
 ) -> @Effect.Effect[OutDone, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_for_each(self_, f))
+  @Effect.unsafe_from_js(ffi_channel_run_for_each(self, f))
 }
 
 ///|
@@ -2361,10 +2305,10 @@ pub fn[E, R] Channel::run_for_each(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runForEachWhile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11457
 pub fn[E, R] Channel::run_for_each_while(
-  self_ : Channel,
+  self : Channel,
   f : ChannelF,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_for_each_while(self_, f))
+  @Effect.unsafe_from_js(ffi_channel_run_for_each_while(self, f))
 }
 
 ///|
@@ -2380,9 +2324,9 @@ pub fn[E, R] Channel::run_for_each_while(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#mkUint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11531
 pub fn[E, R] Channel::mk_uint8_array(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_mk_uint8_array(self_))
+  @Effect.unsafe_from_js(ffi_channel_mk_uint8_array(self))
 }
 
 ///|
@@ -2393,9 +2337,17 @@ pub fn[E, R] Channel::mk_uint8_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runCollect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11589
 pub fn[E, R] Channel::run_collect(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[Array[OutElem], E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_collect(self_))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_channel_run_collect(self), fn(_ev) {
+      let _ec : Array[OutElem] = {
+        let _ja0 : FixedArray[OutElem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -2412,10 +2364,10 @@ pub fn[E, R] Channel::run_collect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runHead
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11610
 pub fn[E, R] Channel::run_head(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[OutElem?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_channel_run_head(self_), fn(_ev) {
+    @ffi.ffi_map(ffi_channel_run_head(self), fn(_ev) {
       let _ec : OutElem? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -2443,10 +2395,10 @@ pub fn[E, R] Channel::run_head(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runLast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11638
 pub fn[E, R] Channel::run_last(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[OutElem?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_channel_run_last(self_), fn(_ev) {
+    @ffi.ffi_map(ffi_channel_run_last(self), fn(_ev) {
       let _ec : OutElem? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -2468,11 +2420,11 @@ pub fn[E, R] Channel::run_last(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runFold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11683
 pub fn[E, R] Channel::run_fold(
-  self_ : Channel,
+  self : Channel,
   initial : LazyArg,
   f : ChannelF,
 ) -> @Effect.Effect[ChannelRunFoldResult, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_fold(self_, initial, f))
+  @Effect.unsafe_from_js(ffi_channel_run_fold(self, initial, f))
 }
 
 ///|
@@ -2494,11 +2446,11 @@ pub fn[E, R] Channel::run_fold(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runFoldEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11781
 pub fn[E, R] Channel::run_fold_effect(
-  self_ : Channel,
+  self : Channel,
   initial : LazyArg,
   f : ChannelF,
 ) -> @Effect.Effect[ChannelRunFoldEffectResult, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_fold_effect(self_, initial, f))
+  @Effect.unsafe_from_js(ffi_channel_run_fold_effect(self, initial, f))
 }
 
 ///|
@@ -2515,11 +2467,11 @@ pub fn[E, R] Channel::run_fold_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toPull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11882
 pub fn[E, R : @Effect.HasScope] Channel::to_pull(
-  self_ : Channel,
+  self : Channel,
 ) -> @Effect.Effect[Pull, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_channel_to_pull(self_))
+  @Effect.unsafe_from_js(ffi_channel_to_pull(self))
 }
 
 ///|
@@ -2530,10 +2482,10 @@ pub fn[E, R : @Effect.HasScope] Channel::to_pull(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toPullScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11933
 pub fn[E, R] Channel::to_pull_scoped(
-  self_ : Channel,
+  self : Channel,
   scope : @Effect.Scope,
 ) -> @Effect.Effect[Pull, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_to_pull_scoped(self_, @ffi.js(scope)))
+  @Effect.unsafe_from_js(ffi_channel_to_pull_scoped(self, @ffi.js(scope)))
 }
 
 ///|
@@ -2550,10 +2502,10 @@ pub fn[E, R] Channel::to_pull_scoped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runIntoQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L11951
 pub fn[E, R] Channel::run_into_queue(
-  self_ : Channel,
+  self : Channel,
   queue : @State.Queue[OutElem],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_into_queue(self_, @ffi.js(queue)))
+  @Effect.unsafe_from_js(ffi_channel_run_into_queue(self, @ffi.js(queue)))
 }
 
 ///|
@@ -2571,12 +2523,10 @@ pub fn[E, R] Channel::run_into_queue(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runIntoQueueArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12021
 pub fn[E, R] Channel::run_into_queue_array(
-  self_ : Channel,
+  self : Channel,
   queue : @State.Queue[OutElem],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_channel_run_into_queue_array(self_, @ffi.js(queue)),
-  )
+  @Effect.unsafe_from_js(ffi_channel_run_into_queue_array(self, @ffi.js(queue)))
 }
 
 ///|
@@ -2594,14 +2544,14 @@ pub fn[E, R] Channel::run_into_queue_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12113
 pub fn[E, R : @Effect.HasScope] Channel::to_queue(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_channel_to_queue(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2624,14 +2574,14 @@ pub fn[E, R : @Effect.HasScope] Channel::to_queue(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toQueueArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12236
 pub fn[E, R : @Effect.HasScope] Channel::to_queue_array(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_channel_to_queue_array(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2649,18 +2599,18 @@ pub fn[E, R : @Effect.HasScope] Channel::to_queue_array(
 /// channel ends. By default this is `true`.
 ///
 /// - **Upstream**: `effect/Channel.toPubSub`
-/// - **TS Signature**: `toPubSub<OutElem, OutErr, OutDone, Env>(self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>, options?: { readonly capacity: "unbounded"; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; }): Effect<PubSub<OutElem>, never, Env | Scope>`
+/// - **TS Signature**: `toPubSub<OutElem, OutErr, OutDone, Env>(self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>, options?: { readonly capacity: "unbounded"; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; readonly replay?: nu…): Effect<PubSub<OutElem>, never, Env | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12316
 pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> @Effect.Effect[@State.PubSub[OutElem], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_channel_to_pub_sub(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2682,15 +2632,15 @@ pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runIntoPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12403
 pub fn[E, R] Channel::run_into_pub_sub(
-  self_ : Channel,
+  self : Channel,
   pubsub : @State.PubSub[OutElem],
   shutdown_on_end? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_channel_run_into_pub_sub(
-      self_,
+      self,
       @ffi.js(pubsub),
-      ffi_opts_channel_options_10(
+      ffi_opts_channel_options_8(
         match shutdown_on_end {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -2711,18 +2661,18 @@ pub fn[E, R] Channel::run_into_pub_sub(
 /// down when the channel ends. By default this is `true`.
 ///
 /// - **Upstream**: `effect/Channel.toPubSubArray`
-/// - **TS Signature**: `toPubSubArray<OutElem, OutErr, OutDone, Env>(self: Channel<readonly [OutElem, ...OutElem[]], OutErr, OutDone, unknown, unknown, unknown, Env>, options?: { readonly capacity: "unbounded"; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; }): Effect<PubSub<OutElem>, never, Env | Scope>`
+/// - **TS Signature**: `toPubSubArray<OutElem, OutErr, OutDone, Env>(self: Channel<readonly [OutElem, ...OutElem[]], OutErr, OutDone, unknown, unknown, unknown, Env>, options?: { readonly capacity: "unbounded"; readonly replay?: number | undefined; readonly shutdownOnEnd?: boolean | undefined; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; readonly replay?: nu…): Effect<PubSub<OutElem>, never, Env | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toPubSubArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12492
 pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_array(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> @Effect.Effect[@State.PubSub[OutElem], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_channel_to_pub_sub_array(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2746,15 +2696,15 @@ pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#runIntoPubSubArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12585
 pub fn[E, R] Channel::run_into_pub_sub_array(
-  self_ : Channel,
+  self : Channel,
   pubsub : @State.PubSub[OutElem],
   shutdown_on_end? : Bool,
 ) -> @Effect.Effect[OutDone, E, R] {
   @Effect.unsafe_from_js(
     ffi_channel_run_into_pub_sub_array(
-      self_,
+      self,
       @ffi.js(pubsub),
-      ffi_opts_channel_options_11(
+      ffi_opts_channel_options_8(
         match shutdown_on_end {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -2779,14 +2729,14 @@ pub fn[E, R] Channel::run_into_pub_sub_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#toPubSubTake
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts#L12657
 pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_take(
-  self_ : Channel,
+  self : Channel,
   options? : ChannelOptions,
 ) -> @Effect.Effect[@State.PubSub[Take], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_channel_to_pub_sub_take(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2802,8 +2752,8 @@ pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_take(
 /// - **TS Signature**: `catch<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>, f: (d: OutErr) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>): Channel<OutElem | OutElem1, OutErr1, OutDone | OutDone1, InElem & InElem1, InErr & InErr1, InDone & InDone1, Env | Env1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#catch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts
-pub fn Channel::catch_(self_ : Channel, f : ChannelF) -> Channel {
-  ffi_channel_catch_(self_, f)
+pub fn Channel::catch_(self : Channel, f : ChannelF) -> Channel {
+  ffi_channel_catch_(self, f)
 }
 
 ///|
@@ -2814,9 +2764,9 @@ pub fn Channel::catch_(self_ : Channel, f : ChannelF) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Channel#let
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Channel.ts
 pub fn Channel::let_(
-  self_ : Channel,
+  self : Channel,
   name : ChannelName,
   f : ChannelF,
 ) -> Channel {
-  ffi_channel_let_(self_, name, f)
+  ffi_channel_let_(self, name, f)
 }

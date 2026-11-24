@@ -21,7 +21,10 @@ async test "Socket duplex reader & writer exchange frames cleanly" {
       }
     }
     // Next pull after ReadableStream closes fails with SocketCloseError -> SocketError
-    let closed = reader.pull_strings().exit().bind(g) is Failure(_)
+    let closed = match reader.pull_strings().exit().bind(g) {
+      Failure(Fail(SocketError(reason~, ..))) => reason.length() > 0
+      _ => false
+    }
     (received, closed)
   })
   assert_eq(prog |> @Effect.scoped |> @Async.wait, (["hello", "world"], true))

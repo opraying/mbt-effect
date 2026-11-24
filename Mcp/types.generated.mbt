@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Mcp. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Mcp. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
@@ -73,7 +73,7 @@ pub type ToolkitOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
-pub type TransportRequestMessage
+pub type TransportMessage
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.

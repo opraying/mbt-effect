@@ -11,7 +11,7 @@
 /// - **TS Signature**: `isEnvelope(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#isEnvelope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L380
-pub fn envelope_is_envelope(u : @Schema.Unknown) -> Bool {
+pub fn[A] envelope_is_envelope(u : A) -> Bool {
   ffi_envelope_is_envelope(@ffi.js(u))
 }
 
@@ -23,7 +23,7 @@ pub fn envelope_is_envelope(u : @Schema.Unknown) -> Bool {
 /// Tracing fields are included only when a `traceId` is provided.
 ///
 /// - **Upstream**: `effect/cluster/Envelope.makeRequest`
-/// - **TS Signature**: `makeRequest<Rpc extends Any>(options?: { readonly requestId: Snowflake; readonly address: EntityAddress; readonly tag: Tag<Rpc>; readonly payload: Payload<Rpc>; readonly headers: Headers; readonly traceId?: string | undefined; readonly spanId?: string | undefined; readonly sampled?: boolean | undefined; }): Request<Rpc>`
+/// - **TS Signature**: `makeRequest<Rpc extends Any>(options?: { readonly requestId: Snowflake; readonly address: EntityAddress; readonly tag: Tag<Rpc>; readonly payload: Payload<Rpc>; readonly headers: Headers; readonly traceId?: string | undefined; readonly spanId?: string | undefined; readonly samp…): Request<Rpc>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#makeRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L393
 pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
@@ -43,8 +43,13 @@ pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
 /// - **TS Signature**: `primaryKey<R extends Any>(envelope: Envelope<R>): string | null`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#primaryKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L468
-pub fn envelope_primary_key(envelope : Envelope) -> EnvelopePrimaryKeyOut {
-  ffi_envelope_primary_key(envelope)
+pub fn envelope_primary_key(envelope : Envelope) -> String? {
+  let _jo0 = ffi_envelope_primary_key(envelope)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|

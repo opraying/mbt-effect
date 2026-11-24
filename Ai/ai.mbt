@@ -73,6 +73,9 @@ pub fn AiError::message(self : AiError) -> String {
 
 ///|
 fn decode_ai_error_val(e : @ffi.Js) -> AiError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
   let kind = match ffi_ai_err_reason_tag(e) {
     "RateLimitError" => RateLimit
     "QuotaExhaustedError" => QuotaExhausted
@@ -90,12 +93,28 @@ fn decode_ai_error_val(e : @ffi.Js) -> AiError {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `AiError` into MoonBit `AiError`
+/// (preserving `AiErrorKind` and `message`).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Ai`.
+pub fn AiError::from_raw(raw : @Effect.RawError) -> AiError {
+  decode_ai_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_ai_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(decode_ai_error_val(e))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_ai_error_val(e))
+  }
 }
 
 ///|
 fn decode_ai_or_other_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e
+  }
   let err : Error = match @ffi.ffi_error_tag(e) {
     Some("SchemaError") =>
       @Schema.SchemaError(message=@ffi.ffi_error_message(e))

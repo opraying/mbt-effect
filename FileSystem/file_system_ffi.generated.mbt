@@ -4,9 +4,9 @@
 extern "js" fn ffi_access(
   service : @ffi.Js,
   path : String,
-  ok : Bool?,
-  readable : Bool?,
-  writable : Bool?,
+  ok : @ffi.Js,
+  readable : @ffi.Js,
+  writable : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, path, ok, readable, writable) => service.access(path, { ok, readable, writable })
 
@@ -15,8 +15,8 @@ extern "js" fn ffi_copy(
   service : @ffi.Js,
   from_path : String,
   to_path : String,
-  overwrite : Bool?,
-  preserve_timestamps : Bool?,
+  overwrite : @ffi.Js,
+  preserve_timestamps : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, fromPath, toPath, overwrite, preserveTimestamps) => service.copy(fromPath, toPath, { overwrite, preserveTimestamps })
 
@@ -50,7 +50,7 @@ extern "js" fn ffi_glob(
   service : @ffi.Js,
   pattern : String,
   root : String?,
-  dot : Bool?,
+  dot : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, pattern, root, dot) => service.glob(pattern, { root, dot })
 
@@ -74,7 +74,7 @@ extern "js" fn ffi_lstat(service : @ffi.Js, path : String) -> @ffi.Js =
 extern "js" fn ffi_make_directory(
   service : @ffi.Js,
   path : String,
-  recursive : Bool?,
+  recursive : @ffi.Js,
   mode : Int32?,
 ) -> @ffi.Js =
   #| (service, path, recursive, mode) => service.makeDirectory(path, { recursive, mode })
@@ -117,7 +117,7 @@ extern "js" fn ffi_make_temp_file_scoped(
 extern "js" fn ffi_read_directory(
   service : @ffi.Js,
   path : String,
-  recursive : Bool?,
+  recursive : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, path, recursive) => service.readDirectory(path, { recursive })
 
@@ -145,8 +145,8 @@ extern "js" fn ffi_real_path(service : @ffi.Js, path : String) -> @ffi.Js =
 extern "js" fn ffi_remove(
   service : @ffi.Js,
   path : String,
-  recursive : Bool?,
-  force : Bool?,
+  recursive : @ffi.Js,
+  force : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, path, recursive, force) => service.remove(path, { recursive, force })
 
@@ -210,7 +210,7 @@ extern "js" fn ffi_utimes(
 extern "js" fn ffi_watch(
   service : @ffi.Js,
   path : String,
-  recursive : Bool?,
+  recursive : @ffi.Js,
 ) -> @ffi.Js =
   #| (service, path, recursive) => service.watch(path, { recursive })
 

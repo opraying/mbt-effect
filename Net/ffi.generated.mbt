@@ -3,10 +3,21 @@
 ///|
 extern "js" fn ffi_svc_address_resolver_resolve(
   self_ : AddressResolver,
-  target : AddressResolverResolveTarget,
-  options : AddressResolverResolveOptions,
+  target : AddressResolverTarget,
+  options : AddressResolverOptions,
 ) -> @ffi.Js =
   #| (self_, target, options) => self_.resolve(target, options)
+
+///|
+fn _gen_try_decode_union_0e050eb4(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "NetAddressError" => {
+      let _e : Error = NetAddressError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 #module("effect/net/AddressResolver")
@@ -55,13 +66,13 @@ extern "js" fn ffi_dns_name_server_from_string(input : String) -> @ffi.Js = "nam
 
 ///|
 #module("effect/net/Dns")
-extern "js" fn ffi_dns_name_server_from_input(input : DnsInput) -> @ffi.Js = "nameServerFromInput"
+extern "js" fn ffi_dns_name_server_from_input(input : String) -> @ffi.Js = "nameServerFromInput"
 
 ///|
 extern "js" fn ffi_svc_dns_lookup(
   self_ : Dns,
   host : DomainNameInput,
-  options : DnsLookupOptions,
+  options : DnsOptions,
 ) -> @ffi.Js =
   #| (self_, host, options) => self_.lookup(host, options)
 
@@ -86,7 +97,7 @@ extern "js" fn ffi_dns_make(impl_ : @ffi.Js) -> DnsMakeOut = "make"
 
 ///|
 #module("effect/net/Dns")
-extern "js" fn ffi_dns_make_static(zone : StaticZone) -> DnsMakeStaticOut = "makeStatic"
+extern "js" fn ffi_dns_make_static(zone : StaticZone) -> @ffi.Js = "makeStatic"
 
 ///|
 #module("effect/net/Dns")
@@ -214,6 +225,14 @@ extern "js" fn ffi_ip_interface_make(
 ) -> @ffi.Js = "make"
 
 ///|
+extern "js" fn ffi_opts_ip_interface_options(prefix : @ffi.Js) -> @ffi.Js =
+  #| (prefix) => {
+  #|   const _o = {};
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/net/IpInterface")
 extern "js" fn ffi_ip_interface_ipv4_from_string(
   input : String,
@@ -308,9 +327,7 @@ extern "js" fn ffi_ip_network_from_address(
 
 ///|
 #module("effect/net/IpNetwork")
-extern "js" fn ffi_ip_interface_from_interface(
-  self_ : IpInterface,
-) -> IpNetwork = "fromInterface"
+extern "js" fn ffi_ip_network_from_interface(self_ : IpInterface) -> IpNetwork = "fromInterface"
 
 ///|
 #module("effect/net/IpNetwork")
@@ -415,13 +432,11 @@ extern "js" fn ffi_address_is_ip_address(u : @ffi.Js) -> Bool = "isIpAddress"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_width(address : IpAddress) -> Int32 = "width"
+extern "js" fn ffi_address_width(address : IpAddress) -> @ffi.Js = "width"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_net_address_self_family_of(
-  self_ : NetAddressSelf,
-) -> IpFamily = "familyOf"
+extern "js" fn ffi_address_family_of(self_ : NetAddressSelf) -> @ffi.Js = "familyOf"
 
 ///|
 #module("effect/net/NetAddress")
@@ -791,21 +806,21 @@ extern "js" fn ffi_ip_address_format_url_host(self_ : IpAddress) -> String = "fo
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_net_address_self_to_url(
+extern "js" fn ffi_address_to_url(
   self_ : NetAddressSelf,
   scheme : @ffi.Js,
 ) -> @ffi.Js = "toUrl"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_net_address_self_format_url(
+extern "js" fn ffi_address_format_url(
   self_ : NetAddressSelf,
   scheme : @ffi.Js,
 ) -> @ffi.Js = "formatUrl"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_net_address_self_format_url_unsafe(
+extern "js" fn ffi_address_format_url_unsafe(
   self_ : NetAddressSelf,
   scheme : @ffi.Js,
 ) -> String = "formatUrlUnsafe"
@@ -826,14 +841,12 @@ extern "js" fn ffi_unix_path_address_format_unix_path(
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_socket_address_from_input(
-  input : @ffi.Js,
-) -> @ffi.Js = "socketAddressFromInput"
+extern "js" fn ffi_address_socket_address_from_input(input : Input) -> @ffi.Js = "socketAddressFromInput"
 
 ///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_socket_address_from_input_unsafe(
-  input : @ffi.Js,
+  input : Input,
 ) -> SocketAddress = "socketAddressFromInputUnsafe"
 
 ///|

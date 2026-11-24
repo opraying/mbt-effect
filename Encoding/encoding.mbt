@@ -27,6 +27,20 @@ pub fn EncodingError::message(self : EncodingError) -> String {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `EncodingError` into MoonBit
+/// `EncodingError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Encoding`.
+pub fn EncodingError::from_raw(raw : @Effect.RawError) -> EncodingError {
+  let e = @ffi.js(raw)
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    EncodingError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
 fn[T] decode_effect_result(res : @ffi.Js) -> T raise EncodingError {
   if ffi_result_is_success(res) {
     ffi_result_ok_val(res).cast()

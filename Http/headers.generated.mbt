@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isHeaders(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#isHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L59
-pub fn headers_is_headers(u : @Schema.Unknown) -> Bool {
+pub fn[A] headers_is_headers(u : A) -> Bool {
   ffi_headers_is_headers(@ffi.js(u))
 }
 
@@ -19,8 +19,8 @@ pub fn headers_is_headers(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `Equivalence(self: Headers, that: Headers): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L123
-pub fn Headers::equivalence(self_ : Headers, that : Headers) -> Bool {
-  ffi_headers_equivalence(self_, that)
+pub fn Headers::equivalence(self : Headers, that : Headers) -> Bool {
+  ffi_headers_equivalence(self, that)
 }
 
 ///|
@@ -52,12 +52,10 @@ pub fn headers_from_record_unsafe(input : Map[String, String]) -> Headers {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#redact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L520
 pub fn Headers::redact(
-  self_ : Headers,
+  self : Headers,
   key : HeadersKey,
 ) -> Map[String, RedactedSecret] {
-  @ffi.ffi_record_to_map(ffi_headers_redact(self_, key), fn(_mv0) {
-    _mv0.cast()
-  })
+  @ffi.ffi_record_to_map(ffi_headers_redact(self, key), fn(_mv0) { _mv0.cast() })
 }
 
 ///|
@@ -75,12 +73,9 @@ pub fn Headers::redact(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L590
 pub fn headers_is_redacted_name(
   name : String,
-  patterns : Array[HeadersPatternsItem],
+  patterns : ArrayView[HeadersPatternsItem],
 ) -> Bool {
-  ffi_headers_is_redacted_name(
-    name,
-    FixedArray::from_array(patterns.map(fn(x) { @ffi.js(x) })),
-  )
+  ffi_headers_is_redacted_name(name, @ffi.js(FixedArray::from_array(patterns)))
 }
 
 ///|
@@ -100,498 +95,37 @@ pub fn headers_is_redacted_name(
 pub type CurrentRedactedNames
 
 ///|
-pub impl @Effect.ServiceTag for CurrentRedactedNames with fn service_id() {
-  "effect/http/Headers/CurrentRedactedNames"
+pub impl @Effect.UpstreamReference for CurrentRedactedNames with fn reference_id() {
+  "effect/Headers/CurrentRedactedNames"
 }
 
 ///|
-pub extend CurrentRedactedNames with @Effect.ServiceTag::{service_id}
+pub extend CurrentRedactedNames with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentRedactedNames {
-  fn current_redacted_names_cap(Self) -> @Effect.Provided[CurrentRedactedNames]
-}
-
-///|
-pub impl HasCurrentRedactedNames for @Effect.Provided[CurrentRedactedNames] with fn current_redacted_names_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentRedactedNames` from the Effect environment.
+/// Read the override of `CurrentRedactedNames` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/Headers.CurrentRedactedNames`
 /// - **TS Signature**: `CurrentRedactedNames: Reference<readonly (string | RegExp)[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn[E, R : HasCurrentRedactedNames] current_redacted_names() -> @Effect.Effect[
-  CurrentRedactedNames,
+pub fn[E, R] current_redacted_names_override() -> @Effect.Effect[
+  CurrentRedactedNames?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[CurrentRedactedNames] = HasCurrentRedactedNames::current_redacted_names_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentRedactedNames::current_redacted_names_cap)
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Returns a string representation of an array.
+/// Locally override `effect/http/Headers.CurrentRedactedNames` for `eff`.
 ///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::to_string(self : CurrentRedactedNames) -> String {
-  ffi_svc_current_redacted_names_to_string(self).cast()
-}
-
-///|
-/// Returns a string representation of an array. The elements are converted to string using their toLocaleString methods.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.toLocaleString`
-/// - **TS Signature**: `toLocaleString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::to_locale_string(
-  self : CurrentRedactedNames,
-) -> String {
-  ffi_svc_current_redacted_names_to_locale_string(self).cast()
-}
-
-///|
-/// Adds all the elements of an array separated by the specified separator string.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.join`
-/// - **TS Signature**: `join(separator?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::join(
-  self : CurrentRedactedNames,
-  separator? : String,
-) -> String {
-  ffi_svc_current_redacted_names_join(
-    self,
-    match separator {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a section of an array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): (string | RegExp)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::slice(
-  self : CurrentRedactedNames,
-  start? : Int32,
-  end? : Int32,
-) -> Array[CurrentRedactedNamesSliceOutItem] {
-  ffi_svc_current_redacted_names_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the first occurrence of a value in an array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.indexOf`
-/// - **TS Signature**: `indexOf(searchElement: string | RegExp, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::index_of(
-  self : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesIndexOfSearchElement,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_current_redacted_names_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the last occurrence of a specified value in an array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchElement: string | RegExp, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::last_index_of(
-  self : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesLastIndexOfSearchElement,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_current_redacted_names_last_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether all the members of an array satisfy the specified test.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.every`
-/// - **TS Signature**: `every<S extends string | RegExp>(predicate: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => value is S, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::every(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesEveryPredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_current_redacted_names_every(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Determines whether the specified callback function returns true for any element of an array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.some`
-/// - **TS Signature**: `some(predicate: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => unknown, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::some(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesSomePredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_current_redacted_names_some(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Performs the specified action for each element in an array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.forEach`
-/// - **TS Signature**: `forEach(callbackfn: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => void, thisArg: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::for_each(
-  self : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesForEachCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Unit {
-  ignore(
-    ffi_svc_current_redacted_names_for_each(self, callbackfn, @ffi.js(this_arg)),
-  )
-}
-
-///|
-/// Calls a defined callback function on each element of an array, and returns an array that contains the results.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.map`
-/// - **TS Signature**: `map<U>(callbackfn: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => U, thisArg: any): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::map(
-  self : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesMapCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_current_redacted_names_map(self, callbackfn, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the elements of an array that meet the condition specified in a callback function.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.filter`
-/// - **TS Signature**: `filter<S extends string | RegExp>(predicate: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => value is S, thisArg: any): S[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::filter(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFilterPredicate,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_current_redacted_names_filter(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.reduce`
-/// - **TS Signature**: `reduce(callbackfn: (previousValue: string | RegExp, currentValue: string | RegExp, currentIndex: number, array: readonly (string | RegExp)[]) => string | RegExp): string | RegExp`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::reduce(
-  self : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesReduceCallbackfn,
-) -> CurrentRedactedNamesReduceOut {
-  ffi_svc_current_redacted_names_reduce(self, callbackfn).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array, in descending order. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.reduceRight`
-/// - **TS Signature**: `reduceRight(callbackfn: (previousValue: string | RegExp, currentValue: string | RegExp, currentIndex: number, array: readonly (string | RegExp)[]) => string | RegExp): string | RegExp`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::reduce_right(
-  self : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesReduceRightCallbackfn,
-) -> CurrentRedactedNamesReduceRightOut {
-  ffi_svc_current_redacted_names_reduce_right(self, callbackfn).cast()
-}
-
-///|
-/// Returns the value of the first element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.find`
-/// - **TS Signature**: `find<S extends string | RegExp>(predicate: (value: string | RegExp, index: number, obj: readonly (string | RegExp)[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::find(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_current_redacted_names_find(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the first element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.findIndex`
-/// - **TS Signature**: `findIndex(predicate: (value: string | RegExp, index: number, obj: readonly (string | RegExp)[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::find_index(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_current_redacted_names_find_index(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Iterator of values in the array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): ArrayIterator<string | RegExp>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::iterator_281474976710661(
-  self : CurrentRedactedNames,
-) -> ArrayIterator {
-  ffi_svc_current_redacted_names_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Returns an iterable of key, value pairs for every entry in the array
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.entries`
-/// - **TS Signature**: `entries(): ArrayIterator<[number, string | RegExp]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::entries(
-  self : CurrentRedactedNames,
-) -> ArrayIterator {
-  ffi_svc_current_redacted_names_entries(self).cast()
-}
-
-///|
-/// Returns an iterable of keys in the array
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.keys`
-/// - **TS Signature**: `keys(): ArrayIterator<number>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::keys(self : CurrentRedactedNames) -> ArrayIterator {
-  ffi_svc_current_redacted_names_keys(self).cast()
-}
-
-///|
-/// Returns an iterable of values in the array
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.values`
-/// - **TS Signature**: `values(): ArrayIterator<string | RegExp>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::values(
-  self : CurrentRedactedNames,
-) -> ArrayIterator {
-  ffi_svc_current_redacted_names_values(self).cast()
-}
-
-///|
-/// Determines whether an array includes a certain element, returning true or false as appropriate.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.includes`
-/// - **TS Signature**: `includes(searchElement: string | RegExp, fromIndex?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::includes(
-  self : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesIncludesSearchElement,
-  from_index? : Int32,
-) -> Bool {
-  ffi_svc_current_redacted_names_includes(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Calls a defined callback function on each element of an array. Then, flattens the result into
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.flatMap`
-/// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: string | RegExp, index: number, array: (string | RegExp)[]) => U | readonly U[], thisArg?: This | undefined): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn[T] CurrentRedactedNames::flat_map(
-  self : CurrentRedactedNames,
-  callback : CurrentRedactedNamesFlatMapCallback,
-  this_arg? : T,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_current_redacted_names_flat_map(
-    self,
-    callback,
-    match this_arg {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a new array with all sub-array elements concatenated into it recursively up to the
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.flat`
-/// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn[T] CurrentRedactedNames::flat(
-  self : CurrentRedactedNames,
-  depth? : T,
-) -> Array[FlatArray] {
-  ffi_svc_current_redacted_names_flat(
-    self,
-    match depth {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the item located at the specified index.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.at`
-/// - **TS Signature**: `at(index: number): string | RegExp | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::at(
-  self : CurrentRedactedNames,
-  index : Int32,
-) -> CurrentRedactedNamesAtOut {
-  ffi_svc_current_redacted_names_at(self, index).cast()
-}
-
-///|
-/// Returns the value of the last element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.findLast`
-/// - **TS Signature**: `findLast<S extends string | RegExp>(predicate: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::find_last(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindLastPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_current_redacted_names_find_last(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the last element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.findLastIndex`
-/// - **TS Signature**: `findLastIndex(predicate: (value: string | RegExp, index: number, array: readonly (string | RegExp)[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::find_last_index(
-  self : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindLastIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_current_redacted_names_find_last_index(
-    self,
-    predicate,
-    @ffi.js(this_arg),
-  ).cast()
-}
-
-///|
-/// Copies the array and returns the copied array with all of its elements reversed.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.toReversed`
-/// - **TS Signature**: `toReversed(): (string | RegExp)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::to_reversed(
-  self : CurrentRedactedNames,
-) -> Array[CurrentRedactedNamesToReversedOutItem] {
-  ffi_svc_current_redacted_names_to_reversed(self).cast()
-}
-
-///|
-/// Copies and sorts the array.
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.toSorted`
-/// - **TS Signature**: `toSorted(compareFn?: ((a: string | RegExp, b: string | RegExp) => number) | undefined): (string | RegExp)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::to_sorted(
-  self : CurrentRedactedNames,
-  compare_fn? : CurrentRedactedNamesToSortedCompareFn,
-) -> Array[CurrentRedactedNamesToSortedOutItem] {
-  ffi_svc_current_redacted_names_to_sorted(
-    self,
-    match compare_fn {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Copies an array, then overwrites the value at the provided index with the
-///
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.with`
-/// - **TS Signature**: `with(index: number, value: string | RegExp): (string | RegExp)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::with_(
-  self : CurrentRedactedNames,
-  index : Int32,
-  value : CurrentRedactedNamesWithValue,
-) -> Array[CurrentRedactedNamesWithOutItem] {
-  ffi_svc_current_redacted_names_with_(self, index, value).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentRedactedNames::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentRedactedNames,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -601,7 +135,7 @@ pub fn CurrentRedactedNames::with_(
 /// - **TS Signature**: `isHeaderParseError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#isHeaderParseError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L704
-pub fn headers_is_header_parse_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] headers_is_header_parse_error(u : A) -> Bool {
   ffi_headers_is_header_parse_error(@ffi.js(u))
 }
 
@@ -639,8 +173,8 @@ pub fn headers_parse_http_date(input : String) -> Result[Utc, HeaderParseError] 
 /// - **TS Signature**: `formatHttpDate(self: DateTime): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L794
-pub fn DateTime::format_http_date(self_ : DateTime) -> String {
-  ffi_date_time_format_http_date(self_)
+pub fn headers_format_http_date(self_ : DateTime) -> String {
+  ffi_headers_format_http_date(self_)
 }
 
 ///|
@@ -715,8 +249,8 @@ pub fn headers_parse_retry_after(
 /// - **TS Signature**: `formatRetryAfter(self: RetryAfter): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatRetryAfter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L924
-pub fn RetryAfter::format_retry_after(self_ : RetryAfter) -> String {
-  ffi_retry_after_format_retry_after(self_)
+pub fn RetryAfter::format_retry_after(self : RetryAfter) -> String {
+  ffi_retry_after_format_retry_after(self)
 }
 
 ///|
@@ -734,10 +268,10 @@ pub fn RetryAfter::format_retry_after(self_ : RetryAfter) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#retryAfterDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L943
 pub fn RetryAfter::retry_after_delay(
-  self_ : RetryAfter,
-  now : Int32,
-) -> @Effect.Duration {
-  ffi_retry_after_retry_after_delay(self_, now).cast()
+  self : RetryAfter,
+  now : Double,
+) -> Duration {
+  ffi_retry_after_retry_after_delay(self, now)
 }
 
 ///|
@@ -748,8 +282,8 @@ pub fn RetryAfter::retry_after_delay(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#RetryAfterEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L955
 pub fn RetryAfter::retry_after_equivalence(
-  self_ : RetryAfter,
+  self : RetryAfter,
   that : RetryAfter,
 ) -> Bool {
-  ffi_retry_after_retry_after_equivalence(self_, that)
+  ffi_retry_after_retry_after_equivalence(self, that)
 }

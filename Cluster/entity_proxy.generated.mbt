@@ -18,9 +18,9 @@ pub fn entity_proxy_to_rpc_group(entity : Entity) -> RpcGroup {
 /// - **TS Signature**: `toHttpApiGroup<Name extends string, Type extends string, Rpcs extends Any>(name: Name, entity: Entity<Type, Rpcs>): HttpApiGroup<Name, ConvertHttpApi<Rpcs>, false>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityProxy#toHttpApiGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityProxy.ts#L188
-pub fn[T] entity_proxy_to_http_api_group(
-  name : T,
+pub fn entity_proxy_to_http_api_group(
+  name : String,
   entity : Entity,
 ) -> HttpApiGroup {
-  ffi_entity_proxy_to_http_api_group(@ffi.js(name), entity)
+  ffi_entity_proxy_to_http_api_group(name, entity)
 }

@@ -11,7 +11,7 @@
 /// - **TS Signature**: `isArbitrary(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#isArbitrary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L106
-pub fn arbitrary_is_arbitrary(u : @Schema.Unknown) -> Bool {
+pub fn[A] arbitrary_is_arbitrary(u : A) -> Bool {
   ffi_arbitrary_is_arbitrary(@ffi.js(u))
 }
 
@@ -53,10 +53,10 @@ pub fn arbitrary_configure_global(options : GlobalOptions) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L705
 pub fn TestingArbitrary::filter_map(
-  self_ : TestingArbitrary,
+  self : TestingArbitrary,
   f : Filter,
 ) -> TestingArbitrary {
-  ffi_testing_arbitrary_filter_map(self_, f)
+  ffi_testing_arbitrary_filter_map(self, f)
 }
 
 ///|
@@ -74,7 +74,7 @@ pub fn TestingArbitrary::filter_map(
 /// Record inputs use own enumerable string and symbol properties.
 ///
 /// - **Upstream**: `effect/Arbitrary.all`
-/// - **TS Signature**: `all<Input extends Iterable<Arbitrary<any>> | Record<PropertyKey, Arbitrary<any>>>(input: Input): Arbitrary<[Input] extends [readonly Arbitrary<any>[]] ? { -readonly [K in keyof Input]: [Input[K]] extends [Arbitrary<infer A>] ? A : never; } : [Input] extends ... ? ... : ...>`
+/// - **TS Signature**: `all<Input extends Iterable<Arbitrary<any>> | Record<PropertyKey, Arbitrary<any>>>(input: Input): Arbitrary<[Input] extends [readonly Arbitrary<any>[]] ? { -readonly [K in keyof Input]: [Input[K]] extends [Arbitrary<infer A>] ? A : never; } : [Input] extends [Iterable<Arbitrary<infer A>>] ? A[] : [Input] extends [Record<PropertyKey, Arbitrary<any>>] ? { -readonly [K in keyof Input]: [Input[K]] extends [Arbitrary<i…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#all
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L851
 pub fn[T] arbitrary_all(input : T) -> TestingArbitrary {

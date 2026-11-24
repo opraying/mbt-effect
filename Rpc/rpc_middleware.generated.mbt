@@ -6,27 +6,9 @@
 /// metadata.
 ///
 /// - **Upstream**: `effect/rpc/RpcMiddleware.Service`
-/// - **TS Signature**: `Service<Self, Config extends { requires?: any; provides?: any; clientError?: any; }>(): <const Name extends string, Error extends Schema.Top = Never, const RequiredForClient extends boolean = false>(id: Name, options?: { readonly error?: Error | undefined; readonly requiredForClient?: RequiredForClient | undefined; } | undefined) => ServiceClass<...>`
+/// - **TS Signature**: `Service<Self, Config extends { requires?: any; provides?: any; clientError?: any; }>(): <const Name extends string, Error extends Schema.Top = Never, const RequiredForClient extends boolean = false>(id: Name, options?: { readonly error?: Error | undefined; readonly requiredForClient?: RequiredForClient | undefined; } | undefined) => ServiceClass<Self, Name, "provides" extends keyof Config ? Config["provi…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcMiddleware#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcMiddleware.ts#L287
 pub fn middleware_service() -> RpcMiddlewareServiceOut {
   ffi_middleware_service()
-}
-
-///|
-/// Provides the client-side implementation for an RPC middleware service,
-/// capturing the layer's environment and merging it into each middleware
-/// invocation.
-///
-/// - **Upstream**: `effect/rpc/RpcMiddleware.layerClient`
-/// - **TS Signature**: `layerClient<Id extends AnyId, S, R, EX, RX>(tag: Key<Id, S>, service: Effect<RpcMiddlewareClient<Id["~effect/rpc/RpcMiddleware"]["error"]["Type"], Id["~effect/rpc/RpcMiddleware"]["clientError"], R>, EX, RX> | RpcMiddlewareClient<...>): Layer<ForClient<Id>, EX, R | Exclude<RX, Scope>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcMiddleware#layerClient
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcMiddleware.ts#L356
-pub fn[W, E, RIn] middleware_layer_client(
-  tag : Key,
-  service : @Effect.Effect[RpcMiddlewareClient, W, RpcMiddlewareService],
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_middleware_layer_client(tag, @ffi.js(service)),
-  )
 }

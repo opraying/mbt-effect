@@ -15,29 +15,31 @@
 /// databases can be reopened read-only.
 ///
 /// - **Upstream**: `effect/eventlog/SqlEventJournal.make`
-/// - **TS Signature**: `make(options?: { readonly entryTable?: string | undefined; readonly remotesTable?: string | undefined; readonly remoteCursorsTable?: string | undefined; } | undefined): Effect<{ readonly entries: Effect<readonly Entry[], EventJournalError, never>; readonly entriesById: (ids: readonly EntryId[]) => Effect<readonly (Entry | undefined)[], EventJournalError, never>; ... 8 more ...; readonly withLock: ...; }, SqlError, SqlClient>`
+/// - **TS Signature**: `make(options?: { readonly entryTable?: string | undefined; readonly remotesTable?: string | undefined; readonly remoteCursorsTable?: string | undefined; } | undefined): Effect<{ readonly entries: Effect<readonly Entry[], EventJournalError, never>; readonly entriesById: (ids: readonly EntryId[]) => Effect<readonly (Entry | undefined)[], EventJournalError, never>; readonly write: <A, E, R>(options: { readonly even…, SqlError, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventJournal#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventJournal.ts#L47
-pub fn[E, R] sql_event_journal_make(
+pub fn[R] sql_event_journal_make(
   entry_table? : String,
   remotes_table? : String,
   remote_cursors_table? : String,
-) -> @Effect.Effect[SqlEventJournalMakeResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_sql_event_journal_make(
-      ffi_opts_sql_event_journal_options(
-        match entry_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remotes_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_cursors_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[SqlEventJournalMakeResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_sql_event_journal_make(
+        ffi_opts_sql_event_journal_options(
+          match entry_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remotes_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_cursors_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -54,26 +56,28 @@ pub fn[E, R] sql_event_journal_make(
 /// - **TS Signature**: `layer(options?: { readonly entryTable?: string | undefined; readonly remotesTable?: string | undefined; readonly remoteCursorsTable?: string | undefined; } | undefined): Layer<EventJournal, SqlError, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventJournal#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventJournal.ts#L604
-pub fn[E, RIn] sql_event_journal_layer(
+pub fn[RIn] sql_event_journal_layer(
   entry_table? : String,
   remotes_table? : String,
   remote_cursors_table? : String,
-) -> @Effect.Layer[@Effect.Provided[EventJournal], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_sql_event_journal_layer(
-      ffi_opts_sql_event_journal_options_2(
-        match entry_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remotes_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_cursors_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Layer[@Effect.Provided[EventJournal], @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_sql_event_journal_layer(
+        ffi_opts_sql_event_journal_options(
+          match entry_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remotes_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_cursors_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )

@@ -27,8 +27,8 @@ pub fn[E, R] generated_make(
 /// - **TS Signature**: `OpenAiClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): OpenAiClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/Generated#OpenAiClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/Generated.ts#L77499
-pub fn[T, E, R] generated_open_ai_client_error(
-  tag : T,
+pub fn[E, R] generated_open_ai_client_error(
+  tag : String,
   cause : E,
   response : HttpClientResponse,
 ) -> @Effect.Effect[OpenAiClientError, E, R] {

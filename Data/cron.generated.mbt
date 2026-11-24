@@ -17,7 +17,7 @@
 /// - **TS Signature**: `isCron(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#isCron
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L267
-pub fn cron_is_cron(u : @Schema.Unknown) -> Bool {
+pub fn[A] cron_is_cron(u : A) -> Bool {
   ffi_cron_is_cron(@ffi.js(u))
 }
 
@@ -36,7 +36,7 @@ pub fn cron_is_cron(u : @Schema.Unknown) -> Bool {
 /// must match. When both are restricted, the default matches either field; set
 ///
 /// - **Upstream**: `effect/Cron.make`
-/// - **TS Signature**: `make(values?: { readonly seconds?: Iterable<number> | undefined; readonly minutes: Iterable<number>; readonly hours: Iterable<number>; readonly days: Iterable<number>; ... 4 more ...; readonly onDstOverlap?: DstOverlapPolicy | undefined; }): Cron`
+/// - **TS Signature**: `make(values?: { readonly seconds?: Iterable<number> | undefined; readonly minutes: Iterable<number>; readonly hours: Iterable<number>; readonly days: Iterable<number>; readonly months: Iterable<number>; readonly weekdays: Iterable<number>; readonly and?…): Cron`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L356
 pub fn cron_make(values? : CronValues) -> Cron {
@@ -65,7 +65,7 @@ pub fn cron_make(values? : CronValues) -> Cron {
 /// - **TS Signature**: `isCronParseError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#isCronParseError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L573
-pub fn cron_is_cron_parse_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] cron_is_cron_parse_error(u : A) -> Bool {
   ffi_cron_is_cron_parse_error(@ffi.js(u))
 }
 
@@ -84,7 +84,7 @@ pub fn cron_is_cron_parse_error(u : @Schema.Unknown) -> Bool {
 pub fn cron_parse_unsafe(
   cron : String,
   tz? : CronTz,
-  options? : CronOptions,
+  on_dst_overlap? : DstOverlapPolicy,
 ) -> Cron {
   ffi_cron_parse_unsafe(
     cron,
@@ -92,10 +92,12 @@ pub fn cron_parse_unsafe(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_cron_options(
+      match on_dst_overlap {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -117,14 +119,16 @@ pub fn cron_parse_unsafe(
 /// - **TS Signature**: `prev(cron: Cron, now?: Input | undefined): Date`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#prev
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L898
-pub fn cron_prev(cron : Cron, now? : @Effect.Duration) -> Utc {
-  ffi_cron_prev(
-    cron,
-    match now {
-      Some(v) => @ffi.js(v)
-      None => @ffi.ffi_undefined()
-    },
-  )
+pub fn cron_prev(cron : Cron, now? : Input) -> Utc {
+  @ffi.ffi_utc_from_date(
+    ffi_cron_prev(
+      cron,
+      match now {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  ).cast()
 }
 
 ///|
@@ -144,11 +148,11 @@ pub fn cron_prev(cron : Cron, now? : @Effect.Duration) -> Utc {
 /// - **TS Signature**: `sequence(cron: Cron, now?: Input | undefined): IterableIterator<Date>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#sequence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1213
-pub fn cron_sequence(cron : Cron, now? : @Effect.Duration) -> IterableIterator {
+pub fn cron_sequence(cron : Cron, now? : Input) -> IterableIterator {
   ffi_cron_sequence(
     cron,
     match now {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   )
@@ -172,6 +176,6 @@ pub fn cron_sequence(cron : Cron, now? : @Effect.Duration) -> IterableIterator {
 /// - **TS Signature**: `Equivalence(self: Cron, that: Cron): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1264
-pub fn Cron::equivalence(self_ : Cron, that : Cron) -> Bool {
-  ffi_cron_equivalence(self_, that)
+pub fn Cron::equivalence(self : Cron, that : Cron) -> Bool {
+  ffi_cron_equivalence(self, that)
 }

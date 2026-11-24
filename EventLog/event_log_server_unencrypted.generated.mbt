@@ -18,7 +18,7 @@ pub type EventLogServerUnencrypted
 
 ///|
 pub impl @Effect.ServiceTag for EventLogServerUnencrypted with fn service_id() {
-  "effect/eventlog/EventLogServerUnencrypted/EventLogServerUnencrypted"
+  "effect/eventlog/EventLogServerUnencrypted"
 }
 
 ///|
@@ -59,7 +59,7 @@ pub fn[E, R : HasEventLogServerUnencrypted] event_log_server_unencrypted() -> @E
 
 ///|
 /// - **Upstream**: `effect/eventlog/EventLogServerUnencrypted.EventLogServerUnencrypted.makeWrite`
-/// - **TS Signature**: `makeWrite<Groups extends Any>(schema: EventLogSchema<Groups>): <Tag extends EventGroup.Events<Groups>["tag"], Event extends Event.Any = Extract<Events<Groups>, { readonly tag: Tag; }>>(options: { readonly storeId: StoreId; readonly event: Tag; readonly payload: Type<...>; }) => Effect<...>`
+/// - **TS Signature**: `makeWrite<Groups extends Any>(schema: EventLogSchema<Groups>): <Tag extends EventGroup.Events<Groups>["tag"], Event extends Event.Any = Extract<Events<Groups>, { readonly tag: Tag; }>>(options: { readonly storeId: StoreId; readonly event: Tag; readonly payload: Type<PayloadSchema<Event>>; }) => Effect<Type<SuccessSchema<Event>>, EventLogServerStoreError | Type<ErrorSchema<Event>>…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#EventLogServerUnencrypted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L60
 pub fn EventLogServerUnencrypted::make_write(
@@ -74,7 +74,7 @@ pub fn EventLogServerUnencrypted::make_write(
 /// `EventLogSchema`.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerUnencrypted.makeWrite`
-/// - **TS Signature**: `makeWrite<Groups extends Any>(schema: EventLogSchema<Groups>): Effect<<Tag extends EventGroup.Events<Groups>["tag"], Event extends Event.Any = Extract<Events<Groups>, { readonly tag: Tag; }>>(options: { readonly storeId: StoreId; readonly event: Tag; readonly payload: Type<...>; }) => Effect<...>, never, EventLogServerUnencrypted>`
+/// - **TS Signature**: `makeWrite<Groups extends Any>(schema: EventLogSchema<Groups>): Effect<<Tag extends EventGroup.Events<Groups>["tag"], Event extends Event.Any = Extract<Events<Groups>, { readonly tag: Tag; }>>(options: { readonly storeId: StoreId; readonly event: Tag; readonly payload: Type<PayloadSchema<Event>>; }) => Effect…, never, EventLogServerUnencrypted>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#makeWrite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L84
 pub fn[E, R] server_unencrypted_make_write(
@@ -94,7 +94,7 @@ pub fn[E, R] server_unencrypted_make_write(
 /// compactors to backlog entries and exclude this connection's writes.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerUnencrypted.layerRpcHandlers`
-/// - **TS Signature**: `layerRpcHandlers: Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<...> | Handler<...>, never, EventLogServerAuthorization | ... 2 more ... | StoreMapping>`
+/// - **TS Signature**: `layerRpcHandlers: Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<"EventLog.WriteChunked"> | Handler<"EventLog.WriteSingle">, never, EventLogServerAuthorization | Registry | Storage | StoreMapping>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layerRpcHandlers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L116
 pub fn[E, RIn] server_unencrypted_layer_rpc_handlers() -> @Effect.Layer[
@@ -172,12 +172,14 @@ pub fn[E, R : HasEventLogServerAuthorization] event_log_server_authorization() -
 /// - **TS Signature**: `authorizeWrite(options: { readonly publicKey: string; readonly storeId: StoreId; readonly entries: readonly Entry[]; }): Effect<void, EventLogServerAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#EventLogServerAuthorization
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L336
-pub fn[E, R] EventLogServerAuthorization::authorize_write(
+pub fn[R] EventLogServerAuthorization::authorize_write(
   self : EventLogServerAuthorization,
-  options : EventLogServerAuthorizationAuthorizeWriteOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_server_authorization_authorize_write(self, options),
+  options : EventLogServerAuthorizationOptions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_event_log_server_authorization_authorize_write(self, options),
+    ),
   )
 }
 
@@ -186,12 +188,14 @@ pub fn[E, R] EventLogServerAuthorization::authorize_write(
 /// - **TS Signature**: `authorizeRead(options: { readonly publicKey: string; readonly storeId: StoreId; }): Effect<void, EventLogServerAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#EventLogServerAuthorization
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L336
-pub fn[E, R] EventLogServerAuthorization::authorize_read(
+pub fn[R] EventLogServerAuthorization::authorize_read(
   self : EventLogServerAuthorization,
-  options : EventLogServerAuthorizationAuthorizeReadOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_server_authorization_authorize_read(self, options),
+  options : EventLogServerAuthorizationOptions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_event_log_server_authorization_authorize_read(self, options),
+    ),
   )
 }
 
@@ -200,17 +204,19 @@ pub fn[E, R] EventLogServerAuthorization::authorize_read(
 /// - **TS Signature**: `authorizeIdentity(options?: { readonly publicKey: string; readonly signingPublicKey?: Uint8Array<ArrayBuffer> | undefined; }): Effect<void, EventLogServerAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#EventLogServerAuthorization
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L336
-pub fn[E, R] EventLogServerAuthorization::authorize_identity(
+pub fn[R] EventLogServerAuthorization::authorize_identity(
   self : EventLogServerAuthorization,
-  options? : EventLogServerAuthorizationAuthorizeIdentityOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_server_authorization_authorize_identity(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : EventLogServerAuthorizationOptions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_event_log_server_authorization_authorize_identity(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -273,11 +279,13 @@ pub fn[E, R : HasStoreMapping] store_mapping() -> @Effect.Effect[
 /// - **TS Signature**: `resolve(options: { readonly publicKey: string; readonly storeId: StoreId; }): Effect<StoreId, EventLogServerStoreError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#StoreMapping
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L365
-pub fn[E, R] StoreMapping::resolve(
+pub fn[R] StoreMapping::resolve(
   self : StoreMapping,
-  options : StoreMappingResolveOptions,
-) -> @Effect.Effect[StoreId, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_store_mapping_resolve(self, options))
+  options : StoreMappingOptions,
+) -> @Effect.Effect[StoreId, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_store_mapping_resolve(self, options)),
+  )
 }
 
 ///|
@@ -285,11 +293,13 @@ pub fn[E, R] StoreMapping::resolve(
 /// - **TS Signature**: `hasStore(options: { readonly publicKey: string; readonly storeId: StoreId; }): Effect<boolean, EventLogServerStoreError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#StoreMapping
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L365
-pub fn[E, R] StoreMapping::has_store(
+pub fn[R] StoreMapping::has_store(
   self : StoreMapping,
-  options : StoreMappingHasStoreOptions,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_store_mapping_has_store(self, options))
+  options : StoreMappingOptions,
+) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_store_mapping_has_store(self, options)),
+  )
 }
 
 ///|
@@ -329,7 +339,15 @@ pub fn[E, RIn] server_unencrypted_layer_store_mapping_static(
 pub fn[E, R] server_unencrypted_compact_backlog(
   options : EventLogServerUnencryptedOptions,
 ) -> @Effect.Effect[Array[RemoteEntry], E, R] {
-  @Effect.unsafe_from_js(ffi_server_unencrypted_compact_backlog(options))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_server_unencrypted_compact_backlog(options), fn(_ev) {
+      let _ec : Array[RemoteEntry] = {
+        let _ja0 : FixedArray[RemoteEntry] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -402,7 +420,7 @@ pub fn[U, E, RIn] server_unencrypted_layer(
 /// `RpcServer.Protocol` implementation.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerUnencrypted.layerNoRpcServer`
-/// - **TS Signature**: `layerNoRpcServer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<...> | Handler<...>, E, EventLogServerAuthorization | ... 2 more ... | Exclude<...>>`
+/// - **TS Signature**: `layerNoRpcServer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<"EventLog.WriteChunked"> | Handler<"EventLog.WriteSingle">, E, EventLogServerAuthorization | Storage | StoreMapping | Exclude<R, EventLogServerUnencrypted | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layerNoRpcServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L985
 pub fn[U, E, RIn] server_unencrypted_layer_no_rpc_server(

@@ -59,15 +59,15 @@ pub fn MssqlClient::param(
   type_ : DataType,
   value : @Schema.Unknown,
   output? : Bool,
-  length? : Int32,
-  precision? : Int32,
-  scale? : Int32,
+  length? : Double,
+  precision? : Double,
+  scale? : Double,
 ) -> Fragment {
   ffi_svc_mssql_client_param(
     self,
     type_,
     @ffi.js(value),
-    ffi_opts_mssql_client_param_options(
+    ffi_opts_mssql_client_options(
       match output {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -95,22 +95,25 @@ pub fn MssqlClient::param(
 /// - **TS Signature**: `call<I extends Record<string, Parameter<any>>, O extends Record<string, Parameter<any>>, A extends object>(procedure: ProcedureWithValues<I, O, A>): Effect<Result<O, A>, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L189
-pub fn[E, R] MssqlClient::call(
+pub fn[R] MssqlClient::call(
   self : MssqlClient,
   procedure : ProcedureWithValues,
-) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_svc_mssql_client_call(self, procedure), fn(_ev) {
-      let _ec : Result[@Schema.Unknown, @Schema.Unknown] = {
-        let _jr0 = _ev
-        if @ffi.ffi_result_is_ok(_jr0) {
-          Ok(@ffi.ffi_result_ok(_jr0).cast())
-        } else {
-          Err(@ffi.ffi_result_err(_jr0).cast())
+) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_svc_mssql_client_call(self, procedure), fn(_ev) {
+        let _ec : Result[@Schema.Unknown, @Schema.Unknown] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
         }
-      }
-      @ffi.js(_ec)
-    }),
+        @ffi.js(_ec)
+      }),
+    ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -118,24 +121,35 @@ pub fn[E, R] MssqlClient::call(
 /// Create unsafe SQL query
 ///
 /// - **Upstream**: `@effect/sql-mssql/MssqlClient.MssqlClient.unsafe`
-/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Statement<A>`
+/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn[E, R] MssqlClient::unsafe_(
+pub fn[R] MssqlClient::unsafe_(
   self : MssqlClient,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_unsafe_(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  params? : ArrayView[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_mssql_client_unsafe_(
+          self,
+          sql,
+          match params {
+            Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -155,12 +169,9 @@ pub fn MssqlClient::literal(self : MssqlClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::in_(
   self : MssqlClient,
-  value : Array[@Schema.Unknown],
+  value : ArrayView[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_mssql_client_in_(
-    self,
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mssql_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
 ///|
@@ -170,7 +181,7 @@ pub fn MssqlClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::insert(
   self : MssqlClient,
-  value : MssqlClientInsertValue,
+  value : MssqlClientValue,
 ) -> RecordInsertHelper {
   ffi_svc_mssql_client_insert(self, value).cast()
 }
@@ -185,14 +196,13 @@ pub fn MssqlClient::insert(
 pub fn[A] MssqlClient::update(
   self : MssqlClient,
   value : A,
-  omit? : Array[MssqlClientUpdateOmitItem],
+  omit? : ArrayView[MssqlClientOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_mssql_client_update(
     self,
     @ffi.js(value),
     match omit {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -207,7 +217,7 @@ pub fn[A] MssqlClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::update_values(
   self : MssqlClient,
-  value : MssqlClientUpdateValuesValue,
+  value : MssqlClientValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
   ffi_svc_mssql_client_update_values(self, value, alias_).cast()
@@ -222,12 +232,9 @@ pub fn MssqlClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::and_(
   self : MssqlClient,
-  clauses : Array[MssqlClientAndClausesItem],
+  clauses : ArrayView[MssqlClientClausesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_and_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mssql_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -239,12 +246,9 @@ pub fn MssqlClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::or_(
   self : MssqlClient,
-  clauses : Array[MssqlClientOrClausesItem],
+  clauses : ArrayView[MssqlClientClausesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_or_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mssql_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -256,12 +260,9 @@ pub fn MssqlClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::csv(
   self : MssqlClient,
-  values : Array[MssqlClientCsvValuesItem],
+  values : ArrayView[MssqlClientValuesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_csv(
-    self,
-    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_mssql_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
 ///|
@@ -296,19 +297,19 @@ pub fn MssqlClient::join(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::on_dialect(
   self : MssqlClient,
-  options : MssqlClientOnDialectOptions,
+  options : MssqlClientOptions,
 ) -> MssqlClientOnDialectOut {
   ffi_svc_mssql_client_on_dialect(self, options).cast()
 }
 
 ///|
 /// - **Upstream**: `@effect/sql-mssql/MssqlClient.MssqlClient.onDialectOrElse`
-/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: ... | undefined; }): A | B | C | D | E | F`
+/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::on_dialect_or_else(
   self : MssqlClient,
-  options? : MssqlClientOnDialectOrElseOptions,
+  options? : MssqlClientOptions,
 ) -> MssqlClientOnDialectOrElseOut {
   ffi_svc_mssql_client_on_dialect_or_else(
     self,
@@ -337,14 +338,20 @@ pub fn MssqlClient::without_transforms(
 ///
 /// - **Upstream**: `@effect/sql-mssql/MssqlClient.MssqlClient.withTransaction`
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
+/// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn[A, E, R] MssqlClient::with_transaction(
+pub fn[A, E : Error, R] MssqlClient::with_transaction(
   self : MssqlClient,
   self_ : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_with_transaction(self, @ffi.js(self_)),
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_mssql_client_with_transaction(self, @ffi.js(self_)),
+    ),
+    _gen_try_decode_union_965f2c2a,
   )
 }
 
@@ -373,7 +380,7 @@ pub fn[E, R] MssqlClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn[A, E, R] MssqlClient::reactive(
   self : MssqlClient,
-  keys : MssqlClientReactiveKeys,
+  keys : MssqlClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
@@ -390,7 +397,7 @@ pub fn[A, E, R] MssqlClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn[A, E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(
   self : MssqlClient,
-  keys : MssqlClientReactiveMailboxKeys,
+  keys : MssqlClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -407,16 +414,19 @@ pub fn[A, E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(
 /// - **TS Signature**: `make(options: MssqlClientConfig): Effect<MssqlClient & SqlClient, SqlError, Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L291
-pub fn[E, R : @Effect.HasScope] mssql_client_make(
+pub fn[R : @Effect.HasScope] mssql_client_make(
   options : MssqlClientConfig,
-) -> @Effect.Effect[MssqlClientMakeResult, E, R] {
+) -> @Effect.Effect[MssqlClientMakeResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_mssql_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_mssql_client_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -424,20 +434,24 @@ pub fn[E, R : @Effect.HasScope] mssql_client_make(
 /// Creates a layer from a `Config`-wrapped SQL Server client configuration, providing both `MssqlClient` and `SqlClient`.
 ///
 /// - **Upstream**: `@effect/sql-mssql/MssqlClient.layerConfig`
-/// - **TS Signature**: `layerConfig(config?: Config<MssqlClientConfig> | { readonly domain?: Config<string | undefined> | undefined; readonly server: Config<string>; readonly instanceName?: Config<...> | undefined; ... 18 more ...; readonly transformQueryNames?: Config<...> | undefined; }): Layer<MssqlClient | SqlClient, ConfigError | SqlError, never>`
+/// - **TS Signature**: `layerConfig(config?: Config<MssqlClientConfig> | { readonly domain?: Config<string | undefined> | undefined; readonly server: Config<string>; readonly instanceName?: Config<string | undefined> | undefined; readonly encrypt?: Config<boolean | undefined> | undef…): Layer<MssqlClient | SqlClient, ConfigError | SqlError, never>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L715
-pub fn[E, RIn] mssql_client_layer_config(
+pub fn[RIn] mssql_client_layer_config(
   config? : MssqlClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_mssql_client_layer_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_mssql_client_layer_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }
 
 ///|
@@ -450,9 +464,12 @@ pub fn[E, RIn] mssql_client_layer_config(
 pub fn[RIn] mssql_client_layer(
   config : MssqlClientConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_mssql_client_layer_load(@ffi.js(config))
-  })
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_mssql_client_layer_load(@ffi.js(config))
+    }),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|

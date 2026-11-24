@@ -13,6 +13,8 @@ import {
   "opraying/effect/Socket",
   "opraying/effect/internal/ffi",
   "opraying/effect/Stream",
+  "opraying/effect/Config",
+  "opraying/effect/Net",
 }
 
 supported_targets = "js"

@@ -69,14 +69,6 @@ extern "js" fn ffi_server_middleware(
 ) -> Made = "middleware"
 
 ///|
-extern "js" fn ffi_opts_mcp_server_options_2(global : @ffi.Js) -> @ffi.Js =
-  #| (global) => {
-  #|   const _o = {};
-  #|   if (global !== undefined) _o["global"] = global;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/ai/McpServer")
 extern "js" fn ffi_server_visibility(
   check : @ffi.Js,
@@ -90,6 +82,11 @@ extern "js" fn ffi_server_run(options : @ffi.Js) -> @ffi.Js = "run"
 ///|
 #module("effect/ai/McpServer")
 extern "js" fn ffi_server_layer(options : @ffi.Js) -> @ffi.Js = "layer"
+
+///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
 
 ///|
 #module("effect/ai/McpServer")

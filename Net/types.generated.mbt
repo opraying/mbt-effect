@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Net. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Net. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -13,12 +13,12 @@ pub type AddressResolverMakeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type AddressResolverResolveOptions
+pub type AddressResolverOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type AddressResolverResolveTarget
+pub type AddressResolverTarget
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -28,22 +28,17 @@ pub type DnsImpl
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type DnsInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
-pub type DnsLookupOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type DnsMakeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type DnsMakeStaticOut
+pub type DnsMakeStaticOutOk
+
+///|
+/// - **Extension**: Generated opaque handle for `Net`.
+#external
+pub type DnsOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -123,17 +118,17 @@ pub type InetAddressV6
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
+pub type Input
+
+///|
+/// - **Extension**: Generated opaque handle for `Net`.
+#external
 pub type IpAddress
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
 pub type IpAddressInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
-pub type IpFamily
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -233,11 +228,6 @@ pub type MakeOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetAddressError
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type NetAddressInterfacesItem
 
 ///|
@@ -298,11 +288,6 @@ pub type NetworkInterfaceAddress
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type ParseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type ReadonlyMap
 
 ///|
@@ -339,3 +324,40 @@ pub type StaticZone
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
 pub type UnixPathAddress
+
+///|
+/// String-literal union `IpFamily` from `effect/net/NetAddress`.
+///
+/// - **Extension**: Generated named string-union enum for `Net`.
+#derive(Eq)
+pub(all) enum IpFamily {
+  IPv4
+  IPv6
+}
+
+///|
+pub extend IpFamily with Eq::{equal, not_equal}
+
+///|
+pub impl Show for IpFamily with fn output(self, logger) {
+  let s = match self {
+    IPv4 => "IPv4"
+    IPv6 => "IPv6"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend IpFamily with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `IpFamily`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn IpFamily::from_string(s : String) -> IpFamily? {
+  match s {
+    "IPv4" => Some(IPv4)
+    "IPv6" => Some(IPv6)
+    _ => None
+  }
+}

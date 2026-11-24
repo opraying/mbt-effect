@@ -4,7 +4,7 @@
 /// Type-level representation returned by {@link declareConstructor}.
 ///
 /// - **Upstream**: `effect/Schema.declareConstructor`
-/// - **TS Signature**: `declareConstructor<T, E, Iso>(): <const TypeParameters extends ReadonlyArray<Constraint>>(typeParameters: TypeParameters, run: (typeParameters: { readonly [K in keyof TypeParameters]: Codec<TypeParameters[K]["Type"], TypeParameters[K]["Encoded"], never, never>; }) => ..., annotations?: Declaration<...> | undefined) => declareConstructor<...>`
+/// - **TS Signature**: `declareConstructor<T, E, Iso>(): <const TypeParameters extends ReadonlyArray<Constraint>>(typeParameters: TypeParameters, run: (typeParameters: { readonly [K in keyof TypeParameters]: Codec<TypeParameters[K]["Type"], TypeParameters[K]["Encoded"], never, never>; }) => (u: unknown, self: Declaration, options: ParseOptions) => Effect<T, Issue, never>, a…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#declareConstructor
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L456
 pub fn declare_constructor() -> SchemaDeclareConstructorOut {
@@ -22,7 +22,7 @@ pub fn declare_constructor() -> SchemaDeclareConstructorOut {
 /// to inspect or propagate the complete set of type parameters.
 ///
 /// - **Upstream**: `effect/Schema.revealBottom`
-/// - **TS Signature**: `revealBottom<S extends Top>(bottom: S): Bottom<S["Type"], S["Encoded"], S["DecodingServices"], S["EncodingServices"], S["ast"], S["Rebuild"], S["~type.make.in"], S["Iso"], S["~type.parameters"], ... 5 more ..., S["~encoded.optionality"]>`
+/// - **TS Signature**: `revealBottom<S extends Top>(bottom: S): Bottom<S["Type"], S["Encoded"], S["DecodingServices"], S["EncodingServices"], S["ast"], S["Rebuild"], S["~type.make.in"], S["Iso"], S["~type.parameters"], S["~type.make"], S["~type.mutability"], S["~type.optionality"], S["~type.constructor.default"], S["~encoded.mutability"], S["~encoded.optionality"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#revealBottom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L634
 pub fn[S] reveal_bottom(bottom : S) -> Bottom {
@@ -114,8 +114,8 @@ pub fn reveal_codec(codec : Codec) -> Codec {
 /// - **TS Signature**: `isSchemaError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isSchemaError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1270
-pub fn is_schema_error(u : Unknown) -> Bool {
-  ffi_is_schema_error(u)
+pub fn[A] is_schema_error(u : A) -> Bool {
+  ffi_is_schema_error(@ffi.js(u))
 }
 
 ///|
@@ -201,18 +201,40 @@ pub fn[S, I] asserts(schema : S, input : I) -> Unit {
 ///
 /// - **Upstream**: `effect/Schema.decodeEffect`
 /// - **TS Signature**: `decodeEffect<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Effect<S["Type"], SchemaError, S["DecodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1567
 pub fn[S] decode_effect(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeEffectOut {
   ffi_decode_effect(
     @ffi.js(schema),
     ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -239,18 +261,40 @@ pub fn[S] decode_effect(
 ///
 /// - **Upstream**: `effect/Schema.decodeUnknownExit`
 /// - **TS Signature**: `decodeUnknownExit<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Exit<S["Type"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1605
 pub fn[S] decode_unknown_exit(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeUnknownExitOut {
   ffi_decode_unknown_exit(
     @ffi.js(schema),
-    ffi_opts_schema_options_2(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -277,18 +321,40 @@ pub fn[S] decode_unknown_exit(
 ///
 /// - **Upstream**: `effect/Schema.decodeExit`
 /// - **TS Signature**: `decodeExit<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Exit<S["Type"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1642
 pub fn[S] decode_exit(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeExitOut {
   ffi_decode_exit(
     @ffi.js(schema),
-    ffi_opts_schema_options_3(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -315,18 +381,40 @@ pub fn[S] decode_exit(
 ///
 /// - **Upstream**: `effect/Schema.decodeUnknownOption`
 /// - **TS Signature**: `decodeUnknownOption<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Option<S["Type"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1673
 pub fn[S] decode_unknown_option(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeUnknownOptionOut {
   ffi_decode_unknown_option(
     @ffi.js(schema),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -353,18 +441,40 @@ pub fn[S] decode_unknown_option(
 ///
 /// - **Upstream**: `effect/Schema.decodeOption`
 /// - **TS Signature**: `decodeOption<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Option<S["Type"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1703
 pub fn[S] decode_option(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeOptionOut {
   ffi_decode_option(
     @ffi.js(schema),
-    ffi_opts_schema_options_5(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -391,18 +501,40 @@ pub fn[S] decode_option(
 ///
 /// - **Upstream**: `effect/Schema.decodeUnknownResult`
 /// - **TS Signature**: `decodeUnknownResult<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Result<S["Type"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1737
 pub fn[S] decode_unknown_result(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeUnknownResultOut {
   ffi_decode_unknown_result(
     @ffi.js(schema),
-    ffi_opts_schema_options_6(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -429,18 +561,40 @@ pub fn[S] decode_unknown_result(
 ///
 /// - **Upstream**: `effect/Schema.decodeResult`
 /// - **TS Signature**: `decodeResult<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Result<S["Type"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1772
 pub fn[S] decode_result(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeResultOut {
   ffi_decode_result(
     @ffi.js(schema),
-    ffi_opts_schema_options_7(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -467,18 +621,40 @@ pub fn[S] decode_result(
 ///
 /// - **Upstream**: `effect/Schema.decodeUnknownPromise`
 /// - **TS Signature**: `decodeUnknownPromise<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Promise<S["Type"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1805
 pub fn[S] decode_unknown_promise(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeUnknownPromiseOut {
   ffi_decode_unknown_promise(
     @ffi.js(schema),
-    ffi_opts_schema_options_8(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -504,18 +680,40 @@ pub fn[S] decode_unknown_promise(
 ///
 /// - **Upstream**: `effect/Schema.decodePromise`
 /// - **TS Signature**: `decodePromise<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Promise<S["Type"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1842
 pub fn[S] decode_promise(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodePromiseOut {
   ffi_decode_promise(
     @ffi.js(schema),
-    ffi_opts_schema_options_9(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -542,18 +740,40 @@ pub fn[S] decode_promise(
 ///
 /// - **Upstream**: `effect/Schema.decodeSync`
 /// - **TS Signature**: `decodeSync<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => S["Type"]`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1917
 pub fn[S] decode_sync(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaDecodeSyncOut {
   ffi_decode_sync(
     @ffi.js(schema),
-    ffi_opts_schema_options_10(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -580,18 +800,40 @@ pub fn[S] decode_sync(
 ///
 /// - **Upstream**: `effect/Schema.encodeEffect`
 /// - **TS Signature**: `encodeEffect<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Effect<S["Encoded"], SchemaError, S["EncodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1984
 pub fn[S] encode_effect(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeEffectOut {
   ffi_encode_effect(
     @ffi.js(schema),
-    ffi_opts_schema_options_11(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -618,18 +860,40 @@ pub fn[S] encode_effect(
 ///
 /// - **Upstream**: `effect/Schema.encodeUnknownExit`
 /// - **TS Signature**: `encodeUnknownExit<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Exit<S["Encoded"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2021
 pub fn[S] encode_unknown_exit(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeUnknownExitOut {
   ffi_encode_unknown_exit(
     @ffi.js(schema),
-    ffi_opts_schema_options_12(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -656,18 +920,40 @@ pub fn[S] encode_unknown_exit(
 ///
 /// - **Upstream**: `effect/Schema.encodeExit`
 /// - **TS Signature**: `encodeExit<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Exit<S["Encoded"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2058
 pub fn[S] encode_exit(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeExitOut {
   ffi_encode_exit(
     @ffi.js(schema),
-    ffi_opts_schema_options_13(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -694,18 +980,40 @@ pub fn[S] encode_exit(
 ///
 /// - **Upstream**: `effect/Schema.encodeUnknownOption`
 /// - **TS Signature**: `encodeUnknownOption<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Option<S["Encoded"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2089
 pub fn[S] encode_unknown_option(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeUnknownOptionOut {
   ffi_encode_unknown_option(
     @ffi.js(schema),
-    ffi_opts_schema_options_14(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -732,18 +1040,40 @@ pub fn[S] encode_unknown_option(
 ///
 /// - **Upstream**: `effect/Schema.encodeOption`
 /// - **TS Signature**: `encodeOption<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Option<S["Encoded"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2120
 pub fn[S] encode_option(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeOptionOut {
   ffi_encode_option(
     @ffi.js(schema),
-    ffi_opts_schema_options_15(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -770,18 +1100,40 @@ pub fn[S] encode_option(
 ///
 /// - **Upstream**: `effect/Schema.encodeUnknownResult`
 /// - **TS Signature**: `encodeUnknownResult<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Result<S["Encoded"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2153
 pub fn[S] encode_unknown_result(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeUnknownResultOut {
   ffi_encode_unknown_result(
     @ffi.js(schema),
-    ffi_opts_schema_options_16(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -808,18 +1160,40 @@ pub fn[S] encode_unknown_result(
 ///
 /// - **Upstream**: `effect/Schema.encodeResult`
 /// - **TS Signature**: `encodeResult<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Result<S["Encoded"], SchemaError>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2188
 pub fn[S] encode_result(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeResultOut {
   ffi_encode_result(
     @ffi.js(schema),
-    ffi_opts_schema_options_17(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -846,18 +1220,40 @@ pub fn[S] encode_result(
 ///
 /// - **Upstream**: `effect/Schema.encodeUnknownPromise`
 /// - **TS Signature**: `encodeUnknownPromise<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Promise<S["Encoded"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2220
 pub fn[S] encode_unknown_promise(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeUnknownPromiseOut {
   ffi_encode_unknown_promise(
     @ffi.js(schema),
-    ffi_opts_schema_options_18(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -883,18 +1279,40 @@ pub fn[S] encode_unknown_promise(
 ///
 /// - **Upstream**: `effect/Schema.encodePromise`
 /// - **TS Signature**: `encodePromise<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Promise<S["Encoded"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2257
 pub fn[S] encode_promise(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodePromiseOut {
   ffi_encode_promise(
     @ffi.js(schema),
-    ffi_opts_schema_options_19(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -921,18 +1339,40 @@ pub fn[S] encode_promise(
 ///
 /// - **Upstream**: `effect/Schema.encodeSync`
 /// - **TS Signature**: `encodeSync<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => S["Encoded"]`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2319
 pub fn[S] encode_sync(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> SchemaEncodeSyncOut {
   ffi_encode_sync(
     @ffi.js(schema),
-    ffi_opts_schema_options_20(
+    ffi_opts_schema_options(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -978,8 +1418,8 @@ pub fn make_2(ast : SchemaAst, options? : SchemaObject) -> Unknown {
 /// - **TS Signature**: `isSchema(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2349
-pub fn is_schema(u : Unknown) -> Bool {
-  ffi_is_schema_2(u)
+pub fn[A] is_schema(u : A) -> Bool {
+  ffi_is_schema_2(@ffi.js(u))
 }
 
 ///|
@@ -1005,8 +1445,8 @@ pub fn[S] optional_key(self_ : S) -> OptionalKey {
 /// - **TS Signature**: `requiredKey<S extends Constraint>(self: optionalKey<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#requiredKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2427
-pub fn OptionalKey::required_key(self_ : OptionalKey) -> Unknown {
-  ffi_optional_key_required_key(self_)
+pub fn OptionalKey::required_key(self : OptionalKey) -> Unknown {
+  ffi_optional_key_required_key(self)
 }
 
 ///|
@@ -1025,8 +1465,8 @@ pub fn OptionalKey::required_key(self_ : OptionalKey) -> Unknown {
 /// - **TS Signature**: `required<S extends Constraint>(self: optional<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#required
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2497
-pub fn Optional::required(self_ : Optional) -> Unknown {
-  ffi_optional_required(self_)
+pub fn Optional::required(self : Optional) -> Unknown {
+  ffi_optional_required(self)
 }
 
 ///|
@@ -1052,8 +1492,8 @@ pub fn[S] mutable_key(self_ : S) -> MutableKey {
 /// - **TS Signature**: `readonlyKey<S extends Constraint>(self: mutableKey<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#readonlyKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2558
-pub fn MutableKey::readonly_key(self_ : MutableKey) -> Unknown {
-  ffi_mutable_key_readonly_key(self_)
+pub fn MutableKey::readonly_key(self : MutableKey) -> Unknown {
+  ffi_mutable_key_readonly_key(self)
 }
 
 ///|
@@ -1484,7 +1924,7 @@ pub fn decode(transformation : SchemaTransformation) -> SchemaDecodeOut {
 /// schema acts as the target decoded schema and `to` acts as the encoded source.
 ///
 /// - **Upstream**: `effect/Schema.encodeTo`
-/// - **TS Signature**: `encodeTo<To extends Constraint, From extends Constraint, RD, RE>(to: To, transformation: { readonly decode: Getter<NoInfer<From["Encoded"]>, NoInfer<To["Type"]>, RD>; readonly encode: Getter<...>; }): (from: From) => decodeTo<From, To, RD, RE>`
+/// - **TS Signature**: `encodeTo<To extends Constraint, From extends Constraint, RD, RE>(to: To, transformation: { readonly decode: Getter<NoInfer<From["Encoded"]>, NoInfer<To["Type"]>, RD>; readonly encode: Getter<NoInfer<To["Type"]>, NoInfer<From["Encoded"]>, RE>; }): (from: From) => decodeTo<From, To, RD, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5873
 pub fn[T] encode_to(
@@ -1529,18 +1969,21 @@ pub fn with_constructor_default(
 ///
 /// - **Upstream**: `effect/Schema.withDecodingDefaultKey`
 /// - **TS Signature**: `withDecodingDefaultKey<S extends Constraint, R>(defaultValue: Effect<S["Encoded"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultKey<S, R>`
+/// - **Allowed `encoding_strategy`**: `"omit"` | `"passthrough"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6015
 pub fn[T] with_decoding_default_key(
   default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
-  options? : DecodingDefaultOptions,
+  encoding_strategy? : String,
 ) -> SchemaWithDecodingDefaultKeyOut {
   ffi_with_decoding_default_key(
     @ffi.js(default_value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_2(
+      match encoding_strategy {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1549,18 +1992,21 @@ pub fn[T] with_decoding_default_key(
 ///
 /// - **Upstream**: `effect/Schema.withDecodingDefaultTypeKey`
 /// - **TS Signature**: `withDecodingDefaultTypeKey<S extends Constraint, R>(defaultValue: Effect<S["Type"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultTypeKey<S, R>`
+/// - **Allowed `encoding_strategy`**: `"omit"` | `"passthrough"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultTypeKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6098
 pub fn[T] with_decoding_default_type_key(
   default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
-  options? : DecodingDefaultOptions,
+  encoding_strategy? : String,
 ) -> SchemaWithDecodingDefaultTypeKeyOut {
   ffi_with_decoding_default_type_key(
     @ffi.js(default_value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_2(
+      match encoding_strategy {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1569,18 +2015,21 @@ pub fn[T] with_decoding_default_type_key(
 ///
 /// - **Upstream**: `effect/Schema.withDecodingDefault`
 /// - **TS Signature**: `withDecodingDefault<S extends Constraint, R>(defaultValue: Effect<S["Encoded"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefault<S, R>`
+/// - **Allowed `encoding_strategy`**: `"omit"` | `"passthrough"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefault
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6144
 pub fn[T] with_decoding_default(
   default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
-  options? : DecodingDefaultOptions,
+  encoding_strategy? : String,
 ) -> SchemaWithDecodingDefaultOut {
   ffi_with_decoding_default(
     @ffi.js(default_value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_2(
+      match encoding_strategy {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1589,18 +2038,21 @@ pub fn[T] with_decoding_default(
 ///
 /// - **Upstream**: `effect/Schema.withDecodingDefaultType`
 /// - **TS Signature**: `withDecodingDefaultType<S extends Constraint, R>(defaultValue: Effect<S["Type"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultType<S, R>`
+/// - **Allowed `encoding_strategy`**: `"omit"` | `"passthrough"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6205
 pub fn[T] with_decoding_default_type(
   default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
-  options? : DecodingDefaultOptions,
+  encoding_strategy? : String,
 ) -> SchemaWithDecodingDefaultTypeOut {
   ffi_with_decoding_default_type(
     @ffi.js(default_value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_2(
+      match encoding_strategy {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1721,11 +2173,11 @@ pub fn link() -> SchemaLinkOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeFilterGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6878
 pub fn make_filter_group(
-  checks : Array[Check],
+  checks : ArrayView[Check],
   annotations? : Filter,
 ) -> FilterGroup {
   ffi_make_filter_group(
-    FixedArray::from_array(checks.map(fn(x) { @ffi.js(x) })),
+    @ffi.js(FixedArray::from_array(checks)),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1827,7 +2279,7 @@ pub fn is_string_symbol(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isUUID(version?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | undefined, annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUUID
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7068
-pub fn is_uuid(version? : SchemaVersion, annotations? : Filter) -> Filter {
+pub fn is_uuid(version? : Int32, annotations? : Filter) -> Filter {
   ffi_is_uuid(
     match version {
       Some(_pv) => @ffi.js(_pv)
@@ -2238,7 +2690,7 @@ pub fn make_is_less_than_or_equal_to(
 /// `Order.Order` instance.
 ///
 /// - **Upstream**: `effect/Schema.makeIsBetween`
-/// - **TS Signature**: `makeIsBetween<T>(deriveOptions?: { readonly order: Order<T>; readonly annotate?: ((options: { readonly minimum: T; readonly maximum: T; readonly exclusiveMinimum?: boolean | undefined; readonly exclusiveMaximum?: boolean | undefined; }) => Filter) | undefined; readonly formatter?: Formatter<...> | undefined; }): (options: { readonly minimum: T; readonly maximum: T; readonly exclusiveMinimum?: boolean | undefined; readonly exclusiveMaximum?: boolean | undefined; }, annotations?: Filter | undefined) => Filter<...>`
+/// - **TS Signature**: `makeIsBetween<T>(deriveOptions?: { readonly order: Order<T>; readonly annotate?: ((options: { readonly minimum: T; readonly maximum: T; readonly exclusiveMinimum?: boolean | undefined; readonly exclusiveMaximum?: boolean | undefined; }) => Filter) | undefined; readonly fo…): (options: { readonly minimum: T; readonly maximum: T; readonly exclusiveMinimum?: boolean | undefined; readonly exclusiveMaximum?: boolean | undefined; }, annotations?: Filter | undefined) => Filter<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7710
 pub fn make_is_between(
@@ -2290,7 +2742,7 @@ pub fn make_is_multiple_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7837
 pub fn is_greater_than_or_equal_to(
-  minimum : Int32,
+  minimum : Double,
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to(
@@ -2320,7 +2772,10 @@ pub fn is_greater_than_or_equal_to(
 /// - **TS Signature**: `isLessThan(exclusiveMaximum: number, annotations?: Filter | undefined): Filter<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7868
-pub fn is_less_than(exclusive_maximum : Int32, annotations? : Filter) -> Filter {
+pub fn is_less_than(
+  exclusive_maximum : Double,
+  annotations? : Filter,
+) -> Filter {
   ffi_is_less_than(
     exclusive_maximum,
     match annotations {
@@ -2349,7 +2804,7 @@ pub fn is_less_than(exclusive_maximum : Int32, annotations? : Filter) -> Filter 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7899
 pub fn is_less_than_or_equal_to(
-  maximum : Int32,
+  maximum : Double,
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to(
@@ -2378,7 +2833,7 @@ pub fn is_less_than_or_equal_to(
 /// - **TS Signature**: `isMultipleOf(divisor: number, annotations?: Filter | undefined): Filter<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMultipleOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7985
-pub fn is_multiple_of(divisor : Int32, annotations? : Filter) -> Filter {
+pub fn is_multiple_of(divisor : Double, annotations? : Filter) -> Filter {
   ffi_is_multiple_of(
     divisor,
     match annotations {
@@ -2458,7 +2913,7 @@ pub fn is_greater_than_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_date(
-    exclusive_minimum,
+    ffi_gen_date_from_ms(exclusive_minimum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2488,7 +2943,7 @@ pub fn is_greater_than_or_equal_to_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_date(
-    minimum,
+    ffi_gen_date_from_ms(minimum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2514,7 +2969,7 @@ pub fn is_less_than_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_date(
-    exclusive_maximum,
+    ffi_gen_date_from_ms(exclusive_maximum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2544,7 +2999,7 @@ pub fn is_less_than_or_equal_to_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_date(
-    maximum,
+    ffi_gen_date_from_ms(maximum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2603,7 +3058,7 @@ pub fn is_greater_than_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_big_int(
-    exclusive_minimum,
+    @ffi.ffi_i64_out(exclusive_minimum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2630,7 +3085,7 @@ pub fn is_greater_than_or_equal_to_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_big_int(
-    minimum,
+    @ffi.ffi_i64_out(minimum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2656,7 +3111,7 @@ pub fn is_less_than_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_big_int(
-    exclusive_maximum,
+    @ffi.ffi_i64_out(exclusive_maximum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2683,7 +3138,7 @@ pub fn is_less_than_or_equal_to_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_big_int(
-    maximum,
+    @ffi.ffi_i64_out(maximum),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3122,7 +3577,7 @@ pub fn error_instance(
   exclude_cause? : Bool,
 ) -> ErrorInstance {
   ffi_error_instance(
-    ffi_opts_schema_options_21(
+    ffi_opts_schema_options_3(
       match include_stack {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3144,7 +3599,7 @@ pub fn error_instance(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9400
 pub fn defect(include_stack? : Bool, exclude_cause? : Bool) -> Defect {
   ffi_defect(
-    ffi_opts_schema_options_22(
+    ffi_opts_schema_options_3(
       match include_stack {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3373,7 +3828,7 @@ pub fn[A] mac_key(algorithm : A) -> MacKey {
 pub fn[A] mac_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_mac_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_23(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3404,7 +3859,7 @@ pub fn[A] mac_key_from_format(
   ffi_mac_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_24(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3441,7 +3896,7 @@ pub fn[A] aead_key(algorithm : A) -> AeadKey {
 pub fn[A] aead_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_aead_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_25(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3472,7 +3927,7 @@ pub fn[A] aead_key_from_format(
   ffi_aead_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_26(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3512,7 +3967,7 @@ pub fn[A] cipher_key_from_bytes(
 ) -> DecodeTo {
   ffi_cipher_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_27(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3544,7 +3999,7 @@ pub fn[A] cipher_key_from_format(
   ffi_cipher_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_28(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3640,7 +4095,7 @@ pub fn[A] signature_private_key_from_bytes(
 ) -> DecodeTo {
   ffi_signature_private_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_29(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3675,7 +4130,7 @@ pub fn[A] signature_private_key_from_format(
   ffi_signature_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_30(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3771,7 +4226,7 @@ pub fn[A] key_agreement_private_key_from_bytes(
 ) -> DecodeTo {
   ffi_key_agreement_private_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_31(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3806,7 +4261,7 @@ pub fn[A] key_agreement_private_key_from_format(
   ffi_key_agreement_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_32(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3846,7 +4301,7 @@ pub fn[A] key_wrap_key_from_bytes(
 ) -> DecodeTo {
   ffi_key_wrap_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_33(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3878,7 +4333,7 @@ pub fn[A] key_wrap_key_from_format(
   ffi_key_wrap_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_34(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3958,7 +4413,7 @@ pub fn[A] key_wrap_private_key_from_format(
   ffi_key_wrap_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_35(
+    ffi_opts_schema_options_4(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4145,7 +4600,7 @@ pub fn[S] redacted(
 ) -> RedactedSecret {
   ffi_redacted(
     @ffi.js(value),
-    ffi_opts_schema_options_36(
+    ffi_opts_schema_options_5(
       match label {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4172,7 +4627,7 @@ pub fn[S] redacted_from_value(
 ) -> RedactedFromValue {
   ffi_redacted_from_value(
     @ffi.js(value),
-    ffi_opts_schema_options_37(
+    ffi_opts_schema_options_6(
       match label {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4205,7 +4660,7 @@ pub fn[A, T] result(success : A, failure : T) -> Result[A, T] {
 /// Type-level representation returned by {@link Class}.
 ///
 /// - **Upstream**: `effect/Schema.Class`
-/// - **TS Signature**: `Class<Self, Brand>(identifier: string): { <const Fields extends Struct.Fields>(fields: Fields, annotations?: Declaration<Self, readonly [Struct<Fields>]> | undefined): [Self] extends ... ? "Missing `Self` generic - use `class Self extends Schema.Class<Self>(...)`" : Class<...>; <S extends Struct<Struct.Fields>>(schema: S, annotations?: Declaration<...> | ...`
+/// - **TS Signature**: `Class<Self, Brand>(identifier: string): { <const Fields extends Struct.Fields>(fields: Fields, annotations?: Declaration<Self, readonly [Struct<Fields>]> | undefined): [Self] extends [never] ? "Missing `Self` generic - use `class Self extends Schema.Class<Self>(...)`" : Class<Self, Struct<Fields>, Brand>; <S extends Struct<Struct.Fields>>(schema: S, annotat…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Class
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L17426
 pub fn class_(identifier : String) -> SchemaClassOut {
@@ -4226,7 +4681,7 @@ pub fn class_(identifier : String) -> SchemaClassOut {
 /// it defaults to the `tag` value.
 ///
 /// - **Upstream**: `effect/Schema.TaggedClass`
-/// - **TS Signature**: `TaggedClass<Self, Brand>(identifier?: string | undefined): { <Tag extends string, const Fields extends Struct.Fields>(tag: Tag, fields: Fields, annotations?: Declaration<Self, readonly [TaggedStruct<Tag, Fields>]> | undefined): ...; <Tag extends string, S extends Struct<Struct.Fields>>(tag: Tag, schema: S, annotations?: Declaration<...> | undefined): ...; }`
+/// - **TS Signature**: `TaggedClass<Self, Brand>(identifier?: string | undefined): { <Tag extends string, const Fields extends Struct.Fields>(tag: Tag, fields: Fields, annotations?: Declaration<Self, readonly [TaggedStruct<Tag, Fields>]> | undefined): [Self] extends [never] ? "Missing `Self` generic - use `class Self extends Schema.TaggedClass<Self>(...)`" : Class<Self, TaggedStruct<Tag, Fields>, Br…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TaggedClass
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L17920
 pub fn tagged_class(identifier? : String) -> SchemaTaggedClassOut {
@@ -4245,7 +4700,7 @@ pub fn tagged_class(identifier? : String) -> SchemaTaggedClassOut {
 /// `Effect.gen`.
 ///
 /// - **Upstream**: `effect/Schema.Error`
-/// - **TS Signature**: `Error<Self, Brand>(identifier: string): { <const Fields extends Struct.Fields>(fields: Fields, annotations?: Declaration<Self, readonly [Struct<Fields>]> | undefined): [Self] extends ... ? "Missing `Self` generic - use `class Self extends Schema.Error<Self>(...)`" : Class<...>; <S extends Struct<Struct.Fields>>(schema: S, annotations?: Declaration<...> | ...`
+/// - **TS Signature**: `Error<Self, Brand>(identifier: string): { <const Fields extends Struct.Fields>(fields: Fields, annotations?: Declaration<Self, readonly [Struct<Fields>]> | undefined): [Self] extends [never] ? "Missing `Self` generic - use `class Self extends Schema.Error<Self>(...)`" : Class<Self, Struct<Fields>, YieldableError & Brand>; <S extends Struct<Struct.Fields>>(s…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Error
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18011
 pub fn error(identifier : String) -> SchemaErrorOut {
@@ -4262,7 +4717,7 @@ pub fn error(identifier : String) -> SchemaErrorOut {
 /// and matched as tagged union members.
 ///
 /// - **Upstream**: `effect/Schema.TaggedError`
-/// - **TS Signature**: `TaggedError<Self, Brand>(identifier?: string | undefined): { <Tag extends string, const Fields extends Struct.Fields>(tag: Tag, fields: Fields, annotations?: Declaration<Self, readonly [TaggedStruct<Tag, Fields>]> | undefined): ...; <Tag extends string, S extends Struct<Struct.Fields>>(tag: Tag, schema: S, annotations?: Declaration<...> | undefined): ...; }`
+/// - **TS Signature**: `TaggedError<Self, Brand>(identifier?: string | undefined): { <Tag extends string, const Fields extends Struct.Fields>(tag: Tag, fields: Fields, annotations?: Declaration<Self, readonly [TaggedStruct<Tag, Fields>]> | undefined): [Self] extends [never] ? "Missing `Self` generic - use `class Self extends Schema.TaggedError<Self>(...)`" : Class<Self, TaggedStruct<Tag, Fields>, Yi…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TaggedError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18098
 pub fn tagged_error(identifier? : String) -> SchemaTaggedErrorOut {
@@ -4474,7 +4929,7 @@ pub fn to_encoder_xml(
 ) -> SchemaToEncoderXmlOut {
   ffi_to_encoder_xml(
     codec,
-    ffi_opts_schema_options_38(
+    ffi_opts_schema_options_7(
       match root_name {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4584,7 +5039,7 @@ pub fn to_differ_json_patch(schema : ConstraintCodec) -> Differ {
 /// readonly arrays or string-keyed records of child trees.
 ///
 /// - **Upstream**: `effect/Schema.Tree`
-/// - **TS Signature**: `Tree<S extends Constraint>(node: S): Union<readonly [S, $Array<suspend<Codec<Tree<S["Type"]>, Tree<S["Encoded"]>, S["DecodingServices"], S["EncodingServices"]>>>, $Record<...>]>`
+/// - **TS Signature**: `Tree<S extends Constraint>(node: S): Union<readonly [S, $Array<suspend<Codec<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Schema").Tree<S["Type"]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Schema").Tree<S["Encoded"]>, S["DecodingServices"], S["EncodingServices"]>>>, $Record<String, suspend<Codec<i…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tree
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19053
 pub fn[S] tree(node : S) -> Union {
@@ -4602,7 +5057,12 @@ pub fn[S] tree(node : S) -> Union {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#resolveAnnotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19218
 pub fn[S] resolve_annotations(schema : S) -> Bottom? {
-  ffi_resolve_annotations(@ffi.js(schema)).cast()
+  let _jo0 = ffi_resolve_annotations(@ffi.js(schema))
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|
@@ -4615,5 +5075,10 @@ pub fn[S] resolve_annotations(schema : S) -> Bottom? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#resolveAnnotationsKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19232
 pub fn[S] resolve_annotations_key(schema : S) -> Key? {
-  ffi_resolve_annotations_key(@ffi.js(schema)).cast()
+  let _jo0 = ffi_resolve_annotations_key(@ffi.js(schema))
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }

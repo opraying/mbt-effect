@@ -65,9 +65,9 @@ pub fn[E, R] partitioned_semaphore_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#available
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L396
 pub fn[E, R] PartitionedSemaphore::available(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_partitioned_semaphore_available(self_))
+  @Effect.unsafe_from_js(ffi_partitioned_semaphore_available(self))
 }
 
 ///|
@@ -86,8 +86,8 @@ pub fn[E, R] PartitionedSemaphore::available(
 /// - **TS Signature**: `capacity<K>(self: PartitionedSemaphore<K>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L416
-pub fn PartitionedSemaphore::capacity(self_ : PartitionedSemaphore) -> Double {
-  ffi_partitioned_semaphore_capacity(self_)
+pub fn PartitionedSemaphore::capacity(self : PartitionedSemaphore) -> Double {
+  ffi_partitioned_semaphore_capacity(self)
 }
 
 ///|
@@ -109,12 +109,12 @@ pub fn PartitionedSemaphore::capacity(self_ : PartitionedSemaphore) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L446
 pub fn[K, E, R] PartitionedSemaphore::take(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
   key : K,
   permits : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_partitioned_semaphore_take(self_, @ffi.js(key), permits),
+    ffi_partitioned_semaphore_take(self, @ffi.js(key), permits),
   )
 }
 
@@ -137,10 +137,10 @@ pub fn[K, E, R] PartitionedSemaphore::take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L530
 pub fn[E, R] PartitionedSemaphore::release(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
   permits : Int32,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_partitioned_semaphore_release(self_, permits))
+  @Effect.unsafe_from_js(ffi_partitioned_semaphore_release(self, permits))
 }
 
 ///|
@@ -162,14 +162,14 @@ pub fn[E, R] PartitionedSemaphore::release(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#withPermits
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L611
 pub fn[K, A, E, R] PartitionedSemaphore::with_permits(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
   key : K,
   permits : Int32,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_partitioned_semaphore_with_permits(
-      self_,
+      self,
       @ffi.js(key),
       permits,
       @ffi.js(effect),
@@ -196,12 +196,12 @@ pub fn[K, A, E, R] PartitionedSemaphore::with_permits(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#withPermit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L712
 pub fn[K, A, E, R] PartitionedSemaphore::with_permit(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
   key : K,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_partitioned_semaphore_with_permit(self_, @ffi.js(key), @ffi.js(effect)),
+    ffi_partitioned_semaphore_with_permit(self, @ffi.js(key), @ffi.js(effect)),
   )
 }
 
@@ -224,14 +224,14 @@ pub fn[K, A, E, R] PartitionedSemaphore::with_permit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#withPermitsIfAvailable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L795
 pub fn[A, E, R] PartitionedSemaphore::with_permits_if_available(
-  self_ : PartitionedSemaphore,
+  self : PartitionedSemaphore,
   permits : Int32,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       ffi_partitioned_semaphore_with_permits_if_available(
-        self_,
+        self,
         permits,
         @ffi.js(effect),
       ),

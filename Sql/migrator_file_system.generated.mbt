@@ -13,15 +13,27 @@
 /// preserve Windows drive-letter paths.
 ///
 /// - **Upstream**: `effect/sql/MigratorFileSystem.fromFileSystem`
-/// - **TS Signature**: `fromFileSystem(directory: string): Loader<FileSystem | Path>`
+/// - **TS Signature**: `fromFileSystem(directory: string): Effect<readonly ResolvedMigration[], MigrationError, FileSystem | Path>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/MigratorFileSystem#fromFileSystem
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/MigratorFileSystem.ts#L32
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(
   directory : String,
-) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
+) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(ffi_migrator_file_system_from_file_system(directory))
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_migrator_file_system_from_file_system(directory), fn(
+        _ev,
+      ) {
+        let _ec : Array[ResolvedMigration] = {
+          let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      }),
+    ),
+  )
 }

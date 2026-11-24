@@ -10,7 +10,7 @@ extern "js" fn ffi_svc_open_ai_client_create_response(
 ///|
 extern "js" fn ffi_svc_open_ai_client_create_response_stream(
   self_ : OpenAiClient,
-  options : OpenAiClientCreateResponseStreamOptions,
+  options : OpenAiClientOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.createResponseStream(options)
 
@@ -28,22 +28,6 @@ extern "js" fn ffi_open_ai_client_make_run(options : @ffi.Js) -> @ffi.Js =
 ///|
 extern "js" fn ffi_open_ai_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-openai-compat/OpenAiClient").then((m) => m.layer(options))
-
-///|
-extern "js" fn ffi_opts_open_ai_client_options(
-  api_key : @ffi.Js,
-  api_url : @ffi.Js,
-  organization_id : @ffi.Js,
-  project_id : @ffi.Js,
-) -> @ffi.Js =
-  #| (apiKey, apiUrl, organizationId, projectId) => {
-  #|   const _o = {};
-  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
-  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
-  #|   if (organizationId !== undefined) _o["organizationId"] = organizationId;
-  #|   if (projectId !== undefined) _o["projectId"] = projectId;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_open_ai_client_layer_config_load(
@@ -80,12 +64,14 @@ extern "js" fn ffi_open_ai_embedding_model_layer_load(
 ///|
 extern "js" fn ffi_opts_open_ai_embedding_model_overrides(
   model : @ffi.Js,
+  encoding_format : @ffi.Js,
   dimensions : @ffi.Js,
   user : @ffi.Js,
 ) -> @ffi.Js =
-  #| (model, dimensions, user) => {
+  #| (model, encoding_format, dimensions, user) => {
   #|   const _o = {};
   #|   if (model !== undefined) _o["model"] = model;
+  #|   if (encoding_format !== undefined) _o["encoding_format"] = encoding_format;
   #|   if (dimensions !== undefined) _o["dimensions"] = dimensions;
   #|   if (user !== undefined) _o["user"] = user;
   #|   return Object.keys(_o).length ? _o : undefined;

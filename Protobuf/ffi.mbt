@@ -48,7 +48,7 @@ extern "js" fn ffi_writer_uint32(writer : @ffi.Js, v : Int32) -> Unit =
   #| (writer, v) => { writer.uint32(v) }
 
 ///|
-extern "js" fn ffi_writer_uint32_u(writer : @ffi.Js, v : UInt32) -> Unit =
+extern "js" fn ffi_writer_uint32_u(writer : @ffi.Js, v : @ffi.Js) -> Unit =
   #| (writer, v) => { writer.uint32(v) }
 
 ///|
@@ -137,7 +137,7 @@ extern "js" fn ffi_reader_uint32(reader : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_reader_uint32_u(reader : @ffi.Js) -> @ffi.Js =
-  #| (reader) => reader.uint32() >>> 0
+  #| (reader) => reader.uint32() | 0
 
 ///|
 extern "js" fn ffi_reader_int32(reader : @ffi.Js) -> @ffi.Js =

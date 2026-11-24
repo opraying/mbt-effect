@@ -4,7 +4,7 @@
 /// Creates a decision model with OpenAI provider metadata.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiDecisionModel.model`
-/// - **TS Signature**: `model(model: "gpt-6-luna" | (string & {})): Model<"openai", DecisionModel, OpenAiClient>`
+/// - **TS Signature**: `model(model: "gpt-6-luna" | (string & {})): Layer<DecisionModel | ModelName | ProviderName, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiDecisionModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L33
 pub fn[E, RIn] open_ai_decision_model_model(

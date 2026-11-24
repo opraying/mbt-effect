@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isDomainName(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#isDomainName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L156
-pub fn host_is_domain_name(u : @Schema.Unknown) -> Bool {
+pub fn[A] host_is_domain_name(u : A) -> Bool {
   ffi_host_is_domain_name(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn host_is_domain_name(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isHost(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#isHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L166
-pub fn host_is_host(u : @Schema.Unknown) -> Bool {
+pub fn[A] host_is_host(u : A) -> Bool {
   ffi_host_is_host(@ffi.js(u))
 }
 
@@ -29,7 +29,7 @@ pub fn host_is_host(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isHostPort(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#isHostPort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L176
-pub fn host_is_host_port(u : @Schema.Unknown) -> Bool {
+pub fn[A] host_is_host_port(u : A) -> Bool {
   ffi_host_is_host_port(@ffi.js(u))
 }
 
@@ -46,6 +46,7 @@ pub fn host_is_host_port(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `domainNameFromString(input: string): Result<DomainName, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#domainNameFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L202
+#warnings("-result_error_return")
 pub fn host_domain_name_from_string(
   input : String,
 ) -> Result[DomainName, NetAddressError] {
@@ -53,7 +54,12 @@ pub fn host_domain_name_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -80,6 +86,7 @@ pub fn host_domain_name_from_string_unsafe(input : String) -> DomainName {
 /// - **TS Signature**: `domainNameFromInput(input: DomainNameInput): Result<DomainName, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#domainNameFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L230
+#warnings("-result_error_return")
 pub fn host_domain_name_from_input(
   input : DomainNameInput,
 ) -> Result[DomainName, NetAddressError] {
@@ -87,7 +94,12 @@ pub fn host_domain_name_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -112,12 +124,18 @@ pub fn host_domain_name_from_input_unsafe(
 /// - **TS Signature**: `hostFromString(input: string): Result<Host, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L262
+#warnings("-result_error_return")
 pub fn host_from_string(input : String) -> Result[Host, NetAddressError] {
   let _jr0 = ffi_host_from_string(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -140,12 +158,18 @@ pub fn host_from_string_unsafe(input : String) -> Host {
 /// - **TS Signature**: `hostFromInput(input: HostInput): Result<Host, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L289
+#warnings("-result_error_return")
 pub fn host_from_input(input : HostInput) -> Result[Host, NetAddressError] {
   let _jr0 = ffi_host_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -167,8 +191,8 @@ pub fn host_from_input_unsafe(input : HostInput) -> Host {
 /// - **TS Signature**: `formatHost(self: Host): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#formatHost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L308
-pub fn Host::format_host(self_ : Host) -> String {
-  ffi_host_format_host(self_)
+pub fn Host::format_host(self : Host) -> String {
+  ffi_host_format_host(self)
 }
 
 ///|
@@ -179,8 +203,8 @@ pub fn Host::format_host(self_ : Host) -> String {
 /// - **TS Signature**: `isFullyQualified(self: DomainName): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#isFullyQualified
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L318
-pub fn DomainName::is_fully_qualified(self_ : DomainName) -> Bool {
-  ffi_domain_name_is_fully_qualified(self_)
+pub fn DomainName::is_fully_qualified(self : DomainName) -> Bool {
+  ffi_domain_name_is_fully_qualified(self)
 }
 
 ///|
@@ -191,8 +215,8 @@ pub fn DomainName::is_fully_qualified(self_ : DomainName) -> Bool {
 /// - **TS Signature**: `toFullyQualified(self: DomainName): DomainName`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#toFullyQualified
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L328
-pub fn DomainName::to_fully_qualified(self_ : DomainName) -> DomainName {
-  ffi_domain_name_to_fully_qualified(self_)
+pub fn DomainName::to_fully_qualified(self : DomainName) -> DomainName {
+  ffi_domain_name_to_fully_qualified(self)
 }
 
 ///|
@@ -203,8 +227,8 @@ pub fn DomainName::to_fully_qualified(self_ : DomainName) -> DomainName {
 /// - **TS Signature**: `toRelative(self: DomainName): DomainName`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#toRelative
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L339
-pub fn DomainName::to_relative(self_ : DomainName) -> DomainName {
-  ffi_domain_name_to_relative(self_)
+pub fn DomainName::to_relative(self : DomainName) -> DomainName {
+  ffi_domain_name_to_relative(self)
 }
 
 ///|
@@ -214,6 +238,7 @@ pub fn DomainName::to_relative(self_ : DomainName) -> DomainName {
 /// - **TS Signature**: `hostPort(host: Host, port: number): Result<HostPort, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostPort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L376
+#warnings("-result_error_return")
 pub fn host_port(
   host : Host,
   port : Int32,
@@ -222,7 +247,12 @@ pub fn host_port(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -251,6 +281,7 @@ pub fn host_port_unsafe(host : Host, port : Int32) -> HostPort {
 /// - **TS Signature**: `hostPortFromString(input: string): Result<HostPort, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostPortFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L418
+#warnings("-result_error_return")
 pub fn host_port_from_string(
   input : String,
 ) -> Result[HostPort, NetAddressError] {
@@ -258,7 +289,12 @@ pub fn host_port_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -282,6 +318,7 @@ pub fn host_port_from_string_unsafe(input : String) -> HostPort {
 /// - **TS Signature**: `hostPortFromInput(input: HostPortInput): Result<HostPort, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostPortFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L460
+#warnings("-result_error_return")
 pub fn host_port_from_input(
   input : HostPortInput,
 ) -> Result[HostPort, NetAddressError] {
@@ -289,7 +326,12 @@ pub fn host_port_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -311,8 +353,8 @@ pub fn host_port_from_input_unsafe(input : HostPortInput) -> HostPort {
 /// - **TS Signature**: `formatHostPort(self: HostPort): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#formatHostPort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L487
-pub fn HostPort::format_host_port(self_ : HostPort) -> String {
-  ffi_host_port_format_host_port(self_)
+pub fn HostPort::format_host_port(self : HostPort) -> String {
+  ffi_host_port_format_host_port(self)
 }
 
 ///|

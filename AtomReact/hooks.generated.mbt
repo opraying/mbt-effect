@@ -18,12 +18,12 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomInitialValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L143
 pub fn[E, R] hooks_use_atom_initial_values(
-  initial_values : Array[HooksInitialValuesItem],
+  initial_values : ArrayView[HooksInitialValuesItem],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_initial_values_run(
-        FixedArray::from_array(initial_values.map(fn(x) { @ffi.js(x) })),
+        @ffi.js(FixedArray::from_array(initial_values)),
       )
     }),
   )
@@ -96,7 +96,7 @@ pub fn[E, R] hooks_use_atom_mount(
 /// and `promiseExit` modes return a promise for the success value or full `Exit`.
 ///
 /// - **Upstream**: `@effect/atom-react/Hooks.useAtomSet`
-/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<...>>> : ...`
+/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L349
 pub fn[E, R] hooks_use_atom_set(
@@ -157,7 +157,7 @@ pub fn[E, R] hooks_use_atom_refresh(
 /// settled result, not a result correlated with that write. Overlapping writes
 ///
 /// - **Upstream**: `@effect/atom-react/Hooks.useAtom`
-/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [value: R, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<...>>> : ...]`
+/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [value: R, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L422
 pub fn[E, R] hooks_use_atom(
@@ -232,9 +232,9 @@ pub fn[E, R] hooks_use_atom_suspense(
 /// - **TS Signature**: `useAtomSubscribe<A>(atom: Atom<A>, f: (_: A) => void, options?: { readonly immediate?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSubscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L557
-pub fn[A, E, R] hooks_use_atom_subscribe(
+pub fn[E, R] hooks_use_atom_subscribe(
   atom : AtomReactAtom,
-  f : (A) -> Unit,
+  f : (@Schema.Unknown) -> Unit,
   immediate? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(

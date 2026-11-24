@@ -60,16 +60,25 @@ pub fn[E, R : HasEventLogEncryption] event_log_encryption() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogEncryption.ts#L126
 pub fn[E, R] EventLogEncryption::encrypt(
   self : EventLogEncryption,
-  identity : EventLogEncryptionEncryptIdentity,
+  identity : EventLogEncryptionIdentity,
   store_id : String,
-  entries : Array[Entry],
+  entries : ArrayView[Entry],
 ) -> @Effect.Effect[Array[EncryptedBatch], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_event_log_encryption_encrypt(
-      self,
-      identity,
-      store_id,
-      FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
+    @ffi.ffi_map(
+      ffi_svc_event_log_encryption_encrypt(
+        self,
+        identity,
+        store_id,
+        @ffi.js(FixedArray::from_array(entries)),
+      ),
+      fn(_ev) {
+        let _ec : Array[EncryptedBatch] = {
+          let _ja0 : FixedArray[EncryptedBatch] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -81,16 +90,25 @@ pub fn[E, R] EventLogEncryption::encrypt(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogEncryption.ts#L126
 pub fn[E, R] EventLogEncryption::decrypt(
   self : EventLogEncryption,
-  identity : EventLogEncryptionDecryptIdentity,
+  identity : EventLogEncryptionIdentity,
   store_id : String,
-  batches : Array[EncryptedRemoteBatch],
+  batches : ArrayView[EncryptedRemoteBatch],
 ) -> @Effect.Effect[Array[RemoteEntry], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_event_log_encryption_decrypt(
-      self,
-      identity,
-      store_id,
-      FixedArray::from_array(batches.map(fn(x) { @ffi.js(x) })),
+    @ffi.ffi_map(
+      ffi_svc_event_log_encryption_decrypt(
+        self,
+        identity,
+        store_id,
+        @ffi.js(FixedArray::from_array(batches)),
+      ),
+      fn(_ev) {
+        let _ec : Array[RemoteEntry] = {
+          let _ja0 : FixedArray[RemoteEntry] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -128,7 +146,7 @@ pub fn[E, RIn] encryption_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// `Aead`, `Digest` and `SecureRandom`, using the supplied `Crypto` object.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogEncryption.makeEncryptionSubtle`
-/// - **TS Signature**: `makeEncryptionSubtle(crypto: Crypto): Effect<{ readonly encrypt: (identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }, storeId: string, entries: readonly Entry[]) => Effect<...>; readonly decrypt: ...; readonly sha256: ...; readonly generateIdentity: Effect<...>; }, never, never>`
+/// - **TS Signature**: `makeEncryptionSubtle(crypto: Crypto): Effect<{ readonly encrypt: (identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }, storeId: string, entries: readonly Entry[]) => Effect<EncryptedBatch[], never, never>; readonly decrypt: (identity: { r…, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogEncryption#makeEncryptionSubtle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogEncryption.ts#L250
 pub fn[E, R] encryption_make_encryption_subtle(

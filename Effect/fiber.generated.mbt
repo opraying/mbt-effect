@@ -19,10 +19,18 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#awaitAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L281
 pub fn[A, E, R] fiber_await_all(
-  self_ : Array[A],
+  self_ : ArrayView[A],
 ) -> Effect[Array[EffectExit], E, R] {
   unsafe_from_js(
-    ffi_fiber_await_all(FixedArray::from_array(self_.map(fn(x) { @ffi.js(x) }))),
+    @ffi.ffi_map(ffi_fiber_await_all(@ffi.js(FixedArray::from_array(self_))), fn(
+      _ev,
+    ) {
+      let _ec : Array[EffectExit] = {
+        let _ja0 : FixedArray[EffectExit] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -67,13 +75,13 @@ pub fn[A, E, R] fiber_join_all(self_ : A) -> Effect[With, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#interruptAs
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L464
 pub fn[A, E, R] Fiber::interrupt_as(
-  self_ : Fiber[A, E],
+  self : Fiber[A, E],
   fiber_id? : Int32,
   annotations? : Context,
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(
     ffi_fiber_interrupt_as(
-      @ffi.js(self_),
+      @ffi.js(self),
       match fiber_id {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -151,8 +159,8 @@ pub fn[A, E, R] fiber_interrupt_all_as(
 /// - **TS Signature**: `isFiber(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#isFiber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L790
-pub fn fiber_is_fiber(u : FiberU) -> Bool {
-  ffi_fiber_is_fiber(u)
+pub fn[A] fiber_is_fiber(u : A) -> Bool {
+  ffi_fiber_is_fiber(@ffi.js(u))
 }
 
 ///|
@@ -174,7 +182,12 @@ pub fn fiber_is_fiber(u : FiberU) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#getCurrent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L826
 pub fn fiber_get_current() -> EffectFiber? {
-  ffi_fiber_get_current().cast()
+  let _jo0 = ffi_fiber_get_current()
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|
@@ -195,8 +208,8 @@ pub fn fiber_get_current() -> EffectFiber? {
 /// - **TS Signature**: `runIn<A, E>(self: Fiber<A, E>, scope: Scope): Fiber<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#runIn
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L851
-pub fn[A, T] Fiber::run_in(self_ : Fiber[A, T], scope : Scope) -> Fiber[A, T] {
-  ffi_fiber_run_in(@ffi.js(self_), scope).cast()
+pub fn[A, T] Fiber::run_in(self : Fiber[A, T], scope : Scope) -> Fiber[A, T] {
+  ffi_fiber_run_in(@ffi.js(self), scope).cast()
 }
 
 ///|
@@ -206,6 +219,6 @@ pub fn[A, T] Fiber::run_in(self_ : Fiber[A, T], scope : Scope) -> Fiber[A, T] {
 /// - **TS Signature**: `await<A, E>(self: Fiber<A, E>): Effect<Exit<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#await
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts
-pub fn[A, E, R] Fiber::await_(self_ : Fiber[A, E]) -> Effect[EffectExit, E, R] {
-  unsafe_from_js(ffi_fiber_await_(@ffi.js(self_)))
+pub fn[A, E, R] Fiber::await_(self : Fiber[A, E]) -> Effect[EffectExit, E, R] {
+  unsafe_from_js(ffi_fiber_await_(@ffi.js(self)))
 }

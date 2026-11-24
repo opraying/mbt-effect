@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Encoding. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Encoding. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
@@ -114,3 +114,40 @@ pub type SchemaBinaryOptions
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
 pub type ToCodec
+
+///|
+/// String-literal union `Method` from `effect/encoding/Zip`.
+///
+/// - **Extension**: Generated named string-union enum for `Encoding`.
+#derive(Eq)
+pub(all) enum Method {
+  Deflate
+  Store
+}
+
+///|
+pub extend Method with Eq::{equal, not_equal}
+
+///|
+pub impl Show for Method with fn output(self, logger) {
+  let s = match self {
+    Deflate => "Deflate"
+    Store => "Store"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend Method with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `Method`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn Method::from_string(s : String) -> Method? {
+  match s {
+    "Deflate" => Some(Deflate)
+    "Store" => Some(Store)
+    _ => None
+  }
+}

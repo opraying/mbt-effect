@@ -1,19 +1,9 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AiAnthropic. Do not edit.
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicClientCreateMessageOptions
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AiAnthropic. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type AnthropicClientCreateMessageResult
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicClientCreateMessageStreamOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -24,6 +14,11 @@ pub type AnthropicClientCreateMessageStreamResult
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type AnthropicClientError
+
+///|
+/// - **Extension**: Generated opaque handle for `AiAnthropic`.
+#external
+pub type AnthropicClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -39,11 +34,6 @@ pub type AnthropicLanguageModelArgs0
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type AnthropicLanguageModelConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicLanguageModelModel
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -68,66 +58,6 @@ pub type AnthropicToolArgs
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type AnthropicToolCodeExecution20250522Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolCodeExecution20250825Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolComputerUse20241022Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolComputerUse20250124Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolComputerUse20251124Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolMemory20250818Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolTextEditor20241022Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolTextEditor20250124Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolTextEditor20250429Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolTextEditor20250728Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolWebFetch20250910Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolWebSearch20250305Out
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
 pub type AnthropicWorkloadIdentityMakeResult
 
 ///|
@@ -139,6 +69,11 @@ pub type GeneratedOptions
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type HttpClientResponse
+
+///|
+/// - **Extension**: Generated opaque handle for `AiAnthropic`.
+#external
+pub type MessageStreamEvent
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.

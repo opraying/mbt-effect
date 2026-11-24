@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for GraphQL. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for GraphQL. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
@@ -34,6 +34,11 @@ pub type GraphQLProtocolMakeWebSocketResult
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
 pub type GraphQLProtocolOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `GraphQL`.
+#external
+pub type GraphQLRequest
 
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.

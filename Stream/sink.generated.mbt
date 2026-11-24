@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isSink(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#isSink
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L215
-pub fn sink_is_sink(u : SinkU) -> Bool {
-  ffi_sink_is_sink(u)
+pub fn[A] sink_is_sink(u : A) -> Bool {
+  ffi_sink_is_sink(@ffi.js(u))
 }
 
 ///|
@@ -75,8 +75,8 @@ pub fn[T, E, R] sink_from_transform(
 /// - **TS Signature**: `toChannel<A, In, L, E, R>(self: Sink<A, In, L, E, R>): Channel<never, E, End<A, L>, readonly [In, ...In[]], never, void, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#toChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L343
-pub fn[A, T, U, W] Sink::to_channel(self_ : Sink[A, T, U, W]) -> Channel {
-  ffi_sink_to_channel(@ffi.js(self_))
+pub fn[A, T, U, W] Sink::to_channel(self : Sink[A, T, U, W]) -> Channel {
+  ffi_sink_to_channel(@ffi.js(self))
 }
 
 ///|
@@ -254,9 +254,9 @@ pub fn[E, R] sink_die(defect : SinkDefect) -> Sink[Unit, SinkDieIn, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#ignoreLeftover
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L737
 pub fn[A, T, E, R] Sink::ignore_leftover(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_ignore_leftover(@ffi.js(self_)))
+  unsafe_sink_from_js(ffi_sink_ignore_leftover(@ffi.js(self)))
 }
 
 ///|
@@ -277,14 +277,12 @@ pub fn[A, T, E, R] Sink::ignore_leftover(
 /// - **TS Signature**: `foldArray<S, In, E, R>(s: LazyArg<S>, contFn: Predicate<S>, f: (s: S, input: readonly [In, ...In[]]) => Effect<S, E, R>): Sink<S, In, never, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#foldArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L830
-pub fn[S, T, E, R] sink_fold_array(
+pub fn[T, E, R] sink_fold_array(
   s : LazyArg,
-  cont_fn : (S) -> Bool,
+  cont_fn : Predicate,
   f : SinkF,
-) -> Sink[S, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_fold_array(s, fn(_fx) { cont_fn(_fx.cast()) }, f),
-  )
+) -> Sink[SinkFoldArrayDone, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_fold_array(s, cont_fn, f))
 }
 
 ///|
@@ -325,10 +323,10 @@ pub fn[T, E, R] sink_fold_until(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#as
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1010
 pub fn[A, T, A2, E, R] Sink::as_(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   a2 : A2,
 ) -> Sink[A2, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_as_(@ffi.js(self_), @ffi.js(a2)))
+  unsafe_sink_from_js(ffi_sink_as_(@ffi.js(self), @ffi.js(a2)))
 }
 
 ///|
@@ -339,12 +337,10 @@ pub fn[A, T, A2, E, R] Sink::as_(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1053
 pub fn[A, T, U, E, R] Sink::map_input(
-  self_ : Sink[A, T, E, R],
-  f : (U) -> T,
+  self : Sink[A, T, E, R],
+  f : SinkF,
 ) -> Sink[A, U, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_map_input(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_map_input(@ffi.js(self), f))
 }
 
 ///|
@@ -355,12 +351,10 @@ pub fn[A, T, U, E, R] Sink::map_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapInputEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1083
 pub fn[A, T, U, E, R] Sink::map_input_effect(
-  self_ : Sink[A, T, E, R],
-  f : (U) -> @Effect.Effect[T, SinkFRet, SinkFRet],
+  self : Sink[A, T, E, R],
+  f : SinkF,
 ) -> Sink[A, U, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_map_input_effect(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_map_input_effect(@ffi.js(self), f))
 }
 
 ///|
@@ -372,33 +366,21 @@ pub fn[A, T, U, E, R] Sink::map_input_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapInputArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1116
 pub fn[A, T, U, E, R] Sink::map_input_array(
-  self_ : Sink[A, T, E, R],
-  f : (Array[U]) -> Array[T],
+  self : Sink[A, T, E, R],
+  f : (Array[SinkFArgItem]) -> Array[T],
 ) -> Sink[A, U, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_map_input_array(@ffi.js(self_), fn(_fx) {
+    ffi_sink_map_input_array(@ffi.js(self), fn(_fx) {
       @ffi.js(
-        FixedArray::from_array(f(_fx.cast()).map(fn(_av0) { @ffi.js(_av0) })),
+        FixedArray::from_array(
+          f(
+            {
+              let _ja0 : FixedArray[SinkFArgItem] = _fx.cast()
+              Array::from_fixed_array(_ja0)
+            },
+          ),
+        ),
       )
-    }),
-  )
-}
-
-///|
-/// Transforms each non-empty array of upstream input effectfully before it is
-/// fed to this sink.
-///
-/// - **Upstream**: `effect/Sink.mapInputArrayEffect`
-/// - **TS Signature**: `mapInputArrayEffect<A, In, L, E, R, In0, E2, R2>(self: Sink<A, In, L, E, R>, f: (input: readonly [In0, ...In0[]]) => Effect<readonly [In, ...In[]], E2, R2>): Sink<A, In0, L, E | E2, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapInputArrayEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1156
-pub fn[A, T, U, E, R] Sink::map_input_array_effect(
-  self_ : Sink[A, T, E, R],
-  f : (Array[U]) -> @Effect.Effect[Array[T], SinkFRet, SinkFRet],
-) -> Sink[A, U, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_map_input_array_effect(@ffi.js(self_), fn(_fx) {
-      @ffi.js(f(_fx.cast()))
     }),
   )
 }
@@ -415,10 +397,10 @@ pub fn[A, T, U, E, R] Sink::map_input_array_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapEnd
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1205
 pub fn[A, T, E, R] Sink::map_end(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   f : SinkF,
 ) -> Sink[SinkMapEndDone, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_map_end(@ffi.js(self_), f))
+  unsafe_sink_from_js(ffi_sink_map_end(@ffi.js(self), f))
 }
 
 ///|
@@ -434,36 +416,10 @@ pub fn[A, T, E, R] Sink::map_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapEffectEnd
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1261
 pub fn[A, T, E, R] Sink::map_effect_end(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   f : SinkF,
 ) -> Sink[SinkMapEffectEndDone, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_map_effect_end(@ffi.js(self_), f))
-}
-
-///|
-/// Transforms this sink's result effectfully.
-///
-/// **When to use**
-///
-/// Use when you need a sink result transformation that is effectful, can fail,
-/// or requires services.
-///
-/// **Details**
-///
-/// The transformed sink preserves the original sink's input consumption and
-/// leftovers while adding the errors and requirements of the transformation.
-///
-/// - **Upstream**: `effect/Sink.mapEffect`
-/// - **TS Signature**: `mapEffect<A, In, L, E, R, A2, E2, R2>(self: Sink<A, In, L, E, R>, f: (a: A) => Effect<A2, E2, R2>): Sink<A2, In, L, E | E2, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1317
-pub fn[A, T, E, R] Sink::map_effect(
-  self_ : Sink[A, T, E, R],
-  f : (A) -> @Effect.Effect[SinkFRet, SinkFRet, SinkFRet],
-) -> Sink[SinkMapEffectDone, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_map_effect(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_map_effect_end(@ffi.js(self), f))
 }
 
 ///|
@@ -474,37 +430,10 @@ pub fn[A, T, E, R] Sink::map_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#mapLeftover
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1403
 pub fn[A, T, E, R] Sink::map_leftover(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   f : SinkF,
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_map_leftover(@ffi.js(self_), f))
-}
-
-///|
-/// Runs this sink until it yields a result, then uses that result to create
-/// another sink from the provided function which will continue to run until it
-/// yields a result.
-///
-/// **When to use**
-///
-/// Use to compose sinks when the next sink depends on the result produced by the
-/// previous sink.
-///
-/// **Details**
-///
-/// Leftovers from the first sink are fed to the sink returned by `f` before more
-///
-/// - **Upstream**: `effect/Sink.flatMap`
-/// - **TS Signature**: `flatMap<A, In, L, E, R, A1, In1 extends L, L1, E1, R1>(self: Sink<A, In, L, E, R>, f: (a: A) => Sink<A1, In1, L1, E1, R1>): Sink<A1, In & In1, L | L1, E | E1, R | R1>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#flatMap
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1497
-pub fn[A, T, E, R] Sink::flat_map(
-  self_ : Sink[A, T, E, R],
-  f : (A) -> Sink[SinkFRet, SinkFRet, SinkFRet, SinkFRet],
-) -> Sink[SinkFlatMapDone, SinkFlatMapIn, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_flat_map(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_map_leftover(@ffi.js(self), f))
 }
 
 ///|
@@ -515,14 +444,12 @@ pub fn[A, T, E, R] Sink::flat_map(
 /// - **TS Signature**: `reduceWhile<S, In>(initial: LazyArg<S>, predicate: Predicate<S>, f: (s: S, input: In) => S): Sink<S, In, In, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#reduceWhile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1586
-pub fn[S, T, E, R] sink_reduce_while(
+pub fn[T, E, R] sink_reduce_while(
   initial : LazyArg,
-  predicate : (S) -> Bool,
+  predicate : Predicate,
   f : SinkF,
-) -> Sink[S, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_reduce_while(initial, fn(_fx) { predicate(_fx.cast()) }, f),
-  )
+) -> Sink[SinkReduceWhileDone, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_reduce_while(initial, predicate, f))
 }
 
 ///|
@@ -533,18 +460,12 @@ pub fn[S, T, E, R] sink_reduce_while(
 /// - **TS Signature**: `reduceWhileEffect<S, In, E, R>(initial: LazyArg<S>, predicate: Predicate<S>, f: (s: S, input: In) => Effect<S, E, R>): Sink<S, In, In, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#reduceWhileEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1623
-pub fn[S, T, E, R] sink_reduce_while_effect(
+pub fn[T, E, R] sink_reduce_while_effect(
   initial : LazyArg,
-  predicate : (S) -> Bool,
+  predicate : Predicate,
   f : SinkF,
-) -> Sink[S, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_reduce_while_effect_2(
-      initial,
-      fn(_fx) { predicate(_fx.cast()) },
-      f,
-    ),
-  )
+) -> Sink[SinkReduceWhileEffectDone, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_reduce_while_effect_2(initial, predicate, f))
 }
 
 ///|
@@ -555,14 +476,12 @@ pub fn[S, T, E, R] sink_reduce_while_effect(
 /// - **TS Signature**: `reduceWhileArray<S, In>(initial: LazyArg<S>, contFn: Predicate<S>, f: (s: S, input: readonly [In, ...In[]]) => S): Sink<S, In, never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#reduceWhileArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1665
-pub fn[S, T, E, R] sink_reduce_while_array(
+pub fn[T, E, R] sink_reduce_while_array(
   initial : LazyArg,
-  cont_fn : (S) -> Bool,
+  cont_fn : Predicate,
   f : SinkF,
-) -> Sink[S, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_reduce_while_array(initial, fn(_fx) { cont_fn(_fx.cast()) }, f),
-  )
+) -> Sink[SinkReduceWhileArrayDone, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_reduce_while_array(initial, cont_fn, f))
 }
 
 ///|
@@ -573,18 +492,12 @@ pub fn[S, T, E, R] sink_reduce_while_array(
 /// - **TS Signature**: `reduceWhileArrayEffect<S, In, E, R>(initial: LazyArg<S>, predicate: Predicate<S>, f: (s: S, input: readonly [In, ...In[]]) => Effect<S, E, R>): Sink<S, In, never, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#reduceWhileArrayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1696
-pub fn[S, T, E, R] sink_reduce_while_array_effect(
+pub fn[T, E, R] sink_reduce_while_array_effect(
   initial : LazyArg,
-  predicate : (S) -> Bool,
+  predicate : Predicate,
   f : SinkF,
-) -> Sink[S, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_reduce_while_array_effect(
-      initial,
-      fn(_fx) { predicate(_fx.cast()) },
-      f,
-    ),
-  )
+) -> Sink[SinkReduceWhileArrayEffectDone, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_reduce_while_array_effect(initial, predicate, f))
 }
 
 ///|
@@ -651,10 +564,20 @@ pub fn[T, E, R] sink_reduce_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#findEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1911
 pub fn[T, E, R] sink_find_effect(
-  predicate : (T) -> @Effect.Effect[Bool, E, R],
-) -> Sink[T?, T, E, R] {
+  predicate : SinkPredicate,
+) -> Sink[SinkFindEffectDoneValue?, T, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_find_effect(fn(_fx) { @ffi.js(predicate(_fx.cast())) }),
+    @ffi.ffi_sink_map(ffi_sink_find_effect(predicate), fn(_kv) {
+      let _kc : SinkFindEffectDoneValue? = {
+        let _jo0 = _kv
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_kc)
+    }),
   )
 }
 
@@ -674,7 +597,15 @@ pub fn[T, E, R] sink_find_effect(
 pub fn[T, E, R] sink_take_while(
   refinement : Refinement,
 ) -> Sink[Array[SinkTakeWhileDoneItem], T, E, R] {
-  unsafe_sink_from_js(ffi_sink_take_while(refinement))
+  unsafe_sink_from_js(
+    @ffi.ffi_sink_map(ffi_sink_take_while(refinement), fn(_kv) {
+      let _kc : Array[SinkTakeWhileDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeWhileDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
+  )
 }
 
 ///|
@@ -694,7 +625,15 @@ pub fn[T, E, R] sink_take_while(
 pub fn[T, E, R] sink_take_while_filter(
   filter : Filter,
 ) -> Sink[Array[SinkTakeWhileFilterDoneItem], T, E, R] {
-  unsafe_sink_from_js(ffi_sink_take_while_filter(filter))
+  unsafe_sink_from_js(
+    @ffi.ffi_sink_map(ffi_sink_take_while_filter(filter), fn(_kv) {
+      let _kc : Array[SinkTakeWhileFilterDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeWhileFilterDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
+  )
 }
 
 ///|
@@ -711,10 +650,16 @@ pub fn[T, E, R] sink_take_while_filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#takeWhileEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2082
 pub fn[T, E, R] sink_take_while_effect(
-  predicate : (T) -> @Effect.Effect[Bool, E, R],
-) -> Sink[Array[T], T, E, R] {
+  predicate : SinkPredicate,
+) -> Sink[Array[SinkTakeWhileEffectDoneItem], T, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_take_while_effect(fn(_fx) { @ffi.js(predicate(_fx.cast())) }),
+    @ffi.ffi_sink_map(ffi_sink_take_while_effect(predicate), fn(_kv) {
+      let _kc : Array[SinkTakeWhileEffectDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeWhileEffectDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
   )
 }
 
@@ -735,7 +680,15 @@ pub fn[T, E, R] sink_take_while_effect(
 pub fn[T, E, R] sink_take_while_filter_effect(
   filter : FilterEffect,
 ) -> Sink[Array[SinkTakeWhileFilterEffectDoneItem], T, E, R] {
-  unsafe_sink_from_js(ffi_sink_take_while_filter_effect(filter))
+  unsafe_sink_from_js(
+    @ffi.ffi_sink_map(ffi_sink_take_while_filter_effect(filter), fn(_kv) {
+      let _kc : Array[SinkTakeWhileFilterEffectDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeWhileFilterEffectDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
+  )
 }
 
 ///|
@@ -747,9 +700,17 @@ pub fn[T, E, R] sink_take_while_filter_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#takeUntil
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2183
 pub fn[T, E, R] sink_take_until(
-  predicate : (T) -> Bool,
-) -> Sink[Array[T], T, E, R] {
-  unsafe_sink_from_js(ffi_sink_take_until(fn(_fx) { predicate(_fx.cast()) }))
+  predicate : Predicate,
+) -> Sink[Array[SinkTakeUntilDoneItem], T, E, R] {
+  unsafe_sink_from_js(
+    @ffi.ffi_sink_map(ffi_sink_take_until(predicate), fn(_kv) {
+      let _kc : Array[SinkTakeUntilDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeUntilDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
+  )
 }
 
 ///|
@@ -765,10 +726,16 @@ pub fn[T, E, R] sink_take_until(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#takeUntilEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2216
 pub fn[T, E, R] sink_take_until_effect(
-  predicate : (T) -> @Effect.Effect[Bool, E, R],
-) -> Sink[Array[T], T, E, R] {
+  predicate : SinkPredicate,
+) -> Sink[Array[SinkTakeUntilEffectDoneItem], T, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_take_until_effect(fn(_fx) { @ffi.js(predicate(_fx.cast())) }),
+    @ffi.ffi_sink_map(ffi_sink_take_until_effect(predicate), fn(_kv) {
+      let _kc : Array[SinkTakeUntilEffectDoneItem] = {
+        let _ja0 : FixedArray[SinkTakeUntilEffectDoneItem] = _kv.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_kc)
+    }),
   )
 }
 
@@ -781,10 +748,19 @@ pub fn[T, E, R] sink_take_until_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#forEachArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2296
 pub fn[T, E, R] sink_for_each_array(
-  f : (Array[T]) -> @Effect.Effect[SinkFRet, E, R],
+  f : (Array[SinkFArgItem]) -> @Effect.Effect[SinkFRet, E, R],
 ) -> Sink[Unit, T, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_for_each_array(fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ffi_sink_for_each_array(fn(_fx) {
+      @ffi.js(
+        f(
+          {
+            let _ja0 : FixedArray[SinkFArgItem] = _fx.cast()
+            Array::from_fixed_array(_ja0)
+          },
+        ),
+      )
+    }),
   )
 }
 
@@ -800,12 +776,8 @@ pub fn[T, E, R] sink_for_each_array(
 /// - **TS Signature**: `forEachWhile<In, E, R>(f: (input: In) => Effect<boolean, E, R>): Sink<void, In, never, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#forEachWhile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2319
-pub fn[T, E, R] sink_for_each_while(
-  f : (T) -> @Effect.Effect[Bool, E, R],
-) -> Sink[Unit, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_for_each_while(fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+pub fn[T, E, R] sink_for_each_while(f : SinkF) -> Sink[Unit, T, E, R] {
+  unsafe_sink_from_js(ffi_sink_for_each_while(f))
 }
 
 ///|
@@ -822,10 +794,19 @@ pub fn[T, E, R] sink_for_each_while(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#forEachWhileArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2343
 pub fn[T, E, R] sink_for_each_while_array(
-  f : (Array[T]) -> @Effect.Effect[Bool, E, R],
+  f : (Array[SinkFArgItem]) -> @Effect.Effect[Bool, E, R],
 ) -> Sink[Unit, T, E, R] {
   unsafe_sink_from_js(
-    ffi_sink_for_each_while_array(fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ffi_sink_for_each_while_array(fn(_fx) {
+      @ffi.js(
+        f(
+          {
+            let _ja0 : FixedArray[SinkFArgItem] = _fx.cast()
+            Array::from_fixed_array(_ja0)
+          },
+        ),
+      )
+    }),
   )
 }
 
@@ -850,11 +831,11 @@ pub fn[A, T, R2, E, R] sink_unwrap(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#summarized
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2391
 pub fn[A, T, A2, E2, R2, E, R] Sink::summarized(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   summary : @Effect.Effect[A2, E2, R2],
   f : SinkF,
 ) -> Sink[SinkSummarizedDone, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_summarized(@ffi.js(self_), @ffi.js(summary), f))
+  unsafe_sink_from_js(ffi_sink_summarized(@ffi.js(self), @ffi.js(summary), f))
 }
 
 ///|
@@ -865,9 +846,9 @@ pub fn[A, T, A2, E2, R2, E, R] Sink::summarized(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#withDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2431
 pub fn[A, T, E, R] Sink::with_duration(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
 ) -> Sink[SinkWithDurationDone, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_with_duration(@ffi.js(self_)))
+  unsafe_sink_from_js(ffi_sink_with_duration(@ffi.js(self)))
 }
 
 ///|
@@ -883,10 +864,10 @@ pub fn[A, T, E, R] Sink::with_duration(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#provideContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2457
 pub fn[A, T, E, R] Sink::provide_context(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   context : Context,
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_provide_context(@ffi.js(self_), context))
+  unsafe_sink_from_js(ffi_sink_provide_context(@ffi.js(self), context))
 }
 
 ///|
@@ -902,33 +883,11 @@ pub fn[A, T, E, R] Sink::provide_context(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#provideService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2506
 pub fn[A, T, E, R] Sink::provide_service(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   key : Key,
   value : NoInfer,
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_provide_service(@ffi.js(self_), key, value))
-}
-
-///|
-/// Runs a fallback sink if this sink fails with a typed error.
-///
-/// **Details**
-///
-/// The fallback is built from the error and continues consuming from the same
-/// upstream stream. If the upstream stream had already ended, the fallback sees
-/// the upstream end instead.
-///
-/// - **Upstream**: `effect/Sink.orElse`
-/// - **TS Signature**: `orElse<A, In, L, E, R, A2, In2, L2, E2, R2>(self: Sink<A, In, L, E, R>, f: (error: E) => Sink<A2, In2, L2, E2, R2>): Sink<A | A2, In & In2, L | L2, E | E2, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#orElse
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2561
-pub fn[A, T, E, R] Sink::or_else(
-  self_ : Sink[A, T, E, R],
-  f : (E) -> Sink[SinkFRet, SinkFRet, SinkFRet, SinkFRet],
-) -> Sink[SinkOrElseDone, SinkOrElseIn, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_or_else(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_provide_service(@ffi.js(self), key, value))
 }
 
 ///|
@@ -950,10 +909,10 @@ pub fn[A, T, E, R] Sink::or_else(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#catchCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2636
 pub fn[A, T, E, R] Sink::catch_cause(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   f : SinkF,
 ) -> Sink[SinkCatchCauseDone, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_catch_cause(@ffi.js(self_), f))
+  unsafe_sink_from_js(ffi_sink_catch_cause(@ffi.js(self), f))
 }
 
 ///|
@@ -969,10 +928,10 @@ pub fn[A, T, E, R] Sink::catch_cause(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#onExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2746
 pub fn[A, T, E, R] Sink::on_exit(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   f : SinkF,
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_on_exit(@ffi.js(self_), f))
+  unsafe_sink_from_js(ffi_sink_on_exit(@ffi.js(self), f))
 }
 
 ///|
@@ -988,24 +947,8 @@ pub fn[A, T, E, R] Sink::on_exit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#ensuring
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2805
 pub fn[A, T, X, E2, R2, E, R] Sink::ensuring(
-  self_ : Sink[A, T, E, R],
+  self : Sink[A, T, E, R],
   effect : @Effect.Effect[X, E2, R2],
 ) -> Sink[A, T, E, R] {
-  unsafe_sink_from_js(ffi_sink_ensuring(@ffi.js(self_), @ffi.js(effect)))
-}
-
-///|
-/// Handles typed errors from this sink with an effectful fallback value.
-///
-/// - **Upstream**: `effect/Sink.catch`
-/// - **TS Signature**: `catch<A, In, L, E, R, A2, E2, R2>(self: Sink<A, In, L, E, R>, f: (error: E) => Effect<A2, E2, R2>): Sink<A | A2, In, L, E2, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#catch
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts
-pub fn[A, T, E, R] Sink::catch_(
-  self_ : Sink[A, T, E, R],
-  f : (E) -> @Effect.Effect[SinkFRet, SinkFRet, SinkFRet],
-) -> Sink[SinkCatchDone, T, E, R] {
-  unsafe_sink_from_js(
-    ffi_sink_catch_(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_sink_from_js(ffi_sink_ensuring(@ffi.js(self), @ffi.js(effect)))
 }

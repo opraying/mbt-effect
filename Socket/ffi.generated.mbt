@@ -9,7 +9,7 @@ extern "js" fn ffi_datagram_socket_make(
 ///|
 #module("effect/socket/DatagramSocket")
 extern "js" fn ffi_datagram_socket_is_datagram_socket_error(
-  u : DatagramSocketU,
+  u : @ffi.Js,
 ) -> Bool = "isDatagramSocketError"
 
 ///|
@@ -21,7 +21,7 @@ extern "js" fn ffi_datagram_socket_make_from_backing_socket(
 
 ///|
 #module("effect/socket/Socket")
-extern "js" fn ffi_is_socket(u : SocketU) -> Bool = "isSocket"
+extern "js" fn ffi_is_socket(u : @ffi.Js) -> Bool = "isSocket"
 
 ///|
 #module("effect/socket/Socket")
@@ -40,11 +40,11 @@ extern "js" fn ffi_socket_reader_string(
 
 ///|
 #module("effect/socket/Socket")
-extern "js" fn ffi_is_close_event(u : SocketU) -> Bool = "isCloseEvent"
+extern "js" fn ffi_is_close_event(u : @ffi.Js) -> Bool = "isCloseEvent"
 
 ///|
 #module("effect/socket/Socket")
-extern "js" fn ffi_is_socket_error(u : SocketU) -> Bool = "isSocketError"
+extern "js" fn ffi_is_socket_error(u : @ffi.Js) -> Bool = "isSocketError"
 
 ///|
 #module("effect/socket/Socket")
@@ -70,9 +70,7 @@ extern "js" fn ffi_socket_to_stream(self_ : Socket) -> SocketStream = "toStream"
 extern "js" fn ffi_make_channel() -> Channel = "makeChannel"
 
 ///|
-extern "js" fn ffi_opts_web_socket_add_event_listener_options(
-  once : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_web_socket_options(once : @ffi.Js) -> @ffi.Js =
   #| (once) => {
   #|   const _o = {};
   #|   if (once !== undefined) _o["once"] = once;
@@ -83,7 +81,7 @@ extern "js" fn ffi_opts_web_socket_add_event_listener_options(
 extern "js" fn ffi_svc_web_socket_add_event_listener(
   self_ : WebSocket,
   type_ : String,
-  listener : WebSocketAddEventListenerListener,
+  listener : WebSocketListener,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener, options) => self_.addEventListener(arg_type, listener, options)
@@ -92,7 +90,7 @@ extern "js" fn ffi_svc_web_socket_add_event_listener(
 extern "js" fn ffi_svc_web_socket_remove_event_listener(
   self_ : WebSocket,
   type_ : String,
-  listener : WebSocketRemoveEventListenerListener,
+  listener : WebSocketListener,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener) => self_.removeEventListener(arg_type, listener)
 
@@ -114,11 +112,13 @@ extern "js" fn ffi_svc_web_socket_send(
 ///|
 extern "js" fn ffi_opts_socket_options(
   open_timeout : @ffi.Js,
+  protocols : @ffi.Js,
   high_water_mark : @ffi.Js,
 ) -> @ffi.Js =
-  #| (openTimeout, highWaterMark) => {
+  #| (openTimeout, protocols, highWaterMark) => {
   #|   const _o = {};
   #|   if (openTimeout !== undefined) _o["openTimeout"] = openTimeout;
+  #|   if (protocols !== undefined) _o["protocols"] = protocols;
   #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -150,18 +150,6 @@ extern "js" fn ffi_from_web_socket(
   acquire : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "fromWebSocket"
-
-///|
-extern "js" fn ffi_opts_socket_options_3(
-  open_timeout : @ffi.Js,
-  high_water_mark : @ffi.Js,
-) -> @ffi.Js =
-  #| (openTimeout, highWaterMark) => {
-  #|   const _o = {};
-  #|   if (openTimeout !== undefined) _o["openTimeout"] = openTimeout;
-  #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/socket/Socket")

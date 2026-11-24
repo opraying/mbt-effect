@@ -84,14 +84,14 @@ pub fn CurrentScheduledTime::to_json(
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710706`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
+/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710734`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#CurrentScheduledTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L49
-pub fn CurrentScheduledTime::node_inspect_symbol_281474976710706(
+pub fn CurrentScheduledTime::node_inspect_symbol_281474976710734(
   self : CurrentScheduledTime,
 ) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710706(self).cast()
+  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710734(self).cast()
 }
 
 ///|

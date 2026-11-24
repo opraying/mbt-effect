@@ -9,15 +9,17 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/NodeSdk.ts#L60
 pub fn[E, RIn] node_sdk_layer_tracer_provider(
   processor : @Schema.Unknown,
-  config? : NodeSdkConfig,
+  shutdown_timeout? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_node_sdk_layer_tracer_provider_load(
       @ffi.js(processor),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_node_sdk_config(
+        match shutdown_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

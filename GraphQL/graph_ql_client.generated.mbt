@@ -15,7 +15,7 @@
 /// forwarded to every call but cannot include `partial`: errors fail the stream.
 ///
 /// - **Upstream**: `effect/graphql/GraphQLClient.pages`
-/// - **TS Signature**: `pages<Op extends Any, C extends Connection, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => C | null | undefined; readonly options?: ... | undefined; }): Stream<C, Error<Op>, Exclude<...> | Exclude<...> | Exclude<...>>`
+/// - **TS Signature**: `pages<Op extends Any, C extends Connection, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => C | null | undefined; readonly options?: { readonly headers?: Input | undefined; readonly urlParams?: Input | undefined; readonly context?: …): Stream<C, Error<Op>, Exclude<Op["result"]["DecodingServices"], R2> | Exclude<Op["variables"]["EncodingServices"], R2> | Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/graphql/GraphQLMiddleware").Requires<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/graphql/GraphQL").Middleware<Op>>, R2>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#pages
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L628
 pub fn[E, R] client_pages(
@@ -40,7 +40,7 @@ pub fn[E, R] client_pages(
 /// `Stream.flatMap`.
 ///
 /// - **Upstream**: `effect/graphql/GraphQLClient.items`
-/// - **TS Signature**: `items<Op extends Any, Node, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => NodesConnection<Node> | null | undefined; readonly options?: ... | undefined; }): Stream<Node, Error<Op>, Exclude<...> | Exclude<...> | Exclude<...>>`
+/// - **TS Signature**: `items<Op extends Any, Node, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => NodesConnection<Node> | null | undefined; readonly options?: { readonly headers?: Input | undefined; readonly urlParams?: Input | undefined;…): Stream<Node, Error<Op>, Exclude<Op["result"]["DecodingServices"], R2> | Exclude<Op["variables"]["EncodingServices"], R2> | Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/graphql/GraphQLMiddleware").Requires<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/graphql/GraphQL").Middleware<Op>>, R2>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#items
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L727
 pub fn[E, R] client_items(

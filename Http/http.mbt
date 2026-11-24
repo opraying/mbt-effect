@@ -71,7 +71,10 @@ pub fn HttpClientError::message(self : HttpClientError) -> String {
 }
 
 ///|
-fn decode_http_error(e : @ffi.Js) -> @ffi.Js {
+fn decode_http_error_val(e : @ffi.Js) -> HttpClientError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
   let reason = match ffi_http_err_reason_tag(e) {
     "TransportError" => Transport
     "StatusCodeError" => StatusCode(ffi_http_err_status(e))
@@ -81,11 +84,32 @@ fn decode_http_error(e : @ffi.Js) -> @ffi.Js {
     "EmptyBodyError" => EmptyBody
     _ => Unknown
   }
-  @ffi.js(HttpClientError(reason~, message=@ffi.ffi_error_message(e)))
+  HttpClientError(reason~, message=@ffi.ffi_error_message(e))
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `HttpClientError` into MoonBit
+/// `HttpClientError` (preserving real `StatusCode(code)` and reason variants).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Http`.
+pub fn HttpClientError::from_raw(raw : @Effect.RawError) -> HttpClientError {
+  decode_http_error_val(@ffi.js(raw))
+}
+
+///|
+fn decode_http_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_http_error_val(e))
+  }
 }
 
 ///|
 fn decode_http_or_schema_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e
+  }
   match @ffi.ffi_error_tag(e) {
     Some("HttpClientError")
     | Some("TransportError")
@@ -222,9 +246,7 @@ pub fn Headers::remove_many(self : Headers, keys : Array[String]) -> Headers {
 }
 
 ///|
-/// - **Upstream**: `effect/http/Headers.CurrentRedactedNames.length`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
+/// - **Extension**: MoonBit idiomatic length helper in `opraying/effect/Http`.
 pub fn Headers::length(self : Headers) -> Int32 {
   ffi_headers_count(@ffi.js(self))
 }
@@ -465,9 +487,7 @@ pub fn UrlParams::remove(self : UrlParams, key : String) -> UrlParams {
 }
 
 ///|
-/// - **Upstream**: `effect/http/UrlParams.CurrentRedactedNames.length`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#CurrentRedactedNames
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L884
+/// - **Extension**: MoonBit idiomatic length helper in `opraying/effect/Http`.
 pub fn UrlParams::length(self : UrlParams) -> Int32 {
   ffi_url_params_len(@ffi.js(self))
 }

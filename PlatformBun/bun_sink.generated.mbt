@@ -11,14 +11,16 @@ pub fn[A, E, R] sink_from_writable(
   options? : BunSinkOptions,
 ) -> @Stream.Sink[Unit, A, E, R] {
   @Stream.unsafe_sink_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_sink_from_writable_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_sink_unwrap(
+      @ffi.ffi_promise(fn() {
+        ffi_sink_from_writable_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+    ),
   )
 }
 
@@ -48,7 +50,7 @@ pub fn[E, R] sink_from_writable_channel(
 /// Writes Effect chunks into a Node writable stream.
 ///
 /// - **Upstream**: `@effect/platform-bun/BunSink.pullIntoWritable`
-/// - **TS Signature**: `pullIntoWritable<A, IE, E>(options?: { readonly pull: Pull<readonly [A, ...A[]], IE, unknown, never>; readonly writable: Writable; readonly onError: (error: unknown) => E; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Pull<never, E | IE, unknown, never>`
+/// - **TS Signature**: `pullIntoWritable<A, IE, E>(options?: { readonly pull: Pull<readonly [A, ...A[]], IE, unknown, never>; readonly writable: Writable; readonly onError: (error: unknown) => E; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Effect<never, E | IE | Done<unknown>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSink#pullIntoWritable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSink.ts
 pub fn[E, R] sink_pull_into_writable(

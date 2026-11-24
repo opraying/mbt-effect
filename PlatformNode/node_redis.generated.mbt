@@ -47,14 +47,16 @@ pub fn[E, R : HasNodeRedis] node_redis() -> @Effect.Effect[NodeRedis, E, R] {
 
 ///|
 /// - **Upstream**: `@effect/platform-node/NodeRedis.NodeRedis.use`
-/// - **TS Signature**: `use<A>(f: (client: RedisClientType<RedisModules, RedisFunctions, RedisScripts, RespVersions, TypeMapping>) => Promise<...>): Effect<A, RedisError, never>`
+/// - **TS Signature**: `use<A>(f: (client: RedisClientType<RedisModules, RedisFunctions, RedisScripts, RespVersions, TypeMapping>) => Promise<A>): Effect<A, RedisError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRedis#NodeRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRedis.ts#L37
-pub fn[E, R] NodeRedis::use_(
+pub fn[R] NodeRedis::use_(
   self : NodeRedis,
-  f : NodeRedisUseF,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_node_redis_use_(self, f))
+  f : NodeRedisF,
+) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_node_redis_use_(self, f)),
+  )
 }
 
 ///|
@@ -75,17 +77,19 @@ pub fn[E, R] NodeRedis::use_(
 /// - **TS Signature**: `layer(options?: NodeRedisOptions | undefined): Layer<NodeRedis | Redis, RedisError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRedis#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRedis.ts#L229
-pub fn[E, RIn] redis_layer(
+pub fn[RIn] redis_layer(
   options? : NodeRedisOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_redis_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_redis_layer_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
@@ -103,18 +107,22 @@ pub fn[E, RIn] redis_layer(
 /// Scope finalization destroys the shared client immediately, failing commands
 ///
 /// - **Upstream**: `@effect/platform-node/NodeRedis.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: Config<NodeRedisOptions> | { readonly maxConnections?: Config<number | undefined> | undefined; readonly minConnections?: Config<number | undefined> | undefined; ... 27 more ...; readonly maintRelaxedSocketTimeout?: Config<...> | undefined; }): Layer<NodeRedis | Redis, ConfigError | RedisError, never>`
+/// - **TS Signature**: `layerConfig(options?: Config<NodeRedisOptions> | { readonly maxConnections?: Config<number | undefined> | undefined; readonly minConnections?: Config<number | undefined> | undefined; readonly idleTimeout?: Config<Input | undefined> | undefined; readonly acquire…): Layer<NodeRedis | Redis, ConfigError | RedisError, never>`
+/// - **Error Union**: `ConfigError | RedisError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRedis#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRedis.ts#L257
-pub fn[E, RIn] redis_layer_config(
+pub fn[RIn] redis_layer_config(
   options? : NodeRedisOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_redis_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_redis_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_26e8bd39,
+  )
 }

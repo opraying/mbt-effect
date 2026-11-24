@@ -44,5 +44,9 @@ pub fn completions_generate(
   shell : Shell,
   descriptor : CommandDescriptor,
 ) -> String {
-  ffi_completions_generate(executable_name, shell, descriptor)
+  ffi_completions_generate(
+    executable_name,
+    @ffi.js(shell.to_string()),
+    descriptor,
+  )
 }

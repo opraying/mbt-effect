@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for FileSystem. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for FileSystem. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
@@ -9,11 +9,6 @@ pub type ByteSize
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
 pub type ByteSizeDivisor
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type ByteSizeInput
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
@@ -43,12 +38,12 @@ pub type FileSystemImpl
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
-pub type FileSystemUnit
+pub type Info
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
-pub type Info
+pub type Input
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
@@ -59,8 +54,3 @@ pub type Ordering
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
 pub type PlatformErrorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type PlatformErrorU

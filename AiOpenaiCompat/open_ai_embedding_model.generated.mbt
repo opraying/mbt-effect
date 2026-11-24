@@ -67,7 +67,7 @@ pub fn[E, R : HasAiOpenaiCompatConfig] ai_openai_compat_config() -> @Effect.Effe
 /// service to an Effect program.
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiEmbeddingModel.model`
-/// - **TS Signature**: `model(model: string, options?: Omit<{ readonly model?: string | undefined; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; }, "dimensions" | "model"> & ...): Model<"openai", Dimensions | EmbeddingModel, OpenAiClient>`
+/// - **TS Signature**: `model(model: string, options?: Omit<{ readonly model?: string | undefined; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; }, "dimensions" | "model"> & { readonly [x: string]: unkno…): Layer<Dimensions | EmbeddingModel | ModelName | ProviderName, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiEmbeddingModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiEmbeddingModel.ts#L76
 pub fn[E, RIn] open_ai_embedding_model_model(
@@ -162,12 +162,14 @@ pub fn[E, RIn] open_ai_embedding_model_layer(
 /// config, and the helper supports both `effect.pipe(withConfigOverride(overrides))`
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiEmbeddingModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; } & ...): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; } & { readonly [x: string]: unknown; }): Effect<A, E, Exclude<R, Config>>`
+/// - **Allowed `encoding_format`**: `"base64"` | `"float"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiEmbeddingModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiEmbeddingModel.ts#L191
 pub fn[A, E, R] open_ai_embedding_model_with_config_override(
   self_ : @Effect.Effect[A, E, R],
   model? : String,
+  encoding_format? : String,
   dimensions? : Int32,
   user? : String,
 ) -> @Effect.Effect[A, E, R] {
@@ -178,6 +180,10 @@ pub fn[A, E, R] open_ai_embedding_model_with_config_override(
           @ffi.js(self_),
           ffi_opts_open_ai_embedding_model_overrides(
             match model {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match encoding_format {
               Some(_ov) => @ffi.js(_ov)
               None => @ffi.ffi_undefined()
             },

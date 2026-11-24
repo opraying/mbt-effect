@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Vitest. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Vitest. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -43,16 +43,6 @@ pub type BeforeEachListener
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type Cause
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type Exit
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
 pub type ExpectStatic
 
 ///|
@@ -74,11 +64,6 @@ pub type OnTestFinishedHandler
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type PositiveExpectTypeOf
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type RegExp
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -109,21 +94,6 @@ pub type TestAPI
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type TestFunction
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type UtilsError
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type UtilsThunk
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type UtilsThunkRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.

@@ -7,7 +7,7 @@
 /// instead of removing the row.
 ///
 /// - **Upstream**: `effect/sql/SqlModel.makeRepository`
-/// - **TS Signature**: `makeRepository<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: (insert: S["insert"]["Type"]) => Effect<S["Type"], SchemaError | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>; ... 4 more ...; readonly delete: ...; }, never, SqlClient>`
+/// - **TS Signature**: `makeRepository<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: (insert: S["insert"]["Type"]) => Effect<S["Type"], SchemaError | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>; readonly insertVoid: (insert: S["insert"]["Type"]) => Effect<void, SchemaError | SqlErr…, never, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlModel#makeRepository
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L35
 pub fn[S, E, R : HasSqlClient] model_make_repository(
@@ -32,7 +32,7 @@ pub fn[S, E, R : HasSqlClient] model_make_repository(
 /// find-by-id, and delete operations, honoring the optional soft-delete column.
 ///
 /// - **Upstream**: `effect/sql/SqlModel.makeResolvers`
-/// - **TS Signature**: `makeResolvers<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: RequestResolver<SqlRequest<S["insert"]["Type"], S["Type"], ResultLengthMismatch | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>>; readonly insertVoid: RequestResolver<...>; readonly findById: RequestResolver<...>; readonly delete: RequestResolver<...>; }, never, Scope |...`
+/// - **TS Signature**: `makeResolvers<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: RequestResolver<SqlRequest<S["insert"]["Type"], S["Type"], ResultLengthMismatch | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>>; readonly insertVoid: RequestResolver<SqlRequest<S["insert"]["Type"], …, never, Scope | SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlModel#makeResolvers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L237
 pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(

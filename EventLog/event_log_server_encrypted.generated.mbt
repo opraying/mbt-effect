@@ -14,7 +14,7 @@
 /// otherwise those handlers fail with `NotFound`.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerEncrypted.layerRpcHandlers`
-/// - **TS Signature**: `layerRpcHandlers: Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.CompactionAbort"> | ... 8 more ... | Handler<...>, never, Storage>`
+/// - **TS Signature**: `layerRpcHandlers: Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.CompactionAbort"> | Handler<"EventLog.CompactionBegin"> | Handler<"EventLog.CompactionCommit"> | Handler<"EventLog.CompactionFetch"> | Handler<"EventLog.CompactionInput"> | Handler<"EventLog.CompactionPart…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerEncrypted#layerRpcHandlers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerEncrypted.ts#L79
 pub fn[E, RIn] server_encrypted_layer_rpc_handlers() -> @Effect.Layer[
@@ -70,7 +70,7 @@ pub type Storage
 
 ///|
 pub impl @Effect.ServiceTag for Storage with fn service_id() {
-  "effect/eventlog/EventLogServerEncrypted/Storage"
+  "effect/eventlog/EventLogServer/Storage"
 }
 
 ///|
@@ -127,14 +127,23 @@ pub fn[E, R] Storage::write(
   self : Storage,
   public_key : String,
   store_id : StoreId,
-  batches : Array[EncryptedBatch],
+  batches : ArrayView[EncryptedBatch],
 ) -> @Effect.Effect[Array[EncryptedRemoteBatch], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_storage_write(
-      self,
-      public_key,
-      store_id,
-      FixedArray::from_array(batches.map(fn(x) { @ffi.js(x) })),
+    @ffi.ffi_map(
+      ffi_svc_storage_write(
+        self,
+        public_key,
+        store_id,
+        @ffi.js(FixedArray::from_array(batches)),
+      ),
+      fn(_ev) {
+        let _ec : Array[EncryptedRemoteBatch] = {
+          let _ja0 : FixedArray[EncryptedRemoteBatch] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -148,14 +157,23 @@ pub fn[E, R] Storage::entry_sequences(
   self : Storage,
   public_key : String,
   store_id : StoreId,
-  entry_ids : Array[EntryId],
+  entry_ids : ArrayView[EntryId],
 ) -> @Effect.Effect[Array[StorageEntrySequencesResultItem], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_storage_entry_sequences(
-      self,
-      public_key,
-      store_id,
-      FixedArray::from_array(entry_ids.map(fn(x) { @ffi.js(x) })),
+    @ffi.ffi_map(
+      ffi_svc_storage_entry_sequences(
+        self,
+        public_key,
+        store_id,
+        @ffi.js(FixedArray::from_array(entry_ids)),
+      ),
+      fn(_ev) {
+        let _ec : Array[StorageEntrySequencesResultItem] = {
+          let _ja0 : FixedArray[StorageEntrySequencesResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -169,7 +187,7 @@ pub fn[E, R] Storage::changes(
   self : Storage,
   public_key : String,
   store_id : StoreId,
-  start_sequence : Int32,
+  start_sequence : Double,
 ) -> @Stream.Stream[EncryptedRemoteBatch, E, R] {
   @Stream.unsafe_from_js(
     ffi_svc_storage_changes(self, public_key, store_id, start_sequence),
@@ -193,7 +211,7 @@ pub fn[E, R] server_encrypted_make_compaction_config(
   grace? : @Effect.Duration,
   lag? : @Effect.Duration,
   stage_ttl? : @Effect.Duration,
-  threshold_floor? : Int32,
+  threshold_floor? : Double,
   sweep_interval? : @Effect.Duration,
 ) -> @Effect.Effect[CompactionConfig, E, R] {
   @Effect.unsafe_from_js(
@@ -237,7 +255,7 @@ pub fn[E, R] server_encrypted_make_compaction_config(
 /// Dies when the compaction options are invalid (see {@link makeCompactionConfig}).
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerEncrypted.makeStorageMemoryWith`
-/// - **TS Signature**: `makeStorageMemoryWith(options?: { readonly compaction?: CompactionOptions | undefined; }): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<...>; readonly write: ...; readonly entrySequences: ...; readonly changes: ...; readonly compaction?: ...`
+/// - **TS Signature**: `makeStorageMemoryWith(options?: { readonly compaction?: CompactionOptions | undefined; }): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<Uint8Array<ArrayBuffer>, never,…, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerEncrypted#makeStorageMemoryWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerEncrypted.ts#L863
 pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory_with(

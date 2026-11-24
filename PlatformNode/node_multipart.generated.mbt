@@ -9,16 +9,18 @@
 /// - **TS Signature**: `stream(source: Readable, headers: IncomingHttpHeaders): Stream<Part, MultipartError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeMultipart#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeMultipart.ts#L38
-pub fn[E, R] multipart_stream(
+pub fn[R] multipart_stream(
   source : Readable,
   headers : IncomingHttpHeaders,
-) -> @Stream.Stream[Part, E, R] {
+) -> @Stream.Stream[Part, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_multipart_stream_run(@ffi.js(source), @ffi.js(headers))
-      }),
-      fn(s) { s },
+    @ffi.ffi_stream_map_error(
+      @ffi.ffi_stream_unwrap(
+        @ffi.ffi_promise(fn() {
+          ffi_multipart_stream_run(@ffi.js(source), @ffi.js(headers))
+        }),
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }
@@ -31,22 +33,24 @@ pub fn[E, R] multipart_stream(
 /// - **TS Signature**: `persisted(source: Readable, headers: IncomingHttpHeaders): Effect<Persisted, MultipartError, FileSystem | Path | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeMultipart#persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeMultipart.ts#L70
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(
   source : Readable,
   headers : IncomingHttpHeaders,
-) -> @Effect.Effect[Persisted, E, R] {
+) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_multipart_persisted_run(@ffi.js(source), @ffi.js(headers))
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_multipart_persisted_run(@ffi.js(source), @ffi.js(headers))
+        }),
+        fn(eff) { eff },
+      ),
     ),
   )
 }

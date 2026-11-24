@@ -63,20 +63,6 @@ extern "js" fn ffi_opts_json_array_options(
 extern "js" fn ffi_json_array_decode_string(options : @ffi.Js) -> Channel = "decodeString"
 
 ///|
-extern "js" fn ffi_opts_json_array_options_2(
-  pointer : @ffi.Js,
-  max_depth : @ffi.Js,
-  max_element_size : @ffi.Js,
-) -> @ffi.Js =
-  #| (pointer, maxDepth, maxElementSize) => {
-  #|   const _o = {};
-  #|   if (pointer !== undefined) _o["pointer"] = pointer;
-  #|   if (maxDepth !== undefined) _o["maxDepth"] = maxDepth;
-  #|   if (maxElementSize !== undefined) _o["maxElementSize"] = maxElementSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/encoding/JsonArray")
 extern "js" fn ffi_json_array_decode(options : @ffi.Js) -> Channel = "decode"
 
@@ -165,51 +151,26 @@ extern "js" fn ffi_ndjson_decode_schema(
 ) -> NdjsonDecodeSchemaOut = "decodeSchema"
 
 ///|
-extern "js" fn ffi_opts_ndjson_options_3(
-  ignore_empty_lines : @ffi.Js,
-  max_line_bytes : @ffi.Js,
-) -> @ffi.Js =
-  #| (ignoreEmptyLines, maxLineBytes) => {
-  #|   const _o = {};
-  #|   if (ignoreEmptyLines !== undefined) _o["ignoreEmptyLines"] = ignoreEmptyLines;
-  #|   if (maxLineBytes !== undefined) _o["maxLineBytes"] = maxLineBytes;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+#module("effect/encoding/Ndjson")
+extern "js" fn ffi_ndjson_duplex(self_ : Channel, options : @ffi.Js) -> Channel = "duplex"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_channel_duplex(
-  self_ : Channel,
-  options : @ffi.Js,
-) -> Channel = "duplex"
-
-///|
-extern "js" fn ffi_opts_ndjson_options_4(
-  ignore_empty_lines : @ffi.Js,
-) -> @ffi.Js =
-  #| (ignoreEmptyLines) => {
-  #|   const _o = {};
-  #|   if (ignoreEmptyLines !== undefined) _o["ignoreEmptyLines"] = ignoreEmptyLines;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/encoding/Ndjson")
-extern "js" fn ffi_channel_duplex_string(
+extern "js" fn ffi_ndjson_duplex_string(
   self_ : Channel,
   options : @ffi.Js,
 ) -> Channel = "duplexString"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_channel_duplex_schema(
+extern "js" fn ffi_ndjson_duplex_schema(
   self_ : Channel,
   options : @ffi.Js,
 ) -> Channel = "duplexSchema"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_channel_duplex_schema_string(
+extern "js" fn ffi_ndjson_duplex_schema_string(
   self_ : Channel,
   options : @ffi.Js,
 ) -> Channel = "duplexSchemaString"
@@ -230,6 +191,30 @@ extern "js" fn ffi_schema_binary_to_codec(
 ) -> ToCodec = "toCodec"
 
 ///|
+extern "js" fn ffi_opts_schema_binary_options_2(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
+  disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
+  report_input : @ffi.Js,
+  fingerprint : @ffi.Js,
+  dictionary : @ffi.Js,
+  max_frame_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput, fingerprint, dictionary, maxFrameSize) => {
+  #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
+  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
+  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
+  #|   if (fingerprint !== undefined) _o["fingerprint"] = fingerprint;
+  #|   if (dictionary !== undefined) _o["dictionary"] = dictionary;
+  #|   if (maxFrameSize !== undefined) _o["maxFrameSize"] = maxFrameSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/encoding/SchemaBinary")
 extern "js" fn ffi_schema_binary_parser(
   schema : @ffi.Js,
@@ -237,11 +222,55 @@ extern "js" fn ffi_schema_binary_parser(
 ) -> Parser = "parser"
 
 ///|
+extern "js" fn ffi_opts_schema_binary_options_3(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
+  disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
+  report_input : @ffi.Js,
+  fingerprint : @ffi.Js,
+  dictionary : @ffi.Js,
+) -> @ffi.Js =
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput, fingerprint, dictionary) => {
+  #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
+  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
+  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
+  #|   if (fingerprint !== undefined) _o["fingerprint"] = fingerprint;
+  #|   if (dictionary !== undefined) _o["dictionary"] = dictionary;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/encoding/SchemaBinary")
 extern "js" fn ffi_schema_binary_encoder(
   schema : @ffi.Js,
   options : @ffi.Js,
 ) -> Encoder = "encoder"
+
+///|
+extern "js" fn ffi_opts_schema_binary_options_4(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
+  disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
+  report_input : @ffi.Js,
+  fingerprint : @ffi.Js,
+  max_frame_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput, fingerprint, maxFrameSize) => {
+  #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
+  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
+  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
+  #|   if (fingerprint !== undefined) _o["fingerprint"] = fingerprint;
+  #|   if (maxFrameSize !== undefined) _o["maxFrameSize"] = maxFrameSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/encoding/SchemaBinary")
@@ -285,25 +314,19 @@ extern "js" fn ffi_opts_sse_options(
 extern "js" fn ffi_sse_decode(options : @ffi.Js) -> Channel = "decode"
 
 ///|
-extern "js" fn ffi_opts_sse_options_2(
-  max_event_size : @ffi.Js,
-  dispatch_empty_named_events : @ffi.Js,
-) -> @ffi.Js =
-  #| (maxEventSize, dispatchEmptyNamedEvents) => {
-  #|   const _o = {};
-  #|   if (maxEventSize !== undefined) _o["maxEventSize"] = maxEventSize;
-  #|   if (dispatchEmptyNamedEvents !== undefined) _o["dispatchEmptyNamedEvents"] = dispatchEmptyNamedEvents;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_opts_sse_parse_options(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
   disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
   report_input : @ffi.Js,
 ) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput) => {
   #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
   #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -315,18 +338,6 @@ extern "js" fn ffi_sse_decode_schema(
   options : @ffi.Js,
   parse_options : @ffi.Js,
 ) -> Channel = "decodeSchema"
-
-///|
-extern "js" fn ffi_opts_sse_options_3(
-  max_event_size : @ffi.Js,
-  dispatch_empty_named_events : @ffi.Js,
-) -> @ffi.Js =
-  #| (maxEventSize, dispatchEmptyNamedEvents) => {
-  #|   const _o = {};
-  #|   if (maxEventSize !== undefined) _o["maxEventSize"] = maxEventSize;
-  #|   if (dispatchEmptyNamedEvents !== undefined) _o["dispatchEmptyNamedEvents"] = dispatchEmptyNamedEvents;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/encoding/Sse")
@@ -368,6 +379,10 @@ extern "js" fn ffi_opts_tar_options(
   #| }
 
 ///|
+extern "js" fn ffi_gen_date_from_ms(ms : Double) -> @ffi.Js =
+  #| (ms) => new Date(ms)
+
+///|
 #module("effect/encoding/Tar")
 extern "js" fn ffi_tar_file(
   path : String,
@@ -376,77 +391,17 @@ extern "js" fn ffi_tar_file(
 ) -> Entry = "file"
 
 ///|
-extern "js" fn ffi_opts_tar_options_2(
-  mode : @ffi.Js,
-  uid : @ffi.Js,
-  gid : @ffi.Js,
-  uname : @ffi.Js,
-  gname : @ffi.Js,
-  mtime : @ffi.Js,
-) -> @ffi.Js =
-  #| (mode, uid, gid, uname, gname, mtime) => {
-  #|   const _o = {};
-  #|   if (mode !== undefined) _o["mode"] = mode;
-  #|   if (uid !== undefined) _o["uid"] = uid;
-  #|   if (gid !== undefined) _o["gid"] = gid;
-  #|   if (uname !== undefined) _o["uname"] = uname;
-  #|   if (gname !== undefined) _o["gname"] = gname;
-  #|   if (mtime !== undefined) _o["mtime"] = mtime;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/encoding/Tar")
 extern "js" fn ffi_tar_file_stream(
   path : String,
-  size : Int32,
+  size : Double,
   body : @ffi.Js,
   options : @ffi.Js,
 ) -> Entry = "fileStream"
 
 ///|
-extern "js" fn ffi_opts_tar_options_3(
-  mode : @ffi.Js,
-  uid : @ffi.Js,
-  gid : @ffi.Js,
-  uname : @ffi.Js,
-  gname : @ffi.Js,
-  mtime : @ffi.Js,
-) -> @ffi.Js =
-  #| (mode, uid, gid, uname, gname, mtime) => {
-  #|   const _o = {};
-  #|   if (mode !== undefined) _o["mode"] = mode;
-  #|   if (uid !== undefined) _o["uid"] = uid;
-  #|   if (gid !== undefined) _o["gid"] = gid;
-  #|   if (uname !== undefined) _o["uname"] = uname;
-  #|   if (gname !== undefined) _o["gname"] = gname;
-  #|   if (mtime !== undefined) _o["mtime"] = mtime;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/encoding/Tar")
 extern "js" fn ffi_tar_directory(path : String, options : @ffi.Js) -> Entry = "directory"
-
-///|
-extern "js" fn ffi_opts_tar_options_4(
-  mode : @ffi.Js,
-  uid : @ffi.Js,
-  gid : @ffi.Js,
-  uname : @ffi.Js,
-  gname : @ffi.Js,
-  mtime : @ffi.Js,
-) -> @ffi.Js =
-  #| (mode, uid, gid, uname, gname, mtime) => {
-  #|   const _o = {};
-  #|   if (mode !== undefined) _o["mode"] = mode;
-  #|   if (uid !== undefined) _o["uid"] = uid;
-  #|   if (gid !== undefined) _o["gid"] = gid;
-  #|   if (uname !== undefined) _o["uname"] = uname;
-  #|   if (gname !== undefined) _o["gname"] = gname;
-  #|   if (mtime !== undefined) _o["mtime"] = mtime;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/encoding/Tar")
@@ -455,26 +410,6 @@ extern "js" fn ffi_tar_symlink(
   target : String,
   options : @ffi.Js,
 ) -> Entry = "symlink"
-
-///|
-extern "js" fn ffi_opts_tar_options_5(
-  mode : @ffi.Js,
-  uid : @ffi.Js,
-  gid : @ffi.Js,
-  uname : @ffi.Js,
-  gname : @ffi.Js,
-  mtime : @ffi.Js,
-) -> @ffi.Js =
-  #| (mode, uid, gid, uname, gname, mtime) => {
-  #|   const _o = {};
-  #|   if (mode !== undefined) _o["mode"] = mode;
-  #|   if (uid !== undefined) _o["uid"] = uid;
-  #|   if (gid !== undefined) _o["gid"] = gid;
-  #|   if (uname !== undefined) _o["uname"] = uname;
-  #|   if (gname !== undefined) _o["gname"] = gname;
-  #|   if (mtime !== undefined) _o["mtime"] = mtime;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/encoding/Tar")
@@ -517,27 +452,11 @@ extern "js" fn ffi_opts_xml_options(
 extern "js" fn ffi_xml_decode_string(options : @ffi.Js) -> Channel = "decodeString"
 
 ///|
-extern "js" fn ffi_opts_xml_options_2(
-  max_token_size : @ffi.Js,
-  max_depth : @ffi.Js,
-  positions : @ffi.Js,
-  namespaces : @ffi.Js,
-) -> @ffi.Js =
-  #| (maxTokenSize, maxDepth, positions, namespaces) => {
-  #|   const _o = {};
-  #|   if (maxTokenSize !== undefined) _o["maxTokenSize"] = maxTokenSize;
-  #|   if (maxDepth !== undefined) _o["maxDepth"] = maxDepth;
-  #|   if (positions !== undefined) _o["positions"] = positions;
-  #|   if (namespaces !== undefined) _o["namespaces"] = namespaces;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/encoding/Xml")
 extern "js" fn ffi_xml_decode(options : @ffi.Js) -> Channel = "decode"
 
 ///|
-extern "js" fn ffi_opts_xml_options_3(max_element_size : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_xml_options_2(max_element_size : @ffi.Js) -> @ffi.Js =
   #| (maxElementSize) => {
   #|   const _o = {};
   #|   if (maxElementSize !== undefined) _o["maxElementSize"] = maxElementSize;
@@ -546,10 +465,7 @@ extern "js" fn ffi_opts_xml_options_3(max_element_size : @ffi.Js) -> @ffi.Js =
 
 ///|
 #module("effect/encoding/Xml")
-extern "js" fn ffi_xml_elements(
-  path : FixedArray[@ffi.Js],
-  options : @ffi.Js,
-) -> Channel = "elements"
+extern "js" fn ffi_xml_elements(path : @ffi.Js, options : @ffi.Js) -> Channel = "elements"
 
 ///|
 #module("effect/encoding/Xml")
@@ -568,9 +484,14 @@ extern "js" fn ffi_xml_to_events(element : Element) -> @ffi.Js = "toEvents"
 extern "js" fn ffi_zip_is_zip_error(u : @ffi.Js) -> Bool = "isZipError"
 
 ///|
-extern "js" fn ffi_opts_zip_options(mtime : @ffi.Js, mode : @ffi.Js) -> @ffi.Js =
-  #| (mtime, mode) => {
+extern "js" fn ffi_opts_zip_options(
+  method_ : @ffi.Js,
+  mtime : @ffi.Js,
+  mode : @ffi.Js,
+) -> @ffi.Js =
+  #| (opt_method, mtime, mode) => {
   #|   const _o = {};
+  #|   if (opt_method !== undefined) _o["method"] = opt_method;
   #|   if (mtime !== undefined) _o["mtime"] = mtime;
   #|   if (mode !== undefined) _o["mode"] = mode;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -588,12 +509,14 @@ extern "js" fn ffi_zip_file(
 extern "js" fn ffi_opts_zip_options_2(
   mtime : @ffi.Js,
   mode : @ffi.Js,
+  method_ : @ffi.Js,
   size : @ffi.Js,
 ) -> @ffi.Js =
-  #| (mtime, mode, size) => {
+  #| (mtime, mode, opt_method, size) => {
   #|   const _o = {};
   #|   if (mtime !== undefined) _o["mtime"] = mtime;
   #|   if (mode !== undefined) _o["mode"] = mode;
+  #|   if (opt_method !== undefined) _o["method"] = opt_method;
   #|   if (size !== undefined) _o["size"] = size;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }

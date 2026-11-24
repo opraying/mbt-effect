@@ -52,11 +52,11 @@ pub fn[E, R : HasScope] rc_ref_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcRef#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcRef.ts#L225
 pub fn[E, R : HasScope] RcRef::get(
-  self_ : RcRef,
+  self : RcRef,
 ) -> Effect[RcRefGetResult, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(ffi_rc_ref_get(self_))
+  unsafe_from_js(ffi_rc_ref_get(self))
 }
 
 ///|
@@ -77,6 +77,6 @@ pub fn[E, R : HasScope] RcRef::get(
 /// - **TS Signature**: `invalidate<A, E>(self: RcRef<A, E>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcRef#invalidate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcRef.ts#L250
-pub fn[E, R] RcRef::invalidate(self_ : RcRef) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_rc_ref_invalidate(self_))
+pub fn[E, R] RcRef::invalidate(self : RcRef) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_rc_ref_invalidate(self))
 }

@@ -22,7 +22,7 @@ pub fn key_wrap_rsa_oaep(options : KeyWrapOptions) -> RsaOaep {
 /// - **TS Signature**: `isKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#isKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L262
-pub fn key_wrap_is_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] key_wrap_is_key(u : A) -> Bool {
   ffi_key_wrap_is_key(@ffi.js(u))
 }
 
@@ -33,7 +33,7 @@ pub fn key_wrap_is_key(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isPrivateKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#isPrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L271
-pub fn key_wrap_is_private_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] key_wrap_is_private_key(u : A) -> Bool {
   ffi_key_wrap_is_private_key(@ffi.js(u))
 }
 
@@ -44,7 +44,7 @@ pub fn key_wrap_is_private_key(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isPublicKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#isPublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L280
-pub fn key_wrap_is_public_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] key_wrap_is_public_key(u : A) -> Bool {
   ffi_key_wrap_is_public_key(@ffi.js(u))
 }
 
@@ -96,12 +96,15 @@ pub fn[E, R : HasKeyWrap] key_wrap() -> @Effect.Effect[KeyWrap, E, R] {
 /// - **TS Signature**: `generateKey<A extends AesKw>(algorithm: A): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#KeyWrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L370
-pub fn[A, E, R] KeyWrap::generate_key(
+pub fn[A, R] KeyWrap::generate_key(
   self : KeyWrap,
   algorithm : A,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_key_wrap_generate_key(self, @ffi.js(algorithm)),
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_wrap_generate_key(self, @ffi.js(algorithm)),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -112,12 +115,15 @@ pub fn[A, E, R] KeyWrap::generate_key(
 /// - **TS Signature**: `generateKeyPair<A extends RsaOaep>(algorithm: A): Effect<KeyPair<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#KeyWrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L370
-pub fn[A, E, R] KeyWrap::generate_key_pair(
+pub fn[A, R] KeyWrap::generate_key_pair(
   self : KeyWrap,
   algorithm : A,
-) -> @Effect.Effect[KeyPair, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_key_wrap_generate_key_pair(self, @ffi.js(algorithm)),
+) -> @Effect.Effect[KeyPair, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_wrap_generate_key_pair(self, @ffi.js(algorithm)),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -125,15 +131,18 @@ pub fn[A, E, R] KeyWrap::generate_key_pair(
 /// Wraps an `Aead`, `Cipher`, `Mac`, or `KeyWrap` key. A non-extractable
 ///
 /// - **Upstream**: `effect/crypto/KeyWrap.KeyWrap.wrap`
-/// - **TS Signature**: `wrap(wrapKey: WrapKey<Algorithm>, key: Key<Algorithm> | Key<Algorithm> | Key<...> | Key<...>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
+/// - **TS Signature**: `wrap(wrapKey: WrapKey<Algorithm>, key: import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/crypto/Aead").Key<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/crypto/Aead").Algorithm> | import("/Users/kee/Workspace/github/mbt-effect/nod…): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#KeyWrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L370
-pub fn[E, R] KeyWrap::wrap(
+pub fn[R] KeyWrap::wrap(
   self : KeyWrap,
   wrap_key : WrapKey,
   key : Key,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_key_wrap_wrap(self, wrap_key, key))
+) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_key_wrap_wrap(self, wrap_key, key)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -143,14 +152,17 @@ pub fn[E, R] KeyWrap::wrap(
 /// - **TS Signature**: `unwrap<A extends SecretAlgorithm>(unwrapKey: UnwrapKey<Algorithm>, algorithm: A, wrapped: Uint8Array<ArrayBufferLike>): Effect<SecretKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#KeyWrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L370
-pub fn[A, E, R] KeyWrap::unwrap(
+pub fn[A, R] KeyWrap::unwrap(
   self : KeyWrap,
   unwrap_key : UnwrapKey,
   algorithm : A,
   wrapped : Bytes,
-) -> @Effect.Effect[SecretKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_key_wrap_unwrap(self, unwrap_key, @ffi.js(algorithm), wrapped),
+) -> @Effect.Effect[SecretKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_key_wrap_unwrap(self, unwrap_key, @ffi.js(algorithm), wrapped),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -195,11 +207,14 @@ pub fn[E, RIn : HasSecureRandom] key_wrap_layer_web_crypto() -> @Effect.Layer[
 /// - **TS Signature**: `key<A extends AesKw>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#key
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L533
-pub fn[A, E, R] key_wrap_key(
+pub fn[A, R] key_wrap_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(ffi_key_wrap_key(@ffi.js(algorithm), bytes))
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_key_wrap_key(@ffi.js(algorithm), bytes)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -217,12 +232,15 @@ pub fn[A, E, R] key_wrap_key(
 /// - **TS Signature**: `fromCryptoKey<A extends AesKw>(algorithm: A, cryptoKey: CryptoKey): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#fromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L554
-pub fn[A, E, R] key_wrap_from_crypto_key(
+pub fn[A, R] key_wrap_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_wrap_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_wrap_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -241,12 +259,15 @@ pub fn[A, E, R] key_wrap_from_crypto_key(
 /// - **TS Signature**: `privateKeyFromCryptoKey<A extends RsaOaep>(algorithm: A, cryptoKey: CryptoKey): Effect<PrivateKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#privateKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L598
-pub fn[A, E, R] key_wrap_private_key_from_crypto_key(
+pub fn[A, R] key_wrap_private_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_wrap_private_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[PrivateKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_wrap_private_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -264,12 +285,15 @@ pub fn[A, E, R] key_wrap_private_key_from_crypto_key(
 /// - **TS Signature**: `publicKeyFromCryptoKey<A extends RsaOaep>(algorithm: A, cryptoKey: CryptoKey): Effect<PublicKey<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#publicKeyFromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L618
-pub fn[A, E, R] key_wrap_public_key_from_crypto_key(
+pub fn[A, R] key_wrap_public_key_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_key_wrap_public_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[PublicKey, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_key_wrap_public_key_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -287,6 +311,9 @@ pub fn[A, E, R] key_wrap_public_key_from_crypto_key(
 /// - **TS Signature**: `toBytes(key: Key<AesKw> | PrivateKey<RsaOaep> | PublicKey<RsaOaep>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L638
-pub fn[E, R] key_wrap_to_bytes(key : Key) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_key_wrap_to_bytes(key))
+pub fn[R] key_wrap_to_bytes(key : Key) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_key_wrap_to_bytes(key)),
+    CryptoError::from_raw,
+  )
 }

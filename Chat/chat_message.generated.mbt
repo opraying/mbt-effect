@@ -9,7 +9,7 @@
 /// consumer's policy.
 ///
 /// - **Upstream**: `effect/chat/ChatMessage.mentionsSelf`
-/// - **TS Signature**: `mentionsSelf(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }): boolean`
+/// - **TS Signature**: `mentionsSelf(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatMessage#mentionsSelf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMessage.ts#L190
 pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool {
@@ -36,7 +36,7 @@ pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool {
 /// - A message in a Slack thread is not a reply to the thread's first
 ///
 /// - **Upstream**: `effect/chat/ChatMessage.repliesToSelf`
-/// - **TS Signature**: `repliesToSelf(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }): boolean`
+/// - **TS Signature**: `repliesToSelf(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatMessage#repliesToSelf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMessage.ts#L213
 pub fn message_replies_to_self(message? : ChatMessageMessage) -> Bool {

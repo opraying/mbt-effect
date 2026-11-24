@@ -12,7 +12,7 @@ pub type OtelTracer
 
 ///|
 pub impl @Effect.ServiceTag for OtelTracer with fn service_id() {
-  "@effect/opentelemetry/OtelTracer/OtelTracer"
+  "@effect/opentelemetry/Tracer"
 }
 
 ///|
@@ -55,7 +55,7 @@ pub type OtelTracerProvider
 
 ///|
 pub impl @Effect.ServiceTag for OtelTracerProvider with fn service_id() {
-  "@effect/opentelemetry/OtelTracer/OtelTracerProvider"
+  "@effect/opentelemetry/Tracer/OtelTracerProvider"
 }
 
 ///|
@@ -102,7 +102,7 @@ pub type OtelTraceFlags
 
 ///|
 pub impl @Effect.ServiceTag for OtelTraceFlags with fn service_id() {
-  "@effect/opentelemetry/OtelTracer/OtelTraceFlags"
+  "@effect/opentelemetry/Tracer/OtelTraceFlags"
 }
 
 ///|
@@ -149,7 +149,7 @@ pub type OtelTraceState
 
 ///|
 pub impl @Effect.ServiceTag for OtelTraceState with fn service_id() {
-  "@effect/opentelemetry/OtelTracer/OtelTraceState"
+  "@effect/opentelemetry/Tracer/OtelTraceState"
 }
 
 ///|

@@ -68,39 +68,25 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
 /// plain option.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClient.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<...> | undefined; readonly transformClient?: ... | undefined; } | undefined): Layer<OpenAiClient, ConfigError, HttpClient>`
+/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<Redacted<string> | …): Layer<OpenAiClient, ConfigError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L414
-pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
-  api_key? : AiOpenaiConfig,
-  api_url? : AiOpenaiConfig,
-  organization_id? : AiOpenaiConfig,
-  project_id? : AiOpenaiConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(
+  options? : OpenAiClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_client_layer_config_load(
-      ffi_opts_open_ai_client_options(
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_open_ai_client_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match organization_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match project_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }
 
 ///|
@@ -165,21 +151,24 @@ pub fn[E, R : HasOpenAiSocket] open_ai_socket() -> @Effect.Effect[
 /// Create a streaming response using the OpenAI responses endpoint.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiSocket.createResponseStream`
-/// - **TS Signature**: `createResponseStream(options?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; ... 23 more ...; readonly seed?: number | undefined; }, "stream">): Effect<readonly [response: HttpClientResponse, stream: Stream<UnknownResponseStreamEvent | { readonly type: "response.created"; readonly response: { readonly id: string; ... 8 more ...; readonly prompt_cache_diagnostics?: ... | ... 3 more ... | undefined; }; readonly sequence_number?: number | undefined; } | ... 18 ...`
+/// - **TS Signature**: `createResponseStream(options?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; reado…): Effect<readonly [response: HttpClientResponse, stream: Stream<UnknownResponseStreamEvent | { readonly type: "response.created"; readonly response: { readonly id: string; readonly object?: "response" | undefined; readonly model: string; readonly c…, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L77
-pub fn[E, R] OpenAiSocket::create_response_stream(
+pub fn[R] OpenAiSocket::create_response_stream(
   self : OpenAiSocket,
-  options? : OpenAiSocketCreateResponseStreamOptions,
-) -> @Effect.Effect[OpenAiSocketCreateResponseStreamResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_socket_create_response_stream(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiSocketOptions,
+) -> @Effect.Effect[OpenAiSocketCreateResponseStreamResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_socket_create_response_stream(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Ai.AiError::from_raw,
   )
 }
 

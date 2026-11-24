@@ -7,8 +7,8 @@
 /// - **TS Signature**: `toString(self: Etag): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Etag#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Etag.ts#L67
-pub fn Etag::to_string(self_ : Etag) -> String {
-  ffi_etag_to_string(self_)
+pub fn Etag::to_string(self : Etag) -> String {
+  ffi_etag_to_string(self)
 }
 
 ///|

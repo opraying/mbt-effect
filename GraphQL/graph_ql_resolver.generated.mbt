@@ -15,7 +15,7 @@
 /// {@link ordered}.
 ///
 /// - **Upstream**: `effect/graphql/GraphQLResolver.findById`
-/// - **TS Signature**: `findById<Op extends Any, K, P extends readonly string[], T extends Typenames<Item<Result<Op>, P>>>(method: OperationMethod<Op>, options?: { readonly variables: (keys: readonly K[]) => Variables<Op>; readonly path: Path<Result<Op>, P>; readonly key: (item: Narrow<Item<Result<Op>, P>, T>) => K; readonly typename?: T | undefined; } & BatchKey<...>): RequestResolver<KeyRequest<K, Narrow<Item<Result<Op>, P>, T>, NoSuchElementError | Error<Op>, Services<Op>>>`
+/// - **TS Signature**: `findById<Op extends Any, K, P extends readonly string[], T extends Typenames<Item<Result<Op>, P>>>(method: OperationMethod<Op>, options?: { readonly variables: (keys: readonly K[]) => Variables<Op>; readonly path: Path<Result<Op>, P>; readonly key: (item: Narrow<Item<Result<Op>, P>, T>) => K; readonly typename?: T | undefined; } & BatchKey<Op>): RequestResolver<KeyRequest<K, Narrow<Item<Result<Op>, P>, T>, NoSuchElementError | Error<Op>, Services<Op>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLResolver#findById
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLResolver.ts#L474
 pub fn resolver_find_by_id(

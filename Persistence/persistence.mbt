@@ -36,18 +36,42 @@ pub fn KeyValueStoreError::message(self : KeyValueStoreError) -> String {
 }
 
 ///|
-fn decode_kvs_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(
-    KeyValueStoreError(
-      method_=ffi_kvs_err_method(e),
-      key=ffi_kvs_err_key(e),
-      message=@ffi.ffi_error_message(e),
-    ),
+fn decode_kvs_error_val(e : @ffi.Js) -> KeyValueStoreError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
+  KeyValueStoreError(
+    method_=ffi_kvs_err_method(e),
+    key=ffi_kvs_err_key(e),
+    message=@ffi.ffi_error_message(e),
   )
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `KeyValueStoreError` into MoonBit
+/// `KeyValueStoreError` (preserving `method_` and `key`).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Persistence`.
+pub fn KeyValueStoreError::from_raw(
+  raw : @Effect.RawError,
+) -> KeyValueStoreError {
+  decode_kvs_error_val(@ffi.js(raw))
+}
+
+///|
+fn decode_kvs_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_kvs_error_val(e))
+  }
+}
+
+///|
 fn decode_kvs_or_schema_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e
+  }
   match @ffi.ffi_error_tag(e) {
     Some("KeyValueStoreError") => decode_kvs_error(e)
     _ => @ffi.js(@Schema.SchemaError(message=@ffi.ffi_error_message(e)))
@@ -378,6 +402,9 @@ pub extend CircuitBreakerError with Show::{to_string, output}
 
 ///|
 fn decode_cb_error(e : @ffi.Js) -> CircuitBreakerError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
   let msg = @ffi.ffi_error_message(e)
   let reason = @ffi.ffi_get(e, "reason")
   let key : String = if @ffi.ffi_is_undefined(reason) {
@@ -395,6 +422,17 @@ fn decode_cb_error(e : @ffi.Js) -> CircuitBreakerError {
     "CircuitHalfOpen" => CircuitHalfOpen(key~, message=msg)
     _ => CircuitStoreFailure(message=msg)
   }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `CircuitBreakerError` into MoonBit
+/// `CircuitBreakerError` (preserving `key` and variant).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Persistence`.
+pub fn CircuitBreakerError::from_raw(
+  raw : @Effect.RawError,
+) -> CircuitBreakerError {
+  decode_cb_error(@ffi.js(raw))
 }
 
 ///|
@@ -616,7 +654,10 @@ pub impl Show for RateLimiterError with fn output(self, logger) {
 pub extend RateLimiterError with Show::{to_string, output}
 
 ///|
-fn decode_rl_error(e : @ffi.Js) -> @ffi.Js {
+fn decode_rl_error_val(e : @ffi.Js) -> RateLimiterError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
   let msg = @ffi.ffi_error_message(e)
   let reason = @ffi.ffi_get(e, "reason")
   if !@ffi.ffi_is_undefined(reason) &&
@@ -624,16 +665,34 @@ fn decode_rl_error(e : @ffi.Js) -> @ffi.Js {
     let key : String = @ffi.ffi_get(reason, "key").cast()
     let lim : Double = @ffi.ffi_get(reason, "limit").cast()
     let retry_ms = @ffi.ffi_duration_millis(@ffi.ffi_get(reason, "retryAfter"))
-    @ffi.js(
-      RateLimitExceeded(
-        key~,
-        limit=lim.to_int(),
-        retry_after_ms=retry_ms,
-        message=msg,
-      ),
+    RateLimitExceeded(
+      key~,
+      limit=lim.to_int(),
+      retry_after_ms=retry_ms,
+      message=msg,
     )
   } else {
-    @ffi.js(RateLimitStoreFailure(message=msg))
+    RateLimitStoreFailure(message=msg)
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `RateLimiterError` into MoonBit
+/// `RateLimiterError` (preserving `RateLimitExceeded` fields).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Persistence`.
+pub fn RateLimiterError::from_raw(
+  raw : @Effect.RawError,
+) -> RateLimiterError {
+  decode_rl_error_val(@ffi.js(raw))
+}
+
+///|
+fn decode_rl_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_rl_error_val(e))
   }
 }
 

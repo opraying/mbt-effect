@@ -30,76 +30,35 @@ pub fn durable_clock_make(options : DurableClockOptions) -> DurableClock {
 pub type InMemoryThreshold
 
 ///|
-pub impl @Effect.ServiceTag for InMemoryThreshold with fn service_id() {
+pub impl @Effect.UpstreamReference for InMemoryThreshold with fn reference_id() {
   "effect/workflow/DurableClock/InMemoryThreshold"
 }
 
 ///|
-pub extend InMemoryThreshold with @Effect.ServiceTag::{service_id}
+pub extend InMemoryThreshold with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasInMemoryThreshold {
-  fn in_memory_threshold_cap(Self) -> @Effect.Provided[InMemoryThreshold]
-}
-
-///|
-pub impl HasInMemoryThreshold for @Effect.Provided[InMemoryThreshold] with fn in_memory_threshold_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `InMemoryThreshold` from the Effect environment.
+/// Read the override of `InMemoryThreshold` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold`
 /// - **TS Signature**: `InMemoryThreshold: Reference<Duration>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn[E, R : HasInMemoryThreshold] in_memory_threshold() -> @Effect.Effect[
-  InMemoryThreshold,
+pub fn[E, R] in_memory_threshold_override() -> @Effect.Effect[
+  InMemoryThreshold?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[InMemoryThreshold] = HasInMemoryThreshold::in_memory_threshold_cap
-  ignore(_cap)
-  @Effect.service(HasInMemoryThreshold::in_memory_threshold_cap)
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn InMemoryThreshold::to_string(self : InMemoryThreshold) -> String {
-  ffi_svc_in_memory_threshold_to_string(self).cast()
-}
-
-///|
-/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.toJSON`
-/// - **TS Signature**: `toJSON(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn InMemoryThreshold::to_json(self : InMemoryThreshold) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_to_json(self).cast()
-}
-
-///|
-/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.__@NodeInspectSymbol@281474976710706`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn InMemoryThreshold::node_inspect_symbol_281474976710706(
-  self : InMemoryThreshold,
-) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_node_inspect_symbol_281474976710706(self).cast()
-}
-
-///|
-/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.pipe`
-/// - **TS Signature**: `pipe<A>(): A`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn InMemoryThreshold::pipe(self : InMemoryThreshold) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_pipe(self).cast()
+/// Locally override `effect/workflow/DurableClock.InMemoryThreshold` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] InMemoryThreshold::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : InMemoryThreshold,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

@@ -63,16 +63,16 @@ pub fn[E, R : HasHttpServerRequest] http_server_request() -> @Effect.Effect[
 /// - **TS Signature**: `upgradeWith(options?: { readonly headers?: Input | undefined; }): Effect<Socket, HttpServerError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L109
-pub fn[E, R] HttpServerRequest::upgrade_with(
+pub fn[R] HttpServerRequest::upgrade_with(
   self : HttpServerRequest,
-  headers? : @Effect.Duration,
-) -> @Effect.Effect[@Socket.Socket, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_http_server_request_upgrade_with(
-      self,
-      ffi_opts_http_server_request_upgrade_with_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
+  options? : HttpServerRequestOptions,
+) -> @Effect.Effect[@Socket.Socket, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_http_server_request_upgrade_with(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       ),
@@ -82,7 +82,8 @@ pub fn[E, R] HttpServerRequest::upgrade_with(
 
 ///|
 /// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.modify`
-/// - **TS Signature**: `modify(options?: { readonly url?: string | undefined; readonly headers?: Headers | undefined; readonly remoteAddress?: Option<string> | undefined; readonly peerAddress?: Option<string> | undefined; readonly protocol?: "http" | ... 1 more ... | undefined; }): HttpServerRequest`
+/// - **TS Signature**: `modify(options?: { readonly url?: string | undefined; readonly headers?: Headers | undefined; readonly remoteAddress?: Option<string> | undefined; readonly peerAddress?: Option<string> | undefined; readonly protocol?: "http" | "https" | undefined; }): HttpServerRequest`
+/// - **Allowed `protocol`**: `"http"` | `"https"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L126
 pub fn HttpServerRequest::modify(
@@ -91,10 +92,11 @@ pub fn HttpServerRequest::modify(
   headers? : Headers,
   remote_address? : String?,
   peer_address? : String?,
+  protocol? : String,
 ) -> HttpServerRequest {
   ffi_svc_http_server_request_modify(
     self,
-    ffi_opts_http_server_request_modify_options(
+    ffi_opts_http_server_request_options(
       match url {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -117,6 +119,10 @@ pub fn HttpServerRequest::modify(
             Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
             None => @ffi.ffi_option_none()
           }
+        None => @ffi.ffi_undefined()
+      },
+      match protocol {
+        Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -142,14 +148,14 @@ pub fn HttpServerRequest::to_json(self : HttpServerRequest) -> @Schema.Unknown {
 }
 
 ///|
-/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.__@NodeInspectSymbol@281474976710706`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
+/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.__@NodeInspectSymbol@281474976710734`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L89
-pub fn HttpServerRequest::node_inspect_symbol_281474976710706(
+pub fn HttpServerRequest::node_inspect_symbol_281474976710734(
   self : HttpServerRequest,
 ) -> @Schema.Unknown {
-  ffi_svc_http_server_request_node_inspect_symbol_281474976710706(self).cast()
+  ffi_svc_http_server_request_node_inspect_symbol_281474976710734(self).cast()
 }
 
 ///|
@@ -174,7 +180,7 @@ pub type ParsedSearchParams
 
 ///|
 pub impl @Effect.ServiceTag for ParsedSearchParams with fn service_id() {
-  "effect/http/HttpServerRequest/ParsedSearchParams"
+  "effect/http/ParsedSearchParams"
 }
 
 ///|
@@ -223,11 +229,13 @@ pub fn[E, R : HasParsedSearchParams] parsed_search_params() -> @Effect.Effect[
 pub fn server_request_search_params_from_url(
   url : String,
 ) -> Map[String, Array[String]] {
-  @ffi.ffi_record_to_map(ffi_server_request_search_params_from_url(url), fn(
-    _mv0,
-  ) {
-    _mv0.cast()
-  })
+  @ffi.ffi_record_to_map(
+    ffi_server_request_search_params_from_url(@ffi.ffi_url_from_string(url)),
+    fn(_mv0) {
+      let _ja1 : FixedArray[String] = ffi_gen_ensure_array(_mv0).cast()
+      Array::from_fixed_array(_ja1)
+    },
+  )
 }
 
 ///|
@@ -239,7 +247,7 @@ pub fn server_request_search_params_from_url(
 /// socket, failing if the request cannot be upgraded or the socket fails.
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.upgradeChannel`
-/// - **TS Signature**: `upgradeChannel<IE>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | HttpServerError | SocketError, ... 4 more ..., HttpServerRequest>`
+/// - **TS Signature**: `upgradeChannel<IE>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | HttpServerError | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#upgradeChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L215
 pub fn server_request_upgrade_channel() -> Channel {
@@ -251,27 +259,52 @@ pub fn server_request_upgrade_channel() -> Channel {
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaCookies`
 /// - **TS Signature**: `schemaCookies<A, I extends Readonly<Record<string, string | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | HttpServerRequest>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L237
-pub fn[E, R] server_request_schema_cookies(
+pub fn[R] server_request_schema_cookies(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_cookies(
-      schema,
-      ffi_opts_http_server_request_options(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_cookies(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -280,27 +313,52 @@ pub fn[E, R] server_request_schema_cookies(
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaHeaders`
 /// - **TS Signature**: `schemaHeaders<A, I extends Readonly<Record<string, string | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | HttpServerRequest>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L252
-pub fn[E, R] server_request_schema_headers(
+pub fn[R] server_request_schema_headers(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_headers(
-      schema,
-      ffi_opts_http_server_request_options_2(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_headers(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -309,27 +367,52 @@ pub fn[E, R] server_request_schema_headers(
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaSearchParams`
 /// - **TS Signature**: `schemaSearchParams<A, I extends Readonly<Record<string, string | readonly string[] | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, SchemaError, RD | ParsedSearchParams>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaSearchParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L267
-pub fn[E, R] server_request_schema_search_params(
+pub fn[R] server_request_schema_search_params(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_search_params(
-      schema,
-      ffi_opts_http_server_request_options_3(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_search_params(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Schema.SchemaError::from_raw,
   )
 }
 
@@ -343,20 +426,53 @@ pub fn[E, R] server_request_schema_search_params(
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaBodyJson`
 /// - **TS Signature**: `schemaBodyJson<A, RD>(schema: ConstraintDecoder<A, RD>, options?: (ParseOptions & JsonOptions) | undefined): Effect<A, HttpServerError | SchemaError, RD | HttpServerRequest>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
+/// - **Error Union**: `HttpServerError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaBodyJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L290
-pub fn[E, R] server_request_schema_body_json(
+pub fn[R] server_request_schema_body_json(
   schema : ConstraintDecoder,
-  options? : HttpServerRequestOptions,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_body_json(
-      schema,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_body_json(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -370,33 +486,59 @@ pub fn[E, R] server_request_schema_body_json(
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaBodyForm`
 /// - **TS Signature**: `schemaBodyForm<A, I extends Partial<Persisted>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, HttpServerError | MultipartError | SchemaError, RD | FileSystem | HttpServerRequest | Path | Scope>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
+/// - **Error Union**: `HttpServerError | MultipartError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaBodyForm
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L314
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_body_form(
-      schema,
-      ffi_opts_http_server_request_options_4(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_body_form(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -406,27 +548,53 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaBodyUrlParams`
 /// - **TS Signature**: `schemaBodyUrlParams<A, I extends Readonly<Record<string, string | readonly string[] | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, HttpServerError | SchemaError, RD | HttpServerRequest>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
+/// - **Error Union**: `HttpServerError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaBodyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L343
-pub fn[E, R] server_request_schema_body_url_params(
+pub fn[R] server_request_schema_body_url_params(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_body_url_params(
-      schema,
-      ffi_opts_http_server_request_options_5(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_body_url_params(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -441,33 +609,59 @@ pub fn[E, R] server_request_schema_body_url_params(
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaBodyMultipart`
 /// - **TS Signature**: `schemaBodyMultipart<A, I extends Partial<Persisted>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): Effect<A, MultipartError | SchemaError, RD | FileSystem | HttpServerRequest | Path | Scope>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
+/// - **Error Union**: `MultipartError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaBodyMultipart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L368
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_multipart(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_multipart(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_server_request_schema_body_multipart(
-      schema,
-      ffi_opts_http_server_request_options_6(
-        match disable_checks {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match report_input {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_server_request_schema_body_multipart(
+        schema,
+        ffi_opts_http_body_options_2(
+          match errors {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_excess_property {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_checks {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+                @Effect.Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+          match report_input {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_a0c506d4,
   )
 }
 
@@ -482,18 +676,47 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
 ///
 /// - **Upstream**: `effect/http/HttpServerRequest.schemaBodyFormJson`
 /// - **TS Signature**: `schemaBodyFormJson<A, RD>(schema: ConstraintDecoder<A, RD>, options?: (ParseOptions & JsonOptions) | undefined): (field: string) => Effect<A, HttpServerError | SchemaError, RD | FileSystem | HttpServerRequest | Path | Scope>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#schemaBodyFormJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L396
 pub fn server_request_schema_body_form_json(
   schema : ConstraintDecoder,
-  options? : HttpServerRequestOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
 ) -> HttpServerRequestSchemaBodyFormJsonOut {
   ffi_server_request_schema_body_form_json(
     schema,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -566,10 +789,10 @@ pub fn server_request_to_client_request(
 /// - **TS Signature**: `toURL(self: HttpServerRequest): Option<URL>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toURL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1191
-pub fn HttpServerRequest::to_url(self_ : HttpServerRequest) -> String? {
-  let _jo0 = ffi_http_server_request_to_url(self_)
+pub fn HttpServerRequest::to_url(self : HttpServerRequest) -> String? {
+  let _jo0 = ffi_http_server_request_to_url(self)
   if @ffi.ffi_option_is_some(_jo0) {
-    Some(@ffi.ffi_option_value(_jo0).cast())
+    Some(@ffi.ffi_url_to_string(@ffi.ffi_option_value(_jo0)))
   } else {
     None
   }
@@ -589,11 +812,11 @@ pub fn HttpServerRequest::to_url(self_ : HttpServerRequest) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toWebResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1215
 pub fn HttpServerRequest::to_web_result(
-  self_ : HttpServerRequest,
+  self : HttpServerRequest,
   options? : HttpServerRequestOptions,
 ) -> Result[Request, RequestError] {
   let _jr0 = ffi_http_server_request_to_web_result(
-    self_,
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -618,17 +841,19 @@ pub fn HttpServerRequest::to_web_result(
 /// - **TS Signature**: `toWeb(self: HttpServerRequest, options?: { readonly signal?: AbortSignal | undefined; } | undefined): Effect<Request, RequestError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1265
-pub fn[E, R] HttpServerRequest::to_web(
-  self_ : HttpServerRequest,
+pub fn[R] HttpServerRequest::to_web(
+  self : HttpServerRequest,
   options? : HttpServerRequestOptions,
-) -> @Effect.Effect[Request, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_http_server_request_to_web(
-      self_,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[Request, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_http_server_request_to_web(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

@@ -28,6 +28,20 @@ pub fn ProtobufError::message(self : ProtobufError) -> String {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `ProtobufError` into MoonBit
+/// `ProtobufError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Protobuf`.
+pub fn ProtobufError::from_raw(raw : @Effect.RawError) -> ProtobufError {
+  let e = @ffi.js(raw)
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    ProtobufError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
 fn[T] unwrap_try(res : @ffi.Js) -> T raise ProtobufError {
   if ffi_pb_ok(res) {
     ffi_pb_val(res).cast()
@@ -146,7 +160,7 @@ pub fn ProtobufWriter::uint32(self : ProtobufWriter, value : Int32) -> Unit {
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::uint32_u(self : ProtobufWriter, value : UInt32) -> Unit {
-  ffi_writer_uint32_u(@ffi.js(self), value)
+  ffi_writer_uint32_u(@ffi.js(self), @ffi.ffi_u32_out(value))
 }
 
 ///|

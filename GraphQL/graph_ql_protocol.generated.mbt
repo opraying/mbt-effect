@@ -13,7 +13,7 @@
 /// transport, so it needs a `Socket.WebSocketConstructor` and a `Scope`.
 ///
 /// - **Upstream**: `effect/graphql/GraphQLProtocol.makeHttp`
-/// - **TS Signature**: `makeHttp<R>(options?: { readonly url: string; readonly queryMethod?: "GET" | "POST" | undefined; readonly subscriptions: { readonly webSocket: { readonly url: string; readonly headers?: Input | undefined; readonly connectionParams?: Effect<...> | undefined; readonly connectionAckTimeout?: Input | undefined; readonly keepAlive?: false | ....): Effect<{ readonly execute: (request: GraphQLRequest) => Effect<{ readonly body: unknown; readonly status?: number | undefined; readonly headers?: Headers | undefined; }, TransportError, never>; readonly subscribe: ...; readonly url?: ... | undefined; }, never, R | ... 2 more ... | WebSocketConstructor>`
+/// - **TS Signature**: `makeHttp<R>(options?: { readonly url: string; readonly queryMethod?: "GET" | "POST" | undefined; readonly subscriptions: { readonly webSocket: { readonly url: string; readonly headers?: Input | undefined; readonly connectionParams?: Effect<Record<string, unknow…): Effect<{ readonly execute: (request: GraphQLRequest) => Effect<{ readonly body: unknown; readonly status?: number | undefined; readonly headers?: Headers | undefined; }, TransportError, never>; readonly subscribe: (request: GraphQLRequest) => Str…, never, R | HttpClient | Scope | WebSocketConstructor>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLProtocol#makeHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLProtocol.ts#L429
 pub fn[
@@ -45,7 +45,7 @@ pub fn[
 /// hand. Most code uses {@link layerWebSocket}, which describes the options.
 ///
 /// - **Upstream**: `effect/graphql/GraphQLProtocol.makeWebSocket`
-/// - **TS Signature**: `makeWebSocket<R>(options?: { readonly url: string; readonly headers?: Input | undefined; readonly connectionParams?: Effect<Record<string, unknown> | undefined, unknown, R> | undefined; readonly connectionAckTimeout?: Input | undefined; readonly keepAlive?: false | ... 1 more ... | undefined; readonly idleTimeout?: Input | undefined; }): Effect<{ readonly execute: (request: GraphQLRequest) => Effect<{ readonly body: unknown; readonly status?: number | undefined; readonly headers?: Headers | undefined; }, TransportError, never>; readonly subscribe: ...; readonly url?: ... | undefined; }, never, R | ... 1 more ... | WebSocketConstructor>`
+/// - **TS Signature**: `makeWebSocket<R>(options?: { readonly url: string; readonly headers?: Input | undefined; readonly connectionParams?: Effect<Record<string, unknown> | undefined, unknown, R> | undefined; readonly connectionAckTimeout?: Input | undefined; readonly keepAlive?: false | …): Effect<{ readonly execute: (request: GraphQLRequest) => Effect<{ readonly body: unknown; readonly status?: number | undefined; readonly headers?: Headers | undefined; }, TransportError, never>; readonly subscribe: (request: GraphQLRequest) => Str…, never, R | Scope | WebSocketConstructor>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLProtocol#makeWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLProtocol.ts#L1245
 pub fn[E, R : @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_web_socket(

@@ -60,8 +60,8 @@ pub fn[E, R] tx_pub_sub_unbounded() -> @Effect.Effect[TxPubSub, E, R] {
 /// - **TS Signature**: `capacity<A>(self: TxPubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L272
-pub fn TxPubSub::capacity(self_ : TxPubSub) -> Double {
-  ffi_tx_pub_sub_capacity(self_)
+pub fn TxPubSub::capacity(self : TxPubSub) -> Double {
+  ffi_tx_pub_sub_capacity(self)
 }
 
 ///|
@@ -71,8 +71,8 @@ pub fn TxPubSub::capacity(self_ : TxPubSub) -> Double {
 /// - **TS Signature**: `size<A>(self: TxPubSub<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L302
-pub fn[E, R] TxPubSub::size(self_ : TxPubSub) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_size(self_))
+pub fn[E, R] TxPubSub::size(self : TxPubSub) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_size(self))
 }
 
 ///|
@@ -82,8 +82,8 @@ pub fn[E, R] TxPubSub::size(self_ : TxPubSub) -> @Effect.Effect[Double, E, R] {
 /// - **TS Signature**: `isEmpty<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L333
-pub fn[E, R] TxPubSub::is_empty(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_empty(self_))
+pub fn[E, R] TxPubSub::is_empty(self : TxPubSub) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_empty(self))
 }
 
 ///|
@@ -95,9 +95,9 @@ pub fn[E, R] TxPubSub::is_empty(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L363
 pub fn[E, R] TxPubSub::is_non_empty(
-  self_ : TxPubSub,
+  self : TxPubSub,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_non_empty(self_))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_non_empty(self))
 }
 
 ///|
@@ -107,8 +107,8 @@ pub fn[E, R] TxPubSub::is_non_empty(
 /// - **TS Signature**: `isFull<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L385
-pub fn[E, R] TxPubSub::is_full(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_full(self_))
+pub fn[E, R] TxPubSub::is_full(self : TxPubSub) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_full(self))
 }
 
 ///|
@@ -119,9 +119,9 @@ pub fn[E, R] TxPubSub::is_full(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L417
 pub fn[E, R] TxPubSub::is_shutdown(
-  self_ : TxPubSub,
+  self : TxPubSub,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_shutdown(self_))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_shutdown(self))
 }
 
 ///|
@@ -136,10 +136,10 @@ pub fn[E, R] TxPubSub::is_shutdown(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#publish
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L458
 pub fn[A, E, R] TxPubSub::publish(
-  self_ : TxPubSub,
+  self : TxPubSub,
   value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_publish(self_, @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_publish(self, @ffi.js(value)))
 }
 
 ///|
@@ -154,14 +154,11 @@ pub fn[A, E, R] TxPubSub::publish(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#publishAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L591
 pub fn[A, E, R] TxPubSub::publish_all(
-  self_ : TxPubSub,
-  values : Array[A],
+  self : TxPubSub,
+  values : ArrayView[A],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_pub_sub_publish_all(
-      self_,
-      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-    ),
+    ffi_tx_pub_sub_publish_all(self, @ffi.js(FixedArray::from_array(values))),
   )
 }
 
@@ -177,11 +174,11 @@ pub fn[A, E, R] TxPubSub::publish_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#subscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L715
 pub fn[E, R : @Effect.HasScope] TxPubSub::subscribe(
-  self_ : TxPubSub,
+  self : TxPubSub,
 ) -> @Effect.Effect[TxQueue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_subscribe(self_))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_subscribe(self))
 }
 
 ///|
@@ -201,9 +198,9 @@ pub fn[E, R : @Effect.HasScope] TxPubSub::subscribe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#acquireSubscriber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L740
 pub fn[E, R] TxPubSub::acquire_subscriber(
-  self_ : TxPubSub,
+  self : TxPubSub,
 ) -> @Effect.Effect[TxQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_acquire_subscriber(self_))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_acquire_subscriber(self))
 }
 
 ///|
@@ -224,10 +221,10 @@ pub fn[E, R] TxPubSub::acquire_subscriber(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#releaseSubscriber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L774
 pub fn[E, R] TxPubSub::release_subscriber(
-  self_ : TxPubSub,
+  self : TxPubSub,
   queue : TxQueue,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_release_subscriber(self_, queue))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_release_subscriber(self, queue))
 }
 
 ///|
@@ -245,8 +242,8 @@ pub fn[E, R] TxPubSub::release_subscriber(
 /// - **TS Signature**: `shutdown<A>(self: TxPubSub<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L887
-pub fn[E, R] TxPubSub::shutdown(self_ : TxPubSub) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_shutdown(self_))
+pub fn[E, R] TxPubSub::shutdown(self : TxPubSub) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_shutdown(self))
 }
 
 ///|
@@ -257,9 +254,9 @@ pub fn[E, R] TxPubSub::shutdown(self_ : TxPubSub) -> @Effect.Effect[Unit, E, R] 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#awaitShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L923
 pub fn[E, R] TxPubSub::await_shutdown(
-  self_ : TxPubSub,
+  self : TxPubSub,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_await_shutdown(self_))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_await_shutdown(self))
 }
 
 ///|
@@ -269,6 +266,6 @@ pub fn[E, R] TxPubSub::await_shutdown(
 /// - **TS Signature**: `isTxPubSub(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isTxPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L950
-pub fn tx_pub_sub_is_tx_pub_sub(u : TxPubSubU) -> Bool {
-  ffi_tx_pub_sub_is_tx_pub_sub(u)
+pub fn[A] tx_pub_sub_is_tx_pub_sub(u : A) -> Bool {
+  ffi_tx_pub_sub_is_tx_pub_sub(@ffi.js(u))
 }

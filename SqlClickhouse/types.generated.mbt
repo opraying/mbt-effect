@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlClickhouse. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlClickhouse. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -8,7 +8,7 @@ pub type ArrayHelper
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientAndClausesItem
+pub type ClickhouseClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -18,22 +18,12 @@ pub type ClickhouseClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientInsertQueryOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ClickhouseClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
+#external
+pub type ClickhouseClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -43,12 +33,7 @@ pub type ClickhouseClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientOnDialectOrElseOptions
+pub type ClickhouseClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -63,17 +48,12 @@ pub type ClickhouseClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientOrClausesItem
+pub type ClickhouseClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientReactiveKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientReactiveMailboxKeys
+pub type ClickhouseClientSettings
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -83,17 +63,12 @@ pub type ClickhouseClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientUpdateOmitItem
+pub type ClickhouseClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientUpdateValuesValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientWithClickhouseSettingsSettings
+pub type ClickhouseClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -113,57 +88,12 @@ pub type ClickhouseMigratorMigrationsVal
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseMigratorMigrationsValRet
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ClickhouseMigratorRunResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
 pub type ClickhouseMigratorT0
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClientMethodToLocaleUpperCaseLocales
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -208,24 +138,4 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type RegExp
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type RegExpStringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type StringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type TemplateStringsArray

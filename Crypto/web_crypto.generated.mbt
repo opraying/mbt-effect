@@ -12,58 +12,33 @@
 pub type WebCrypto
 
 ///|
-pub impl @Effect.ServiceTag for WebCrypto with fn service_id() {
-  "effect/crypto/WebCrypto/WebCrypto"
+pub impl @Effect.UpstreamReference for WebCrypto with fn reference_id() {
+  "effect/crypto/WebCrypto"
 }
 
 ///|
-pub extend WebCrypto with @Effect.ServiceTag::{service_id}
+pub extend WebCrypto with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasWebCrypto {
-  fn web_crypto_cap(Self) -> @Effect.Provided[WebCrypto]
-}
-
-///|
-pub impl HasWebCrypto for @Effect.Provided[WebCrypto] with fn web_crypto_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `WebCrypto` from the Effect environment.
+/// Read the override of `WebCrypto` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/crypto/WebCrypto.WebCrypto`
 /// - **TS Signature**: `WebCrypto: Reference<Crypto>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#WebCrypto
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
-pub fn[E, R : HasWebCrypto] web_crypto() -> @Effect.Effect[WebCrypto, E, R] {
-  let _cap : (R) -> @Effect.Provided[WebCrypto] = HasWebCrypto::web_crypto_cap
-  ignore(_cap)
-  @Effect.service(HasWebCrypto::web_crypto_cap)
+pub fn[E, R] web_crypto_override() -> @Effect.Effect[WebCrypto?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// The **`Crypto.getRandomValues()`** method lets you get cryptographically strong random values. The array given as the parameter is filled with random numbers (random in its cryptographic meaning).
+/// Locally override `effect/crypto/WebCrypto.WebCrypto` for `eff`.
 ///
-/// - **Upstream**: `effect/crypto/WebCrypto.WebCrypto.getRandomValues`
-/// - **TS Signature**: `getRandomValues<T extends ArrayBufferView<ArrayBuffer>>(array: T): T`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#WebCrypto
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
-pub fn[T] WebCrypto::get_random_values(self : WebCrypto, array : T) -> T {
-  ffi_svc_web_crypto_get_random_values(self, @ffi.js(array)).cast()
-}
-
-///|
-/// The **`randomUUID()`** method of the Crypto interface is used to generate a v4 UUID using a cryptographically secure random number generator.
-///
-/// - **Upstream**: `effect/crypto/WebCrypto.WebCrypto.randomUUID`
-/// - **TS Signature**: `randomUUID(): `${string}-${string}-${string}-${string}-${string}``
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#WebCrypto
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
-pub fn WebCrypto::random_uuid(self : WebCrypto) -> WebCryptoRandomUUIDOut {
-  ffi_svc_web_crypto_random_uuid(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] WebCrypto::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : WebCrypto,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|

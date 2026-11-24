@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Crypto. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Crypto. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
@@ -29,11 +29,6 @@ pub type CryptoKey
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
 pub type Hkdf
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type KdfDeriveOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
@@ -119,11 +114,6 @@ pub type SignatureOptions
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
 pub type UnwrapKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type WebCryptoRandomUUIDOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.

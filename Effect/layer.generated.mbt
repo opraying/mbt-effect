@@ -7,44 +7,8 @@
 /// - **TS Signature**: `isLayer(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#isLayer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L302
-pub fn layer_is_layer(u : LayerU) -> Bool {
-  ffi_layer_is_layer(u)
-}
-
-///|
-/// Constructs a `Layer` from a function that uses a `MemoMap` and `Scope` to
-/// build the layer.
-///
-/// **Details**
-///
-/// The function receives a `MemoMap` for memoization and a `Scope` for resource management.
-/// A child scope is created, and if the build fails, the child scope is closed.
-///
-/// - **Upstream**: `effect/Layer.fromBuild`
-/// - **TS Signature**: `fromBuild<ROut, E, RIn>(build: (memoMap: MemoMap, scope: Scope) => Effect<Context<ROut>, E, RIn>): Layer<ROut, E, RIn>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#fromBuild
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L360
-pub fn[E, RIn] layer_from_build(build : LayerBuild) -> Layer[NoEnv, E, RIn] {
-  unsafe_layer_from_js(ffi_layer_from_build(build))
-}
-
-///|
-/// Constructs a `Layer` from a function that uses a `MemoMap` and `Scope` to
-/// build the layer, with automatic memoization.
-///
-/// **Details**
-///
-/// This is similar to `fromBuild` but provides automatic memoization of the layer construction.
-/// The layer will be memoized based on the provided `MemoMap`.
-///
-/// - **Upstream**: `effect/Layer.fromBuildMemo`
-/// - **TS Signature**: `fromBuildMemo<ROut, E, RIn>(build: (memoMap: MemoMap, scope: Scope) => Effect<Context<ROut>, E, RIn>): Layer<ROut, E, RIn>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#fromBuildMemo
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L408
-pub fn[E, RIn] layer_from_build_memo(
-  build : LayerBuild,
-) -> Layer[NoEnv, E, RIn] {
-  unsafe_layer_from_js(ffi_layer_from_build_memo(build))
+pub fn[A] layer_is_layer(u : A) -> Bool {
+  ffi_layer_is_layer(@ffi.js(u))
 }
 
 ///|
@@ -136,7 +100,12 @@ pub fn[W, U, T] CurrentMemoMap::get(
   layer : Layer[W, U, T],
   scope : Scope,
 ) -> Effect[Context, U, T]? {
-  ffi_svc_current_memo_map_get(self, @ffi.js(layer), scope).cast()
+  let _jo0 = ffi_svc_current_memo_map_get(self, @ffi.js(layer), scope)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|
@@ -148,15 +117,15 @@ pub fn[U, T, E, R] CurrentMemoMap::get_or_else_memoize(
   self : CurrentMemoMap,
   layer : Layer[U, E, T],
   scope : Scope,
-  build : CurrentMemoMapGetOrElseMemoizeBuild,
+  build : (MemoMap, Scope) -> Effect[Context, E, T],
 ) -> Effect[Context, E, R] {
   unsafe_from_js(
-    ffi_svc_current_memo_map_get_or_else_memoize(
-      self,
-      @ffi.js(layer),
-      scope,
-      build,
-    ),
+    ffi_svc_current_memo_map_get_or_else_memoize(self, @ffi.js(layer), scope, fn(
+      _fx0,
+      _fx1,
+    ) {
+      @ffi.js(build(_fx0.cast(), _fx1.cast()))
+    }),
   )
 }
 
@@ -168,11 +137,11 @@ pub fn[U, T, E, R] CurrentMemoMap::get_or_else_memoize(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#build
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L820
 pub fn[U, T, E, R : HasScope] Layer::build(
-  self_ : Layer[U, E, T],
+  self : Layer[U, E, T],
 ) -> Effect[Context, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(ffi_layer_build(@ffi.js(self_)))
+  unsafe_from_js(ffi_layer_build(@ffi.js(self)))
 }
 
 ///|
@@ -193,10 +162,10 @@ pub fn[U, T, E, R : HasScope] Layer::build(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#buildWithScope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L884
 pub fn[U, T, E, R] Layer::build_with_scope(
-  self_ : Layer[U, E, T],
+  self : Layer[U, E, T],
   scope : Scope,
 ) -> Effect[Context, E, R] {
-  unsafe_from_js(ffi_layer_build_with_scope(@ffi.js(self_), scope))
+  unsafe_from_js(ffi_layer_build_with_scope(@ffi.js(self), scope))
 }
 
 ///|
@@ -267,24 +236,6 @@ pub fn[T, E, RIn] layer_effect_context(
 }
 
 ///|
-/// Constructs a layer lazily using the specified factory.
-///
-/// **Details**
-///
-/// The factory is evaluated only when the suspended layer is first built, and
-/// the result is memoized with normal layer sharing semantics.
-///
-/// - **Upstream**: `effect/Layer.suspend`
-/// - **TS Signature**: `suspend<A, E, R>(evaluate: LazyArg<Layer<A, E, R>>): Layer<A, E, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#suspend
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1581
-pub fn[E, RIn] layer_suspend(
-  evaluate : () -> Layer[LayerEvaluateRet, E, LayerEvaluateRet],
-) -> Layer[NoEnv, E, RIn] {
-  unsafe_layer_from_js(ffi_layer_suspend(fn() { @ffi.js(evaluate()) }))
-}
-
-///|
 /// Merges this layer with another layer concurrently, producing a new layer with
 /// combined input, error, and output types.
 ///
@@ -302,11 +253,11 @@ pub fn[E, RIn] layer_suspend(
 /// - **TS Signature**: `merge<RIn2, E2, ROut2, RIn, E, ROut>(self: Layer<ROut2, E2, RIn2>, that: Layer<ROut, E, RIn>): Layer<ROut | ROut2, E | E2, RIn | RIn2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#merge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1745
-pub fn[U, E2, T, A, W, E, RIn] layer_merge(
-  self_ : Layer[U, E2, T],
+pub fn[U, E2, T, A, W, E, RIn] Layer::layer_merge(
+  self : Layer[U, E2, T],
   that : Layer[A, E, W],
 ) -> Layer[NoEnv, E, RIn] {
-  unsafe_layer_from_js(ffi_layer_merge(@ffi.js(self_), @ffi.js(that)))
+  unsafe_layer_from_js(ffi_layer_merge(@ffi.js(self), @ffi.js(that)))
 }
 
 ///|
@@ -316,11 +267,11 @@ pub fn[U, E2, T, A, W, E, RIn] layer_merge(
 /// - **TS Signature**: `flatMap<A, E, R, A2, E2, R2>(self: Layer<A, E, R>, f: (context: Context<A>) => Layer<A2, E2, R2>): Layer<A2, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L2937
-pub fn[A, T, E, RIn] layer_flat_map(
-  self_ : Layer[A, E, T],
+pub fn[A, T, E, RIn] Layer::layer_flat_map(
+  self : Layer[A, E, T],
   f : LayerF,
 ) -> Layer[NoEnv, E, RIn] {
-  unsafe_layer_from_js(ffi_layer_flat_map(@ffi.js(self_), f))
+  unsafe_layer_from_js(ffi_layer_flat_map(@ffi.js(self), f))
 }
 
 ///|
@@ -411,23 +362,34 @@ pub fn layer_satisfies_services_type() -> LayerSatisfiesServicesTypeOut {
 ///
 /// - **Upstream**: `effect/Layer.span`
 /// - **TS Signature**: `span(name: string, options?: SpanOptions | undefined): Layer<ParentSpan, never, never>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#span
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4471
 pub fn[E, RIn] layer_span(
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : LogLevel,
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(
     ffi_layer_span(
       name,
-      ffi_opts_layer_options(
+      ffi_opts_effect_options_5(
         match root {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kind {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match sampled {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match level {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
       ),
@@ -464,25 +426,36 @@ pub fn[E, RIn] layer_parent_span(span : AnySpan) -> Layer[NoEnv, E, RIn] {
 ///
 /// - **Upstream**: `effect/Layer.withSpan`
 /// - **TS Signature**: `withSpan<A, E, R>(self: Layer<A, E, R>, name: string, options?: SpanOptions | undefined): Layer<A, E, Exclude<R, ParentSpan>>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4594
-pub fn[A, T, E, RIn] layer_with_span(
-  self_ : Layer[A, E, T],
+pub fn[A, T, E, RIn] Layer::layer_with_span(
+  self : Layer[A, E, T],
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : LogLevel,
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(
     ffi_layer_with_span(
-      @ffi.js(self_),
+      @ffi.js(self),
       name,
-      ffi_opts_layer_options_2(
+      ffi_opts_effect_options_5(
         match root {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kind {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match sampled {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match level {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
       ),
@@ -508,14 +481,14 @@ pub fn[A, T, E, RIn] layer_with_span(
 /// - **TS Signature**: `withParentSpan<A, E, R>(self: Layer<A, E, R>, span: AnySpan, options?: TraceOptions | undefined): Layer<A, E, Exclude<R, ParentSpan>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#withParentSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4820
-pub fn[A, T, E, RIn] layer_with_parent_span(
-  self_ : Layer[A, E, T],
+pub fn[A, T, E, RIn] Layer::layer_with_parent_span(
+  self : Layer[A, E, T],
   span : AnySpan,
   options? : TraceOptions,
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(
     ffi_layer_with_parent_span(
-      @ffi.js(self_),
+      @ffi.js(self),
       span,
       match options {
         Some(_pv) => @ffi.js(_pv)

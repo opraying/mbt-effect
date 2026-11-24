@@ -55,14 +55,30 @@ pub impl HasWebSocketConstructor for @Effect.Provided[WebSocketConstructor] with
 }
 
 ///|
+/// Decoded `effect/socket/Socket.SocketError`.
+///
+/// `reason` is the nested `reason._tag` when present (e.g. `"SocketReadError"`,
+/// `"SocketWriteError"`, `"SocketOpenError"`, `"SocketUpgradeError"`,
+/// `"SocketCloseError"`), otherwise `"SocketError"`.
+#derive(Eq, Debug)
 pub(all) suberror SocketError {
-  SocketError(message~ : String)
+  SocketError(reason~ : String, message~ : String)
 }
 
 ///|
+pub extend SocketError with Eq::{equal, not_equal}
+
+///|
+pub extend SocketError with Debug::{to_repr}
+
+///|
 pub impl Show for SocketError with fn output(self, logger) {
-  let SocketError(message~) = self
-  logger.write_string(message)
+  let SocketError(reason~, message~) = self
+  if message.length() > 0 {
+    logger.write_string("\{reason}: \{message}")
+  } else {
+    logger.write_string(reason)
+  }
 }
 
 ///|
@@ -70,14 +86,66 @@ pub extend SocketError with Show::{to_string, output}
 
 ///|
 /// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn SocketError::reason(self : SocketError) -> String {
+  let SocketError(reason~, ..) = self
+  reason
+}
+
+///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn SocketError::message(self : SocketError) -> String {
-  let SocketError(message~) = self
+  let SocketError(message~, ..) = self
   message
 }
 
 ///|
+/// Construct a `SocketError` from decoded upstream error parts.
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn SocketError::from_upstream(
+  tag : String,
+  reason : String?,
+  message : String,
+) -> SocketError {
+  let r = match reason {
+    Some(r) => r
+    None => tag
+  }
+  SocketError(reason=r, message~)
+}
+
+///|
+fn decode_socket_error_val(e : @ffi.Js) -> SocketError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
+  let reason = match @ffi.ffi_reason_tag(e) {
+    Some(r) => r
+    None =>
+      match @ffi.ffi_error_tag(e) {
+        Some(t) => t
+        None => "SocketError"
+      }
+  }
+  SocketError(reason~, message=@ffi.ffi_error_message(e))
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `SocketError` into MoonBit
+/// `SocketError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Socket`.
+pub fn SocketError::from_raw(raw : @Effect.RawError) -> SocketError {
+  decode_socket_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_socket_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(SocketError(message=@ffi.ffi_error_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_socket_error_val(e))
+  }
 }
 
 // ---- Scoped Reader & Writer -----------------------------------------------------

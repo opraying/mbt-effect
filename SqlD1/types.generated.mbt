@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlD1. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlD1. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -8,12 +8,12 @@ pub type ArrayHelper
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientAndClausesItem
+pub type D1ClientBatchResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientBatchResult
+pub type D1ClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -23,17 +23,12 @@ pub type D1ClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
 pub type D1ClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlD1`.
+#external
+pub type D1ClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -43,12 +38,7 @@ pub type D1ClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientOnDialectOrElseOptions
+pub type D1ClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -63,22 +53,17 @@ pub type D1ClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientOrClausesItem
+pub type D1ClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientReactiveKeys
+pub type D1ClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientReactiveMailboxKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientUpdateOmitItem
+pub type D1ClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -109,8 +94,3 @@ pub type RecordUpdateHelperSingle
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
 pub type Statements
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type TemplateStringsArray

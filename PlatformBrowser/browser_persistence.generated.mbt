@@ -23,7 +23,7 @@ pub fn[E, RIn] persistence_layer_backing_indexed_db(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_backing_indexed_db_load(
-      ffi_opts_browser_persistence_options(
+      ffi_opts_browser_key_value_store_options(
         match database {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -45,7 +45,7 @@ pub fn[E, RIn] persistence_layer_indexed_db(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_indexed_db_load(
-      ffi_opts_browser_persistence_options_2(
+      ffi_opts_browser_key_value_store_options(
         match database {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

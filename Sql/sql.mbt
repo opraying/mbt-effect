@@ -80,6 +80,9 @@ pub fn SqlError::message(self : SqlError) -> String {
 
 ///|
 fn decode_sql_error_val(e : @ffi.Js) -> SqlError {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e.cast()
+  }
   let kind = match ffi_sql_err_reason_tag(e) {
     "ConnectionError" => Connection
     "SqlSyntaxError" => Syntax
@@ -97,12 +100,28 @@ fn decode_sql_error_val(e : @ffi.Js) -> SqlError {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `SqlError` into MoonBit
+/// `SqlError` (preserving `SqlErrorKind` and `message`).
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Sql`.
+pub fn SqlError::from_raw(raw : @Effect.RawError) -> SqlError {
+  decode_sql_error_val(@ffi.js(raw))
+}
+
+///|
 fn decode_sql_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(decode_sql_error_val(e))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_sql_error_val(e))
+  }
 }
 
 ///|
 fn decode_sql_or_schema_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    return e
+  }
   match @ffi.ffi_error_tag(e) {
     Some("SqlError") | Some("MigrationError") => {
       let err : Error = decode_sql_error_val(e)
@@ -308,9 +327,20 @@ pub fn Row::double(self : Row, column : String) -> Double {
 }
 
 ///|
+extern "js" fn ffi_sql_to_bool(v : @ffi.Js) -> Bool =
+  #| (v) => {
+  #|   if (typeof v === "boolean") return v;
+  #|   if (typeof v === "string") {
+  #|     const s = v.trim().toLowerCase();
+  #|     if (s === "" || s === "0" || s === "false") return false;
+  #|   }
+  #|   return Boolean(v);
+  #| }
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::bool(self : Row, column : String) -> Bool {
-  @ffi.ffi_get(@ffi.js(self), column).cast()
+  ffi_sql_to_bool(@ffi.ffi_get(@ffi.js(self), column))
 }
 
 ///|
@@ -371,7 +401,7 @@ pub fn Row::opt_bool(self : Row, column : String) -> Bool? {
   if ffi_is_null_or_undef(v) {
     None
   } else {
-    Some(v.cast())
+    Some(ffi_sql_to_bool(v))
   }
 }
 

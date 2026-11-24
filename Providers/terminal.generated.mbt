@@ -17,7 +17,7 @@
 /// - **TS Signature**: `isQuitError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Terminal#isQuitError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Terminal.ts#L177
-pub fn terminal_is_quit_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] terminal_is_quit_error(u : A) -> Bool {
   ffi_terminal_is_quit_error(@ffi.js(u))
 }
 

@@ -54,20 +54,22 @@ pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[
 /// - **TS Signature**: `stream(sql: string, params?: readonly unknown[] | undefined): Stream<Row, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#PgConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L136
-pub fn[E, R] PgConnection::stream(
+pub fn[R] PgConnection::stream(
   self : PgConnection,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Stream.Stream[Row, E, R] {
+  params? : ArrayView[@Schema.Unknown],
+) -> @Stream.Stream[Row, @Sql.SqlError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_pg_connection_stream(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_pg_connection_stream(
+        self,
+        sql,
+        match params {
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_decode_err_sql_error,
     ),
   )
 }
@@ -89,26 +91,28 @@ pub fn[E, R] PgConnection::stream(
 /// - **TS Signature**: `query(sql: string, params?: readonly unknown[] | undefined, prepare?: boolean | undefined): Effect<Result, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#PgConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L243
-pub fn[E, R] PgConnection::query(
+pub fn[R] PgConnection::query(
   self : PgConnection,
   sql : String,
-  params? : Array[@Schema.Unknown],
+  params? : ArrayView[@Schema.Unknown],
   prepare? : Bool,
-) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_connection_query(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
-      match prepare {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[SqlPgResult, @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_pg_connection_query(
+        self,
+        sql,
+        match params {
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+          None => @ffi.ffi_undefined()
+        },
+        match prepare {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -120,26 +124,28 @@ pub fn[E, R] PgConnection::query(
 /// - **TS Signature**: `queryValues(sql: string, params?: readonly unknown[] | undefined, prepare?: boolean | undefined): Effect<readonly (readonly unknown[])[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#PgConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L252
-pub fn[E, R] PgConnection::query_values(
+pub fn[R] PgConnection::query_values(
   self : PgConnection,
   sql : String,
-  params? : Array[@Schema.Unknown],
+  params? : ArrayView[@Schema.Unknown],
   prepare? : Bool,
-) -> @Effect.Effect[PgConnectionQueryValuesResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_connection_query_values(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
-      match prepare {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[PgConnectionQueryValuesResult, @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_pg_connection_query_values(
+        self,
+        sql,
+        match params {
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+          None => @ffi.ffi_undefined()
+        },
+        match prepare {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -156,13 +162,16 @@ pub fn[E, R] PgConnection::query_values(
 /// - **TS Signature**: `listen(channel: string): Effect<Dequeue<Notification, SqlError>, SqlError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#PgConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L275
-pub fn[E, R : @Effect.HasScope] PgConnection::listen(
+pub fn[R : @Effect.HasScope] PgConnection::listen(
   self : PgConnection,
   channel : String,
-) -> @Effect.Effect[Dequeue, E, R] {
+) -> @Effect.Effect[Dequeue, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_pg_connection_listen(self, channel))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_pg_connection_listen(self, channel)),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
@@ -183,15 +192,18 @@ pub fn[E, R : @Effect.HasScope] PgConnection::listen(
 /// - **TS Signature**: `make(options: Config): Effect<PgConnection, SqlError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L314
-pub fn[E, R : @Effect.HasScope] pg_connection_make(
+pub fn[R : @Effect.HasScope] pg_connection_make(
   options : SqlPgConfig,
-) -> @Effect.Effect[PgConnection, E, R] {
+) -> @Effect.Effect[PgConnection, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_pg_connection_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_pg_connection_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }

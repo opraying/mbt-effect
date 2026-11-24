@@ -55,7 +55,7 @@ pub fn[E, R : HasDevToolsClient] dev_tools_client() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/devtools/DevToolsClient.ts#L39
 pub fn DevToolsClient::send_unsafe(
   self : DevToolsClient,
-  arg? : DevToolsClientSendUnsafeT,
+  arg? : DevToolsClientT,
 ) -> Unit {
   ignore(
     ffi_svc_dev_tools_client_send_unsafe(

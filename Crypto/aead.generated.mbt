@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#isKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L206
-pub fn aead_is_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] aead_is_key(u : A) -> Bool {
   ffi_aead_is_key(@ffi.js(u))
 }
 
@@ -82,11 +82,14 @@ pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto() -> @Effect.Layer[
 /// - **TS Signature**: `key<A extends Algorithm>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#key
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L465
-pub fn[A, E, R] aead_key(
+pub fn[A, R] aead_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(ffi_aead_key(@ffi.js(algorithm), bytes))
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_aead_key(@ffi.js(algorithm), bytes)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -107,12 +110,15 @@ pub fn[A, E, R] aead_key(
 /// - **TS Signature**: `fromCryptoKey<A extends AesGcm>(algorithm: A, cryptoKey: CryptoKey): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#fromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L489
-pub fn[A, E, R] aead_from_crypto_key(
+pub fn[A, R] aead_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_aead_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_aead_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -129,6 +135,9 @@ pub fn[A, E, R] aead_from_crypto_key(
 /// - **TS Signature**: `toBytes(key: Key<Algorithm>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L516
-pub fn[E, R] aead_to_bytes(key : Key) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_aead_to_bytes(key))
+pub fn[R] aead_to_bytes(key : Key) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_aead_to_bytes(key)),
+    CryptoError::from_raw,
+  )
 }

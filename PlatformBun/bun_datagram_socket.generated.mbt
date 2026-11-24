@@ -16,9 +16,11 @@
 ///
 /// - **Upstream**: `@effect/platform-bun/BunDatagramSocket.make`
 /// - **TS Signature**: `make(options?: Options | undefined): Effect<DatagramSocket, never, never>`
+/// - **Allowed `family`**: `"ipv4"` | `"ipv6"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDatagramSocket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDatagramSocket.ts#L208
 pub fn[E, R] datagram_socket_make(
+  family? : String,
   reuse_address? : Bool,
   reuse_port? : Bool,
   ipv6_only? : Bool,
@@ -30,6 +32,10 @@ pub fn[E, R] datagram_socket_make(
       @ffi.ffi_promise(fn() {
         ffi_datagram_socket_make_run(
           ffi_opts_bun_datagram_socket_options(
+            match family {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
             match reuse_address {
               Some(_ov) => @ffi.js(_ov)
               None => @ffi.ffi_undefined()
@@ -101,9 +107,11 @@ pub fn[E, R] datagram_socket_from_udp_socket(
 ///
 /// - **Upstream**: `@effect/platform-bun/BunDatagramSocket.layer`
 /// - **TS Signature**: `layer(options?: Options | undefined): Layer<DatagramSocket, never, never>`
+/// - **Allowed `family`**: `"ipv4"` | `"ipv6"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDatagramSocket#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDatagramSocket.ts#L245
 pub fn[E, RIn] datagram_socket_layer(
+  family? : String,
   reuse_address? : Bool,
   reuse_port? : Bool,
   ipv6_only? : Bool,
@@ -112,7 +120,11 @@ pub fn[E, RIn] datagram_socket_layer(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_datagram_socket_layer_load(
-      ffi_opts_bun_datagram_socket_options_2(
+      ffi_opts_bun_datagram_socket_options(
+        match family {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
         match reuse_address {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

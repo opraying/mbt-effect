@@ -54,7 +54,10 @@ pub fn[E, R : HasDispatcher] dispatcher() -> @Effect.Effect[Dispatcher, E, R] {
 pub fn Dispatcher::event_names(
   self : Dispatcher,
 ) -> Array[DispatcherEventNamesOutItem] {
-  ffi_svc_dispatcher_event_names(self).cast()
+  let _ja0 : FixedArray[DispatcherEventNamesOutItem] = ffi_svc_dispatcher_event_names(
+    self,
+  ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -77,8 +80,8 @@ pub fn Dispatcher::get_max_listeners(self : Dispatcher) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::listener_count(
   self : Dispatcher,
-  event_name : DispatcherListenerCountEventName,
-  listener? : DispatcherListenerCountListener,
+  event_name : DispatcherEventName,
+  listener? : DispatcherListener,
 ) -> Double {
   ffi_svc_dispatcher_listener_count(
     self,
@@ -102,7 +105,7 @@ pub fn Dispatcher::dispatch(
   options : DispatchOptions,
   handler : DispatchHandler,
 ) -> Bool {
-  ffi_svc_dispatcher_dispatch(self, options, handler).cast()
+  @ffi.ffi_to_bool(ffi_svc_dispatcher_dispatch(self, options, handler))
 }
 
 ///|
@@ -115,7 +118,7 @@ pub fn Dispatcher::dispatch(
 pub fn Dispatcher::connect(
   self : Dispatcher,
   options : ConnectOptions,
-  callback : DispatcherConnectCallback,
+  callback : DispatcherCallback,
 ) -> Unit {
   ignore(ffi_svc_dispatcher_connect(self, options, callback))
 }
@@ -129,12 +132,9 @@ pub fn Dispatcher::connect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::compose(
   self : Dispatcher,
-  dispatchers : Array[DispatcherComposeInterceptor],
+  dispatchers : ArrayView[DispatcherComposeInterceptor],
 ) -> ComposedDispatcher {
-  ffi_svc_dispatcher_compose(
-    self,
-    FixedArray::from_array(dispatchers.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_dispatcher_compose(self, @ffi.js(FixedArray::from_array(dispatchers))).cast()
 }
 
 ///|
@@ -147,7 +147,7 @@ pub fn Dispatcher::compose(
 pub fn Dispatcher::request(
   self : Dispatcher,
   options : RequestOptions,
-  callback : DispatcherRequestCallback,
+  callback : DispatcherCallback,
 ) -> Unit {
   ignore(ffi_svc_dispatcher_request(self, options, callback))
 }
@@ -178,7 +178,7 @@ pub fn Dispatcher::stream(
   self : Dispatcher,
   options : RequestOptions,
   factory : StreamFactory,
-  callback : DispatcherStreamCallback,
+  callback : DispatcherCallback,
 ) -> Unit {
   ignore(ffi_svc_dispatcher_stream(self, options, factory, callback))
 }
@@ -193,7 +193,7 @@ pub fn Dispatcher::stream(
 pub fn Dispatcher::upgrade(
   self : Dispatcher,
   options : UpgradeOptions,
-  callback : DispatcherUpgradeCallback,
+  callback : DispatcherCallback,
 ) -> Unit {
   ignore(ffi_svc_dispatcher_upgrade(self, options, callback))
 }
@@ -218,10 +218,19 @@ pub fn Dispatcher::close(self : Dispatcher, callback : () -> Unit) -> Unit {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::destroy(
   self : Dispatcher,
-  err : DispatcherDestroyErr,
+  err : PlatformNodeError?,
   callback : () -> Unit,
 ) -> Unit {
-  ignore(ffi_svc_dispatcher_destroy(self, err, fn() { @ffi.js(callback()) }))
+  ignore(
+    ffi_svc_dispatcher_destroy(
+      self,
+      match err {
+        Some(_ov0) => @ffi.js(_ov0)
+        None => @ffi.ffi_null()
+      },
+      fn() { @ffi.js(callback()) },
+    ),
+  )
 }
 
 ///|
@@ -234,9 +243,18 @@ pub fn Dispatcher::destroy(
 pub fn Dispatcher::on(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherOnCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_on(self, event_name, callback).cast()
+  ffi_svc_dispatcher_on(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -249,9 +267,18 @@ pub fn Dispatcher::on(
 pub fn Dispatcher::once(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherOnceCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_once(self, event_name, callback).cast()
+  ffi_svc_dispatcher_once(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -264,9 +291,18 @@ pub fn Dispatcher::once(
 pub fn Dispatcher::off(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherOffCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_off(self, event_name, callback).cast()
+  ffi_svc_dispatcher_off(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -279,9 +315,18 @@ pub fn Dispatcher::off(
 pub fn Dispatcher::add_listener(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherAddListenerCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_add_listener(self, event_name, callback).cast()
+  ffi_svc_dispatcher_add_listener(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -294,9 +339,18 @@ pub fn Dispatcher::add_listener(
 pub fn Dispatcher::remove_listener(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherRemoveListenerCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_remove_listener(self, event_name, callback).cast()
+  ffi_svc_dispatcher_remove_listener(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -309,9 +363,18 @@ pub fn Dispatcher::remove_listener(
 pub fn Dispatcher::prepend_listener(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherPrependListenerCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_listener(self, event_name, callback).cast()
+  ffi_svc_dispatcher_prepend_listener(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -324,9 +387,18 @@ pub fn Dispatcher::prepend_listener(
 pub fn Dispatcher::prepend_once_listener(
   self : Dispatcher,
   event_name : String,
-  callback : DispatcherPrependOnceListenerCallback,
+  callback : (String, Array[Dispatcher]) -> Unit,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_once_listener(self, event_name, callback).cast()
+  ffi_svc_dispatcher_prepend_once_listener(self, event_name, fn(_fx0, _fx1) {
+    callback(
+      @ffi.ffi_url_to_string(_fx0),
+      {
+        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
+        Array::from_fixed_array(_ja0)
+      },
+    )
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
@@ -368,14 +440,16 @@ pub fn Dispatcher::emit(
   self : Dispatcher,
   event_name : String,
   origin : String,
-  targets : Array[Dispatcher],
+  targets : ArrayView[Dispatcher],
 ) -> Bool {
-  ffi_svc_dispatcher_emit(
-    self,
-    event_name,
-    origin,
-    FixedArray::from_array(targets.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  @ffi.ffi_to_bool(
+    ffi_svc_dispatcher_emit(
+      self,
+      event_name,
+      @ffi.ffi_url_from_string(origin),
+      @ffi.js(FixedArray::from_array(targets)),
+    ),
+  )
 }
 
 ///|
@@ -387,7 +461,7 @@ pub fn Dispatcher::emit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::remove_all_listeners(
   self : Dispatcher,
-  event_name? : DispatcherRemoveAllListenersEventName,
+  event_name? : DispatcherEventName,
 ) -> Dispatcher {
   ffi_svc_dispatcher_remove_all_listeners(
     self,
@@ -407,7 +481,7 @@ pub fn Dispatcher::remove_all_listeners(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::set_max_listeners(
   self : Dispatcher,
-  n : Int32,
+  n : Double,
 ) -> Dispatcher {
   ffi_svc_dispatcher_set_max_listeners(self, n).cast()
 }
@@ -518,40 +592,33 @@ pub fn[E, RIn] http_client_dispatcher_layer_global() -> @Effect.Layer[
 pub type UndiciOptions
 
 ///|
-pub impl @Effect.ServiceTag for UndiciOptions with fn service_id() {
+pub impl @Effect.UpstreamReference for UndiciOptions with fn reference_id() {
   "@effect/platform-node/NodeHttpClient/UndiciOptions"
 }
 
 ///|
-pub extend UndiciOptions with @Effect.ServiceTag::{service_id}
+pub extend UndiciOptions with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasUndiciOptions {
-  fn undici_options_cap(Self) -> @Effect.Provided[UndiciOptions]
-}
-
-///|
-pub impl HasUndiciOptions for @Effect.Provided[UndiciOptions] with fn undici_options_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `UndiciOptions` from the Effect environment.
+/// Read the override of `UndiciOptions` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpClient.UndiciOptions`
 /// - **TS Signature**: `UndiciOptions: Reference<Partial<RequestOptions<null>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#UndiciOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L194
-pub fn[E, R : HasUndiciOptions] undici_options() -> @Effect.Effect[
-  UndiciOptions,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[UndiciOptions] = HasUndiciOptions::undici_options_cap
-  ignore(_cap)
-  @Effect.service(HasUndiciOptions::undici_options_cap)
+pub fn[E, R] undici_options_override() -> @Effect.Effect[UndiciOptions?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `@effect/platform-node/NodeHttpClient.UndiciOptions` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] UndiciOptions::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : UndiciOptions,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -789,41 +856,40 @@ pub fn[E, RIn] http_client_layer_node_http_options(
 /// Provides a fetch-based HTTP client implementation for Node.js.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpClient.Fetch`
-/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<...>; }>`
+/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Fetch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts
 #external
 pub type Fetch
 
 ///|
-pub impl @Effect.ServiceTag for Fetch with fn service_id() {
-  "@effect/platform-node/NodeHttpClient/Fetch"
+pub impl @Effect.UpstreamReference for Fetch with fn reference_id() {
+  "effect/http/FetchHttpClient/Fetch"
 }
 
 ///|
-pub extend Fetch with @Effect.ServiceTag::{service_id}
+pub extend Fetch with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasFetch {
-  fn fetch_cap(Self) -> @Effect.Provided[Fetch]
-}
-
-///|
-pub impl HasFetch for @Effect.Provided[Fetch] with fn fetch_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Fetch` from the Effect environment.
+/// Read the override of `Fetch` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `@effect/platform-node/NodeHttpClient.Fetch`
-/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<...>; }>`
+/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Fetch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts
-pub fn[E, R : HasFetch] fetch() -> @Effect.Effect[Fetch, E, R] {
-  let _cap : (R) -> @Effect.Provided[Fetch] = HasFetch::fetch_cap
-  ignore(_cap)
-  @Effect.service(HasFetch::fetch_cap)
+pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `@effect/platform-node/NodeHttpClient.Fetch` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Fetch::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Fetch,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|

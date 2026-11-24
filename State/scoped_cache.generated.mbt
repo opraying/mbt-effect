@@ -15,7 +15,7 @@
 /// scope, and that scope is closed when the entry is invalidated, is evicted by
 ///
 /// - **Upstream**: `effect/ScopedCache.makeWith`
-/// - **TS Signature**: `makeWith<Key, A, E, R, ServiceMode extends "construction" | "lookup">(options?: { readonly lookup: (key: Key) => Effect<A, E, R | Scope>; readonly capacity: number; readonly timeToLive?: ((exit: Exit<A, E>, key: Key) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<ScopedCache<Key, A, E, "lookup" extends ServiceMode ? Exclude<R, Scope> : never>, never, Scope | ...>`
+/// - **TS Signature**: `makeWith<Key, A, E, R, ServiceMode extends "construction" | "lookup">(options?: { readonly lookup: (key: Key) => Effect<A, E, R | Scope>; readonly capacity: number; readonly timeToLive?: ((exit: Exit<A, E>, key: Key) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<ScopedCache<Key, A, E, "lookup" extends ServiceMode ? Exclude<R, Scope> : never>, never, Scope | ("lookup" extends ServiceMode ? never : R)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L150
 pub fn[E, R : @Effect.HasScope] scoped_cache_make_with(
@@ -48,7 +48,7 @@ pub fn[E, R : @Effect.HasScope] scoped_cache_make_with(
 /// entry scopes are closed when entries are invalidated, are evicted, or when
 ///
 /// - **Upstream**: `effect/ScopedCache.make`
-/// - **TS Signature**: `make<Key, A, E, R, ServiceMode extends "construction" | "lookup">(options?: { readonly lookup: (key: Key) => Effect<A, E, R | Scope>; readonly capacity: number; readonly timeToLive?: Input | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<ScopedCache<Key, A, E, "lookup" extends ServiceMode ? Exclude<R, Scope> : never>, never, Scope | ...>`
+/// - **TS Signature**: `make<Key, A, E, R, ServiceMode extends "construction" | "lookup">(options?: { readonly lookup: (key: Key) => Effect<A, E, R | Scope>; readonly capacity: number; readonly timeToLive?: Input | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<ScopedCache<Key, A, E, "lookup" extends ServiceMode ? Exclude<R, Scope> : never>, never, Scope | ("lookup" extends ServiceMode ? never : R)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L220
 pub fn[E, R : @Effect.HasScope] scoped_cache_make(
@@ -85,10 +85,10 @@ pub fn[E, R : @Effect.HasScope] scoped_cache_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L281
 pub fn[K, E, R] ScopedCache::get(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[ScopedCacheGetResult, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_get(self_, @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_scoped_cache_get(self, @ffi.js(key)))
 }
 
 ///|
@@ -110,11 +110,11 @@ pub fn[K, E, R] ScopedCache::get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#getOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L476
 pub fn[K, E, R] ScopedCache::get_option(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[ScopedCacheGetOptionResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_scoped_cache_get_option(self_, @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_scoped_cache_get_option(self, @ffi.js(key)), fn(_ev) {
       let _ec : ScopedCacheGetOptionResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -147,11 +147,11 @@ pub fn[K, E, R] ScopedCache::get_option(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#getSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L581
 pub fn[K, E, R] ScopedCache::get_success(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[ScopedCacheGetSuccessResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_scoped_cache_get_success(self_, @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_scoped_cache_get_success(self, @ffi.js(key)), fn(_ev) {
       let _ec : ScopedCacheGetSuccessResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -184,12 +184,12 @@ pub fn[K, E, R] ScopedCache::get_success(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L666
 pub fn[K, A, E, R] ScopedCache::set(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
   value : A,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_scoped_cache_set(self_, @ffi.js(key), @ffi.js(value)),
+    ffi_scoped_cache_set(self, @ffi.js(key), @ffi.js(value)),
   )
 }
 
@@ -212,10 +212,10 @@ pub fn[K, A, E, R] ScopedCache::set(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#has
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L762
 pub fn[K, E, R] ScopedCache::has(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_has(self_, @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_scoped_cache_has(self, @ffi.js(key)))
 }
 
 ///|
@@ -237,10 +237,10 @@ pub fn[K, E, R] ScopedCache::has(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#invalidate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L839
 pub fn[K, E, R] ScopedCache::invalidate(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_invalidate(self_, @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_scoped_cache_invalidate(self, @ffi.js(key)))
 }
 
 ///|
@@ -261,15 +261,13 @@ pub fn[K, E, R] ScopedCache::invalidate(
 /// - **TS Signature**: `invalidateWhen<Key, A, E, R>(self: ScopedCache<Key, A, E, R>, key: Key, f: Predicate<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#invalidateWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L929
-pub fn[K, A, E, R] ScopedCache::invalidate_when(
-  self_ : ScopedCache,
+pub fn[K, E, R] ScopedCache::invalidate_when(
+  self : ScopedCache,
   key : K,
-  f : (A) -> Bool,
+  f : Predicate,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_scoped_cache_invalidate_when(self_, @ffi.js(key), fn(_fx) {
-      f(_fx.cast())
-    }),
+    ffi_scoped_cache_invalidate_when(self, @ffi.js(key), f),
   )
 }
 
@@ -291,10 +289,10 @@ pub fn[K, A, E, R] ScopedCache::invalidate_when(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#refresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1030
 pub fn[K, E, R] ScopedCache::refresh(
-  self_ : ScopedCache,
+  self : ScopedCache,
   key : K,
 ) -> @Effect.Effect[ScopedCacheRefreshResult, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_refresh(self_, @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_scoped_cache_refresh(self, @ffi.js(key)))
 }
 
 ///|
@@ -313,9 +311,9 @@ pub fn[K, E, R] ScopedCache::refresh(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#invalidateAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1129
 pub fn[E, R] ScopedCache::invalidate_all(
-  self_ : ScopedCache,
+  self : ScopedCache,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_invalidate_all(self_))
+  @Effect.unsafe_from_js(ffi_scoped_cache_invalidate_all(self))
 }
 
 ///|
@@ -336,9 +334,9 @@ pub fn[E, R] ScopedCache::invalidate_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1168
 pub fn[E, R] ScopedCache::size(
-  self_ : ScopedCache,
+  self : ScopedCache,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_size(self_))
+  @Effect.unsafe_from_js(ffi_scoped_cache_size(self))
 }
 
 ///|
@@ -357,9 +355,17 @@ pub fn[E, R] ScopedCache::size(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#keys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1189
 pub fn[E, R] ScopedCache::keys(
-  self_ : ScopedCache,
+  self : ScopedCache,
 ) -> @Effect.Effect[Array[ScopedCacheKeysResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_keys(self_))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_scoped_cache_keys(self), fn(_ev) {
+      let _ec : Array[ScopedCacheKeysResultItem] = {
+        let _ja0 : FixedArray[ScopedCacheKeysResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -380,9 +386,17 @@ pub fn[E, R] ScopedCache::keys(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#values
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1227
 pub fn[E, R] ScopedCache::values(
-  self_ : ScopedCache,
+  self : ScopedCache,
 ) -> @Effect.Effect[Array[ScopedCacheValuesResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_values(self_))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_scoped_cache_values(self), fn(_ev) {
+      let _ec : Array[ScopedCacheValuesResultItem] = {
+        let _ja0 : FixedArray[ScopedCacheValuesResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -404,7 +418,7 @@ pub fn[E, R] ScopedCache::values(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#entries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L1251
 pub fn[E, R] ScopedCache::entries(
-  self_ : ScopedCache,
+  self : ScopedCache,
 ) -> @Effect.Effect[ScopedCacheEntriesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_scoped_cache_entries(self_))
+  @Effect.unsafe_from_js(ffi_scoped_cache_entries(self))
 }

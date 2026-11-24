@@ -10,11 +10,19 @@
 /// preserving emitted batches, ordinary failures, and completion values.
 ///
 /// - **Upstream**: `effect/Take.toPull`
-/// - **TS Signature**: `toPull<A, E, Done>(take: Take<A, E, Done>): Pull<readonly [A, ...A[]], E, Done, never>`
+/// - **TS Signature**: `toPull<A, E, Done>(take: Take<A, E, Done>): Effect<readonly [A, ...A[]], E | Done<Done>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Take#toPull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Take.ts#L46
 pub fn[E, R] take_to_pull(
   take : Take,
 ) -> @Effect.Effect[Array[TakeToPullResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_take_to_pull(take))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_take_to_pull(take), fn(_ev) {
+      let _ec : Array[TakeToPullResultItem] = {
+        let _ja0 : FixedArray[TakeToPullResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }

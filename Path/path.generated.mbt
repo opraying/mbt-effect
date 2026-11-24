@@ -116,7 +116,7 @@ pub fn[R] Path::from_file_url(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Path#Path
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Path.ts#L105
 pub fn Path::is_absolute(self : Path, path : String) -> Bool {
-  ffi_is_absolute(@ffi.js(self), path).cast()
+  @ffi.ffi_to_bool(ffi_is_absolute(@ffi.js(self), path))
 }
 
 ///|

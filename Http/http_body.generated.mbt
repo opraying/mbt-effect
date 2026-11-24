@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isHttpBody(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#isHttpBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L40
-pub fn body_is_http_body(u : @Schema.Unknown) -> Bool {
+pub fn[A] body_is_http_body(u : A) -> Bool {
   ffi_body_is_http_body(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn body_is_http_body(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isHttpBodyError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#isHttpBodyError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L125
-pub fn body_is_http_body_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] body_is_http_body_error(u : A) -> Bool {
   ffi_body_is_http_body_error(@ffi.js(u))
 }
 
@@ -32,7 +32,7 @@ pub fn body_is_http_body_error(u : @Schema.Unknown) -> Bool {
 pub fn body_raw(
   body : @Schema.Unknown,
   content_type? : String,
-  content_length? : Int32,
+  content_length? : Double,
 ) -> Raw {
   ffi_body_raw(
     @ffi.js(body),
@@ -126,17 +126,19 @@ pub fn body_json_unsafe(
 /// - **TS Signature**: `json(body: unknown, contentType?: string | undefined): Effect<Uint8Array, HttpBodyError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#json
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L360
-pub fn[E, R] body_json(
+pub fn[R] body_json(
   body : @Schema.Unknown,
   content_type? : String,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_body_json(
-      @ffi.js(body),
-      match content_type {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_body_json(
+        @ffi.js(body),
+        match content_type {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -150,18 +152,40 @@ pub fn[E, R] body_json(
 ///
 /// - **Upstream**: `effect/http/HttpBody.jsonSchema`
 /// - **TS Signature**: `jsonSchema<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (body: S["Type"], contentType?: string | undefined) => Effect<Uint8Array, HttpBodyError, S["EncodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#jsonSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L377
 pub fn[S] body_json_schema(
   schema : S,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> HttpBodyJsonSchemaOut {
   ffi_body_json_schema(
     @ffi.js(schema),
     ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -179,12 +203,9 @@ pub fn[S] body_json_schema(
 /// - **TS Signature**: `urlParams(urlParams: Input, contentType?: string | undefined): Uint8Array`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#urlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L396
-pub fn[D : @Effect.ToDuration] body_url_params(
-  url_params : D,
-  content_type? : String,
-) -> Bytes {
+pub fn body_url_params(url_params : Input, content_type? : String) -> Bytes {
   ffi_body_url_params(
-    @ffi.js(url_params.to_duration()),
+    url_params,
     match content_type {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -232,7 +253,7 @@ pub fn body_form_data_record(entries : FormDataInput) -> FormData {
 pub fn body_stream(
   body : @Stream.Stream[Bytes, @Schema.Unknown, @Effect.NoEnv],
   content_type? : String,
-  content_length? : Int32,
+  content_length? : Double,
 ) -> HttpStream {
   ffi_body_stream(
     @ffi.js(body),
@@ -265,37 +286,30 @@ pub fn body_stream(
 /// - **TS Signature**: `file(path: string, options?: { readonly bytesToRead?: Input | undefined; readonly chunkSize?: number | undefined; readonly offset?: Input | undefined; readonly contentType?: string | undefined; } | undefined): Effect<Stream, PlatformError, FileSystem>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#file
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L612
-pub fn[E, R : @FileSystem.HasFileSystem] body_file(
+pub fn[R : @FileSystem.HasFileSystem] body_file(
   path : String,
-  bytes_to_read? : @Effect.Duration,
   chunk_size? : Int32,
-  offset? : @Effect.Duration,
   content_type? : String,
-) -> @Effect.Effect[HttpStream, E, R] {
+) -> @Effect.Effect[HttpStream, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
-  @Effect.unsafe_from_js(
-    ffi_body_file(
-      path,
-      ffi_opts_http_body_options_3(
-        match bytes_to_read {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match chunk_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match offset {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match content_type {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_body_file(
+        path,
+        ffi_opts_http_body_options_3(
+          match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match content_type {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }
 
@@ -316,38 +330,31 @@ pub fn[E, R : @FileSystem.HasFileSystem] body_file(
 /// - **TS Signature**: `fileFromInfo(path: string, info: Info, options?: { readonly bytesToRead?: Input | undefined; readonly chunkSize?: number | undefined; readonly offset?: Input | undefined; readonly contentType?: string | undefined; } | undefined): Effect<Stream, PlatformError, FileSystem>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#fileFromInfo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L650
-pub fn[E, R : @FileSystem.HasFileSystem] body_file_from_info(
+pub fn[R : @FileSystem.HasFileSystem] body_file_from_info(
   path : String,
   info : Info,
-  bytes_to_read? : @Effect.Duration,
   chunk_size? : Int32,
-  offset? : @Effect.Duration,
   content_type? : String,
-) -> @Effect.Effect[HttpStream, E, R] {
+) -> @Effect.Effect[HttpStream, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
-  @Effect.unsafe_from_js(
-    ffi_body_file_from_info(
-      path,
-      info,
-      ffi_opts_http_body_options_4(
-        match bytes_to_read {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match chunk_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match offset {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match content_type {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_body_file_from_info(
+        path,
+        info,
+        ffi_opts_http_body_options_3(
+          match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match content_type {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }

@@ -4,20 +4,33 @@
 /// Creates Bun socket cluster layers, configuring serialization, storage, runner health, and optional client-only mode.
 ///
 /// - **Upstream**: `@effect/platform-bun/BunClusterSocket.layer`
-/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; readonly clientOnly?: ClientOnly | undefined; readonly storage?: Storage | undefined; readonly runnerHealth?: "k8s" | ... 1 more ... | undefined; readonly runnerHealthK8s?: ... | undefi...): ClientOnly extends true ? Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError, ...> : Layer<...>`
+/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; readonly clientOnly?: ClientOnly | undefined; readonly storage?: Storage | undefined; readonly runnerHealth…): Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError | SocketServerError, "local" extends Storage ? never : "byo" extends Storage ? MessageStorage | RunnerStorage : SqlClient>`
+/// - **Allowed `serialization`**: `"binary"` | `"ndjson"`
+/// - **Allowed `runner_health`**: `"k8s"` | `"ping"`
+/// - **Error Union**: `ConfigError | SocketServerError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunClusterSocket#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunClusterSocket.ts#L63
-pub fn[E, RIn] cluster_socket_layer(
-  options? : BunClusterSocketOptions,
-) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_cluster_socket_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+pub fn[RIn] cluster_socket_layer(
+  serialization? : String,
+  runner_health? : String,
+) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_cluster_socket_layer_load(
+        ffi_opts_bun_cluster_socket_options(
+          match serialization {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match runner_health {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      )
+    }),
+    _gen_try_decode_union_26e8bd39,
+  )
 }
 
 ///|
@@ -57,10 +70,12 @@ pub fn[E, RIn] cluster_socket_layer_client_protocol() -> @Effect.Layer[
 /// - **TS Signature**: `layerSocketServer: Layer<SocketServer, SocketServerError, ShardingConfig>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunClusterSocket#layerSocketServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunClusterSocket.ts
-pub fn[E, RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[
+pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[
   @Effect.NoEnv,
-  E,
+  @Effect.UpstreamError,
   RIn,
 ] {
-  @Effect.Layer::unsafe_from_promise(ffi_cluster_socket_layer_socket_server)
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(ffi_cluster_socket_layer_socket_server),
+  )
 }

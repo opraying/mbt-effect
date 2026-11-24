@@ -38,11 +38,11 @@ pub fn[A] ref_make_unsafe(value : A) -> Ref[A] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#getAndUpdateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L562
 pub fn[A, E, R] Ref::get_and_update_some(
-  self_ : Ref[A],
+  self : Ref[A],
   pf : (A) -> A?,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_ref_get_and_update_some(@ffi.js(self_), fn(_fx) {
+    ffi_ref_get_and_update_some(@ffi.js(self), fn(_fx) {
       match pf(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -64,10 +64,10 @@ pub fn[A, E, R] Ref::get_and_update_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#setAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L697
 pub fn[A, E, R] Ref::set_and_get(
-  self_ : Ref[A],
+  self : Ref[A],
   value : A,
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_ref_set_and_get(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_ref_set_and_get(@ffi.js(self), @ffi.js(value)))
 }
 
 ///|
@@ -89,10 +89,10 @@ pub fn[A, E, R] Ref::set_and_get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L978
 pub fn[A, E, R] Ref::modify_some(
-  self_ : Ref[A],
+  self : Ref[A],
   pf : RefPf,
 ) -> @Effect.Effect[RefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_ref_modify_some(@ffi.js(self_), pf))
+  @Effect.unsafe_from_js(ffi_ref_modify_some(@ffi.js(self), pf))
 }
 
 ///|
@@ -112,11 +112,11 @@ pub fn[A, E, R] Ref::modify_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#updateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1352
 pub fn[A, E, R] Ref::update_some(
-  self_ : Ref[A],
+  self : Ref[A],
   f : (A) -> A?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_ref_update_some(@ffi.js(self_), fn(_fx) {
+    ffi_ref_update_some(@ffi.js(self), fn(_fx) {
       match f(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -144,11 +144,11 @@ pub fn[A, E, R] Ref::update_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#updateSomeAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1494
 pub fn[A, E, R] Ref::update_some_and_get(
-  self_ : Ref[A],
+  self : Ref[A],
   pf : (A) -> A?,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_ref_update_some_and_get(@ffi.js(self_), fn(_fx) {
+    ffi_ref_update_some_and_get(@ffi.js(self), fn(_fx) {
       match pf(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -173,6 +173,6 @@ pub fn[A, E, R] Ref::update_some_and_get(
 /// - **TS Signature**: `getUnsafe<A>(self: Ref<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1617
-pub fn[A] Ref::get_unsafe(self_ : Ref[A]) -> A {
-  ffi_ref_get_unsafe(@ffi.js(self_)).cast()
+pub fn[A] Ref::get_unsafe(self : Ref[A]) -> A {
+  ffi_ref_get_unsafe(@ffi.js(self)).cast()
 }

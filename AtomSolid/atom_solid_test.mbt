@@ -1,7 +1,7 @@
 ///|
 fn make_lazy_solid_effects(
   atom : @AtomSolid.HooksAtom,
-  f : (String) -> @Schema.Unknown,
+  f : (@Schema.Unknown) -> @Schema.Unknown,
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _val : @Effect.Effect[@AtomSolid.Accessor, @Effect.NoError, @Effect.NoEnv] = @AtomSolid.hooks_use_atom_value(
     atom, f,
@@ -30,7 +30,7 @@ fn make_lazy_solid_effects(
 ///|
 test "AtomSolid: typed Effect construction is lazy without solid-js installed" {
   let _provider : @Effect.Effect[
-    @AtomSolid.Element,
+    @AtomSolid.Element?,
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @AtomSolid.registry_context_registry_provider()

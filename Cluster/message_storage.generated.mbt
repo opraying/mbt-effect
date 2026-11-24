@@ -58,13 +58,17 @@ pub fn[E, R : HasMessageStorage] message_storage() -> @Effect.Effect[
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MessageStorage.saveRequest`
 /// - **TS Signature**: `saveRequest<R extends Any>(envelope: OutgoingRequest<R>): Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>`
+/// - **Error Union**: `MalformedMessage | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::save_request(
+pub fn[R] MessageStorage::save_request(
   self : MessageStorage,
   envelope : OutgoingRequest,
-) -> @Effect.Effect[SaveResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_message_storage_save_request(self, envelope))
+) -> @Effect.Effect[SaveResult, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_svc_message_storage_save_request(self, envelope)),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -72,13 +76,19 @@ pub fn[E, R] MessageStorage::save_request(
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MessageStorage.saveEnvelope`
 /// - **TS Signature**: `saveEnvelope(envelope: OutgoingEnvelope): Effect<void, MalformedMessage | PersistenceError, never>`
+/// - **Error Union**: `MalformedMessage | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::save_envelope(
+pub fn[R] MessageStorage::save_envelope(
   self : MessageStorage,
   envelope : OutgoingEnvelope,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_message_storage_save_envelope(self, envelope))
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_save_envelope(self, envelope),
+    ),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -86,13 +96,17 @@ pub fn[E, R] MessageStorage::save_envelope(
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MessageStorage.saveReply`
 /// - **TS Signature**: `saveReply<R extends Any>(reply: ReplyWithContext<R>): Effect<void, MalformedMessage | PersistenceError, never>`
+/// - **Error Union**: `MalformedMessage | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::save_reply(
+pub fn[R] MessageStorage::save_reply(
   self : MessageStorage,
   reply : ReplyWithContext,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_message_storage_save_reply(self, reply))
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_svc_message_storage_save_reply(self, reply)),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -102,19 +116,21 @@ pub fn[E, R] MessageStorage::save_reply(
 /// - **TS Signature**: `clearReplies(requestId: Snowflake, options?: { readonly expectedReplyId?: Snowflake | undefined; } | undefined): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::clear_replies(
+pub fn[R] MessageStorage::clear_replies(
   self : MessageStorage,
   request_id : Snowflake,
-  options? : MessageStorageClearRepliesOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_clear_replies(
-      self,
-      request_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : MessageStorageOptions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_clear_replies(
+        self,
+        request_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -124,17 +140,30 @@ pub fn[E, R] MessageStorage::clear_replies(
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MessageStorage.repliesFor`
 /// - **TS Signature**: `repliesFor<R extends Any>(requests: Iterable<OutgoingRequest<R>>): Effect<Reply<R>[], MalformedMessage | PersistenceError, never>`
+/// - **Error Union**: `MalformedMessage | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::replies_for(
+pub fn[R] MessageStorage::replies_for(
   self : MessageStorage,
-  requests : Array[OutgoingRequest],
-) -> @Effect.Effect[Array[Reply], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_replies_for(
-      self,
-      FixedArray::from_array(requests.map(fn(x) { @ffi.js(x) })),
+  requests : ArrayView[OutgoingRequest],
+) -> @Effect.Effect[Array[Reply], Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_message_storage_replies_for(
+          self,
+          @ffi.js(FixedArray::from_array(requests)),
+        ),
+        fn(_ev) {
+          let _ec : Array[Reply] = {
+            let _ja0 : FixedArray[Reply] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -143,17 +172,30 @@ pub fn[E, R] MessageStorage::replies_for(
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MessageStorage.repliesForUnfiltered`
 /// - **TS Signature**: `repliesForUnfiltered(requestIds: Iterable<Snowflake>): Effect<Encoded[], MalformedMessage | PersistenceError, never>`
+/// - **Error Union**: `MalformedMessage | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::replies_for_unfiltered(
+pub fn[R] MessageStorage::replies_for_unfiltered(
   self : MessageStorage,
-  request_ids : Array[Snowflake],
-) -> @Effect.Effect[Array[Encoded], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_replies_for_unfiltered(
-      self,
-      FixedArray::from_array(request_ids.map(fn(x) { @ffi.js(x) })),
+  request_ids : ArrayView[Snowflake],
+) -> @Effect.Effect[Array[Encoded], Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_message_storage_replies_for_unfiltered(
+          self,
+          @ffi.js(FixedArray::from_array(request_ids)),
+        ),
+        fn(_ev) {
+          let _ec : Array[Encoded] = {
+            let _ja0 : FixedArray[Encoded] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -164,24 +206,26 @@ pub fn[E, R] MessageStorage::replies_for_unfiltered(
 /// - **TS Signature**: `requestIdForPrimaryKey(options: { readonly address: EntityAddress; readonly tag: string; readonly id: string; }): Effect<Option<Snowflake>, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::request_id_for_primary_key(
+pub fn[R] MessageStorage::request_id_for_primary_key(
   self : MessageStorage,
-  options : MessageStorageRequestIdForPrimaryKeyOptions,
-) -> @Effect.Effect[Snowflake?, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      ffi_svc_message_storage_request_id_for_primary_key(self, options),
-      fn(_ev) {
-        let _ec : Snowflake? = {
-          let _jo0 = _ev
-          if @ffi.ffi_option_is_some(_jo0) {
-            Some(@ffi.ffi_option_value(_jo0).cast())
-          } else {
-            None
+  options : MessageStorageOptions,
+) -> @Effect.Effect[Snowflake?, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_message_storage_request_id_for_primary_key(self, options),
+        fn(_ev) {
+          let _ec : Snowflake? = {
+            let _jo0 = _ev
+            if @ffi.ffi_option_is_some(_jo0) {
+              Some(@ffi.ffi_option_value(_jo0).cast())
+            } else {
+              None
+            }
           }
-        }
-        @ffi.js(_ec)
-      },
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -193,12 +237,14 @@ pub fn[E, R] MessageStorage::request_id_for_primary_key(
 /// - **TS Signature**: `registerReplyHandler<R extends Any>(message: IncomingRequest<R> | OutgoingRequest<R>): Effect<void, EntityNotAssignedToRunner, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::register_reply_handler(
+pub fn[R] MessageStorage::register_reply_handler(
   self : MessageStorage,
   message : IncomingRequest,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_register_reply_handler(self, message),
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_register_reply_handler(self, message),
+    ),
   )
 }
 
@@ -218,7 +264,7 @@ pub fn[E, R] MessageStorage::unregister_reply_handler(
     ffi_svc_message_storage_unregister_reply_handler(
       self,
       request_id,
-      ffi_opts_message_storage_unregister_reply_handler_options(
+      ffi_opts_message_storage_options(
         match interrupt {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -244,7 +290,7 @@ pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(
     ffi_svc_message_storage_unregister_shard_reply_handlers(
       self,
       shard_id,
-      ffi_opts_message_storage_unregister_shard_reply_handlers_options(
+      ffi_opts_message_storage_options(
         match interrupt {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -261,19 +307,30 @@ pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(
 /// - **TS Signature**: `unprocessedMessages(shardIds: Iterable<ShardId>, options?: { readonly limit?: number | undefined; readonly addresses?: readonly EntityAddress[] | undefined; } | undefined): Effect<Incoming<any>[], PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::unprocessed_messages(
+pub fn[R] MessageStorage::unprocessed_messages(
   self : MessageStorage,
-  shard_ids : Array[ShardId],
-  limit? : Int32,
-) -> @Effect.Effect[Array[Incoming], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_unprocessed_messages(
-      self,
-      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
-      ffi_opts_message_storage_unprocessed_messages_options(
-        match limit {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
+  shard_ids : ArrayView[ShardId],
+  limit? : Double,
+) -> @Effect.Effect[Array[Incoming], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_message_storage_unprocessed_messages(
+          self,
+          @ffi.js(FixedArray::from_array(shard_ids)),
+          ffi_opts_message_storage_options_2(
+            match limit {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
+        ),
+        fn(_ev) {
+          let _ec : Array[Incoming] = {
+            let _ja0 : FixedArray[Incoming] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
         },
       ),
     ),
@@ -287,14 +344,25 @@ pub fn[E, R] MessageStorage::unprocessed_messages(
 /// - **TS Signature**: `unprocessedMessagesById<R extends Any>(messageIds: Iterable<Snowflake>): Effect<Incoming<R>[], PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::unprocessed_messages_by_id(
+pub fn[R] MessageStorage::unprocessed_messages_by_id(
   self : MessageStorage,
-  message_ids : Array[Snowflake],
-) -> @Effect.Effect[Array[Incoming], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_unprocessed_messages_by_id(
-      self,
-      FixedArray::from_array(message_ids.map(fn(x) { @ffi.js(x) })),
+  message_ids : ArrayView[Snowflake],
+) -> @Effect.Effect[Array[Incoming], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_message_storage_unprocessed_messages_by_id(
+          self,
+          @ffi.js(FixedArray::from_array(message_ids)),
+        ),
+        fn(_ev) {
+          let _ec : Array[Incoming] = {
+            let _ja0 : FixedArray[Incoming] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -306,14 +374,16 @@ pub fn[E, R] MessageStorage::unprocessed_messages_by_id(
 /// - **TS Signature**: `resetShards(shardIds: Iterable<ShardId>): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::reset_shards(
+pub fn[R] MessageStorage::reset_shards(
   self : MessageStorage,
-  shard_ids : Array[ShardId],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_shards(
-      self,
-      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
+  shard_ids : ArrayView[ShardId],
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_reset_shards(
+        self,
+        @ffi.js(FixedArray::from_array(shard_ids)),
+      ),
     ),
   )
 }
@@ -325,11 +395,13 @@ pub fn[E, R] MessageStorage::reset_shards(
 /// - **TS Signature**: `resetAddress(address: EntityAddress): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::reset_address(
+pub fn[R] MessageStorage::reset_address(
   self : MessageStorage,
   address : EntityAddress,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_message_storage_reset_address(self, address))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_message_storage_reset_address(self, address)),
+  )
 }
 
 ///|
@@ -339,14 +411,16 @@ pub fn[E, R] MessageStorage::reset_address(
 /// - **TS Signature**: `resetRequests(requestIds: readonly Snowflake[]): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::reset_requests(
+pub fn[R] MessageStorage::reset_requests(
   self : MessageStorage,
-  request_ids : Array[Snowflake],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_requests(
-      self,
-      FixedArray::from_array(request_ids.map(fn(x) { @ffi.js(x) })),
+  request_ids : ArrayView[Snowflake],
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_reset_requests(
+        self,
+        @ffi.js(FixedArray::from_array(request_ids)),
+      ),
     ),
   )
 }
@@ -358,14 +432,16 @@ pub fn[E, R] MessageStorage::reset_requests(
 /// - **TS Signature**: `resetAddresses(addresses: readonly EntityAddress[]): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::reset_addresses(
+pub fn[R] MessageStorage::reset_addresses(
   self : MessageStorage,
-  addresses : Array[EntityAddress],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_addresses(
-      self,
-      FixedArray::from_array(addresses.map(fn(x) { @ffi.js(x) })),
+  addresses : ArrayView[EntityAddress],
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_reset_addresses(
+        self,
+        @ffi.js(FixedArray::from_array(addresses)),
+      ),
     ),
   )
 }
@@ -377,11 +453,13 @@ pub fn[E, R] MessageStorage::reset_addresses(
 /// - **TS Signature**: `clearAddress(address: EntityAddress): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::clear_address(
+pub fn[R] MessageStorage::clear_address(
   self : MessageStorage,
   address : EntityAddress,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_message_storage_clear_address(self, address))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_message_storage_clear_address(self, address)),
+  )
 }
 
 ///|
@@ -391,12 +469,14 @@ pub fn[E, R] MessageStorage::clear_address(
 /// - **TS Signature**: `deleteProcessed(options: { readonly entityType: string; readonly completedBefore: number; readonly limit: number; }): Effect<number, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::delete_processed(
+pub fn[R] MessageStorage::delete_processed(
   self : MessageStorage,
-  options : MessageStorageDeleteProcessedOptions,
-) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_delete_processed(self, options),
+  options : MessageStorageOptions,
+) -> @Effect.Effect[Double, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_message_storage_delete_processed(self, options),
+    ),
   )
 }
 
@@ -425,13 +505,20 @@ pub fn[A, E, R] MessageStorage::with_transaction(
 /// replies are saved, and fail them when a request or shard is unregistered.
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.make`
-/// - **TS Signature**: `make(storage: Omit<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; ... 17 more ...; readonly withTransaction: ...; }, "registerReplyHandler" | ... 2 more ... | "unregisterShardReplyHandlers"> & ...): Effect<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; ... 17 more ...; readonly withTransaction: ...; }, never, never>`
+/// - **TS Signature**: `make(storage?: Omit<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; readonly saveEnvelope: (envelope: OutgoingEnvelope) => Effect<void, MalformedMessage | Per…): Effect<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; readonly saveEnvelope: (envelope: OutgoingEnvelope) => Effect<void, MalformedMessage | Persiste…, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L587
 pub fn[E, R] message_storage_make(
-  storage : MessageStorageStorage,
+  storage? : MessageStorageStorage,
 ) -> @Effect.Effect[MessageStorageMakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_message_storage_make(storage))
+  @Effect.unsafe_from_js(
+    ffi_message_storage_make(
+      match storage {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -444,7 +531,7 @@ pub fn[E, R] message_storage_make(
 /// defect replies.
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.makeEncoded`
-/// - **TS Signature**: `makeEncoded(encoded: Encoded): Effect<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; ... 17 more ...; readonly withTransaction: ...; }, never, Generator>`
+/// - **TS Signature**: `makeEncoded(encoded: Encoded): Effect<{ readonly saveRequest: <R extends Rpc.Any>(envelope: OutgoingRequest<R>) => Effect<SaveResult<R>, MalformedMessage | PersistenceError, never>; readonly saveEnvelope: (envelope: OutgoingEnvelope) => Effect<void, MalformedMessage | Persiste…, never, Generator>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#makeEncoded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L733
 pub fn[E, R] message_storage_make_encoded(
@@ -460,55 +547,45 @@ pub fn[E, R] message_storage_make_encoded(
 /// - **TS Signature**: `MemoryTransaction: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MemoryTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L1005
-#external
-pub type MemoryTransaction
+pub(all) struct MemoryTransaction(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for MemoryTransaction with fn service_id() {
-  "effect/cluster/MessageStorage"
+pub impl @Effect.UpstreamReference for MemoryTransaction with fn reference_id() {
+  "effect/cluster/MessageStorage/MemoryTransaction"
 }
 
 ///|
-pub extend MemoryTransaction with @Effect.ServiceTag::{service_id}
+pub extend MemoryTransaction with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMemoryTransaction {
-  fn memory_transaction_cap(Self) -> @Effect.Provided[MemoryTransaction]
+/// Generated upstream default value for `effect/cluster/MessageStorage.MemoryTransaction`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn MemoryTransaction::default_value() -> MemoryTransaction {
+  MemoryTransaction(false)
 }
 
 ///|
-pub impl HasMemoryTransaction for @Effect.Provided[MemoryTransaction] with fn memory_transaction_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `MemoryTransaction` from the Effect environment.
+/// Read `MemoryTransaction` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/MessageStorage.MemoryTransaction`
 /// - **TS Signature**: `MemoryTransaction: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MemoryTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L1005
-pub fn[E, R : HasMemoryTransaction] memory_transaction() -> @Effect.Effect[
-  MemoryTransaction,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[MemoryTransaction] = HasMemoryTransaction::memory_transaction_cap
-  ignore(_cap)
-  @Effect.service(HasMemoryTransaction::memory_transaction_cap)
+pub fn[E, R] memory_transaction() -> @Effect.Effect[MemoryTransaction, E, R] {
+  let _ov : @Effect.Effect[MemoryTransaction?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(MemoryTransaction::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/cluster/MessageStorage.MemoryTransaction` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/MessageStorage.MemoryTransaction.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MemoryTransaction
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L1005
-pub fn MemoryTransaction::value_of(self : MemoryTransaction) -> Bool {
-  ffi_svc_memory_transaction_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MemoryTransaction::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MemoryTransaction,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -529,7 +606,7 @@ pub type MemoryDriver
 
 ///|
 pub impl @Effect.ServiceTag for MemoryDriver with fn service_id() {
-  "effect/cluster/MessageStorage"
+  "effect/cluster/MessageStorage/MemoryDriver"
 }
 
 ///|

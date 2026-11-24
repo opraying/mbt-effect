@@ -2,7 +2,7 @@
 
 ///|
 extern "js" fn ffi_hooks_use_atom_initial_values_run(
-  initial_values : FixedArray[@ffi.Js],
+  initial_values : @ffi.Js,
 ) -> @ffi.Js =
   #| (initialValues) => import("@effect/atom-react/Hooks").then((m) => m.useAtomInitialValues(initialValues))
 
@@ -86,20 +86,6 @@ extern "js" fn ffi_registry_context_schedule_task_run(
   f : () -> @ffi.Js,
 ) -> @ffi.Js =
   #| (f) => import("@effect/atom-react/RegistryContext").then((m) => m.scheduleTask(f))
-
-///|
-extern "js" fn ffi_opts_registry_context_options(
-  children : @ffi.Js,
-  timeout_resolution : @ffi.Js,
-  default_idle_ttl : @ffi.Js,
-) -> @ffi.Js =
-  #| (children, timeoutResolution, defaultIdleTTL) => {
-  #|   const _o = {};
-  #|   if (children !== undefined) _o["children"] = children;
-  #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
-  #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_registry_context_registry_provider_run(

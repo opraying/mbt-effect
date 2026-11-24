@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#isKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L115
-pub fn mac_is_key(u : @Schema.Unknown) -> Bool {
+pub fn[A] mac_is_key(u : A) -> Bool {
   ffi_mac_is_key(@ffi.js(u))
 }
 
@@ -26,7 +26,7 @@ pub fn mac_is_key(u : @Schema.Unknown) -> Bool {
 /// tag. It runs only for byte-backed keys. `CryptoKey`-backed keys run on
 ///
 /// - **Upstream**: `effect/crypto/Mac.layerWebCryptoWith`
-/// - **TS Signature**: `layerWebCryptoWith(options?: { readonly hmac?: ((hash: "MD5" | "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512", key: Uint8Array<ArrayBufferLike>, data: Uint8Array<ArrayBufferLike>) => Uint8Array<...>) | undefined; }): Layer<Mac, never, SecureRandom>`
+/// - **TS Signature**: `layerWebCryptoWith(options?: { readonly hmac?: ((hash: "MD5" | "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512", key: Uint8Array<ArrayBufferLike>, data: Uint8Array<ArrayBufferLike>) => Uint8Array<ArrayBufferLike>) | undefined; }): Layer<Mac, never, SecureRandom>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#layerWebCryptoWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L211
 pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto_with(
@@ -81,11 +81,14 @@ pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto() -> @Effect.Layer[
 /// - **TS Signature**: `key<A extends Algorithm>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#key
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L295
-pub fn[A, E, R] mac_key(
+pub fn[A, R] mac_key(
   algorithm : A,
   bytes : Bytes,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(ffi_mac_key(@ffi.js(algorithm), bytes))
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_mac_key(@ffi.js(algorithm), bytes)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -102,12 +105,15 @@ pub fn[A, E, R] mac_key(
 /// - **TS Signature**: `fromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#fromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L322
-pub fn[A, E, R] mac_from_crypto_key(
+pub fn[A, R] mac_from_crypto_key(
   algorithm : A,
   crypto_key : CryptoKey,
-) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_mac_from_crypto_key(@ffi.js(algorithm), crypto_key),
+) -> @Effect.Effect[Key, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_mac_from_crypto_key(@ffi.js(algorithm), crypto_key),
+    ),
+    CryptoError::from_raw,
   )
 }
 
@@ -124,8 +130,11 @@ pub fn[A, E, R] mac_from_crypto_key(
 /// - **TS Signature**: `toBytes(key: Key<Algorithm>): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L350
-pub fn[E, R] mac_to_bytes(key : Key) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_mac_to_bytes(key))
+pub fn[R] mac_to_bytes(key : Key) -> @Effect.Effect[Bytes, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_mac_to_bytes(key)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|

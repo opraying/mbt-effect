@@ -105,7 +105,7 @@ pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[
 /// `exportEmpty` and batching disabled, it exports on every interval instead.
 ///
 /// - **Upstream**: `effect/observability/OtlpExporter.make`
-/// - **TS Signature**: `make(options?: { readonly url: string; readonly headers: Input | undefined; readonly compression?: "gzip" | "none" | undefined; readonly label: string; readonly exportInterval: Input; readonly maxBatchSize: number | "disabled"; readonly exportEmpty?: boolean | undefined; readonly body: ...; readonly shutdownTimeout: Input; }): Effect<{ readonly push: (data: unknown) => void; }, never, Flusher | HttpClient | Scope>`
+/// - **TS Signature**: `make(options?: { readonly url: string; readonly headers: Input | undefined; readonly compression?: "gzip" | "none" | undefined; readonly label: string; readonly exportInterval: Input; readonly maxBatchSize: number | "disabled"; readonly exportEmpty?: boo…): Effect<{ readonly push: (data: unknown) => void; }, never, Flusher | HttpClient | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpExporter#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpExporter.ts#L172
 pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(

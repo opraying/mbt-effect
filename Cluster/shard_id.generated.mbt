@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isShardId(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#isShardId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L41
-pub fn shard_id_is_shard_id(u : @Schema.Unknown) -> Bool {
+pub fn[A] shard_id_is_shard_id(u : A) -> Bool {
   ffi_shard_id_is_shard_id(@ffi.js(u))
 }
 

@@ -958,7 +958,14 @@ pub extern "js" fn ffi_make_tag_handlers(
 ) -> Js =
   #| (tags, fns) => {
   #|   const o = {};
-  #|   for (let i = 0; i < tags.length; i++) o[tags[i]] = fns[i];
+  #|   for (let i = 0; i < tags.length; i++) {
+  #|     const k = tags[i];
+  #|     if (k === "__proto__") {
+  #|       Object.defineProperty(o, k, { value: fns[i], writable: true, enumerable: true, configurable: true });
+  #|     } else {
+  #|       o[k] = fns[i];
+  #|     }
+  #|   }
   #|   return o;
   #| }
 
@@ -1052,11 +1059,176 @@ pub extern "js" fn ffi_layer_from_build_memo(build : (Js, Js) -> Js) -> Js = "fr
 pub extern "js" fn ffi_context_get(ctx : Js, key : Js) -> Js = "get"
 
 ///|
+#module("effect/Context")
+pub extern "js" fn ffi_context_get_option(ctx : Js, key : Js) -> Js = "getOption"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_effect_context() -> Js = "context"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_effect_with_span(eff : Js, name : String) -> Js = "withSpan"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_effect_sandbox(eff : Js) -> Js = "sandbox"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_unwrap(eff : Js) -> Js = "unwrap"
+
+///|
+#module("effect/DateTime")
+pub extern "js" fn ffi_date_from_utc(dt : Js) -> Js = "toDateUtc"
+
+///|
+#module("effect/DateTime")
+pub extern "js" fn ffi_utc_from_date(date : Js) -> Js = "fromDateUnsafe"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_nanos_js(nanos : Js) -> Js = "nanos"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_micros_js(micros : Js) -> Js = "micros"
+
+// ---- Phase 9: JS ABI normalization, nullish, URL, object & Cause helpers -----
+
+///|
+/// Normalize a MoonBit `Int64` to a signed 64-bit JS `BigInt`.
+/// MoonBit `--target js` may hold negative `Int64` values in unsigned two's-complement form.
+pub extern "js" fn ffi_i64_out(x : Int64) -> Js =
+  #| (x) => BigInt.asIntN(64, x)
+
+///|
+/// Normalize a MoonBit `UInt` to an unsigned 32-bit JS number (`>>> 0`).
+pub extern "js" fn ffi_u32_out(x : UInt32) -> Js =
+  #| (x) => x >>> 0
+
+///|
+/// True iff `v === null || v === undefined` (`v == null`).
+pub extern "js" fn ffi_is_nullish(v : Js) -> Bool =
+  #| (v) => v == null
+
+///|
+/// True iff `e` is already a compiled MoonBit `suberror` instance (payload or payload-less),
+/// including `@Interop.tagged` instances whose `_tag` lives on the prototype.
+/// Verified in debug and `--release` on `moonc v0.10.20`: every `suberror` constructor
+/// (single constant, multi-constant, positional payload, or labeled payload) is an object
+/// whose prototype carries a numeric `$tag` and has no own `_tag` property.
+pub extern "js" fn ffi_is_mbt_error(e : Js) -> Bool =
+  #| (e) => e !== null && typeof e === "object" && typeof e.$tag === "number" && !Object.hasOwn(e, "_tag")
+
+///|
+/// Coerce a JS value to a canonical JS boolean (`Boolean(v)`).
+pub extern "js" fn ffi_to_bool(v : Js) -> Bool =
+  #| (v) => Boolean(v)
+
+///|
+/// Truncate a JS number to a canonical 32-bit signed integer (`v | 0`).
+pub extern "js" fn ffi_to_int32(v : Js) -> Int32 =
+  #| (v) => v | 0
+
+///|
+/// Normalize a JS unsigned 32-bit number to MoonBit's internal `UInt32` representation (`v | 0`).
+pub extern "js" fn ffi_to_u32(v : Js) -> UInt32 =
+  #| (v) => v | 0
+
+///|
+pub extern "js" fn ffi_null() -> Js =
+  #| () => null
+
+///|
+pub extern "js" fn ffi_obj_new() -> Js =
+  #| () => ({})
+
+///|
+/// Set an own enumerable property on `obj`, guarding `"__proto__"` via `Object.defineProperty`.
+pub extern "js" fn ffi_obj_set(obj : Js, key : String, value : Js) -> Unit =
+  #| (obj, key, value) => {
+  #|   if (key === "__proto__") {
+  #|     Object.defineProperty(obj, key, { value, writable: true, enumerable: true, configurable: true });
+  #|   } else {
+  #|     obj[key] = value;
+  #|   }
+  #| }
+
+///|
+pub extern "js" fn ffi_url_from_string(s : String) -> Js =
+  #| (s) => new URL(s)
+
+///|
+pub extern "js" fn ffi_url_to_string(u : Js) -> String =
+  #| (u) => typeof u === "string" ? u : u.href
+
+///|
+pub extern "js" fn ffi_exit_cause(exit : Js) -> Js =
+  #| (exit) => exit._tag === "Failure" ? exit.cause : undefined
+
+///|
+pub extern "js" fn ffi_cause_reasons(cause : Js) -> FixedArray[Js] =
+  #| (cause) => cause && Array.isArray(cause.reasons) ? cause.reasons : []
+
+///|
+/// CauseReason -> 1 Fail | 2 Die | 3 Interrupt.
+pub extern "js" fn ffi_cause_reason_kind(reason : Js) -> Int32 =
+  #| (r) => {
+  #|   if (r && r._tag === "Fail") return 1;
+  #|   if (r && r._tag === "Die") return 2;
+  #|   return 3;
+  #| }
+
+///|
+pub extern "js" fn ffi_cause_reason_payload(reason : Js) -> Js =
+  #| (r) => {
+  #|   if (r && r._tag === "Fail") return r.error;
+  #|   if (r && r._tag === "Die") return r.defect;
+  #|   return undefined;
+  #| }
+
+///|
+#module("effect/Cause")
+pub extern "js" fn ffi_cause_map(cause : Js, f : (Js) -> Js) -> Js = "map"
+
+///|
+/// Associate a MoonBit `Cause` object (`Fail` / `Die`) with its original Effect JS `Cause`
+/// via a GC-safe `WeakMap` so compound causes (e.g. `[Interrupt, Die]`, `ensuring(fail, die)`)
+/// retain every reason without breaking the 3-variant `Cause[E]` enum ABI.
+pub extern "js" fn ffi_cause_attach(mbt_cause : Js, raw_cause : Js) -> Unit =
+  #| (mbtCause, rawCause) => {
+  #|   if (mbtCause !== null && typeof mbtCause === "object" && rawCause !== null && typeof rawCause === "object") {
+  #|     const wm = (globalThis[Symbol.for("opraying/effect/cause_reasons")] ??= new WeakMap());
+  #|     wm.set(mbtCause, rawCause);
+  #|   }
+  #| }
+
+///|
+pub extern "js" fn ffi_cause_get_attached(mbt_cause : Js) -> Js =
+  #| (mbtCause) => {
+  #|   if (mbtCause === null || typeof mbtCause !== "object") return undefined;
+  #|   const wm = globalThis[Symbol.for("opraying/effect/cause_reasons")];
+  #|   return wm ? wm.get(mbtCause) : undefined;
+  #| }
+
+///|
 pub extern "js" fn ffi_record_from_entries(
   keys : FixedArray[String],
   values : FixedArray[Js],
 ) -> Js =
-  #| (keys, values) => { const o = {}; for (let i = 0; i < keys.length; i++) o[keys[i]] = values[i]; return o; }
+  #| (keys, values) => {
+  #|   const o = {};
+  #|   for (let i = 0; i < keys.length; i++) {
+  #|     const k = keys[i];
+  #|     if (k === "__proto__") {
+  #|       Object.defineProperty(o, k, { value: values[i], writable: true, enumerable: true, configurable: true });
+  #|     } else {
+  #|       o[k] = values[i];
+  #|     }
+  #|   }
+  #|   return o;
+  #| }
 
 ///|
 pub extern "js" fn ffi_record_keys(obj : Js) -> FixedArray[String] =
@@ -1068,16 +1240,9 @@ pub extern "js" fn ffi_record_get(obj : Js, key : String) -> Js =
 
 ///|
 pub fn[V] ffi_map_to_record(m : Map[String, V], encode : (V) -> Js) -> Js {
-  let keys : Array[String] = []
-  let vals : Array[Js] = []
-  m.each(fn(k, v) {
-    keys.push(k)
-    vals.push(encode(v))
-  })
-  ffi_record_from_entries(
-    FixedArray::from_array(keys),
-    FixedArray::from_array(vals),
-  )
+  let obj = ffi_obj_new()
+  m.each(fn(k, v) { ffi_obj_set(obj, k, encode(v)) })
+  obj
 }
 
 ///|

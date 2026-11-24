@@ -7,6 +7,6 @@
 /// - **TS Signature**: `isHttpClientError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientError#isHttpClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientError.ts#L30
-pub fn client_error_is_http_client_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] client_error_is_http_client_error(u : A) -> Bool {
   ffi_client_error_is_http_client_error(@ffi.js(u))
 }

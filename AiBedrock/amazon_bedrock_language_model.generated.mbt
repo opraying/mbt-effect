@@ -62,7 +62,7 @@ pub fn[E, R : HasAiBedrockConfig] ai_bedrock_config() -> @Effect.Effect[
 /// `Effect.provide`.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.model`
-/// - **TS Signature**: `model(model: string, config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | undefined; } | undefined; readonly additionalModelRequestFields?: ... | undef...): Model<"amazon-bedrock", LanguageModel, AmazonBedrockClient>`
+/// - **TS Signature**: `model(model: string, config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number |…): Layer<LanguageModel | ModelName | ProviderName, never, AmazonBedrockClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L364
 pub fn[E, RIn] amazon_bedrock_language_model_model(
@@ -87,7 +87,7 @@ pub fn[E, RIn] amazon_bedrock_language_model_model(
 /// and optional request defaults.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.make`
-/// - **TS Signature**: `make(args_0?: { readonly model: string; readonly config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | undefined; } | undefined; readonl...): Effect<LanguageModel, never, AmazonBedrockClient>`
+/// - **TS Signature**: `make(args_0?: { readonly model: string; readonly config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: …): Effect<LanguageModel, never, AmazonBedrockClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L378
 pub fn[E, R] amazon_bedrock_language_model_make(
@@ -112,7 +112,7 @@ pub fn[E, R] amazon_bedrock_language_model_make(
 /// Creates a layer for the Amazon Bedrock language model.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.layer`
-/// - **TS Signature**: `layer(options?: { readonly model: string; readonly config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | undefined; } | undefined; readonl...): Layer<LanguageModel, never, AmazonBedrockClient>`
+/// - **TS Signature**: `layer(options?: { readonly model: string; readonly config?: Omit<{ readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: …): Layer<LanguageModel, never, AmazonBedrockClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L498
 pub fn[E, RIn] amazon_bedrock_language_model_layer(
@@ -132,7 +132,7 @@ pub fn[E, RIn] amazon_bedrock_language_model_layer(
 /// Provides config overrides for Amazon Bedrock language model operations.
 ///
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | undefined; } | undefined; readonly additionalModelRequestFields?: ... | undefined;...): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | unde…): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L511
 pub fn[A, E, R] amazon_bedrock_language_model_with_config_override(

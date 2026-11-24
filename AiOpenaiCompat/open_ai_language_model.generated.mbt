@@ -9,7 +9,7 @@
 /// provider and model metadata and can be supplied directly to an Effect program.
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiLanguageModel.model`
-/// - **TS Signature**: `model(model: string, config?: ModelConfig | undefined): Model<"openai", LanguageModel, OpenAiClient>`
+/// - **TS Signature**: `model(model: string, config?: ModelConfig | undefined): Layer<LanguageModel | ModelName | ProviderName, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiLanguageModel.ts#L575
 pub fn[E, RIn] open_ai_language_model_model(
@@ -103,7 +103,7 @@ pub fn[E, RIn] open_ai_language_model_layer(
 /// and the override values take precedence.
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiLanguageModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: Readonly<Record<string, string>> | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; ... 20 more ...; readonly strictJsonSchema?: boolean | undefined; } & ...): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: Readonly<Record<string, string>> | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | null | undefined; readonly user?: string | n…): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiLanguageModel.ts#L750
 pub fn[A, E, R] open_ai_language_model_with_config_override(

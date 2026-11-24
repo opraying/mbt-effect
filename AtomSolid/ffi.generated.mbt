@@ -2,7 +2,7 @@
 
 ///|
 extern "js" fn ffi_hooks_use_atom_initial_values_run(
-  initial_values : FixedArray[@ffi.Js],
+  initial_values : @ffi.Js,
 ) -> @ffi.Js =
   #| (initialValues) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomInitialValues(initialValues))
 
@@ -52,6 +52,24 @@ extern "js" fn ffi_hooks_use_atom_subscribe_run(
   #| (atom, f, options) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomSubscribe(atom, f, options))
 
 ///|
+extern "js" fn ffi_opts_hooks_options_2(
+  initial_value : @ffi.Js,
+  name : @ffi.Js,
+  defer_stream : @ffi.Js,
+  ssr_load_from : @ffi.Js,
+  suspend_on_waiting : @ffi.Js,
+) -> @ffi.Js =
+  #| (initialValue, name, deferStream, ssrLoadFrom, suspendOnWaiting) => {
+  #|   const _o = {};
+  #|   if (initialValue !== undefined) _o["initialValue"] = initialValue;
+  #|   if (name !== undefined) _o["name"] = name;
+  #|   if (deferStream !== undefined) _o["deferStream"] = deferStream;
+  #|   if (ssrLoadFrom !== undefined) _o["ssrLoadFrom"] = ssrLoadFrom;
+  #|   if (suspendOnWaiting !== undefined) _o["suspendOnWaiting"] = suspendOnWaiting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_hooks_use_atom_resource_run(
   atom : @ffi.Js,
   options : @ffi.Js,
@@ -75,18 +93,6 @@ extern "js" fn ffi_hooks_use_atom_ref_prop_value_run(
   prop : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_ref, prop) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomRefPropValue(arg_ref, prop))
-
-///|
-extern "js" fn ffi_opts_registry_context_options(
-  timeout_resolution : @ffi.Js,
-  default_idle_ttl : @ffi.Js,
-) -> @ffi.Js =
-  #| (timeoutResolution, defaultIdleTTL) => {
-  #|   const _o = {};
-  #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
-  #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_registry_context_registry_provider_run(

@@ -61,13 +61,16 @@ pub fn PgClient::json(self : PgClient, arg : @Schema.Unknown) -> Fragment {
 /// - **TS Signature**: `listen(channel: string): Effect<Dequeue<Notification, SqlError>, SqlError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L69
-pub fn[E, R : @Effect.HasScope] PgClient::listen(
+pub fn[R : @Effect.HasScope] PgClient::listen(
   self : PgClient,
   channel : String,
-) -> @Effect.Effect[Dequeue, E, R] {
+) -> @Effect.Effect[Dequeue, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_pg_client_listen(self, channel))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_pg_client_listen(self, channel)),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
@@ -75,12 +78,15 @@ pub fn[E, R : @Effect.HasScope] PgClient::listen(
 /// - **TS Signature**: `notify(channel: string, payload: string): Effect<void, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L72
-pub fn[E, R] PgClient::notify(
+pub fn[R] PgClient::notify(
   self : PgClient,
   channel : String,
   payload : String,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_client_notify(self, channel, payload))
+) -> @Effect.Effect[Unit, @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_pg_client_notify(self, channel, payload)),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
@@ -100,24 +106,35 @@ pub fn PgClient::without_transforms(
 /// Create unsafe SQL query
 ///
 /// - **Upstream**: `@effect/sql-pg/PgClient.PgClient.unsafe`
-/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Statement<A>`
+/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
-pub fn[E, R] PgClient::unsafe_(
+pub fn[R] PgClient::unsafe_(
   self : PgClient,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_client_unsafe_(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  params? : ArrayView[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_pg_client_unsafe_(
+          self,
+          sql,
+          match params {
+            Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -137,12 +154,9 @@ pub fn PgClient::literal(self : PgClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::in_(
   self : PgClient,
-  value : Array[@Schema.Unknown],
+  value : ArrayView[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_pg_client_in_(
-    self,
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_pg_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
 ///|
@@ -152,7 +166,7 @@ pub fn PgClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::insert(
   self : PgClient,
-  value : PgClientInsertValue,
+  value : PgClientValue,
 ) -> RecordInsertHelper {
   ffi_svc_pg_client_insert(self, value).cast()
 }
@@ -167,14 +181,13 @@ pub fn PgClient::insert(
 pub fn[A] PgClient::update(
   self : PgClient,
   value : A,
-  omit? : Array[PgClientUpdateOmitItem],
+  omit? : ArrayView[PgClientOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_pg_client_update(
     self,
     @ffi.js(value),
     match omit {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -189,7 +202,7 @@ pub fn[A] PgClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::update_values(
   self : PgClient,
-  value : PgClientUpdateValuesValue,
+  value : PgClientValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
   ffi_svc_pg_client_update_values(self, value, alias_).cast()
@@ -204,12 +217,9 @@ pub fn PgClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::and_(
   self : PgClient,
-  clauses : Array[PgClientAndClausesItem],
+  clauses : ArrayView[PgClientClausesItem],
 ) -> Fragment {
-  ffi_svc_pg_client_and_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_pg_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -221,12 +231,9 @@ pub fn PgClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::or_(
   self : PgClient,
-  clauses : Array[PgClientOrClausesItem],
+  clauses : ArrayView[PgClientClausesItem],
 ) -> Fragment {
-  ffi_svc_pg_client_or_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_pg_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -238,12 +245,9 @@ pub fn PgClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::csv(
   self : PgClient,
-  values : Array[PgClientCsvValuesItem],
+  values : ArrayView[PgClientValuesItem],
 ) -> Fragment {
-  ffi_svc_pg_client_csv(
-    self,
-    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_pg_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
 ///|
@@ -278,19 +282,19 @@ pub fn PgClient::join(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::on_dialect(
   self : PgClient,
-  options : PgClientOnDialectOptions,
+  options : PgClientOptions,
 ) -> PgClientOnDialectOut {
   ffi_svc_pg_client_on_dialect(self, options).cast()
 }
 
 ///|
 /// - **Upstream**: `@effect/sql-pg/PgClient.PgClient.onDialectOrElse`
-/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: ... | undefined; }): A | B | C | D | E | F`
+/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn PgClient::on_dialect_or_else(
   self : PgClient,
-  options? : PgClientOnDialectOrElseOptions,
+  options? : PgClientOptions,
 ) -> PgClientOnDialectOrElseOut {
   ffi_svc_pg_client_on_dialect_or_else(
     self,
@@ -306,14 +310,20 @@ pub fn PgClient::on_dialect_or_else(
 ///
 /// - **Upstream**: `@effect/sql-pg/PgClient.PgClient.withTransaction`
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
+/// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
-pub fn[A, E, R] PgClient::with_transaction(
+pub fn[A, E : Error, R] PgClient::with_transaction(
   self : PgClient,
   self_ : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_client_with_transaction(self, @ffi.js(self_)),
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_pg_client_with_transaction(self, @ffi.js(self_)),
+    ),
+    _gen_try_decode_union_965f2c2a,
   )
 }
 
@@ -340,7 +350,7 @@ pub fn[E, R] PgClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn[A, E, R] PgClient::reactive(
   self : PgClient,
-  keys : PgClientReactiveKeys,
+  keys : PgClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
@@ -357,7 +367,7 @@ pub fn[A, E, R] PgClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn[A, E, R : @Effect.HasScope] PgClient::reactive_mailbox(
   self : PgClient,
-  keys : PgClientReactiveMailboxKeys,
+  keys : PgClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -374,16 +384,19 @@ pub fn[A, E, R : @Effect.HasScope] PgClient::reactive_mailbox(
 /// - **TS Signature**: `make<R>(options: PgPoolConfig<R>): Effect<PgClient & SqlClient, SqlError, R | Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L228
-pub fn[E, R : @Effect.HasScope] pg_client_make(
+pub fn[R : @Effect.HasScope] pg_client_make(
   options : PgPoolConfig,
-) -> @Effect.Effect[PgClientMakeResult, E, R] {
+) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_pg_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_pg_client_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -394,23 +407,26 @@ pub fn[E, R : @Effect.HasScope] pg_client_make(
 /// - **TS Signature**: `makeClient<R>(options?: PgClientConfig<R> & { readonly acquireForStream?: boolean | undefined; }): Effect<PgClient & SqlClient, SqlError, R | Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L248
-pub fn[E, R : @Effect.HasScope] pg_client_make_client(
+pub fn[R : @Effect.HasScope] pg_client_make_client(
   options? : PgClientOptions,
-) -> @Effect.Effect[PgClientMakeClientResult, E, R] {
+) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_client_make_client_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_pg_client_make_client_run(
+            match options {
+              Some(_pv) => @ffi.js(_pv)
+              None => @ffi.ffi_undefined()
+            },
+          )
+        }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -433,20 +449,24 @@ pub fn[T, E, RIn] pg_client_layer_from(
 /// Creates a client layer from wrapped pool configuration.
 ///
 /// - **Upstream**: `@effect/sql-pg/PgClient.layerConfig`
-/// - **TS Signature**: `layerConfig<R>(config?: Config<PgPoolConfig<R>> | { readonly url?: Config<Redacted<string> | undefined> | { readonly pipe: Config<{ <A>(this: A): A; <A, B = never>(this: A, ab: (_: A) => B): B; <A, B = never, C = never>(this: A, ab: ..., bc: ...): C; <A, B = never, C = never, D = never>(this: A, ab: ..., bc: ..., cd: ...): D; <A, B = never...): Layer<PgClient | SqlClient, ConfigError | SqlError, Exclude<R, Reactivity | Scope>>`
+/// - **TS Signature**: `layerConfig<R>(config?: Config<PgPoolConfig<R>> | { readonly url?: Config<Redacted<string> | undefined> | { readonly pipe: Config<{ <A>(this: A): A; <A, B = never>(this: A, ab: (_: A) => B): B; <A, B = never, C = never>(this: A, ab: (_: A) => B, bc: (_: B) => C):…): Layer<PgClient | SqlClient, ConfigError | SqlError, Exclude<R, Reactivity | Scope>>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L477
-pub fn[E, RIn] pg_client_layer_config(
+pub fn[RIn] pg_client_layer_config(
   config? : PgClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_pg_client_layer_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_pg_client_layer_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }
 
 ///|
@@ -459,9 +479,12 @@ pub fn[E, RIn] pg_client_layer_config(
 pub fn[RIn] pg_client_layer(
   config : PgPoolConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_pg_client_layer_load(@ffi.js(config))
-  })
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_pg_client_layer_load(@ffi.js(config))
+    }),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|

@@ -24,14 +24,14 @@ extern "js" fn ffi_svc_libsql_client_literal(
 ///|
 extern "js" fn ffi_svc_libsql_client_in_(
   self_ : LibsqlClient,
-  value : FixedArray[@ffi.Js],
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_libsql_client_insert(
   self_ : LibsqlClient,
-  value : LibsqlClientInsertValue,
+  value : LibsqlClientValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -46,7 +46,7 @@ extern "js" fn ffi_svc_libsql_client_update(
 ///|
 extern "js" fn ffi_svc_libsql_client_update_values(
   self_ : LibsqlClient,
-  value : LibsqlClientUpdateValuesValue,
+  value : LibsqlClientValue,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -54,21 +54,21 @@ extern "js" fn ffi_svc_libsql_client_update_values(
 ///|
 extern "js" fn ffi_svc_libsql_client_and_(
   self_ : LibsqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_libsql_client_or_(
   self_ : LibsqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_libsql_client_csv(
   self_ : LibsqlClient,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
@@ -84,7 +84,7 @@ extern "js" fn ffi_svc_libsql_client_join(
 ///|
 extern "js" fn ffi_svc_libsql_client_on_dialect(
   self_ : LibsqlClient,
-  options : LibsqlClientOnDialectOptions,
+  options : LibsqlClientOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
@@ -97,10 +97,21 @@ extern "js" fn ffi_svc_libsql_client_on_dialect_or_else(
 
 ///|
 extern "js" fn ffi_svc_libsql_client_with_transaction(
-  self_ : LibsqlClient,
+  recv_ : LibsqlClient,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
-  #| (self_, arg_self) => self_.withTransaction(arg_self)
+  #| (recv_, arg_self) => recv_.withTransaction(arg_self)
+
+///|
+fn _gen_try_decode_union_965f2c2a(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "SqlError" => {
+      let _e : Error = @Sql.SqlError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 extern "js" fn ffi_svc_libsql_client_after_commit(
@@ -112,7 +123,7 @@ extern "js" fn ffi_svc_libsql_client_after_commit(
 ///|
 extern "js" fn ffi_svc_libsql_client_reactive(
   self_ : LibsqlClient,
-  keys : LibsqlClientReactiveKeys,
+  keys : LibsqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -120,7 +131,7 @@ extern "js" fn ffi_svc_libsql_client_reactive(
 ///|
 extern "js" fn ffi_svc_libsql_client_reactive_mailbox(
   self_ : LibsqlClient,
-  keys : LibsqlClientReactiveMailboxKeys,
+  keys : LibsqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)

@@ -7,20 +7,50 @@
 /// - **TS Signature**: `sign<K extends SigningKey, H extends object & { readonly [P in keyof H]: Json | undefined; }>(payload: Uint8Array<ArrayBufferLike>, key: K, header?: (Header & H) | undefined): Effect<Redacted<string>, JoseError, KeyRequirements<K>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jws#sign
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jws.ts#L230
-pub fn[K, E, R] jws_sign(
+pub fn[K, R] jws_sign(
   payload : Bytes,
   key : K,
-  header? : JwsHeader,
-) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_jws_sign(
-      payload,
-      @ffi.js(key),
-      match header {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  alg? : Unit,
+  crit? : Unit,
+  b64? : Unit,
+  kid? : String,
+  typ? : String,
+  cty? : String,
+) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jws_sign(
+        payload,
+        @ffi.js(key),
+        ffi_opts_jws_header(
+          match alg {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match crit {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match b64 {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match kid {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match typ {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match cty {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -32,11 +62,14 @@ pub fn[K, E, R] jws_sign(
 /// - **TS Signature**: `verify<K extends VerificationKey>(token: string | Redacted<string>, key: K): Effect<Verified, JoseError, KeyRequirements<K>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jws#verify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jws.ts#L267
-pub fn[K, E, R] jws_verify(
+pub fn[K, R] jws_verify(
   token : @Providers.Redacted[String],
   key : K,
-) -> @Effect.Effect[Verified, E, R] {
-  @Effect.unsafe_from_js(ffi_jws_verify(@ffi.js(token), @ffi.js(key)))
+) -> @Effect.Effect[Verified, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jws_verify(@ffi.js(token), @ffi.js(key))),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -53,11 +86,14 @@ pub fn[K, E, R] jws_verify(
 /// - **TS Signature**: `verifyWithKeySet(token: string | Redacted<string>, options: VerifyWithKeySetOptions): Effect<Verified & { readonly key: PublicKey; }, JoseError, Jwks | Signature>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jws#verifyWithKeySet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jws.ts#L300
-pub fn[E, R : @Crypto.HasSignature] jws_verify_with_key_set(
+pub fn[R : @Crypto.HasSignature] jws_verify_with_key_set(
   token : @Providers.Redacted[String],
   options : VerifyWithKeySetOptions,
-) -> @Effect.Effect[JwsVerifyWithKeySetResult, E, R] {
+) -> @Effect.Effect[JwsVerifyWithKeySetResult, JoseError, R] {
   let _cap_signature : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   ignore(_cap_signature)
-  @Effect.unsafe_from_js(ffi_jws_verify_with_key_set(@ffi.js(token), options))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jws_verify_with_key_set(@ffi.js(token), options)),
+    JoseError::from_raw,
+  )
 }

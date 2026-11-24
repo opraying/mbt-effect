@@ -31,7 +31,7 @@ pub fn[E, R] add_equality_testers() -> @Effect.Effect[Unit, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L238
 pub fn[E, R] before_all(
   fn_ : BeforeAllListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -58,7 +58,7 @@ pub fn[E, R] before_all(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L250
 pub fn[E, R] before_each(
   fn_ : BeforeEachListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -178,33 +178,6 @@ pub fn[E, R] layer(
 }
 
 ///|
-/// Retries a scoped Effect to tolerate intermittent test failures, dying on exhausted retries.
-///
-/// - **Upstream**: `@effect/vitest.flakyTest`
-/// - **TS Signature**: `flakyTest<A, E, R>(self: Effect<A, E, R | Scope>, timeout?: Input | undefined): Effect<A, never, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/vitest#flakyTest
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L384
-pub fn[A, E, R] flaky_test(
-  self_ : @Effect.Effect[A, E, VitestSelf],
-  timeout? : @Effect.Duration,
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_flaky_test_run(
-          @ffi.js(self_),
-          match timeout {
-            Some(v) => @ffi.js(v)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
-    ),
-  )
-}
-
-///|
 /// Runs a synchronous property test using schemas or arbitraries.
 ///
 /// - **Upstream**: `@effect/vitest.prop`
@@ -242,7 +215,7 @@ pub fn[T, E, R] prop(
 pub fn[E, R] it(
   name : VitestName,
   fn_? : TestFunction,
-  options? : Int32,
+  options? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -310,7 +283,7 @@ pub fn[E, R] describe_wrapped(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] after_all(
   fn_ : AfterAllListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -332,7 +305,7 @@ pub fn[E, R] after_all(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] after_each(
   fn_ : AfterEachListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -354,7 +327,7 @@ pub fn[E, R] after_each(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] around_all(
   fn_ : AroundAllListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -376,7 +349,7 @@ pub fn[E, R] around_all(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] around_each(
   fn_ : AroundEachListener,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -398,7 +371,7 @@ pub fn[E, R] around_each(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] on_test_failed(
   fn_ : OnTestFailedHandler,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -420,7 +393,7 @@ pub fn[E, R] on_test_failed(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
 pub fn[E, R] on_test_finished(
   fn_ : OnTestFinishedHandler,
-  timeout? : Int32,
+  timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -509,7 +482,7 @@ pub fn[E, R] create_expect(
 pub fn[E, R] describe(
   name : VitestName,
   fn_? : SuiteFactory,
-  options? : Int32,
+  options? : Double,
 ) -> @Effect.Effect[SuiteCollector, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -594,7 +567,7 @@ pub fn[E, R] should() -> @Effect.Effect[Should, E, R] {
 pub fn[E, R] suite(
   name : VitestName,
   fn_? : SuiteFactory,
-  options? : Int32,
+  options? : Double,
 ) -> @Effect.Effect[SuiteCollector, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -621,7 +594,7 @@ pub fn[E, R] suite(
 pub fn[E, R] test_(
   name : VitestName,
   fn_? : TestFunction,
-  options? : Int32,
+  options? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {

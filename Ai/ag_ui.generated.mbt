@@ -15,7 +15,7 @@
 ///   {@link fromStreamParts} emits becomes a failed result carrying its content.
 ///
 /// - **Upstream**: `effect/ai/AgUi.toPrompt`
-/// - **TS Signature**: `toPrompt(input?: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string | undefined; ... 5 more ...; readonly content: string; } | ... 5 more ... | ...)[]; r..., options?: { readonly trustClientInstructions?: boolean | undefined; } | undefined): Prompt`
+/// - **TS Signature**: `toPrompt(input?: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string | undef…, options?: { readonly trustClientInstructions?: boolean | undefined; } | undefined): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#toPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L73
 pub fn ag_ui_to_prompt(
@@ -51,7 +51,7 @@ pub fn ag_ui_to_prompt(
 ///   calls name the step's latest text message as their parent.
 ///
 /// - **Upstream**: `effect/ai/AgUi.fromStreamParts`
-/// - **TS Signature**: `fromStreamParts<E, R>(self: Stream<AnyPart, E, R>): Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageId: string; readonly role?: "assistant" | ... 3 more ... | undefined; re...`
+/// - **TS Signature**: `fromStreamParts<E, R>(self: Stream<AnyPart, E, R>): Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageI…, E, R | IdGenerator>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#fromStreamParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L220
 pub fn[E, R] ag_ui_from_stream_parts(
@@ -75,7 +75,7 @@ pub fn[E, R] ag_ui_from_stream_parts(
 /// - When the input stream ends, any text message, tool call, reasoning span,
 ///
 /// - **Upstream**: `effect/ai/AgUi.withRunLifecycle`
-/// - **TS Signature**: `withRunLifecycle(run: { readonly threadId: string; readonly runId: string; }): <E, R>(self: Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageId: string; readonly role?: "assistant" | ... 3 more ... | ...`
+/// - **TS Signature**: `withRunLifecycle(run: { readonly threadId: string; readonly runId: string; }): <E, R>(self: Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageId: string; readonly role?: "assistant" | "developer" | "syst…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#withRunLifecycle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L353
 pub fn ag_ui_with_run_lifecycle(run : AgUiRun) -> AgUiWithRunLifecycleOut {

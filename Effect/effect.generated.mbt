@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isEffect(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#isEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L261
-pub fn is_effect(u : EffectU) -> Bool {
-  ffi_is_effect(u)
+pub fn[A] is_effect(u : A) -> Bool {
+  ffi_is_effect(@ffi.js(u))
 }
 
 ///|
@@ -28,18 +28,25 @@ pub fn is_effect(u : EffectU) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#partition
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L582
 pub fn[A, E, R] partition(
-  elements : Array[A],
-  f : EffectF,
-  options? : EffectOptions,
+  elements : ArrayView[A],
+  f : (A, Int32) -> Effect[EffectFRet, E, R],
+  concurrency? : Concurrency,
 ) -> Effect[EffectPartitionResult, E, R] {
   unsafe_from_js(
     ffi_partition(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      f,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      @ffi.js(FixedArray::from_array(elements)),
+      fn(_fx0, _fx1) { @ffi.js(f(_fx0.cast(), @ffi.ffi_to_int32(_fx1))) },
+      ffi_opts_effect_options(
+        match concurrency {
+          Some(_ov) =>
+            match _ov {
+              Concurrency::Bounded(_cn) => @ffi.js(_cn)
+              Concurrency::Unbounded => @ffi.js("unbounded")
+              Concurrency::Inherit => @ffi.js("inherit")
+            }
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -63,17 +70,11 @@ pub fn[A, E, R] partition(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#reduce
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L688
 pub fn[A, E, R] reduce(
-  elements : Array[A],
+  elements : ArrayView[A],
   zero : LazyArg,
   f : EffectF,
 ) -> Effect[EffectReduceResult, E, R] {
-  unsafe_from_js(
-    ffi_reduce(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      zero,
-      f,
-    ),
-  )
+  unsafe_from_js(ffi_reduce(@ffi.js(FixedArray::from_array(elements)), zero, f))
 }
 
 ///|
@@ -93,17 +94,33 @@ pub fn[A, E, R] reduce(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#validate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L801
 pub fn[A, E, R] validate(
-  elements : Array[A],
-  f : EffectF,
-  options? : EffectOptions,
+  elements : ArrayView[A],
+  f : (A, Int32) -> Effect[EffectFRet, E, R],
+  concurrency? : Concurrency,
 ) -> Effect[Array[EffectValidateResultItem], E, R] {
   unsafe_from_js(
-    ffi_validate(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      f,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
+    @ffi.ffi_map(
+      ffi_validate(
+        @ffi.js(FixedArray::from_array(elements)),
+        fn(_fx0, _fx1) { @ffi.js(f(_fx0.cast(), @ffi.ffi_to_int32(_fx1))) },
+        ffi_opts_effect_options(
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                Concurrency::Unbounded => @ffi.js("unbounded")
+                Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+      fn(_ev) {
+        let _ec : Array[EffectValidateResultItem] = {
+          let _ja0 : FixedArray[EffectValidateResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
       },
     ),
   )
@@ -122,15 +139,12 @@ pub fn[A, E, R] validate(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#findFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L968
 pub fn[A, E, R] find_first(
-  elements : Array[A],
+  elements : ArrayView[A],
   predicate : EffectPredicate,
 ) -> Effect[A?, E, R] {
   unsafe_from_js(
     @ffi.ffi_map(
-      ffi_find_first(
-        FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-        predicate,
-      ),
+      ffi_find_first(@ffi.js(FixedArray::from_array(elements)), predicate),
       fn(_ev) {
         let _ec : A? = {
           let _jo0 = _ev
@@ -164,15 +178,12 @@ pub fn[A, E, R] find_first(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#findFirstFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1039
 pub fn[A, E, R] find_first_filter(
-  elements : Array[A],
+  elements : ArrayView[A],
   filter : EffectFilter,
 ) -> Effect[EffectFindFirstFilterResultValue?, E, R] {
   unsafe_from_js(
     @ffi.ffi_map(
-      ffi_find_first_filter(
-        FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-        filter,
-      ),
+      ffi_find_first_filter(@ffi.js(FixedArray::from_array(elements)), filter),
       fn(_ev) {
         let _ec : EffectFindFirstFilterResultValue? = {
           let _jo0 = _ev
@@ -199,10 +210,25 @@ pub fn[A, E, R] find_first_filter(
 ///
 /// - **Upstream**: `effect/Effect.head`
 /// - **TS Signature**: `head<A, E, R>(self: Effect<Iterable<A>, E, R>): Effect<A, E | NoSuchElementError, R>`
+/// - **Error Union**: `E | NoSuchElementError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#head
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1354
-pub fn[A, E, R] Effect::head(self_ : Effect[Array[A], E, R]) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_head(@ffi.js(self_)))
+pub fn[A, E : Error, R] Effect::head(
+  self : Effect[Array[A], E, R],
+) -> Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  Effect::decode_error_or_upstream_raw(
+    unsafe_from_js(
+      ffi_effect_head(
+        @ffi.ffi_map(@ffi.js(self), fn(_ec0) {
+          let _ev0 : Array[A] = _ec0.cast()
+          @ffi.js(FixedArray::from_array(_ev0))
+        }),
+      ),
+    ),
+    _gen_try_decode_union_f0a16e24,
+  )
 }
 
 ///|
@@ -258,10 +284,10 @@ pub fn[E, R] promise(
 /// - **TS Signature**: `tryPromise<A>(options: (signal: AbortSignal) => PromiseLike<A>): Effect<A, UnknownError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tryPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1525
-pub fn[E, R] try_promise(
+pub fn[R] try_promise(
   options : EffectOptions,
-) -> Effect[EffectTryPromiseResult, E, R] {
-  unsafe_from_js(ffi_try_promise(options))
+) -> Effect[EffectTryPromiseResult, UpstreamError, R] {
+  Effect::decode_upstream(unsafe_from_js(ffi_try_promise(options)))
 }
 
 ///|
@@ -340,11 +366,11 @@ pub fn[E, R] callback(
 /// - **TS Signature**: `bindTo<A, E, R, N extends string>(self: Effect<A, E, R>, name: N): Effect<{ [K in N]: A; }, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#bindTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2036
-pub fn[A, N, E, R] Effect::bind_to(
-  self_ : Effect[A, E, R],
-  name : N,
+pub fn[A, E, R] Effect::bind_to(
+  self : Effect[A, E, R],
+  name : String,
 ) -> Effect[EffectBindToResult, E, R] {
-  unsafe_from_js(ffi_effect_bind_to(@ffi.js(self_), @ffi.js(name)))
+  unsafe_from_js(ffi_effect_bind_to(@ffi.js(self), name))
 }
 
 ///|
@@ -401,23 +427,6 @@ pub fn[E, R] yield_now_with(priority? : Int32) -> Effect[Unit, E, R] {
       },
     ),
   )
-}
-
-///|
-/// Provides access to the current fiber within an effect computation.
-///
-/// - **Upstream**: `effect/Effect.withFiber`
-/// - **TS Signature**: `withFiber<A, E, R>(evaluate: (fiber: Fiber<unknown, unknown>) => Effect<A, E, R>): Effect<A, E, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withFiber
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2717
-pub fn[E, R] with_fiber(
-  evaluate : (Fiber[EffectEvaluateArg, EffectEvaluateArg]) -> Effect[
-    EffectEvaluateRet,
-    E,
-    R,
-  ],
-) -> Effect[EffectWithFiberResult, E, R] {
-  unsafe_from_js(ffi_with_fiber(fn(_fx) { @ffi.js(evaluate(_fx.cast())) }))
 }
 
 ///|
@@ -483,9 +492,9 @@ pub fn[A, E, R] transpose_option(self_ : Effect[A, E, R]?) -> Effect[A?, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#flatten
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L3155
 pub fn[A, E2, R2, E, R] Effect::flatten(
-  self_ : Effect[Effect[A, E, R], E2, R2],
+  self : Effect[Effect[A, E, R], E2, R2],
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_flatten(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_flatten(@ffi.js(self)))
 }
 
 ///|
@@ -495,9 +504,9 @@ pub fn[A, E2, R2, E, R] Effect::flatten(
 /// - **TS Signature**: `asSome<A, E, R>(self: Effect<A, E, R>): Effect<Option<A>, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#asSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4300
-pub fn[A, E, R] Effect::as_some(self_ : Effect[A, E, R]) -> Effect[A?, E, R] {
+pub fn[A, E, R] Effect::as_some(self : Effect[A, E, R]) -> Effect[A?, E, R] {
   unsafe_from_js(
-    @ffi.ffi_map(ffi_effect_as_some(@ffi.js(self_)), fn(_ev) {
+    @ffi.ffi_map(ffi_effect_as_some(@ffi.js(self)), fn(_ev) {
       let _ec : A? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -529,17 +538,17 @@ pub fn[A, E, R] Effect::as_some(self_ : Effect[A, E, R]) -> Effect[A?, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#zipWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4580
 pub fn[A, A2, E2, R2, E, R] Effect::zip_with(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   that : Effect[A2, E2, R2],
   f : EffectF,
   concurrent? : Bool,
 ) -> Effect[EffectZipWithResult, E, R] {
   unsafe_from_js(
     ffi_effect_zip_with(
-      @ffi.js(self_),
+      @ffi.js(self),
       @ffi.js(that),
       f,
-      ffi_opts_effect_options(
+      ffi_opts_effect_options_2(
         match concurrent {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -559,18 +568,18 @@ pub fn[A, A2, E2, R2, E, R] Effect::zip_with(
 /// interruption alongside a typed error does not prevent recovery.
 ///
 /// - **Upstream**: `effect/Effect.catchReasons`
-/// - **TS Signature**: `catchReasons<A, E, R, K extends Tags<E>, Cases extends { [RK in ReasonTags<ExtractTag<E, K>>]+?: ((reason: ExtractReason<ExtractTag<E, K>, RK>, error: NarrowReason<ExtractTag<E, K>, RK>) => Effect<...>) | undefined; }, A2, E2, R2>(self: Effect<A, E, R>, errorTag: K, cases: Cases, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>, error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<...>>) => Effect<...>) | undefined): Effect<A | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Effect<infer A, any, any> ? A : never; }[keyof Cases] | Exclude<A2, unassigned>, E2 | ... 2 more ... | ..., R | ... 1 more ... | ...[keyof Cases]>`
+/// - **TS Signature**: `catchReasons<A, E, R, K extends Tags<E>, Cases extends { [RK in ReasonTags<ExtractTag<E, K>>]+?: ((reason: ExtractReason<ExtractTag<E, K>, RK>, error: NarrowReason<ExtractTag<E, K>, RK>) => Effect<any, any, any>) | undefined; }, A2, E2, R2>(self: Effect<A, E, R>, errorTag: K, cases: Cases, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>, error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>) => Effect<A2, E2, R2>) | undefined): Effect<A | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Effect<infer A, any, any> ? A : never; }[keyof Cases] | Exclude<A2, unassigned>, E2 | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Effect<any, infer E, any> ? E : never; }[keyof Cases] | ExcludeTag<E, K> | (A2 extends unassigned ? ExtractTag<E, K> : never), R | R2 | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Effect<any, any, infer R> ? R : never; }[keyof Cases]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchReasons
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L5431
 pub fn[A, K, T, E, R] Effect::catch_reasons(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   error_tag : K,
   cases : T,
   or_else? : EffectOrElse,
 ) -> Effect[EffectCatchReasonsResult, E, R] {
   unsafe_from_js(
     ffi_effect_catch_reasons(
-      @ffi.js(self_),
+      @ffi.js(self),
       @ffi.js(error_tag),
       @ffi.js(cases),
       match or_else {
@@ -599,17 +608,17 @@ pub fn[A, K, T, E, R] Effect::catch_reasons(
 /// - **TS Signature**: `catchFilter<A, E, R, EB, A2, E2, R2, X, A3, E3, R3>(self: Effect<A, E, R>, filter: Filter<NoInfer<E>, EB, X>, f: (e: EB) => Effect<A2, E2, R2>, orElse?: ((e: X) => Effect<A3, E3, R3>) | undefined): Effect<A | A2 | Exclude<A3, unassigned>, E2 | E3 | (A3 extends unassigned ? X : never), R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6383
-pub fn[A, T, E, R] Effect::catch_filter(
-  self_ : Effect[A, E, R],
+pub fn[A, E, R] Effect::catch_filter(
+  self : Effect[A, E, R],
   filter : Filter,
-  f : (T) -> Effect[EffectFRet, EffectFRet, EffectFRet],
+  f : EffectF,
   or_else? : EffectOrElse,
 ) -> Effect[EffectCatchFilterResult, E, R] {
   unsafe_from_js(
     ffi_effect_catch_filter(
-      @ffi.js(self_),
+      @ffi.js(self),
       filter,
-      fn(_fx) { @ffi.js(f(_fx.cast())) },
+      f,
       match or_else {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -636,11 +645,11 @@ pub fn[A, T, E, R] Effect::catch_filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchCauseIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6547
 pub fn[A, E, R] Effect::catch_cause_if(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   predicate : Predicate,
   f : EffectF,
 ) -> Effect[EffectCatchCauseIfResult, E, R] {
-  unsafe_from_js(ffi_effect_catch_cause_if(@ffi.js(self_), predicate, f))
+  unsafe_from_js(ffi_effect_catch_cause_if(@ffi.js(self), predicate, f))
 }
 
 ///|
@@ -662,11 +671,11 @@ pub fn[A, E, R] Effect::catch_cause_if(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchCauseFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6679
 pub fn[A, E, R] Effect::catch_cause_filter(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   filter : Filter,
   f : EffectF,
 ) -> Effect[EffectCatchCauseFilterResult, E, R] {
-  unsafe_from_js(ffi_effect_catch_cause_filter(@ffi.js(self_), filter, f))
+  unsafe_from_js(ffi_effect_catch_cause_filter(@ffi.js(self), filter, f))
 }
 
 ///|
@@ -688,10 +697,10 @@ pub fn[A, E, R] Effect::catch_cause_filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#mapBoth
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6922
 pub fn[A, E, R] Effect::map_both(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   options : EffectOptions,
 ) -> Effect[EffectMapBothResult, E, R] {
-  unsafe_from_js(ffi_effect_map_both(@ffi.js(self_), options))
+  unsafe_from_js(ffi_effect_map_both(@ffi.js(self), options))
 }
 
 ///|
@@ -711,11 +720,11 @@ pub fn[A, E, R] Effect::map_both(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapCauseIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7459
 pub fn[A, E, R] Effect::tap_cause_if(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   predicate : Predicate,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_tap_cause_if(@ffi.js(self_), predicate, f))
+  unsafe_from_js(ffi_effect_tap_cause_if(@ffi.js(self), predicate, f))
 }
 
 ///|
@@ -737,11 +746,11 @@ pub fn[A, E, R] Effect::tap_cause_if(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapCauseFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7572
 pub fn[A, E, R] Effect::tap_cause_filter(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   filter : Filter,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_tap_cause_filter(@ffi.js(self_), filter, f))
+  unsafe_from_js(ffi_effect_tap_cause_filter(@ffi.js(self), filter, f))
 }
 
 ///|
@@ -755,8 +764,8 @@ pub fn[A, E, R] Effect::tap_cause_filter(
 /// - **TS Signature**: `eventually<A, E, R>(self: Effect<A, E, R>): Effect<A, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#eventually
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7782
-pub fn[A, E, R] Effect::eventually(self_ : Effect[A, E, R]) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_eventually(@ffi.js(self_)))
+pub fn[A, E, R] Effect::eventually(self : Effect[A, E, R]) -> Effect[A, E, R] {
+  unsafe_from_js(ffi_effect_eventually(@ffi.js(self)))
 }
 
 ///|
@@ -777,31 +786,11 @@ pub fn[A, E, R] Effect::eventually(self_ : Effect[A, E, R]) -> Effect[A, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#retryOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8313
 pub fn[A, E, R] Effect::retry_or_else(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   policy : EffectSchedule,
   or_else : EffectOrElse,
 ) -> Effect[EffectRetryOrElseResult, E, R] {
-  unsafe_from_js(ffi_effect_retry_or_else(@ffi.js(self_), policy, or_else))
-}
-
-///|
-/// Exposes an effect's full failure cause in the error channel as `Cause<E>`.
-///
-/// **Details**
-///
-/// Use `sandbox` when downstream error handling needs to distinguish typed
-/// failures, defects, and interruptions. Use `Effect.catch(Effect.failCause)` to
-/// restore the original typed error channel after cause-level handling.
-///
-/// Interrupting the running fiber in an interruptible region bypasses the
-/// error channel.
-///
-/// - **Upstream**: `effect/Effect.sandbox`
-/// - **TS Signature**: `sandbox<A, E, R>(self: Effect<A, E, R>): Effect<A, Cause<E>, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#sandbox
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8487
-pub fn[A, E, R] Effect::sandbox(self_ : Effect[A, E, R]) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_sandbox(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_retry_or_else(@ffi.js(self), policy, or_else))
 }
 
 ///|
@@ -828,7 +817,7 @@ pub fn[T] ignore_(effect_or_options? : T, message? : String) -> EffectIgnoreOut 
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_effect_options_2(
+    ffi_opts_effect_options_3(
       match message {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -890,7 +879,7 @@ pub fn[T] with_error_reporting(
 ) -> EffectWithErrorReportingOut {
   ffi_with_error_reporting(
     @ffi.js(effect_or_options),
-    ffi_opts_effect_options_3(
+    ffi_opts_effect_options_4(
       match defects_only {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -917,12 +906,10 @@ pub fn[T] with_error_reporting(
 /// - **TS Signature**: `firstSuccessOf<Eff extends Effect<any, any, any>>(effects: Iterable<Eff>): Effect<Success<Eff>, Error<Eff>, Services<Eff>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#firstSuccessOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9064
-pub fn[T, E, R] first_success_of(effects : Array[T]) -> Effect[Success, E, R] {
-  unsafe_from_js(
-    ffi_first_success_of(
-      FixedArray::from_array(effects.map(fn(x) { @ffi.js(x) })),
-    ),
-  )
+pub fn[T, E, R] first_success_of(
+  effects : ArrayView[T],
+) -> Effect[Success, E, R] {
+  unsafe_from_js(ffi_first_success_of(@ffi.js(FixedArray::from_array(effects))))
 }
 
 ///|
@@ -941,13 +928,21 @@ pub fn[T, E, R] first_success_of(effects : Array[T]) -> Effect[Success, E, R] {
 ///
 /// - **Upstream**: `effect/Effect.timeout`
 /// - **TS Signature**: `timeout<A, E, R>(self: Effect<A, E, R>, duration: Input): Effect<A, E | TimeoutError, R>`
+/// - **Error Union**: `E | TimeoutError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timeout
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9121
-pub fn[A, E, R, D : ToDuration] timeout_2(
+pub fn[A, E : Error, R, D : ToDuration] timeout_2(
   self_ : Effect[A, E, R],
   duration : D,
-) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_timeout_2(@ffi.js(self_), @ffi.js(duration.to_duration())))
+) -> Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  Effect::decode_error_or_upstream_raw(
+    unsafe_from_js(
+      ffi_timeout_2(@ffi.js(self_), @ffi.js(duration.to_duration())),
+    ),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -968,12 +963,12 @@ pub fn[A, E, R, D : ToDuration] timeout_2(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#raceAllFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9763
 pub fn[T, E, R] race_all_first(
-  all : Array[T],
+  all : ArrayView[T],
   options? : EffectOptions,
 ) -> Effect[Success, E, R] {
   unsafe_from_js(
     ffi_race_all_first(
-      FixedArray::from_array(all.map(fn(x) { @ffi.js(x) })),
+      @ffi.js(FixedArray::from_array(all)),
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1000,13 +995,13 @@ pub fn[T, E, R] race_all_first(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#raceFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9982
 pub fn[A, A2, E2, R2, E, R] Effect::race_first(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   that : Effect[A2, E2, R2],
   options? : EffectOptions,
 ) -> Effect[EffectRaceFirstResult, E, R] {
   unsafe_from_js(
     ffi_effect_race_first(
-      @ffi.js(self_),
+      @ffi.js(self),
       @ffi.js(that),
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -1025,13 +1020,19 @@ pub fn[A, A2, E2, R2, E, R] Effect::race_first(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10137
 pub fn[A, E, R] filter(
-  elements : Array[A],
+  elements : ArrayView[A],
   refinement : Refinement,
 ) -> Effect[Array[EffectFilterResultItem], E, R] {
   unsafe_from_js(
-    ffi_filter(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      refinement,
+    @ffi.ffi_map(
+      ffi_filter(@ffi.js(FixedArray::from_array(elements)), refinement),
+      fn(_ev) {
+        let _ec : Array[EffectFilterResultItem] = {
+          let _ja0 : FixedArray[EffectFilterResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -1054,13 +1055,19 @@ pub fn[A, E, R] filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10347
 pub fn[A, E, R] filter_map(
-  elements : Array[A],
+  elements : ArrayView[A],
   filter : Filter,
 ) -> Effect[Array[EffectFilterMapResultItem], E, R] {
   unsafe_from_js(
-    ffi_filter_map(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      filter,
+    @ffi.ffi_map(
+      ffi_filter_map(@ffi.js(FixedArray::from_array(elements)), filter),
+      fn(_ev) {
+        let _ec : Array[EffectFilterMapResultItem] = {
+          let _ja0 : FixedArray[EffectFilterMapResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -1083,17 +1090,33 @@ pub fn[A, E, R] filter_map(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterMapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10417
 pub fn[A, E, R] filter_map_effect(
-  elements : Array[A],
+  elements : ArrayView[A],
   filter : FilterEffect,
-  options? : EffectOptions,
+  concurrency? : Concurrency,
 ) -> Effect[Array[EffectFilterMapEffectResultItem], E, R] {
   unsafe_from_js(
-    ffi_filter_map_effect(
-      FixedArray::from_array(elements.map(fn(x) { @ffi.js(x) })),
-      filter,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
+    @ffi.ffi_map(
+      ffi_filter_map_effect(
+        @ffi.js(FixedArray::from_array(elements)),
+        filter,
+        ffi_opts_effect_options(
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                Concurrency::Unbounded => @ffi.js("unbounded")
+                Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+      fn(_ev) {
+        let _ec : Array[EffectFilterMapEffectResultItem] = {
+          let _ja0 : FixedArray[EffectFilterMapEffectResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
       },
     ),
   )
@@ -1118,11 +1141,11 @@ pub fn[A, E, R] filter_map_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10516
 pub fn[A, E, R] Effect::filter_or_else(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   refinement : Refinement,
   or_else : EffectOrElse,
 ) -> Effect[EffectFilterOrElseResult, E, R] {
-  unsafe_from_js(ffi_effect_filter_or_else(@ffi.js(self_), refinement, or_else))
+  unsafe_from_js(ffi_effect_filter_or_else(@ffi.js(self), refinement, or_else))
 }
 
 ///|
@@ -1143,16 +1166,12 @@ pub fn[A, E, R] Effect::filter_or_else(
 /// - **TS Signature**: `filterMapOrElse<A, E, R, B, X, C, E2, R2>(self: Effect<A, E, R>, filter: Filter<NoInfer<A>, B, X>, orElse: (x: X) => Effect<C, E2, R2>): Effect<B | C, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterMapOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10706
-pub fn[A, X, E, R] Effect::filter_map_or_else(
-  self_ : Effect[A, E, R],
+pub fn[A, E, R] Effect::filter_map_or_else(
+  self : Effect[A, E, R],
   filter : Filter,
-  or_else : (X) -> Effect[EffectOrElseRet, EffectOrElseRet, EffectOrElseRet],
+  or_else : EffectOrElse,
 ) -> Effect[EffectFilterMapOrElseResult, E, R] {
-  unsafe_from_js(
-    ffi_effect_filter_map_or_else(@ffi.js(self_), filter, fn(_fx) {
-      @ffi.js(or_else(_fx.cast()))
-    }),
-  )
+  unsafe_from_js(ffi_effect_filter_map_or_else(@ffi.js(self), filter, or_else))
 }
 
 ///|
@@ -1169,12 +1188,12 @@ pub fn[A, X, E, R] Effect::filter_map_or_else(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterOrFail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L10791
 pub fn[A, E, R] Effect::filter_or_fail(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   refinement : Refinement,
   or_fail_with : EffectOrFailWith,
 ) -> Effect[EffectFilterOrFailResult, E, R] {
   unsafe_from_js(
-    ffi_effect_filter_or_fail(@ffi.js(self_), refinement, or_fail_with),
+    ffi_effect_filter_or_fail(@ffi.js(self), refinement, or_fail_with),
   )
 }
 
@@ -1196,12 +1215,12 @@ pub fn[A, E, R] Effect::filter_or_fail(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#filterMapOrFail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11085
 pub fn[A, E, R] Effect::filter_map_or_fail(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   filter : Filter,
   or_fail_with : EffectOrFailWith,
 ) -> Effect[EffectFilterMapOrFailResult, E, R] {
   unsafe_from_js(
-    ffi_effect_filter_map_or_fail(@ffi.js(self_), filter, or_fail_with),
+    ffi_effect_filter_map_or_fail(@ffi.js(self), filter, or_fail_with),
   )
 }
 
@@ -1224,10 +1243,10 @@ pub fn[A, E, R] Effect::filter_map_or_fail(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11553
 pub fn[A, E, R] Effect::match_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   options : EffectOptions,
 ) -> Effect[EffectMatchEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_match_eager(@ffi.js(self_), options))
+  unsafe_from_js(ffi_effect_match_eager(@ffi.js(self), options))
 }
 
 ///|
@@ -1249,10 +1268,10 @@ pub fn[A, E, R] Effect::match_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchCauseEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11829
 pub fn[A, E, R] Effect::match_cause_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   options : EffectOptions,
 ) -> Effect[EffectMatchCauseEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_match_cause_eager(@ffi.js(self_), options))
+  unsafe_from_js(ffi_effect_match_cause_eager(@ffi.js(self), options))
 }
 
 ///|
@@ -1273,10 +1292,10 @@ pub fn[A, E, R] Effect::match_cause_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchCauseEffectEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11940
 pub fn[A, E, R] Effect::match_cause_effect_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   options : EffectOptions,
 ) -> Effect[EffectMatchCauseEffectEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_match_cause_effect_eager(@ffi.js(self_), options))
+  unsafe_from_js(ffi_effect_match_cause_effect_eager(@ffi.js(self), options))
 }
 
 ///|
@@ -1291,9 +1310,9 @@ pub fn[A, E, R] Effect::match_cause_effect_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#isFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12428
 pub fn[A, E, R] Effect::is_failure(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[Bool, E, R] {
-  unsafe_from_js(ffi_effect_is_failure(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_is_failure(@ffi.js(self)))
 }
 
 ///|
@@ -1309,9 +1328,9 @@ pub fn[A, E, R] Effect::is_failure(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#isSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12459
 pub fn[A, E, R] Effect::is_success(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[Bool, E, R] {
-  unsafe_from_js(ffi_effect_is_success(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_is_success(@ffi.js(self)))
 }
 
 ///|
@@ -1370,10 +1389,10 @@ pub fn[E, R] context_with(f : EffectF) -> Effect[EffectContextWithResult, E, R] 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#provideContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12906
 pub fn[A, E, R] Effect::provide_context(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   context : Context,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_provide_context(@ffi.js(self_), context))
+  unsafe_from_js(ffi_effect_provide_context(@ffi.js(self), context))
 }
 
 ///|
@@ -1395,10 +1414,10 @@ pub fn[A, E, R] Effect::provide_context(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#setContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13041
 pub fn[A, E, R] Effect::set_context(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   context : Context,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_set_context(@ffi.js(self_), context))
+  unsafe_from_js(ffi_effect_set_context(@ffi.js(self), context))
 }
 
 ///|
@@ -1450,10 +1469,10 @@ pub fn[E, R] service_option(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#updateContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13251
 pub fn[A, E, R] Effect::update_context(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_update_context(@ffi.js(self_), f))
+  unsafe_from_js(ffi_effect_update_context(@ffi.js(self), f))
 }
 
 ///|
@@ -1470,11 +1489,11 @@ pub fn[A, E, R] Effect::update_context(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#updateService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13381
 pub fn[XA, E, R] Effect::update_service(
-  self_ : Effect[XA, E, R],
+  self : Effect[XA, E, R],
   service : Key,
   f : EffectF,
 ) -> Effect[XA, E, R] {
-  unsafe_from_js(ffi_effect_update_service(@ffi.js(self_), service, f))
+  unsafe_from_js(ffi_effect_update_service(@ffi.js(self), service, f))
 }
 
 ///|
@@ -1533,12 +1552,12 @@ pub fn[E, R : HasScope] update_service_scoped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#provideServiceEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13787
 pub fn[A, E2, R2, E, R] Effect::provide_service_effect(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   service : Key,
   acquire : Effect[NoInfer, E2, R2],
 ) -> Effect[A, E, R] {
   unsafe_from_js(
-    ffi_effect_provide_service_effect(@ffi.js(self_), service, @ffi.js(acquire)),
+    ffi_effect_provide_service_effect(@ffi.js(self), service, @ffi.js(acquire)),
   )
 }
 
@@ -1666,10 +1685,10 @@ pub fn[E, R : HasScope] add_finalizer_2(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14445
 pub fn[A, E, R] Effect::on_error(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   cleanup : EffectCleanup,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_error(@ffi.js(self_), cleanup))
+  unsafe_from_js(ffi_effect_on_error(@ffi.js(self), cleanup))
 }
 
 ///|
@@ -1685,11 +1704,11 @@ pub fn[A, E, R] Effect::on_error(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onErrorIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14542
 pub fn[A, E, R] Effect::on_error_if(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   predicate : Predicate,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_error_if(@ffi.js(self_), predicate, f))
+  unsafe_from_js(ffi_effect_on_error_if(@ffi.js(self), predicate, f))
 }
 
 ///|
@@ -1710,11 +1729,11 @@ pub fn[A, E, R] Effect::on_error_if(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onErrorFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14641
 pub fn[A, E, R] Effect::on_error_filter(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   filter : Filter,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_error_filter(@ffi.js(self_), filter, f))
+  unsafe_from_js(ffi_effect_on_error_filter(@ffi.js(self), filter, f))
 }
 
 ///|
@@ -1736,13 +1755,13 @@ pub fn[A, E, R] Effect::on_error_filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onExitPrimitive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14717
 pub fn[A, E, R] Effect::on_exit_primitive(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f? : EffectF,
   interruptible? : Bool,
 ) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_on_exit_primitive(
-      @ffi.js(self_),
+      @ffi.js(self),
       match f {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1774,10 +1793,10 @@ pub fn[A, E, R] Effect::on_exit_primitive(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14763
 pub fn[A, E, R] Effect::on_exit(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_exit(@ffi.js(self_), f))
+  unsafe_from_js(ffi_effect_on_exit(@ffi.js(self), f))
 }
 
 ///|
@@ -1789,15 +1808,15 @@ pub fn[A, E, R] Effect::on_exit(
 /// Like {@link onExit} cleanup, the finalizer runs in an uninterruptible region.
 ///
 /// - **Upstream**: `effect/Effect.onExitIf`
-/// - **TS Signature**: `onExitIf<A, E, R, XE, XR>(self: Effect<A, E, R>, predicate: Predicate<Exit<NoInfer<A>, NoInfer<E>>>, f: (exit: Exit<NoInfer<A>, NoInfer<E>>) => Effect<void, XE, XR>): Effect<A, E | XE, R | XR>`
+/// - **TS Signature**: `onExitIf<A, E, R, XE, XR>(self: Effect<A, E, R>, predicate: Predicate<Exit<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<A>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<E>>>, f: (exit: Exit<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<A>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<E>>) => Effect<void, XE, XR>): Effect<A, E | XE, R | XR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onExitIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14879
 pub fn[A, E, R] Effect::on_exit_if(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   predicate : Predicate,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_exit_if(@ffi.js(self_), predicate, f))
+  unsafe_from_js(ffi_effect_on_exit_if(@ffi.js(self), predicate, f))
 }
 
 ///|
@@ -1815,15 +1834,15 @@ pub fn[A, E, R] Effect::on_exit_if(
 /// selected value and the original `Exit`.
 ///
 /// - **Upstream**: `effect/Effect.onExitFilter`
-/// - **TS Signature**: `onExitFilter<A, E, R, XE, XR, B, X>(self: Effect<A, E, R>, filter: Filter<Exit<NoInfer<A>, NoInfer<E>>, B, X>, f: (b: B, exit: Exit<NoInfer<A>, NoInfer<E>>) => Effect<void, XE, XR>): Effect<A, E | XE, R | XR>`
+/// - **TS Signature**: `onExitFilter<A, E, R, XE, XR, B, X>(self: Effect<A, E, R>, filter: Filter<Exit<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<A>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<E>>, B, X>, f: (b: B, exit: Exit<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<A>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Types").NoInfer<E>>) => Effect<void, XE, XR>): Effect<A, E | XE, R | XR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onExitFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14977
 pub fn[A, E, R] Effect::on_exit_filter(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   filter : Filter,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_on_exit_filter(@ffi.js(self_), filter, f))
+  unsafe_from_js(ffi_effect_on_exit_filter(@ffi.js(self), filter, f))
 }
 
 ///|
@@ -1845,9 +1864,9 @@ pub fn[A, E, R] Effect::on_exit_filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#cached
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L15097
 pub fn[A, E, R] Effect::cached(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[Effect[A, E, R], E, R] {
-  unsafe_from_js(ffi_effect_cached(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_cached(@ffi.js(self)))
 }
 
 ///|
@@ -1869,10 +1888,10 @@ pub fn[A, E, R] Effect::cached(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#cachedWithTTL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L15184
 pub fn[A, E, R] Effect::cached_with_ttl(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   time_to_live : EffectTimeToLive,
 ) -> Effect[Effect[A, E, R], E, R] {
-  unsafe_from_js(ffi_effect_cached_with_ttl(@ffi.js(self_), time_to_live))
+  unsafe_from_js(ffi_effect_cached_with_ttl(@ffi.js(self), time_to_live))
 }
 
 ///|
@@ -1894,11 +1913,20 @@ pub fn[A, E, R] Effect::cached_with_ttl(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#cachedInvalidateWithTTL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L15593
 pub fn[A, E, R] Effect::cached_invalidate_with_ttl(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   time_to_live : EffectTimeToLive,
-) -> Effect[EffectCachedInvalidateWithTTLResult, E, R] {
+) -> Effect[(Effect[A, E, R], Effect[Unit, NoError, NoEnv]), E, R] {
   unsafe_from_js(
-    ffi_effect_cached_invalidate_with_ttl(@ffi.js(self_), time_to_live),
+    @ffi.ffi_map(
+      ffi_effect_cached_invalidate_with_ttl(@ffi.js(self), time_to_live),
+      fn(_ev) {
+        let _ec : (Effect[A, E, R], Effect[Unit, NoError, NoEnv]) = {
+          let _jt0 = _ev
+          (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1915,9 +1943,9 @@ pub fn[A, E, R] Effect::cached_invalidate_with_ttl(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#interruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L15893
 pub fn[A, E, R] Effect::interruptible(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_interruptible(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_interruptible(@ffi.js(self)))
 }
 
 ///|
@@ -1934,9 +1962,9 @@ pub fn[A, E, R] Effect::interruptible(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#uninterruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L16022
 pub fn[A, E, R] Effect::uninterruptible(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_uninterruptible(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_uninterruptible(@ffi.js(self)))
 }
 
 ///|
@@ -1997,11 +2025,11 @@ pub fn[E, R] interruptible_mask(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#repeatOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L16897
 pub fn[A, E, R] Effect::repeat_or_else(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   schedule : EffectSchedule,
   or_else : EffectOrElse,
 ) -> Effect[EffectRepeatOrElseResult, E, R] {
-  unsafe_from_js(ffi_effect_repeat_or_else(@ffi.js(self_), schedule, or_else))
+  unsafe_from_js(ffi_effect_repeat_or_else(@ffi.js(self), schedule, or_else))
 }
 
 ///|
@@ -2021,10 +2049,14 @@ pub fn[A, E, R] Effect::repeat_or_else(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#replicate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17050
 pub fn[A, T, U] Effect::replicate(
-  self_ : Effect[A, T, U],
+  self : Effect[A, T, U],
   n : Int32,
 ) -> Array[Effect[A, T, U]] {
-  ffi_effect_replicate(@ffi.js(self_), n).cast()
+  let _ja0 : FixedArray[Effect[A, T, U]] = ffi_effect_replicate(
+    @ffi.js(self),
+    n,
+  ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -2044,17 +2076,33 @@ pub fn[A, T, U] Effect::replicate(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#replicateEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17124
 pub fn[A, E, R] Effect::replicate_effect(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   n : Int32,
-  options? : EffectOptions,
+  concurrency? : Concurrency,
 ) -> Effect[Array[A], E, R] {
   unsafe_from_js(
-    ffi_effect_replicate_effect(
-      @ffi.js(self_),
-      n,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
+    @ffi.ffi_map(
+      ffi_effect_replicate_effect(
+        @ffi.js(self),
+        n,
+        ffi_opts_effect_options(
+          match concurrency {
+            Some(_ov) =>
+              match _ov {
+                Concurrency::Bounded(_cn) => @ffi.js(_cn)
+                Concurrency::Unbounded => @ffi.js("unbounded")
+                Concurrency::Inherit => @ffi.js("inherit")
+              }
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+      fn(_ev) {
+        let _ec : Array[A] = {
+          let _ja0 : FixedArray[A] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
       },
     ),
   )
@@ -2079,10 +2127,10 @@ pub fn[A, E, R] Effect::replicate_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#schedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17312
 pub fn[A, E, R] Effect::schedule(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   schedule : EffectSchedule,
 ) -> Effect[EffectScheduleResult, E, R] {
-  unsafe_from_js(ffi_effect_schedule(@ffi.js(self_), schedule))
+  unsafe_from_js(ffi_effect_schedule(@ffi.js(self), schedule))
 }
 
 ///|
@@ -2104,12 +2152,12 @@ pub fn[A, E, R] Effect::schedule(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#scheduleFrom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17447
 pub fn[T, E, R] Effect::schedule_from(
-  self_ : Effect[T, E, R],
+  self : Effect[T, E, R],
   initial : T,
   schedule : EffectSchedule,
 ) -> Effect[EffectScheduleFromResult, E, R] {
   unsafe_from_js(
-    ffi_effect_schedule_from(@ffi.js(self_), @ffi.js(initial), schedule),
+    ffi_effect_schedule_from(@ffi.js(self), @ffi.js(initial), schedule),
   )
 }
 
@@ -2124,7 +2172,7 @@ pub fn[A, E, R] with_tracer(
   effect : Effect[A, E, R],
   value : Tracer,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_with_tracer(@ffi.js(effect), value))
+  unsafe_from_js(ffi_with_tracer(@ffi.js(effect), @ffi.js(value)))
 }
 
 ///|
@@ -2203,14 +2251,14 @@ pub fn[E, R] annotate_current_span(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#linkSpans
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18155
 pub fn[A, E, R] Effect::link_spans(
-  self_ : Effect[A, E, R],
-  span : EffectSpan,
+  self : Effect[A, E, R],
+  span : ArrayView[AnySpan],
   attributes? : Map[String, EffectAttributesVal],
 ) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_link_spans(
-      @ffi.js(self_),
-      span,
+      @ffi.js(self),
+      @ffi.js(FixedArray::from_array(span)),
       match attributes {
         Some(_pv) => @ffi.ffi_map_to_record(_pv, fn(_mv0) { @ffi.js(_mv0) })
         None => @ffi.ffi_undefined()
@@ -2230,23 +2278,34 @@ pub fn[A, E, R] Effect::link_spans(
 ///
 /// - **Upstream**: `effect/Effect.makeSpan`
 /// - **TS Signature**: `makeSpan(name: string, options?: SpanOptionsNoTrace | undefined): Effect<Span, never, never>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#makeSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18289
 pub fn[E, R] make_span(
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : LogLevel,
 ) -> Effect[Span, E, R] {
   unsafe_from_js(
     ffi_make_span(
       name,
-      ffi_opts_effect_options_4(
+      ffi_opts_effect_options_5(
         match root {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kind {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match sampled {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match level {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
       ),
@@ -2265,12 +2324,15 @@ pub fn[E, R] make_span(
 ///
 /// - **Upstream**: `effect/Effect.makeSpanScoped`
 /// - **TS Signature**: `makeSpanScoped(name: string, options?: SpanOptionsNoTrace | undefined): Effect<Span, never, Scope>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#makeSpanScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18320
 pub fn[E, R : HasScope] make_span_scoped(
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : LogLevel,
 ) -> Effect[Span, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
@@ -2282,8 +2344,16 @@ pub fn[E, R : HasScope] make_span_scoped(
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
+        match kind {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
         match sampled {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match level {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
       ),
@@ -2312,37 +2382,6 @@ pub fn[E, R] use_span(
 }
 
 ///|
-/// Wraps the effect with a child span for tracing.
-///
-/// - **Upstream**: `effect/Effect.withSpan`
-/// - **TS Signature**: `withSpan<A, E, R>(self: Effect<A, E, R>, name: string, options?: SpanOptions | undefined): Effect<A, E, Exclude<R, ParentSpan>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withSpan
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18429
-pub fn[A, E, R] Effect::with_span(
-  self_ : Effect[A, E, R],
-  name : String,
-  root? : Bool,
-  sampled? : Bool,
-) -> Effect[A, E, R] {
-  unsafe_from_js(
-    ffi_effect_with_span(
-      @ffi.js(self_),
-      name,
-      ffi_opts_effect_options_6(
-        match root {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match sampled {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    ),
-  )
-}
-
-///|
 /// Wraps the effect with a scoped child span for tracing.
 ///
 /// **Details**
@@ -2351,27 +2390,38 @@ pub fn[A, E, R] Effect::with_span(
 ///
 /// - **Upstream**: `effect/Effect.withSpanScoped`
 /// - **TS Signature**: `withSpanScoped<A, E, R>(self: Effect<A, E, R>, name: string, options?: SpanOptions | undefined): Effect<A, E, Scope | Exclude<R, ParentSpan>>`
+/// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withSpanScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18507
 pub fn[A, E, R : HasScope] Effect::with_span_scoped(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   name : String,
   root? : Bool,
+  kind? : String,
   sampled? : Bool,
+  level? : LogLevel,
 ) -> Effect[A, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
   unsafe_from_js(
     ffi_effect_with_span_scoped(
-      @ffi.js(self_),
+      @ffi.js(self),
       name,
-      ffi_opts_effect_options_7(
+      ffi_opts_effect_options_5(
         match root {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kind {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match sampled {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match level {
+          Some(_ov) => @ffi.js(_ov.to_string())
           None => @ffi.ffi_undefined()
         },
       ),
@@ -2387,13 +2437,13 @@ pub fn[A, E, R : HasScope] Effect::with_span_scoped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withParentSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18587
 pub fn[A, E, R] Effect::with_parent_span(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   value : AnySpan,
   options? : TraceOptions,
 ) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_with_parent_span(
-      @ffi.js(self_),
+      @ffi.js(self),
       value,
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -2401,24 +2451,6 @@ pub fn[A, E, R] Effect::with_parent_span(
       },
     ),
   )
-}
-
-///|
-/// Executes a request using the provided resolver.
-///
-/// **When to use**
-///
-/// Use when you need resolver-driven batching for a typed `Request`.
-///
-/// - **Upstream**: `effect/Effect.request`
-/// - **TS Signature**: `request<A extends Any, EX, RX>(self: A, resolver: Effect<RequestResolver<A>, EX, RX> | RequestResolver<A>): Effect<Success<A>, EX | Error<A>, RX | Services<A>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#request
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18680
-pub fn[A, T, E, R] request(
-  self_ : A,
-  resolver : Effect[RequestResolver, T, EffectResolver],
-) -> Effect[Success, E, R] {
-  unsafe_from_js(ffi_request(@ffi.js(self_), @ffi.js(resolver)))
 }
 
 ///|
@@ -2463,15 +2495,15 @@ pub fn[A] request_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkIn
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18932
 pub fn[A, E, R] Effect::fork_in(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   scope : Scope,
   start_immediately? : Bool,
 ) -> Effect[Fiber[A, E], E, R] {
   unsafe_from_js(
     ffi_effect_fork_in(
-      @ffi.js(self_),
+      @ffi.js(self),
       scope,
-      ffi_opts_effect_options_8(
+      ffi_opts_effect_options_6(
         match start_immediately {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -2495,7 +2527,7 @@ pub fn[A, E, R] Effect::fork_in(
 /// closed, the effect is not started and the returned fiber is interrupted.
 ///
 /// - **Upstream**: `effect/Effect.forkScoped`
-/// - **TS Signature**: `forkScoped<Arg extends Effect<any, any, any> | { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined>(effectOrOptions?: Arg | undefined, options?: { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined): [Arg] extends [Effect<infer _A, infer _E, infer _R>] ? Effect<Fiber<_A, _E>, never, _R | Scope> : <A, E, R>(self: Effect<A, E, R>) => Effect<...>`
+/// - **TS Signature**: `forkScoped<Arg extends Effect<any, any, any> | { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined>(effectOrOptions?: Arg | undefined, options?: { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined): [Arg] extends [Effect<infer _A, infer _E, infer _R>] ? Effect<Fiber<_A, _E>, never, _R | Scope> : <A, E, R>(self: Effect<A, E, R>) => Effect<Fiber<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19111
 pub fn[T] fork_scoped(
@@ -2507,7 +2539,7 @@ pub fn[T] fork_scoped(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_effect_options_9(
+    ffi_opts_effect_options_6(
       match start_immediately {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2531,7 +2563,7 @@ pub fn[T] fork_scoped(
 /// - `startImmediately` defaults to `false`: the fork returns before the new
 ///
 /// - **Upstream**: `effect/Effect.forkDetach`
-/// - **TS Signature**: `forkDetach<Arg extends Effect<any, any, any> | { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined>(effectOrOptions?: Arg | undefined, options?: { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined): [Arg] extends [Effect<infer _A, infer _E, infer _R>] ? Effect<Fiber<_A, _E>, never, _R> : <A, E, R>(self: Effect<A, E, R>) => Effect<...>`
+/// - **TS Signature**: `forkDetach<Arg extends Effect<any, any, any> | { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined>(effectOrOptions?: Arg | undefined, options?: { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined): [Arg] extends [Effect<infer _A, infer _E, infer _R>] ? Effect<Fiber<_A, _E>, never, _R> : <A, E, R>(self: Effect<A, E, R>) => Effect<Fiber<A, E>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkDetach
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19169
 pub fn[T] fork_detach(
@@ -2543,7 +2575,7 @@ pub fn[T] fork_detach(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_effect_options_10(
+    ffi_opts_effect_options_6(
       match start_immediately {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2571,9 +2603,9 @@ pub fn[T] fork_detach(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#awaitAllChildren
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19213
 pub fn[A, E, R] Effect::await_all_children(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_await_all_children(@ffi.js(self_)))
+  unsafe_from_js(ffi_effect_await_all_children(@ffi.js(self)))
 }
 
 ///|
@@ -2662,11 +2694,16 @@ pub fn[A, T] run_callback(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19524
 pub fn[A, T] run_promise(
   effect : Effect[A, T, NoEnv],
+  scheduler? : Scheduler,
   uninterruptible? : Bool,
 ) -> EffectRunPromiseOut {
   ffi_run_promise(
     @ffi.js(effect),
-    ffi_opts_effect_options_11(
+    ffi_opts_effect_options_7(
+      match scheduler {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match uninterruptible {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2711,11 +2748,16 @@ pub fn run_promise_with(context : Context) -> EffectRunPromiseWithOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19601
 pub fn[A, T] run_promise_exit(
   effect : Effect[A, T, NoEnv],
+  scheduler? : Scheduler,
   uninterruptible? : Bool,
 ) -> EffectRunPromiseExitOut {
   ffi_run_promise_exit(
     @ffi.js(effect),
-    ffi_opts_effect_options_12(
+    ffi_opts_effect_options_7(
+      match scheduler {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match uninterruptible {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -2773,46 +2815,6 @@ pub fn run_sync_exit_with(context : Context) -> EffectRunSyncExitWithOut {
 }
 
 ///|
-/// Type helpers for functions built with `Effect.fn` and `Effect.fnUntraced`.
-///
-/// **Details**
-///
-/// Use these to describe generator-based signatures and traced or untraced variants.
-///
-/// - **Upstream**: `effect/Effect.fn`
-/// - **TS Signature**: `fn<Self, Eff extends Effect<any, any, any>, AEff, Args extends any[], A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T>(options: { readonly self: Self; }, body: (this: Self, ...args: Args) => Generator<Eff, AEff, never> | (Eff & Effect<AEff, any, any>), a: (_: Effect<AEff, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer E, infer _R>] ? E : never, [Eff] extends [never] ? never : ...>, ...args: Args) => A, b: (_: A, ...args: Args) => B, c: (_: B, ...args: Args) => C, d: (_: C, ...args: Args) => D, e: (_: D, ...args: Args) => E, f: (_: E, ...args: Args) => F, g: (_: F, ...args: Args) => G, h: (_: G, ...args: Args) => H, i: (_: H, ...args: Args) => I, j: (_: I, ...args: Args) => J, k: (_: J, ...args: Args) => K, l: (_: K, ...args: Args) => L, m: (_: L, ...args: Args) => M, n: (_: M, ...args: Args) => N, o: (_: N, ...args: Args) => O, p: (_: O, ...args: Args) => P, q: (_: P, ...args: Args) => Q, r: (_: Q, ...args: Args) => R, s: (_: R, ...args: Args) => S, t: (_: S, ...args: Args) => T): (...args: Args) => T`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fn
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19864
-pub fn fn_(
-  options : EffectOptions,
-  body : EffectBody,
-  a : EffectA,
-  b : EffectB,
-  c : EffectC,
-  d : EffectD,
-  e : EffectE,
-  f : EffectF,
-  g : EffectG,
-  h : EffectH,
-  i : EffectI,
-  j : EffectJ,
-  k : EffectK,
-  l : EffectL,
-  m : EffectM,
-  n : EffectN,
-  o : EffectO,
-  p : EffectP,
-  q : EffectQ,
-  r : EffectR,
-  s : EffectS,
-  t : EffectT,
-) -> EffectFnOut {
-  ffi_fn_(
-    options, body, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t,
-  )
-}
-
-///|
 /// Creates an Effect-returning function without tracing.
 ///
 /// **When to use**
@@ -2827,7 +2829,7 @@ pub fn fn_(
 /// reuses the generator body instead of allocating a fresh generator closure
 ///
 /// - **Upstream**: `effect/Effect.fnUntraced`
-/// - **TS Signature**: `fnUntraced<Self, Eff extends Effect<any, any, any>, AEff, Args extends any[], A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T>(options: { readonly self: Self; }, body: (this: Self, ...args: Args) => Generator<Eff, AEff, never>, a: (_: Effect<AEff, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer E, infer _R>] ? E : never, [Eff] extends [never] ? never : ...>, ...args: Args) => A, b: (_: A, ...args: Args) => B, c: (_: B, ...args: Args) => C, d: (_: C, ...args: Args) => D, e: (_: D, ...args: Args) => E, f: (_: E, ...args: Args) => F, g: (_: F, ...args: Args) => G, h: (_: G, ...args: Args) => H, i: (_: H, ...args: Args) => I, j: (_: I, ...args: Args) => J, k: (_: J, ...args: Args) => K, l: (_: K, ...args: Args) => L, m: (_: L, ...args: Args) => M, n: (_: M, ...args: Args) => N, o: (_: N, ...args: Args) => O, p: (_: O, ...args: Args) => P, q: (_: P, ...args: Args) => Q, r: (_: Q, ...args: Args) => R, s: (_: R, ...args: Args) => S, t: (_: S, ...args: Args) => T): (...args: Args) => T`
+/// - **TS Signature**: `fnUntraced<Self, Eff extends Effect<any, any, any>, AEff, Args extends any[], A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T>(options: { readonly self: Self; }, body: (this: Self, ...args: Args) => Generator<Eff, AEff, never>, a: (_: Effect<AEff, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer E, infer _R>] ? E : never, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer _E, infer R>] ? R : never>, ...args: Args) => A, b: (_: A, ...args: Args) => B, c: (_: B, ...args: Args) => C, d: (_: C, ...args: Args) => D, e: (_: D, ...args: Args) => E, f: (_: E, ...args: Args) => F, g: (_: F, ...args: Args) => G, h: (_: G, ...args: Args) => H, i: (_: H, ...args: Args) => I, j: (_: I, ...args: Args) => J, k: (_: J, ...args: Args) => K, l: (_: K, ...args: Args) => L, m: (_: L, ...args: Args) => M, n: (_: M, ...args: Args) => N, o: (_: N, ...args: Args) => O, p: (_: O, ...args: Args) => P, q: (_: P, ...args: Args) => Q, r: (_: Q, ...args: Args) => R, s: (_: R, ...args: Args) => S, t: (_: S, ...args: Args) => T): (...args: Args) => T`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fnUntraced
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L24860
 pub fn fn_untraced(
@@ -2881,9 +2883,10 @@ pub fn[E, R] clock_with(f : EffectF) -> Effect[EffectClockWithResult, E, R] {
 ///
 /// - **Upstream**: `effect/Effect.logWithLevel`
 /// - **TS Signature**: `logWithLevel(level?: Severity | undefined): (...message: readonly any[]) => Effect<void, never, never>`
+/// - **Allowed `level`**: `"Debug"` | `"Error"` | `"Fatal"` | `"Info"` | `"Trace"` | `"Warn"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logWithLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25057
-pub fn log_with_level(level? : Severity) -> EffectLogWithLevelOut {
+pub fn log_with_level(level? : String) -> EffectLogWithLevelOut {
   ffi_log_with_level(
     match level {
       Some(_pv) => @ffi.js(_pv)
@@ -2970,11 +2973,11 @@ pub fn[A, E, R] with_log_span(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#track
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25856
 pub fn[A, E, R] Effect::track(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   metric : Metric,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_track(@ffi.js(self_), metric, f))
+  unsafe_from_js(ffi_effect_track(@ffi.js(self), metric, f))
 }
 
 ///|
@@ -2991,11 +2994,11 @@ pub fn[A, E, R] Effect::track(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#trackSuccesses
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L26131
 pub fn[A, E, R] Effect::track_successes(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   metric : Metric,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_track_successes(@ffi.js(self_), metric, f))
+  unsafe_from_js(ffi_effect_track_successes(@ffi.js(self), metric, f))
 }
 
 ///|
@@ -3012,11 +3015,11 @@ pub fn[A, E, R] Effect::track_successes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#trackErrors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L26385
 pub fn[A, E, R] Effect::track_errors(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   metric : Metric,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_track_errors(@ffi.js(self_), metric, f))
+  unsafe_from_js(ffi_effect_track_errors(@ffi.js(self), metric, f))
 }
 
 ///|
@@ -3033,11 +3036,11 @@ pub fn[A, E, R] Effect::track_errors(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#trackDefects
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L26648
 pub fn[A, E, R] Effect::track_defects(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   metric : Metric,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_track_defects(@ffi.js(self_), metric, f))
+  unsafe_from_js(ffi_effect_track_defects(@ffi.js(self), metric, f))
 }
 
 ///|
@@ -3055,11 +3058,11 @@ pub fn[A, E, R] Effect::track_defects(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#trackDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L26907
 pub fn[A, E, R] Effect::track_duration(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   metric : Metric,
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_track_duration(@ffi.js(self_), metric, f))
+  unsafe_from_js(ffi_effect_track_duration(@ffi.js(self), metric, f))
 }
 
 ///|
@@ -3202,10 +3205,10 @@ pub fn satisfies_services_type() -> EffectSatisfiesServicesTypeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#mapEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28087
 pub fn[A, E, R] Effect::map_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f : EffectF,
 ) -> Effect[EffectMapEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_map_eager(@ffi.js(self_), f))
+  unsafe_from_js(ffi_effect_map_eager(@ffi.js(self), f))
 }
 
 ///|
@@ -3227,10 +3230,10 @@ pub fn[A, E, R] Effect::map_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#mapErrorEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28204
 pub fn[A, E, R] Effect::map_error_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f : EffectF,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_effect_map_error_eager(@ffi.js(self_), f))
+  unsafe_from_js(ffi_effect_map_error_eager(@ffi.js(self), f))
 }
 
 ///|
@@ -3252,37 +3255,10 @@ pub fn[A, E, R] Effect::map_error_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#mapBothEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28346
 pub fn[A, E, R] Effect::map_both_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   options : EffectOptions,
 ) -> Effect[EffectMapBothEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_map_both_eager(@ffi.js(self_), options))
-}
-
-///|
-/// Applies `flatMap` eagerly when an effect is already resolved.
-///
-/// **When to use**
-///
-/// Use when an already-resolved successful effect should bind immediately to the
-/// next effect while pending effects still use regular flat mapping.
-///
-/// **Details**
-///
-/// Success effects apply the flatMap function immediately. Failure effects pass
-/// through unchanged, and pending effects fall back to regular `flatMap`
-/// behavior.
-///
-/// - **Upstream**: `effect/Effect.flatMapEager`
-/// - **TS Signature**: `flatMapEager<A, E, R, B, E2, R2>(self: Effect<A, E, R>, f: (a: A) => Effect<B, E2, R2>): Effect<B, E | E2, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#flatMapEager
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28483
-pub fn[A, E, R] Effect::flat_map_eager(
-  self_ : Effect[A, E, R],
-  f : (A) -> Effect[EffectFRet, EffectFRet, EffectFRet],
-) -> Effect[EffectFlatMapEagerResult, E, R] {
-  unsafe_from_js(
-    ffi_effect_flat_map_eager(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  unsafe_from_js(ffi_effect_map_both_eager(@ffi.js(self), options))
 }
 
 ///|
@@ -3304,10 +3280,10 @@ pub fn[A, E, R] Effect::flat_map_eager(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28621
 pub fn[A, E, R] Effect::catch_eager(
-  self_ : Effect[A, E, R],
+  self : Effect[A, E, R],
   f : EffectF,
 ) -> Effect[EffectCatchEagerResult, E, R] {
-  unsafe_from_js(ffi_effect_catch_eager(@ffi.js(self_), f))
+  unsafe_from_js(ffi_effect_catch_eager(@ffi.js(self), f))
 }
 
 ///|
@@ -3321,7 +3297,7 @@ pub fn[A, E, R] Effect::catch_eager(
 /// `{ self }` before the body binds `this`, as with {@link fnUntraced}.
 ///
 /// - **Upstream**: `effect/Effect.fnUntracedEager`
-/// - **TS Signature**: `fnUntracedEager<Self, Eff extends Effect<any, any, any>, AEff, Args extends any[], A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T>(options: { readonly self: Self; }, body: (this: Self, ...args: Args) => Generator<Eff, AEff, never>, a: (_: Effect<AEff, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer E, infer _R>] ? E : never, [Eff] extends [never] ? never : ...>, ...args: Args) => A, b: (_: A, ...args: Args) => B, c: (_: B, ...args: Args) => C, d: (_: C, ...args: Args) => D, e: (_: D, ...args: Args) => E, f: (_: E, ...args: Args) => F, g: (_: F, ...args: Args) => G, h: (_: G, ...args: Args) => H, i: (_: H, ...args: Args) => I, j: (_: I, ...args: Args) => J, k: (_: J, ...args: Args) => K, l: (_: K, ...args: Args) => L, m: (_: L, ...args: Args) => M, n: (_: M, ...args: Args) => N, o: (_: N, ...args: Args) => O, p: (_: O, ...args: Args) => P, q: (_: P, ...args: Args) => Q, r: (_: Q, ...args: Args) => R, s: (_: R, ...args: Args) => S, t: (_: S, ...args: Args) => T): (...args: Args) => T`
+/// - **TS Signature**: `fnUntracedEager<Self, Eff extends Effect<any, any, any>, AEff, Args extends any[], A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T>(options: { readonly self: Self; }, body: (this: Self, ...args: Args) => Generator<Eff, AEff, never>, a: (_: Effect<AEff, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer E, infer _R>] ? E : never, [Eff] extends [never] ? never : [Eff] extends [Effect<infer _A, infer _E, infer R>] ? R : never>, ...args: Args) => A, b: (_: A, ...args: Args) => B, c: (_: B, ...args: Args) => C, d: (_: C, ...args: Args) => D, e: (_: D, ...args: Args) => E, f: (_: E, ...args: Args) => F, g: (_: F, ...args: Args) => G, h: (_: G, ...args: Args) => H, i: (_: H, ...args: Args) => I, j: (_: I, ...args: Args) => J, k: (_: J, ...args: Args) => K, l: (_: K, ...args: Args) => L, m: (_: L, ...args: Args) => M, n: (_: M, ...args: Args) => N, o: (_: N, ...args: Args) => O, p: (_: O, ...args: Args) => P, q: (_: P, ...args: Args) => Q, r: (_: Q, ...args: Args) => R, s: (_: R, ...args: Args) => S, t: (_: S, ...args: Args) => T): (...args: Args) => T`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fnUntracedEager
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L28773
 pub fn fn_untraced_eager(
@@ -3360,10 +3336,10 @@ pub fn fn_untraced_eager(
 /// - **TS Signature**: `let<A extends Record<string, any>, E, R, B, N extends string>(self: Effect<A, E, R>, name: N, f: (a: NoInfer<A>) => B): Effect<Simplify<Omit<A, N> & Record<N, B>>, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#let
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
-pub fn[A, N, E, R] Effect::let_(
-  self_ : Effect[A, E, R],
-  name : N,
+pub fn[A, E, R] Effect::let_(
+  self : Effect[A, E, R],
+  name : String,
   f : EffectF,
 ) -> Effect[Simplify, E, R] {
-  unsafe_from_js(ffi_effect_let_(@ffi.js(self_), @ffi.js(name), f))
+  unsafe_from_js(ffi_effect_let_(@ffi.js(self), name, f))
 }

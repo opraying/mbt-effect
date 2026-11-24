@@ -88,7 +88,7 @@ pub fn[S] model_optional_option(schema : S) -> OptionalOption {
 /// For the JSON variants, it will also accept missing keys.
 ///
 /// - **Upstream**: `effect/schema/Model.FieldOption`
-/// - **TS Signature**: `FieldOption<Field extends Field<any> | Top>(self: Field): Field extends Top ? FieldOption<Field> : Field extends Field<infer S extends Config> ? Field<{ readonly [K in keyof S]: S[K] extends Top ? ... : never; }> : never`
+/// - **TS Signature**: `FieldOption<Field extends Field<any> | Top>(self: Field): Field extends Top ? FieldOption<Field> : Field extends Field<infer S extends Config> ? Field<{ readonly [K in keyof S]: S[K] extends Top ? K extends VariantsDatabase ? OptionFromNullOr<S[K]> : optionalOption<S[K]> : never; }> : never`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#FieldOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L364
 pub fn[T] model_field_option(self_ : T) -> ModelFieldOptionOut {
@@ -194,7 +194,7 @@ pub fn model_uuid_v7_with_generate(schema : Brand) -> WithConstructorDefault {
 /// Creates domain model schemas with common database and JSON API variants.
 ///
 /// - **Upstream**: `effect/schema/Model.Class`
-/// - **TS Signature**: `Class<Self>(identifier: string): <const Fields extends VariantSchema.Struct.Fields>(fields: Fields & Validate<Fields, "insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update">, annotations?: Declaration<...> | undefined) => ...`
+/// - **TS Signature**: `Class<Self>(identifier: string): <const Fields extends VariantSchema.Struct.Fields>(fields: Fields & Validate<Fields, "insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update">, annotations?: Declaration<Self, readonly [Struct<ExtractFields<"select", Fields, true>>]> | undefined) => [Self] extends [never] ? "Missing `Self` generic - use `…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Class
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn model_class_(identifier : String) -> ModelClassOut {
@@ -208,15 +208,15 @@ pub fn model_class_(identifier : String) -> ModelClassOut {
 /// - **TS Signature**: `extract<V extends "insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update", A extends Struct<any>>(self: A, variant: V): Extract<V, A, V extends "select" ? true : false>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#extract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn[A, V] model_extract(self_ : A, variant : V) -> ModelExtractOut {
-  ffi_model_extract(@ffi.js(self_), @ffi.js(variant))
+pub fn[A] model_extract(self_ : A, variant : String) -> ModelExtractOut {
+  ffi_model_extract(@ffi.js(self_), variant)
 }
 
 ///|
 /// Transforms schemas inside a variant field or plain schema by variant name.
 ///
 /// - **Upstream**: `effect/schema/Model.fieldEvolve`
-/// - **TS Signature**: `fieldEvolve<Self extends Field<any> | Top, Mapping extends Self extends Field<infer S extends Config> ? { readonly [K in keyof S]?: ((variant: S[K]) => Top) | undefined; } : { readonly insert?: ((variant: Self) => Top) | undefined; ... 4 more ...; readonly update?: ... | undefined; }>(self: Self, f: Mapping): Field<Self extends Field<infer S extends Config> ? { readonly [K in keyof S]: K extends keyof Mapping ? Mapping[K] extends (arg: any) => any ? ReturnType<...> : S[K] : S[K]; } : ...>`
+/// - **TS Signature**: `fieldEvolve<Self extends Field<any> | Top, Mapping extends Self extends Field<infer S extends Config> ? { readonly [K in keyof S]?: ((variant: S[K]) => Top) | undefined; } : { readonly insert?: ((variant: Self) => Top) | undefined; readonly j…>(self: Self, f: Mapping): Field<Self extends Field<infer S extends Config> ? { readonly [K in keyof S]: K extends keyof Mapping ? Mapping[K] extends (arg: any) => any ? ReturnType<Mapping[K]> : S[K] : S[K]; } : { readonly insert: "insert" extends keyof Mapping ? Mapping[keyof Mapping & "insert"] extends (arg: any) => any ? ReturnType<Mapping[k…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#fieldEvolve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn[T] model_field_evolve(self_ : T, f : Mapping) -> SchemaField {
@@ -227,7 +227,7 @@ pub fn[T] model_field_evolve(self_ : T, f : Mapping) -> SchemaField {
 /// Creates a variant field that applies a schema to every variant except the
 ///
 /// - **Upstream**: `effect/schema/Model.FieldExcept`
-/// - **TS Signature**: `FieldExcept<Keys extends readonly ("insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update")[]>(keys: Keys): <S extends Schema.Top>(schema: S) => Field<{ readonly [K in Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...>]: S; }>`
+/// - **TS Signature**: `FieldExcept<Keys extends readonly ("insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update")[]>(keys: Keys): <S extends Schema.Top>(schema: S) => Field<{ readonly [K in Exclude<"insert", Keys[number]> | Exclude<"json", Keys[number]> | Exclude<"jsonCreate", Keys[number]> | Exclude<"jsonUpdate", Keys[number]> | Exclude<"select", Keys[number]> | Exclude<"update", Keys[number]>]: S; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#FieldExcept
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn[T] model_field_except(keys : T) -> ModelFieldExceptOut {

@@ -60,8 +60,30 @@ pub fn SchemaError::message(self : SchemaError) -> String {
 }
 
 ///|
+fn decode_schema_error_val(e : @ffi.Js) -> SchemaError {
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    SchemaError(message=ffi_message(e))
+  }
+}
+
+///|
+/// Full-fidelity decoder from a raw upstream `SchemaError` into MoonBit
+/// `SchemaError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Schema`.
+pub fn SchemaError::from_raw(raw : @Effect.RawError) -> SchemaError {
+  decode_schema_error_val(@ffi.js(raw))
+}
+
+///|
 fn schema_error(e : @ffi.Js) -> @ffi.Js {
-  @ffi.js(SchemaError(message=ffi_message(e)))
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(decode_schema_error_val(e))
+  }
 }
 
 ///|

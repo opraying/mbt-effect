@@ -10,11 +10,11 @@ extern "js" fn ffi_byte_size_from_string(input : String) -> @ffi.Js = "fromStrin
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_input_unsafe(input : @ffi.Js) -> ByteSize = "fromInputUnsafe"
+extern "js" fn ffi_byte_size_from_input_unsafe(input : Input) -> ByteSize = "fromInputUnsafe"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_input(input : @ffi.Js) -> @ffi.Js = "fromInput"
+extern "js" fn ffi_byte_size_from_input(input : Input) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/ByteSize")
@@ -90,7 +90,7 @@ extern "js" fn ffi_byte_size_yobibytes(value : ByteSizeValue) -> ByteSize = "yob
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_is_byte_size(input : ByteSizeInput) -> Bool = "isByteSize"
+extern "js" fn ffi_byte_size_is_byte_size(input : @ffi.Js) -> Bool = "isByteSize"
 
 ///|
 #module("effect/ByteSize")
@@ -106,10 +106,7 @@ extern "js" fn ffi_byte_size_to_number_unsafe(self_ : ByteSize) -> Double = "toN
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_to_unit(
-  self_ : ByteSize,
-  unit : FileSystemUnit,
-) -> Double = "toUnit"
+extern "js" fn ffi_byte_size_to_unit(self_ : ByteSize, unit : String) -> Double = "toUnit"
 
 ///|
 #module("effect/ByteSize")
@@ -215,11 +212,15 @@ extern "js" fn ffi_byte_size_divide(
 extern "js" fn ffi_opts_byte_size_options(
   precision : @ffi.Js,
   trailing_zeros : @ffi.Js,
+  system : @ffi.Js,
+  unit : @ffi.Js,
 ) -> @ffi.Js =
-  #| (precision, trailingZeros) => {
+  #| (precision, trailingZeros, system, unit) => {
   #|   const _o = {};
   #|   if (precision !== undefined) _o["precision"] = precision;
   #|   if (trailingZeros !== undefined) _o["trailingZeros"] = trailingZeros;
+  #|   if (system !== undefined) _o["system"] = system;
+  #|   if (unit !== undefined) _o["unit"] = unit;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -239,9 +240,7 @@ extern "js" fn ffi_make(impl_ : FileSystemImpl) -> FileSystem = "make"
 extern "js" fn ffi_layer_noop(file_system : FileSystemFileSystem) -> @ffi.Js = "layerNoop"
 
 ///|
-extern "js" fn ffi_opts_watch_backend_register_options(
-  recursive : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_watch_backend_options(recursive : @ffi.Js) -> @ffi.Js =
   #| (recursive) => {
   #|   const _o = {};
   #|   if (recursive !== undefined) _o["recursive"] = recursive;
@@ -259,7 +258,7 @@ extern "js" fn ffi_svc_watch_backend_register(
 
 ///|
 #module("effect/PlatformError")
-extern "js" fn ffi_platform_error_is_platform_error(u : PlatformErrorU) -> Bool = "isPlatformError"
+extern "js" fn ffi_platform_error_is_platform_error(u : @ffi.Js) -> Bool = "isPlatformError"
 
 ///|
 #module("effect/PlatformError")

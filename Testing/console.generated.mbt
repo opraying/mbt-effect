@@ -11,156 +11,33 @@
 pub type Console
 
 ///|
-pub impl @Effect.ServiceTag for Console with fn service_id() {
-  "effect/Console/Console"
+pub impl @Effect.UpstreamReference for Console with fn reference_id() {
+  "effect/Console"
 }
 
 ///|
-pub extend Console with @Effect.ServiceTag::{service_id}
+pub extend Console with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasConsole {
-  fn console_cap(Self) -> @Effect.Provided[Console]
-}
-
-///|
-pub impl HasConsole for @Effect.Provided[Console] with fn console_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Console` from the Effect environment.
+/// Read the override of `Console` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/Console.Console`
 /// - **TS Signature**: `Console: Reference<Console>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L27
-pub fn[E, R : HasConsole] console() -> @Effect.Effect[Console, E, R] {
-  let _cap : (R) -> @Effect.Provided[Console] = HasConsole::console_cap
-  ignore(_cap)
-  @Effect.service(HasConsole::console_cap)
+pub fn[E, R] console_override() -> @Effect.Effect[Console?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// - **Upstream**: `effect/Console.Console.clear`
-/// - **TS Signature**: `clear(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L29
-pub fn Console::clear(self : Console) -> Unit {
-  ignore(ffi_svc_console_clear(self))
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.count`
-/// - **TS Signature**: `count(label?: string | undefined): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L30
-pub fn Console::count(self : Console, label? : String) -> Unit {
-  ignore(
-    ffi_svc_console_count(
-      self,
-      match label {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.countReset`
-/// - **TS Signature**: `countReset(label?: string | undefined): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L31
-pub fn Console::count_reset(self : Console, label? : String) -> Unit {
-  ignore(
-    ffi_svc_console_count_reset(
-      self,
-      match label {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.dir`
-/// - **TS Signature**: `dir(item: any, options: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L33
-pub fn Console::dir(
-  self : Console,
-  item : @Schema.Unknown,
-  options : @Schema.Unknown,
-) -> Unit {
-  ignore(ffi_svc_console_dir(self, @ffi.js(item), @ffi.js(options)))
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.groupEnd`
-/// - **TS Signature**: `groupEnd(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L38
-pub fn Console::group_end(self : Console) -> Unit {
-  ignore(ffi_svc_console_group_end(self))
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.table`
-/// - **TS Signature**: `table(tabularData: any, properties?: readonly string[] | undefined): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L41
-pub fn Console::table(
-  self : Console,
-  tabular_data : @Schema.Unknown,
-  properties? : Array[String],
-) -> Unit {
-  ignore(
-    ffi_svc_console_table(
-      self,
-      @ffi.js(tabular_data),
-      match properties {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.time`
-/// - **TS Signature**: `time(label?: string | undefined): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L42
-pub fn Console::time(self : Console, label? : String) -> Unit {
-  ignore(
-    ffi_svc_console_time(
-      self,
-      match label {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `effect/Console.Console.timeEnd`
-/// - **TS Signature**: `timeEnd(label?: string | undefined): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L43
-pub fn Console::time_end(self : Console, label? : String) -> Unit {
-  ignore(
-    ffi_svc_console_time_end(
-      self,
-      match label {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
+/// Locally override `effect/Console.Console` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Console::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Console,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -264,14 +141,13 @@ pub fn[E, R : @Effect.HasScope] console_group(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L590
 pub fn[E, R] console_table(
   tabular_data : @Schema.Unknown,
-  properties? : Array[String],
+  properties? : ArrayView[String],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_table(
       @ffi.js(tabular_data),
       match properties {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -315,7 +191,7 @@ pub fn[A, E, R] console_with_group(
   @Effect.unsafe_from_js(
     ffi_console_with_group(
       @ffi.js(self_),
-      ffi_opts_console_options_2(
+      ffi_opts_console_options(
         match label {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

@@ -19,46 +19,14 @@ extern "js" fn ffi_svc_current_scheduled_time_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710706(
+extern "js" fn ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710734(
   self_ : CurrentScheduledTime,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
 
 ///|
 #module("effect/cluster/ClusterCron")
 extern "js" fn ffi_cron_make(options : @ffi.Js) -> @ffi.Js = "make"
-
-///|
-extern "js" fn ffi_svc_abandon_value_of(self_ : Abandon) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_persisted_value_of(self_ : Persisted) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_with_transaction_value_of(
-  self_ : WithTransaction,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_uninterruptible_to_string(
-  self_ : Uninterruptible,
-) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_uninterruptible_value_of(
-  self_ : Uninterruptible,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_interrupt_on_termination_value_of(
-  self_ : InterruptOnTermination,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
 
 ///|
 #module("effect/cluster/ClusterSchema")
@@ -73,12 +41,6 @@ extern "js" fn ffi_schema_is_uninterruptible_for_client(
 ) -> Bool = "isUninterruptibleForClient"
 
 ///|
-extern "js" fn ffi_svc_client_tracing_enabled_value_of(
-  self_ : ClientTracingEnabled,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
 extern "js" fn ffi_workflow_engine_layer() -> @ffi.Js =
   #| () => import("effect/cluster/ClusterWorkflowEngine").then((m) => m.layer)
 
@@ -88,9 +50,7 @@ extern "js" fn ffi_deliver_at_is_deliver_at(self_ : @ffi.Js) -> Bool = "isDelive
 
 ///|
 #module("effect/cluster/DeliverAt")
-extern "js" fn ffi_deliver_at_to_millis(
-  self_ : @ffi.Js,
-) -> DeliverAtToMillisOut = "toMillis"
+extern "js" fn ffi_deliver_at_to_millis(self_ : @ffi.Js) -> @ffi.Js = "toMillis"
 
 ///|
 #module("effect/cluster/Entity")
@@ -98,7 +58,7 @@ extern "js" fn ffi_entity_is_entity(u : @ffi.Js) -> Bool = "isEntity"
 
 ///|
 #module("effect/cluster/Entity")
-extern "js" fn ffi_entity_make(type_ : @ffi.Js, protocol : @ffi.Js) -> Entity = "make"
+extern "js" fn ffi_entity_make(type_ : String, protocol : @ffi.Js) -> Entity = "make"
 
 ///|
 extern "js" fn ffi_svc_current_address_to_string(
@@ -113,10 +73,10 @@ extern "js" fn ffi_svc_current_runner_address_to_string(
   #| (self_) => self_.toString()
 
 ///|
-extern "js" fn ffi_svc_current_runner_address_node_inspect_symbol_281474976710706(
+extern "js" fn ffi_svc_current_runner_address_node_inspect_symbol_281474976710734(
   self_ : CurrentRunnerAddress,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
 
 ///|
 #module("effect/cluster/Entity")
@@ -136,10 +96,10 @@ extern "js" fn ffi_svc_keep_alive_latch_close_unsafe(
 
 ///|
 extern "js" fn ffi_svc_keep_alive_latch_when_open(
-  self_ : KeepAliveLatch,
+  recv_ : KeepAliveLatch,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
-  #| (self_, arg_self) => self_.whenOpen(arg_self)
+  #| (recv_, arg_self) => recv_.whenOpen(arg_self)
 
 ///|
 extern "js" fn ffi_svc_keep_alive_latch_is_open(
@@ -164,7 +124,7 @@ extern "js" fn ffi_entity_proxy_to_rpc_group(entity : Entity) -> RpcGroup = "toR
 ///|
 #module("effect/cluster/EntityProxy")
 extern "js" fn ffi_entity_proxy_to_http_api_group(
-  name : @ffi.Js,
+  name : String,
   entity : Entity,
 ) -> HttpApiGroup = "toHttpApiGroup"
 
@@ -217,9 +177,7 @@ extern "js" fn ffi_envelope_make_request(options : @ffi.Js) -> Request = "makeRe
 
 ///|
 #module("effect/cluster/Envelope")
-extern "js" fn ffi_envelope_primary_key(
-  envelope : Envelope,
-) -> EnvelopePrimaryKeyOut = "primaryKey"
+extern "js" fn ffi_envelope_primary_key(envelope : Envelope) -> @ffi.Js = "primaryKey"
 
 ///|
 #module("effect/cluster/Envelope")
@@ -292,10 +250,10 @@ extern "js" fn ffi_svc_k8s_http_client_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_k8s_http_client_node_inspect_symbol_281474976710706(
+extern "js" fn ffi_svc_k8s_http_client_node_inspect_symbol_281474976710734(
   self_ : K8sHttpClient,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
 
 ///|
 extern "js" fn ffi_svc_k8s_http_client_preprocess(
@@ -319,18 +277,14 @@ extern "js" fn ffi_svc_k8s_http_client_execute(
   #| (self_, request) => self_.execute(request)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_get_options(
-  url_params : @ffi.Js,
+extern "js" fn ffi_opts_k8s_http_client_options(
   hash : @ffi.Js,
-  headers : @ffi.Js,
   accept : @ffi.Js,
   accept_json : @ffi.Js,
 ) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
+  #| (hash, accept, acceptJson) => {
   #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
   #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (accept !== undefined) _o["accept"] = accept;
   #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -339,189 +293,63 @@ extern "js" fn ffi_opts_k8s_http_client_get_options(
 ///|
 extern "js" fn ffi_svc_k8s_http_client_get(
   self_ : K8sHttpClient,
-  url : K8sHttpClientGetUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.get(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_query_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_query(
   self_ : K8sHttpClient,
-  url : K8sHttpClientQueryUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.query(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_head_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_head(
   self_ : K8sHttpClient,
-  url : K8sHttpClientHeadUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.head(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_post_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_post(
   self_ : K8sHttpClient,
-  url : K8sHttpClientPostUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.post(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_patch_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_patch(
   self_ : K8sHttpClient,
-  url : K8sHttpClientPatchUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.patch(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_put_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_put(
   self_ : K8sHttpClient,
-  url : K8sHttpClientPutUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.put(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_del_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_del(
   self_ : K8sHttpClient,
-  url : K8sHttpClientDelUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.del(url, options)
 
 ///|
-extern "js" fn ffi_opts_k8s_http_client_options_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_k8s_http_client_options(
   self_ : K8sHttpClient,
-  url : K8sHttpClientOptionsUrl,
+  url : String,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, url, options) => self_.options(url, options)
@@ -533,22 +361,6 @@ extern "js" fn ffi_svc_k8s_http_client_pipe(self_ : K8sHttpClient) -> @ffi.Js =
 ///|
 extern "js" fn ffi_k8s_http_client_layer() -> @ffi.Js =
   #| () => import("effect/cluster/K8sHttpClient").then((m) => m.layer)
-
-///|
-extern "js" fn ffi_opts_k8s_http_client_options(
-  namespace_ : @ffi.Js,
-  label_selector : @ffi.Js,
-) -> @ffi.Js =
-  #| (opt_namespace, labelSelector) => {
-  #|   const _o = {};
-  #|   if (opt_namespace !== undefined) _o["namespace"] = opt_namespace;
-  #|   if (labelSelector !== undefined) _o["labelSelector"] = labelSelector;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/cluster/K8sHttpClient")
-extern "js" fn ffi_k8s_http_client_make_get_pods(options : @ffi.Js) -> @ffi.Js = "makeGetPods"
 
 ///|
 #module("effect/cluster/MachineId")
@@ -598,6 +410,11 @@ extern "js" fn ffi_svc_message_storage_save_request(
   #| (self_, envelope) => self_.saveRequest(envelope)
 
 ///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
+
+///|
 extern "js" fn ffi_svc_message_storage_save_envelope(
   self_ : MessageStorage,
   envelope : OutgoingEnvelope,
@@ -622,21 +439,21 @@ extern "js" fn ffi_svc_message_storage_clear_replies(
 ///|
 extern "js" fn ffi_svc_message_storage_replies_for(
   self_ : MessageStorage,
-  requests : FixedArray[@ffi.Js],
+  requests : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, requests) => self_.repliesFor(requests)
 
 ///|
 extern "js" fn ffi_svc_message_storage_replies_for_unfiltered(
   self_ : MessageStorage,
-  request_ids : FixedArray[@ffi.Js],
+  request_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, requestIds) => self_.repliesForUnfiltered(requestIds)
 
 ///|
 extern "js" fn ffi_svc_message_storage_request_id_for_primary_key(
   self_ : MessageStorage,
-  options : MessageStorageRequestIdForPrimaryKeyOptions,
+  options : MessageStorageOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.requestIdForPrimaryKey(options)
 
@@ -648,9 +465,7 @@ extern "js" fn ffi_svc_message_storage_register_reply_handler(
   #| (self_, message) => self_.registerReplyHandler(message)
 
 ///|
-extern "js" fn ffi_opts_message_storage_unregister_reply_handler_options(
-  interrupt : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_message_storage_options(interrupt : @ffi.Js) -> @ffi.Js =
   #| (interrupt) => {
   #|   const _o = {};
   #|   if (interrupt !== undefined) _o["interrupt"] = interrupt;
@@ -666,16 +481,6 @@ extern "js" fn ffi_svc_message_storage_unregister_reply_handler(
   #| (self_, requestId, options) => self_.unregisterReplyHandler(requestId, options)
 
 ///|
-extern "js" fn ffi_opts_message_storage_unregister_shard_reply_handlers_options(
-  interrupt : @ffi.Js,
-) -> @ffi.Js =
-  #| (interrupt) => {
-  #|   const _o = {};
-  #|   if (interrupt !== undefined) _o["interrupt"] = interrupt;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_message_storage_unregister_shard_reply_handlers(
   self_ : MessageStorage,
   shard_id : ShardId,
@@ -684,9 +489,7 @@ extern "js" fn ffi_svc_message_storage_unregister_shard_reply_handlers(
   #| (self_, shardId, options) => self_.unregisterShardReplyHandlers(shardId, options)
 
 ///|
-extern "js" fn ffi_opts_message_storage_unprocessed_messages_options(
-  limit : @ffi.Js,
-) -> @ffi.Js =
+extern "js" fn ffi_opts_message_storage_options_2(limit : @ffi.Js) -> @ffi.Js =
   #| (limit) => {
   #|   const _o = {};
   #|   if (limit !== undefined) _o["limit"] = limit;
@@ -696,7 +499,7 @@ extern "js" fn ffi_opts_message_storage_unprocessed_messages_options(
 ///|
 extern "js" fn ffi_svc_message_storage_unprocessed_messages(
   self_ : MessageStorage,
-  shard_ids : FixedArray[@ffi.Js],
+  shard_ids : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, shardIds, options) => self_.unprocessedMessages(shardIds, options)
@@ -704,14 +507,14 @@ extern "js" fn ffi_svc_message_storage_unprocessed_messages(
 ///|
 extern "js" fn ffi_svc_message_storage_unprocessed_messages_by_id(
   self_ : MessageStorage,
-  message_ids : FixedArray[@ffi.Js],
+  message_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, messageIds) => self_.unprocessedMessagesById(messageIds)
 
 ///|
 extern "js" fn ffi_svc_message_storage_reset_shards(
   self_ : MessageStorage,
-  shard_ids : FixedArray[@ffi.Js],
+  shard_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, shardIds) => self_.resetShards(shardIds)
 
@@ -725,14 +528,14 @@ extern "js" fn ffi_svc_message_storage_reset_address(
 ///|
 extern "js" fn ffi_svc_message_storage_reset_requests(
   self_ : MessageStorage,
-  request_ids : FixedArray[@ffi.Js],
+  request_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, requestIds) => self_.resetRequests(requestIds)
 
 ///|
 extern "js" fn ffi_svc_message_storage_reset_addresses(
   self_ : MessageStorage,
-  addresses : FixedArray[@ffi.Js],
+  addresses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, addresses) => self_.resetAddresses(addresses)
 
@@ -746,7 +549,7 @@ extern "js" fn ffi_svc_message_storage_clear_address(
 ///|
 extern "js" fn ffi_svc_message_storage_delete_processed(
   self_ : MessageStorage,
-  options : MessageStorageDeleteProcessedOptions,
+  options : MessageStorageOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.deleteProcessed(options)
 
@@ -759,19 +562,11 @@ extern "js" fn ffi_svc_message_storage_with_transaction(
 
 ///|
 #module("effect/cluster/MessageStorage")
-extern "js" fn ffi_message_storage_make(
-  storage : MessageStorageStorage,
-) -> @ffi.Js = "make"
+extern "js" fn ffi_message_storage_make(storage : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/cluster/MessageStorage")
 extern "js" fn ffi_message_storage_make_encoded(encoded : Encoded) -> @ffi.Js = "makeEncoded"
-
-///|
-extern "js" fn ffi_svc_memory_transaction_value_of(
-  self_ : MemoryTransaction,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
 
 ///|
 extern "js" fn ffi_message_storage_layer_noop() -> @ffi.Js =
@@ -805,7 +600,7 @@ extern "js" fn ffi_reply_with_context_serialize_or_defect(
 
 ///|
 #module("effect/cluster/Reply")
-extern "js" fn ffi_outgoing_request_serialize_last_received(
+extern "js" fn ffi_reply_serialize_last_received(
   self_ : OutgoingRequest,
   codec_for : CodecFor,
 ) -> @ffi.Js = "serializeLastReceived"
@@ -851,18 +646,6 @@ extern "js" fn ffi_opts_runner_health_options(
 ///|
 #module("effect/cluster/RunnerHealth")
 extern "js" fn ffi_runner_health_make_k8s(options : @ffi.Js) -> @ffi.Js = "makeK8s"
-
-///|
-extern "js" fn ffi_opts_runner_health_options_2(
-  namespace_ : @ffi.Js,
-  label_selector : @ffi.Js,
-) -> @ffi.Js =
-  #| (opt_namespace, labelSelector) => {
-  #|   const _o = {};
-  #|   if (opt_namespace !== undefined) _o["namespace"] = opt_namespace;
-  #|   if (labelSelector !== undefined) _o["labelSelector"] = labelSelector;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cluster/RunnerHealth")
@@ -911,7 +694,7 @@ extern "js" fn ffi_svc_runner_storage_set_runner_health(
 extern "js" fn ffi_svc_runner_storage_acquire(
   self_ : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : FixedArray[@ffi.Js],
+  shard_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, address, shardIds) => self_.acquire(address, shardIds)
 
@@ -919,7 +702,7 @@ extern "js" fn ffi_svc_runner_storage_acquire(
 extern "js" fn ffi_svc_runner_storage_refresh(
   self_ : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : FixedArray[@ffi.Js],
+  shard_ids : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, address, shardIds) => self_.refresh(address, shardIds)
 
@@ -958,21 +741,21 @@ extern "js" fn ffi_svc_runners_ping(
 ///|
 extern "js" fn ffi_svc_runners_send_local(
   self_ : Runners,
-  options : RunnersSendLocalOptions,
+  options : RunnersOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.sendLocal(options)
 
 ///|
 extern "js" fn ffi_svc_runners_send(
   self_ : Runners,
-  options : RunnersSendOptions,
+  options : RunnersOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.send(options)
 
 ///|
 extern "js" fn ffi_svc_runners_notify(
   self_ : Runners,
-  options : RunnersNotifyOptions,
+  options : RunnersOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.notify(options)
 
@@ -992,7 +775,7 @@ extern "js" fn ffi_svc_runners_on_runner_unavailable(
 
 ///|
 #module("effect/cluster/Runners")
-extern "js" fn ffi_runners_make(options : RunnersOptions) -> @ffi.Js = "make"
+extern "js" fn ffi_runners_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_runners_layer_noop() -> @ffi.Js =
@@ -1076,6 +859,16 @@ extern "js" fn ffi_sharding_registration_event_match_(
 ) -> Unify = "match"
 
 ///|
+extern "js" fn ffi_opts_single_runner_options(
+  runner_storage : @ffi.Js,
+) -> @ffi.Js =
+  #| (runnerStorage) => {
+  #|   const _o = {};
+  #|   if (runnerStorage !== undefined) _o["runnerStorage"] = runnerStorage;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/cluster/SingleRunner")
 extern "js" fn ffi_single_runner_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
@@ -1132,7 +925,7 @@ extern "js" fn ffi_svc_generator_next_unsafe(self_ : Generator) -> @ffi.Js =
 ///|
 extern "js" fn ffi_svc_generator_set_machine_id(
   self_ : Generator,
-  machine_id : GeneratorSetMachineIdMachineId,
+  machine_id : GeneratorMachineId,
 ) -> @ffi.Js =
   #| (self_, machineId) => self_.setMachineId(machineId)
 
@@ -1165,58 +958,18 @@ extern "js" fn ffi_sql_message_storage_make_encoded(
 ) -> @ffi.Js = "makeEncoded"
 
 ///|
-extern "js" fn ffi_opts_sql_message_storage_options_2(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlMessageStorage")
 extern "js" fn ffi_sql_message_storage_make_encoded_storage(
   options : @ffi.Js,
 ) -> @ffi.Js = "makeEncodedStorage"
 
 ///|
-extern "js" fn ffi_opts_sql_message_storage_options_3(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlMessageStorage")
 extern "js" fn ffi_sql_message_storage_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_opts_sql_message_storage_options_4(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlMessageStorage")
 extern "js" fn ffi_sql_message_storage_migrations(options : @ffi.Js) -> @ffi.Js = "migrations"
-
-///|
-extern "js" fn ffi_opts_sql_message_storage_options_5(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cluster/SqlMessageStorage")
@@ -1225,30 +978,10 @@ extern "js" fn ffi_sql_message_storage_layer_migrations(
 ) -> @ffi.Js = "layerMigrations"
 
 ///|
-extern "js" fn ffi_opts_sql_message_storage_options_6(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlMessageStorage")
 extern "js" fn ffi_sql_message_storage_layer_storage(
   options : @ffi.Js,
 ) -> @ffi.Js = "layerStorage"
-
-///|
-extern "js" fn ffi_opts_sql_message_storage_options_7(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cluster/SqlMessageStorage")
@@ -1259,40 +992,12 @@ extern "js" fn ffi_sql_message_storage_layer() -> @ffi.Js =
   #| () => import("effect/cluster/SqlMessageStorage").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_opts_sql_runner_storage_options(prefix : @ffi.Js) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlRunnerStorage")
 extern "js" fn ffi_sql_runner_storage_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_opts_sql_runner_storage_options_2(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlRunnerStorage")
 extern "js" fn ffi_sql_runner_storage_migrations(options : @ffi.Js) -> @ffi.Js = "migrations"
-
-///|
-extern "js" fn ffi_opts_sql_runner_storage_options_3(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cluster/SqlRunnerStorage")
@@ -1301,30 +1006,10 @@ extern "js" fn ffi_sql_runner_storage_layer_migrations(
 ) -> @ffi.Js = "layerMigrations"
 
 ///|
-extern "js" fn ffi_opts_sql_runner_storage_options_4(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/cluster/SqlRunnerStorage")
 extern "js" fn ffi_sql_runner_storage_layer_storage(
   options : @ffi.Js,
 ) -> @ffi.Js = "layerStorage"
-
-///|
-extern "js" fn ffi_opts_sql_runner_storage_options_5(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/cluster/SqlRunnerStorage")

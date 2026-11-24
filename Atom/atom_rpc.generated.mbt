@@ -9,7 +9,7 @@
 /// effect, and runtime factory used by the query and mutation helpers.
 ///
 /// - **Upstream**: `effect/reactivity/AtomRpc.Service`
-/// - **TS Signature**: `Service<Self>(): <const Id extends string, Rpcs extends Rpc.Any, ER, RM = Protocol | MiddlewareClient<NoInfer<Rpcs>> | ServicesClient<NoInfer<Rpcs>>>(id: Id, options: ...) => AtomRpcClient<...>`
+/// - **TS Signature**: `Service<Self>(): <const Id extends string, Rpcs extends Rpc.Any, ER, RM = Protocol | MiddlewareClient<NoInfer<Rpcs>> | ServicesClient<NoInfer<Rpcs>>>(id: Id, options: { readonly group: RpcGroup<Rpcs>; readonly protocol: Layer<Exclude<NoInfer<RM>, Scope>, ER, never> | ((get: AtomContext) => Layer<Exclude<NoInfer<RM>, Scope>, ER, never>…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRpc#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRpc.ts#L151
 pub fn rpc_service() -> AtomRpcServiceOut {

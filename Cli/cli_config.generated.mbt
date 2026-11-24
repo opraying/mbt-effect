@@ -17,36 +17,33 @@
 pub type CliConfig
 
 ///|
-pub impl @Effect.ServiceTag for CliConfig with fn service_id() {
-  "effect/cli/CliConfig/CliConfig"
+pub impl @Effect.UpstreamReference for CliConfig with fn reference_id() {
+  "effect/cli/CliConfig"
 }
 
 ///|
-pub extend CliConfig with @Effect.ServiceTag::{service_id}
+pub extend CliConfig with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCliConfig {
-  fn cli_config_cap(Self) -> @Effect.Provided[CliConfig]
-}
-
-///|
-pub impl HasCliConfig for @Effect.Provided[CliConfig] with fn cli_config_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CliConfig` from the Effect environment.
+/// Read the override of `CliConfig` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/cli/CliConfig.CliConfig`
 /// - **TS Signature**: `CliConfig: typeof CliConfig`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/CliConfig#CliConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/CliConfig.ts#L24
-pub fn[E, R : HasCliConfig] cli_config() -> @Effect.Effect[CliConfig, E, R] {
-  let _cap : (R) -> @Effect.Provided[CliConfig] = HasCliConfig::cli_config_cap
-  ignore(_cap)
-  @Effect.service(HasCliConfig::cli_config_cap)
+pub fn[E, R] cli_config_override() -> @Effect.Effect[CliConfig?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/cli/CliConfig.CliConfig` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CliConfig::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CliConfig,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|

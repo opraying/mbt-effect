@@ -16,9 +16,7 @@ test "Workers: ServiceTag IDs, SharedMemory, Collector, and WorkerError" {
 
   assert_eq(@Workers.shared_memory_is_available(), true)
   assert_eq(
-    @Workers.worker_error_is_worker_error(
-      @Schema.Unknown::from("not-a-worker-error"),
-    ),
+    @Workers.worker_error_is_worker_error("not-a-worker-error"),
     false,
   )
 
@@ -27,7 +25,7 @@ test "Workers: ServiceTag IDs, SharedMemory, Collector, and WorkerError" {
 
   let eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
     let avail = @Effect.sync(@Workers.shared_memory_is_available).bind(g)
-    let is_err = @Workers.worker_error_is_worker_error(@Schema.Unknown::from(0))
+    let is_err = @Workers.worker_error_is_worker_error(0)
     avail && !is_err
   })
   assert_eq(eff.run_sync(), true)

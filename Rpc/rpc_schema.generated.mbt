@@ -59,14 +59,3 @@ pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[
   ignore(_cap)
   @Effect.service(HasClientAbort::client_abort_cap)
 }
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/rpc/RpcSchema.ClientAbort.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcSchema#ClientAbort
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSchema.ts#L99
-pub fn ClientAbort::value_of(self : ClientAbort) -> Bool {
-  ffi_svc_client_abort_value_of(self).cast()
-}

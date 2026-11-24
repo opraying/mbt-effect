@@ -1,9 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AiBedrock. Do not edit.
-
-///|
-/// - **Extension**: Generated opaque handle for `AiBedrock`.
-#external
-pub type AmazonBedrockClientConverseRequest
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AiBedrock. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.
@@ -18,7 +13,12 @@ pub type AmazonBedrockClientConverseStreamElem
 ///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.
 #external
-pub type AmazonBedrockClientConverseStreamRequest
+pub type AmazonBedrockClientOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `AiBedrock`.
+#external
+pub type AmazonBedrockClientRequest
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.

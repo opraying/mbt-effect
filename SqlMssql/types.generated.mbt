@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlMssql. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlMssql. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -33,7 +33,7 @@ pub type MigratorOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientAndClausesItem
+pub type MssqlClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -43,17 +43,12 @@ pub type MssqlClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
 pub type MssqlClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlMssql`.
+#external
+pub type MssqlClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -63,12 +58,7 @@ pub type MssqlClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientOnDialectOrElseOptions
+pub type MssqlClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -83,17 +73,7 @@ pub type MssqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientOrClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientReactiveKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientReactiveMailboxKeys
+pub type MssqlClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -103,12 +83,12 @@ pub type MssqlClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientUpdateOmitItem
+pub type MssqlClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientUpdateValuesValue
+pub type MssqlClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -124,11 +104,6 @@ pub type MssqlMigratorMakeOut
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
 pub type MssqlMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -194,8 +169,3 @@ pub type RecordUpdateHelperSingle
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
 pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type TemplateStringsArray

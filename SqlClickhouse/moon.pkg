@@ -9,6 +9,7 @@ import {
   "opraying/effect/Sql",
   "opraying/effect/internal/ffi",
   "opraying/effect/Stream",
+  "opraying/effect/Config",
 }
 
 supported_targets = "js"

@@ -45,12 +45,10 @@ pub fn[E, R] tx_chunk_empty() -> @Effect.Effect[TxChunk, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L206
 pub fn[A, E, R] tx_chunk_from_iterable(
-  iterable : Array[A],
+  iterable : ArrayView[A],
 ) -> @Effect.Effect[TxChunk, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_chunk_from_iterable(
-      FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
-    ),
+    ffi_tx_chunk_from_iterable(@ffi.js(FixedArray::from_array(iterable))),
   )
 }
 
@@ -77,8 +75,8 @@ pub fn tx_chunk_make_unsafe(ref_ : TxRef[Chunk]) -> TxChunk {
 /// - **TS Signature**: `isTxChunk(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#isTxChunk
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L257
-pub fn tx_chunk_is_tx_chunk(u : TxChunkU) -> Bool {
-  ffi_tx_chunk_is_tx_chunk(u)
+pub fn[A] tx_chunk_is_tx_chunk(u : A) -> Bool {
+  ffi_tx_chunk_is_tx_chunk(@ffi.js(u))
 }
 
 ///|
@@ -94,10 +92,10 @@ pub fn tx_chunk_is_tx_chunk(u : TxChunkU) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L292
 pub fn[E, R] TxChunk::modify(
-  self_ : TxChunk,
+  self : TxChunk,
   f : TxChunkF,
 ) -> @Effect.Effect[R, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_modify(self_, f))
+  @Effect.unsafe_from_js(ffi_tx_chunk_modify(self, f))
 }
 
 ///|
@@ -113,10 +111,10 @@ pub fn[E, R] TxChunk::modify(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#update
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L404
 pub fn[E, R] TxChunk::update(
-  self_ : TxChunk,
+  self : TxChunk,
   f : TxChunkF,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_update(self_, f))
+  @Effect.unsafe_from_js(ffi_tx_chunk_update(self, f))
 }
 
 ///|
@@ -126,8 +124,8 @@ pub fn[E, R] TxChunk::update(
 /// - **TS Signature**: `get<A>(self: TxChunk<A>): Effect<Chunk<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L498
-pub fn[E, R] TxChunk::get(self_ : TxChunk) -> @Effect.Effect[Chunk, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_get(self_))
+pub fn[E, R] TxChunk::get(self : TxChunk) -> @Effect.Effect[Chunk, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_chunk_get(self))
 }
 
 ///|
@@ -143,10 +141,10 @@ pub fn[E, R] TxChunk::get(self_ : TxChunk) -> @Effect.Effect[Chunk, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L531
 pub fn[E, R] TxChunk::set(
-  self_ : TxChunk,
+  self : TxChunk,
   chunk : Chunk,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_set(self_, chunk))
+  @Effect.unsafe_from_js(ffi_tx_chunk_set(self, chunk))
 }
 
 ///|
@@ -162,10 +160,10 @@ pub fn[E, R] TxChunk::set(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#append
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L631
 pub fn[A, E, R] TxChunk::append(
-  self_ : TxChunk,
+  self : TxChunk,
   element : A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_append(self_, @ffi.js(element)))
+  @Effect.unsafe_from_js(ffi_tx_chunk_append(self, @ffi.js(element)))
 }
 
 ///|
@@ -181,10 +179,10 @@ pub fn[A, E, R] TxChunk::append(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#prepend
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L729
 pub fn[A, E, R] TxChunk::prepend(
-  self_ : TxChunk,
+  self : TxChunk,
   element : A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_prepend(self_, @ffi.js(element)))
+  @Effect.unsafe_from_js(ffi_tx_chunk_prepend(self, @ffi.js(element)))
 }
 
 ///|
@@ -194,8 +192,8 @@ pub fn[A, E, R] TxChunk::prepend(
 /// - **TS Signature**: `size<A>(self: TxChunk<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L824
-pub fn[E, R] TxChunk::size(self_ : TxChunk) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_size(self_))
+pub fn[E, R] TxChunk::size(self : TxChunk) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_chunk_size(self))
 }
 
 ///|
@@ -205,8 +203,8 @@ pub fn[E, R] TxChunk::size(self_ : TxChunk) -> @Effect.Effect[Double, E, R] {
 /// - **TS Signature**: `isEmpty<A>(self: TxChunk<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L853
-pub fn[E, R] TxChunk::is_empty(self_ : TxChunk) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_is_empty(self_))
+pub fn[E, R] TxChunk::is_empty(self : TxChunk) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_chunk_is_empty(self))
 }
 
 ///|
@@ -217,9 +215,9 @@ pub fn[E, R] TxChunk::is_empty(self_ : TxChunk) -> @Effect.Effect[Bool, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L882
 pub fn[E, R] TxChunk::is_non_empty(
-  self_ : TxChunk,
+  self : TxChunk,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_is_non_empty(self_))
+  @Effect.unsafe_from_js(ffi_tx_chunk_is_non_empty(self))
 }
 
 ///|
@@ -235,10 +233,10 @@ pub fn[E, R] TxChunk::is_non_empty(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L915
 pub fn[E, R] TxChunk::take(
-  self_ : TxChunk,
+  self : TxChunk,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_take(self_, n))
+  @Effect.unsafe_from_js(ffi_tx_chunk_take(self, n))
 }
 
 ///|
@@ -254,10 +252,10 @@ pub fn[E, R] TxChunk::take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#drop
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1013
 pub fn[E, R] TxChunk::drop(
-  self_ : TxChunk,
+  self : TxChunk,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_drop(self_, n))
+  @Effect.unsafe_from_js(ffi_tx_chunk_drop(self, n))
 }
 
 ///|
@@ -273,11 +271,11 @@ pub fn[E, R] TxChunk::drop(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#slice
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1111
 pub fn[E, R] TxChunk::slice(
-  self_ : TxChunk,
+  self : TxChunk,
   start : Int32,
   end : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_slice(self_, start, end))
+  @Effect.unsafe_from_js(ffi_tx_chunk_slice(self, start, end))
 }
 
 ///|
@@ -293,13 +291,11 @@ pub fn[E, R] TxChunk::slice(
 /// - **TS Signature**: `map<A>(self: TxChunk<A>, f: (a: A) => A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1211
-pub fn[A, E, R] TxChunk::map(
-  self_ : TxChunk,
-  f : (A) -> A,
+pub fn[E, R] TxChunk::map(
+  self : TxChunk,
+  f : TxChunkF,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_chunk_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
+  @Effect.unsafe_from_js(ffi_tx_chunk_map(self, f))
 }
 
 ///|
@@ -315,10 +311,10 @@ pub fn[A, E, R] TxChunk::map(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1311
 pub fn[E, R] TxChunk::filter(
-  self_ : TxChunk,
+  self : TxChunk,
   refinement : TxChunkRefinement,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_filter(self_, refinement))
+  @Effect.unsafe_from_js(ffi_tx_chunk_filter(self, refinement))
 }
 
 ///|
@@ -334,10 +330,10 @@ pub fn[E, R] TxChunk::filter(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#appendAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1473
 pub fn[E, R] TxChunk::append_all(
-  self_ : TxChunk,
+  self : TxChunk,
   other : Chunk,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_append_all(self_, other))
+  @Effect.unsafe_from_js(ffi_tx_chunk_append_all(self, other))
 }
 
 ///|
@@ -353,10 +349,10 @@ pub fn[E, R] TxChunk::append_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#prependAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1575
 pub fn[E, R] TxChunk::prepend_all(
-  self_ : TxChunk,
+  self : TxChunk,
   other : Chunk,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_prepend_all(self_, other))
+  @Effect.unsafe_from_js(ffi_tx_chunk_prepend_all(self, other))
 }
 
 ///|
@@ -372,8 +368,8 @@ pub fn[E, R] TxChunk::prepend_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#concat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1680
 pub fn[E, R] TxChunk::concat(
-  self_ : TxChunk,
+  self : TxChunk,
   other : TxChunk,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_concat(self_, other))
+  @Effect.unsafe_from_js(ffi_tx_chunk_concat(self, other))
 }

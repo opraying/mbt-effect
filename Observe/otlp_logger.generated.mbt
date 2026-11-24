@@ -10,7 +10,7 @@
 /// flushed on shutdown.
 ///
 /// - **Upstream**: `effect/observability/OtlpLogger.make`
-/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 5 more ...; readonly excludeLogSpans?: boolean | undefined; }): Effect<Logger<unknown, void>, never, Flusher | HttpClient | OtlpSerialization | Scope>`
+/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Effect<Logger<unknown, void>, never, Flusher | HttpClient | OtlpSerialization | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpLogger#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpLogger.ts#L47
 pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_logger_make(
@@ -38,7 +38,7 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_logger_make(
 /// By default the OTLP logger is merged with any existing loggers.
 ///
 /// - **Upstream**: `effect/observability/OtlpLogger.layer`
-/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 6 more ...; readonly mergeWithExisting?: boolean | undefined; }): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpLogger#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpLogger.ts#L120
 pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer(
@@ -67,11 +67,10 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer(
 /// HttpClientRequest's default minimum body size of 1KB.
 ///
 /// - **Upstream**: `effect/observability/OtlpLogger.layerFromConfig`
-/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly excludeLogSpans?: boolean | undefined; readonly mergeWithExisting?: boolean | undef...): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly exclu…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpLogger#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpLogger.ts#L157
 pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer_from_config(
-  headers? : @Effect.Duration,
   exclude_log_spans? : Bool,
   merge_with_existing? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
@@ -80,10 +79,6 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_logger_layer_from_config(
       ffi_opts_otlp_logger_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
         match exclude_log_spans {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

@@ -18,14 +18,14 @@ extern "js" fn ffi_svc_mysql_client_literal(
 ///|
 extern "js" fn ffi_svc_mysql_client_in_(
   self_ : MysqlClient,
-  value : FixedArray[@ffi.Js],
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_mysql_client_insert(
   self_ : MysqlClient,
-  value : MysqlClientInsertValue,
+  value : MysqlClientValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -40,7 +40,7 @@ extern "js" fn ffi_svc_mysql_client_update(
 ///|
 extern "js" fn ffi_svc_mysql_client_update_values(
   self_ : MysqlClient,
-  value : MysqlClientUpdateValuesValue,
+  value : MysqlClientValue,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -48,21 +48,21 @@ extern "js" fn ffi_svc_mysql_client_update_values(
 ///|
 extern "js" fn ffi_svc_mysql_client_and_(
   self_ : MysqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_mysql_client_or_(
   self_ : MysqlClient,
-  clauses : FixedArray[@ffi.Js],
+  clauses : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_mysql_client_csv(
   self_ : MysqlClient,
-  values : FixedArray[@ffi.Js],
+  values : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
@@ -78,7 +78,7 @@ extern "js" fn ffi_svc_mysql_client_join(
 ///|
 extern "js" fn ffi_svc_mysql_client_on_dialect(
   self_ : MysqlClient,
-  options : MysqlClientOnDialectOptions,
+  options : MysqlClientOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
@@ -97,10 +97,21 @@ extern "js" fn ffi_svc_mysql_client_without_transforms(
 
 ///|
 extern "js" fn ffi_svc_mysql_client_with_transaction(
-  self_ : MysqlClient,
+  recv_ : MysqlClient,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
-  #| (self_, arg_self) => self_.withTransaction(arg_self)
+  #| (recv_, arg_self) => recv_.withTransaction(arg_self)
+
+///|
+fn _gen_try_decode_union_965f2c2a(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "SqlError" => {
+      let _e : Error = @Sql.SqlError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 extern "js" fn ffi_svc_mysql_client_after_commit(
@@ -112,7 +123,7 @@ extern "js" fn ffi_svc_mysql_client_after_commit(
 ///|
 extern "js" fn ffi_svc_mysql_client_reactive(
   self_ : MysqlClient,
-  keys : MysqlClientReactiveKeys,
+  keys : MysqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -120,7 +131,7 @@ extern "js" fn ffi_svc_mysql_client_reactive(
 ///|
 extern "js" fn ffi_svc_mysql_client_reactive_mailbox(
   self_ : MysqlClient,
-  keys : MysqlClientReactiveMailboxKeys,
+  keys : MysqlClientKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
@@ -132,6 +143,21 @@ extern "js" fn ffi_mysql_client_make_run(options : @ffi.Js) -> @ffi.Js =
 ///|
 extern "js" fn ffi_mysql_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/sql-mysql2/MysqlClient").then((m) => m.layerConfig(config))
+
+///|
+fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "ConfigError" => {
+      let _e : Error = @Config.ConfigError::from_raw(_raw)
+      Some(_e)
+    }
+    "SqlError" => {
+      let _e : Error = @Sql.SqlError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 extern "js" fn ffi_mysql_client_layer_load(config : @ffi.Js) -> @ffi.Js =

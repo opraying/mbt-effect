@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isOperation(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#isOperation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L234
-pub fn is_operation(u : @Schema.Unknown) -> Bool {
+pub fn[A] is_operation(u : A) -> Bool {
   ffi_is_operation(@ffi.js(u))
 }
 

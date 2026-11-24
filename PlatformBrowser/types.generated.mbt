@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for PlatformBrowser. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for PlatformBrowser. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -50,11 +50,6 @@ pub type BrowserWorkerSpawn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type BrowserWorkerSpawnRet
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
 pub type ClipboardImpl
 
 ///|
@@ -65,52 +60,7 @@ pub type ClipboardItems
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type CurrentXHRResponseTypeMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
 pub type Event
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type GeolocationOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -120,12 +70,12 @@ pub type GeolocationPosition
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type GeolocationWatchPositionOptions
+pub type IDBObjectStore
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IDBObjectStore
+pub type IDBTransaction
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -160,22 +110,12 @@ pub type IndexedDbTableOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IndexedDbTransactionAddEventListenerListener
+pub type IndexedDbTransactionListener
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IndexedDbTransactionAddEventListenerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type IndexedDbTransactionRemoveEventListenerListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type IndexedDbTransactionRemoveEventListenerOptions
+pub type IndexedDbTransactionOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -186,21 +126,6 @@ pub type InitialVersion
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
 pub type PermissionsQueryResult
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type RegExp
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type RegExpStringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type StringIterator
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.

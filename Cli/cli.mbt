@@ -20,6 +20,20 @@ pub fn CliError::message(self : CliError) -> String {
 }
 
 ///|
+/// Full-fidelity decoder from a raw upstream `CliError` into MoonBit
+/// `CliError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Cli`.
+pub fn CliError::from_raw(raw : @Effect.RawError) -> CliError {
+  let e = @ffi.js(raw)
+  if @ffi.ffi_is_mbt_error(e) {
+    e.cast()
+  } else {
+    CliError(message=@ffi.ffi_error_message(e))
+  }
+}
+
+///|
 /// A CLI parameter (`Flag` or `Argument`) carrying both its Effect spec and its
 /// MoonBit decoder.
 pub struct Param[A] {
@@ -314,8 +328,12 @@ pub fn[E, R] Command::run_with_args(
   )
   let provided = @ffi.ffi_provide_layer(raw_eff, ffi_cli_config_layer())
   let mapped = @ffi.ffi_map_error(provided, fn(e) {
-    let err : Error = CliError(message=@ffi.ffi_error_message(e))
-    @ffi.js(err)
+    if @ffi.ffi_is_mbt_error(e) {
+      e
+    } else {
+      let err : Error = CliError(message=@ffi.ffi_error_message(e))
+      @ffi.js(err)
+    }
   })
   @Effect.unsafe_from_js(@ffi.ffi_map(mapped, fn(_) { @ffi.js(()) }))
 }

@@ -79,55 +79,45 @@ pub fn tracer_external_span(options? : TracerOptions) -> ExternalSpan {
 /// - **TS Signature**: `DisablePropagation: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#DisablePropagation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L566
-#external
-pub type DisablePropagation
+pub(all) struct DisablePropagation(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for DisablePropagation with fn service_id() {
+pub impl @Effect.UpstreamReference for DisablePropagation with fn reference_id() {
   "effect/Tracer/DisablePropagation"
 }
 
 ///|
-pub extend DisablePropagation with @Effect.ServiceTag::{service_id}
+pub extend DisablePropagation with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasDisablePropagation {
-  fn disable_propagation_cap(Self) -> @Effect.Provided[DisablePropagation]
+/// Generated upstream default value for `effect/Tracer.DisablePropagation`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn DisablePropagation::default_value() -> DisablePropagation {
+  DisablePropagation(false)
 }
 
 ///|
-pub impl HasDisablePropagation for @Effect.Provided[DisablePropagation] with fn disable_propagation_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `DisablePropagation` from the Effect environment.
+/// Read `DisablePropagation` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/Tracer.DisablePropagation`
 /// - **TS Signature**: `DisablePropagation: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#DisablePropagation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L566
-pub fn[E, R : HasDisablePropagation] disable_propagation() -> @Effect.Effect[
-  DisablePropagation,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[DisablePropagation] = HasDisablePropagation::disable_propagation_cap
-  ignore(_cap)
-  @Effect.service(HasDisablePropagation::disable_propagation_cap)
+pub fn[E, R] disable_propagation() -> @Effect.Effect[DisablePropagation, E, R] {
+  let _ov : @Effect.Effect[DisablePropagation?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(DisablePropagation::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/Tracer.DisablePropagation` for `eff`.
 ///
-/// - **Upstream**: `effect/Tracer.DisablePropagation.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#DisablePropagation
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L566
-pub fn DisablePropagation::value_of(self : DisablePropagation) -> Bool {
-  ffi_svc_disable_propagation_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] DisablePropagation::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : DisablePropagation,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -147,788 +137,45 @@ pub fn DisablePropagation::value_of(self : DisablePropagation) -> Bool {
 /// - **TS Signature**: `CurrentTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-#external
-pub type CurrentTraceLevel
+pub(all) struct CurrentTraceLevel(String)
 
 ///|
-pub impl @Effect.ServiceTag for CurrentTraceLevel with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentTraceLevel with fn reference_id() {
   "effect/Tracer/CurrentTraceLevel"
 }
 
 ///|
-pub extend CurrentTraceLevel with @Effect.ServiceTag::{service_id}
+pub extend CurrentTraceLevel with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentTraceLevel {
-  fn current_trace_level_cap(Self) -> @Effect.Provided[CurrentTraceLevel]
+/// Generated upstream default value for `effect/Tracer.CurrentTraceLevel`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn CurrentTraceLevel::default_value() -> CurrentTraceLevel {
+  CurrentTraceLevel("Info")
 }
 
 ///|
-pub impl HasCurrentTraceLevel for @Effect.Provided[CurrentTraceLevel] with fn current_trace_level_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentTraceLevel` from the Effect environment.
+/// Read `CurrentTraceLevel` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/Tracer.CurrentTraceLevel`
 /// - **TS Signature**: `CurrentTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn[E, R : HasCurrentTraceLevel] current_trace_level() -> @Effect.Effect[
-  CurrentTraceLevel,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CurrentTraceLevel] = HasCurrentTraceLevel::current_trace_level_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentTraceLevel::current_trace_level_cap)
+pub fn[E, R] current_trace_level() -> @Effect.Effect[CurrentTraceLevel, E, R] {
+  let _ov : @Effect.Effect[CurrentTraceLevel?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(CurrentTraceLevel::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `effect/Tracer.CurrentTraceLevel` for `eff`.
 ///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_string(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::char_at(
-  self : CurrentTraceLevel,
-  pos : Int32,
-) -> String {
-  ffi_svc_current_trace_level_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::char_code_at(
-  self : CurrentTraceLevel,
-  index : Int32,
-) -> Double {
-  ffi_svc_current_trace_level_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::index_of(
-  self : CurrentTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_trace_level_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::last_index_of(
-  self : CurrentTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_trace_level_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::locale_compare(
-  self : CurrentTraceLevel,
-  that : String,
-) -> Double {
-  ffi_svc_current_trace_level_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::match_(
-  self : CurrentTraceLevel,
-  regexp : CurrentTraceLevelMatchRegexp,
-) -> CurrentTraceLevelMatchOut {
-  ffi_svc_current_trace_level_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::replace(
-  self : CurrentTraceLevel,
-  search_value : CurrentTraceLevelReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_trace_level_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::search(
-  self : CurrentTraceLevel,
-  regexp : CurrentTraceLevelSearchRegexp,
-) -> Double {
-  ffi_svc_current_trace_level_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::slice(
-  self : CurrentTraceLevel,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_trace_level_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::split(
-  self : CurrentTraceLevel,
-  separator : CurrentTraceLevelSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_current_trace_level_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::substring(
-  self : CurrentTraceLevel,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_trace_level_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_lower_case(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_locale_lower_case(
-  self : CurrentTraceLevel,
-  locales? : CurrentTraceLevelToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_current_trace_level_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_upper_case(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_locale_upper_case(
-  self : CurrentTraceLevel,
-  locales? : CurrentTraceLevelToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_current_trace_level_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::trim(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::substr(
-  self : CurrentTraceLevel,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_current_trace_level_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::value_of(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::code_point_at(
-  self : CurrentTraceLevel,
-  pos : Int32,
-) -> Double {
-  ffi_svc_current_trace_level_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::includes(
-  self : CurrentTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_trace_level_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::ends_with(
-  self : CurrentTraceLevel,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_current_trace_level_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::normalize(
-  self : CurrentTraceLevel,
-  form : String,
-) -> String {
-  ffi_svc_current_trace_level_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::repeat(
-  self : CurrentTraceLevel,
-  count : Int32,
-) -> String {
-  ffi_svc_current_trace_level_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::starts_with(
-  self : CurrentTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_trace_level_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::anchor(
-  self : CurrentTraceLevel,
-  name : String,
-) -> String {
-  ffi_svc_current_trace_level_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::big(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::blink(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::bold(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::fixed(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::fontcolor(
-  self : CurrentTraceLevel,
-  color : String,
-) -> String {
-  ffi_svc_current_trace_level_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::fontsize(
-  self : CurrentTraceLevel,
-  size : Int32,
-) -> String {
-  ffi_svc_current_trace_level_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::italics(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::link(
-  self : CurrentTraceLevel,
-  url : String,
-) -> String {
-  ffi_svc_current_trace_level_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::small(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::strike(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::sub(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::sup(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::iterator_281474976710661(
-  self : CurrentTraceLevel,
-) -> StringIterator {
-  ffi_svc_current_trace_level_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::pad_start(
-  self : CurrentTraceLevel,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_trace_level_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::pad_end(
-  self : CurrentTraceLevel,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_trace_level_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::trim_end(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::trim_start(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::trim_left(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::trim_right(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::match_all(
-  self : CurrentTraceLevel,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_current_trace_level_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::replace_all(
-  self : CurrentTraceLevel,
-  search_value : CurrentTraceLevelReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_trace_level_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::at(
-  self : CurrentTraceLevel,
-  index : Int32,
-) -> String? {
-  ffi_svc_current_trace_level_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::is_well_formed(self : CurrentTraceLevel) -> Bool {
-  ffi_svc_current_trace_level_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/Tracer.CurrentTraceLevel.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub fn CurrentTraceLevel::to_well_formed(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_well_formed(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentTraceLevel::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentTraceLevel,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -949,786 +196,97 @@ pub fn CurrentTraceLevel::to_well_formed(self : CurrentTraceLevel) -> String {
 /// - **TS Signature**: `MinimumTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-#external
-pub type MinimumTraceLevel
+pub(all) struct MinimumTraceLevel(String)
 
 ///|
-pub impl @Effect.ServiceTag for MinimumTraceLevel with fn service_id() {
+pub impl @Effect.UpstreamReference for MinimumTraceLevel with fn reference_id() {
   "effect/Tracer/MinimumTraceLevel"
 }
 
 ///|
-pub extend MinimumTraceLevel with @Effect.ServiceTag::{service_id}
+pub extend MinimumTraceLevel with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMinimumTraceLevel {
-  fn minimum_trace_level_cap(Self) -> @Effect.Provided[MinimumTraceLevel]
+/// Generated upstream default value for `effect/Tracer.MinimumTraceLevel`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn MinimumTraceLevel::default_value() -> MinimumTraceLevel {
+  MinimumTraceLevel("All")
 }
 
 ///|
-pub impl HasMinimumTraceLevel for @Effect.Provided[MinimumTraceLevel] with fn minimum_trace_level_cap(
+/// Read `MinimumTraceLevel` from the current Effect context (or its upstream default when not overridden).
+///
+/// - **Upstream**: `effect/Tracer.MinimumTraceLevel`
+/// - **TS Signature**: `MinimumTraceLevel: Reference<LogLevel>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
+pub fn[E, R] minimum_trace_level() -> @Effect.Effect[MinimumTraceLevel, E, R] {
+  let _ov : @Effect.Effect[MinimumTraceLevel?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(MinimumTraceLevel::default_value()) })
+}
+
+///|
+/// Locally override `effect/Tracer.MinimumTraceLevel` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MinimumTraceLevel::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MinimumTraceLevel,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
+}
+
+///|
+/// The default `Tracer` implementation backing the `Tracer` reference. It
+/// creates in-memory `NativeSpan` instances and does not export them anywhere.
+///
+/// **Details**
+///
+/// Runtime code can compare the active tracer against `nativeTracer` to detect
+/// that no tracing backend is installed and skip work that only a backend could
+/// observe, such as recording span attributes.
+///
+/// - **Upstream**: `effect/Tracer.nativeTracer`
+/// - **TS Signature**: `nativeTracer: Tracer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#nativeTracer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L681
+#external
+pub type NativeTracer
+
+///|
+pub impl @Effect.ServiceTag for NativeTracer with fn service_id() {
+  "effect/Tracer/nativeTracer"
+}
+
+///|
+pub extend NativeTracer with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasNativeTracer {
+  fn native_tracer_cap(Self) -> @Effect.Provided[NativeTracer]
+}
+
+///|
+pub impl HasNativeTracer for @Effect.Provided[NativeTracer] with fn native_tracer_cap(
   self,
 ) {
   self
 }
 
 ///|
-/// Retrieve `MinimumTraceLevel` from the Effect environment.
+/// Retrieve `NativeTracer` from the Effect environment.
 ///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel`
-/// - **TS Signature**: `MinimumTraceLevel: Reference<LogLevel>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn[E, R : HasMinimumTraceLevel] minimum_trace_level() -> @Effect.Effect[
-  MinimumTraceLevel,
+/// - **Upstream**: `effect/Tracer.nativeTracer`
+/// - **TS Signature**: `nativeTracer: Tracer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#nativeTracer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L681
+pub fn[E, R : HasNativeTracer] native_tracer() -> @Effect.Effect[
+  NativeTracer,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[MinimumTraceLevel] = HasMinimumTraceLevel::minimum_trace_level_cap
+  let _cap : (R) -> @Effect.Provided[NativeTracer] = HasNativeTracer::native_tracer_cap
   ignore(_cap)
-  @Effect.service(HasMinimumTraceLevel::minimum_trace_level_cap)
-}
-
-///|
-/// Returns a string representation of a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_string(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::char_at(
-  self : MinimumTraceLevel,
-  pos : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::char_code_at(
-  self : MinimumTraceLevel,
-  index : Int32,
-) -> Double {
-  ffi_svc_minimum_trace_level_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::index_of(
-  self : MinimumTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_minimum_trace_level_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::last_index_of(
-  self : MinimumTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_minimum_trace_level_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::locale_compare(
-  self : MinimumTraceLevel,
-  that : String,
-) -> Double {
-  ffi_svc_minimum_trace_level_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::match_(
-  self : MinimumTraceLevel,
-  regexp : MinimumTraceLevelMatchRegexp,
-) -> MinimumTraceLevelMatchOut {
-  ffi_svc_minimum_trace_level_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::replace(
-  self : MinimumTraceLevel,
-  search_value : MinimumTraceLevelReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_minimum_trace_level_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::search(
-  self : MinimumTraceLevel,
-  regexp : MinimumTraceLevelSearchRegexp,
-) -> Double {
-  ffi_svc_minimum_trace_level_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::slice(
-  self : MinimumTraceLevel,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::split(
-  self : MinimumTraceLevel,
-  separator : MinimumTraceLevelSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_minimum_trace_level_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::substring(
-  self : MinimumTraceLevel,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_lower_case(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_locale_lower_case(
-  self : MinimumTraceLevel,
-  locales? : MinimumTraceLevelToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_minimum_trace_level_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_upper_case(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_locale_upper_case(
-  self : MinimumTraceLevel,
-  locales? : MinimumTraceLevelToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_minimum_trace_level_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::trim(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::substr(
-  self : MinimumTraceLevel,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::value_of(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::code_point_at(
-  self : MinimumTraceLevel,
-  pos : Int32,
-) -> Double {
-  ffi_svc_minimum_trace_level_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::includes(
-  self : MinimumTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_minimum_trace_level_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::ends_with(
-  self : MinimumTraceLevel,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_minimum_trace_level_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::normalize(
-  self : MinimumTraceLevel,
-  form : String,
-) -> String {
-  ffi_svc_minimum_trace_level_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::repeat(
-  self : MinimumTraceLevel,
-  count : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::starts_with(
-  self : MinimumTraceLevel,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_minimum_trace_level_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::anchor(
-  self : MinimumTraceLevel,
-  name : String,
-) -> String {
-  ffi_svc_minimum_trace_level_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::big(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::blink(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::bold(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::fixed(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::fontcolor(
-  self : MinimumTraceLevel,
-  color : String,
-) -> String {
-  ffi_svc_minimum_trace_level_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::fontsize(
-  self : MinimumTraceLevel,
-  size : Int32,
-) -> String {
-  ffi_svc_minimum_trace_level_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::italics(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::link(
-  self : MinimumTraceLevel,
-  url : String,
-) -> String {
-  ffi_svc_minimum_trace_level_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::small(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::strike(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::sub(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::sup(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::iterator_281474976710661(
-  self : MinimumTraceLevel,
-) -> StringIterator {
-  ffi_svc_minimum_trace_level_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::pad_start(
-  self : MinimumTraceLevel,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_minimum_trace_level_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::pad_end(
-  self : MinimumTraceLevel,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_minimum_trace_level_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::trim_end(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::trim_start(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::trim_left(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::trim_right(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::match_all(
-  self : MinimumTraceLevel,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_minimum_trace_level_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::replace_all(
-  self : MinimumTraceLevel,
-  search_value : MinimumTraceLevelReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_minimum_trace_level_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::at(
-  self : MinimumTraceLevel,
-  index : Int32,
-) -> String? {
-  ffi_svc_minimum_trace_level_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::is_well_formed(self : MinimumTraceLevel) -> Bool {
-  ffi_svc_minimum_trace_level_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/Tracer.MinimumTraceLevel.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub fn MinimumTraceLevel::to_well_formed(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_well_formed(self).cast()
+  @Effect.service(HasNativeTracer::native_tracer_cap)
 }

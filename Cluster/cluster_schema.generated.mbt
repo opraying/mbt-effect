@@ -43,17 +43,6 @@ pub fn[E, R : HasAbandon] abandon() -> @Effect.Effect[Abandon, E, R] {
 }
 
 ///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/cluster/ClusterSchema.Abandon.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Abandon
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L25
-pub fn Abandon::value_of(self : Abandon) -> Bool {
-  ffi_svc_abandon_value_of(self).cast()
-}
-
-///|
 /// Annotation that marks whether a cluster request should be persisted in mailbox
 /// storage.
 ///
@@ -65,51 +54,45 @@ pub fn Abandon::value_of(self : Abandon) -> Bool {
 /// - **TS Signature**: `Persisted: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L47
-#external
-pub type Persisted
+pub(all) struct Persisted(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for Persisted with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for Persisted with fn reference_id() {
+  "effect/cluster/ClusterSchema/Persisted"
 }
 
 ///|
-pub extend Persisted with @Effect.ServiceTag::{service_id}
+pub extend Persisted with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasPersisted {
-  fn persisted_cap(Self) -> @Effect.Provided[Persisted]
+/// Generated upstream default value for `effect/cluster/ClusterSchema.Persisted`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn Persisted::default_value() -> Persisted {
+  Persisted(false)
 }
 
 ///|
-pub impl HasPersisted for @Effect.Provided[Persisted] with fn persisted_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `Persisted` from the Effect environment.
+/// Read `Persisted` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.Persisted`
 /// - **TS Signature**: `Persisted: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L47
-pub fn[E, R : HasPersisted] persisted() -> @Effect.Effect[Persisted, E, R] {
-  let _cap : (R) -> @Effect.Provided[Persisted] = HasPersisted::persisted_cap
-  ignore(_cap)
-  @Effect.service(HasPersisted::persisted_cap)
+pub fn[E, R] persisted() -> @Effect.Effect[Persisted, E, R] {
+  let _ov : @Effect.Effect[Persisted?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(Persisted::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/cluster/ClusterSchema.Persisted` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/ClusterSchema.Persisted.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Persisted
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L47
-pub fn Persisted::value_of(self : Persisted) -> Bool {
-  ffi_svc_persisted_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Persisted::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Persisted,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -130,55 +113,45 @@ pub fn Persisted::value_of(self : Persisted) -> Bool {
 /// - **TS Signature**: `WithTransaction: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#WithTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L85
-#external
-pub type WithTransaction
+pub(all) struct WithTransaction(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for WithTransaction with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for WithTransaction with fn reference_id() {
+  "effect/cluster/ClusterSchema/WithTransaction"
 }
 
 ///|
-pub extend WithTransaction with @Effect.ServiceTag::{service_id}
+pub extend WithTransaction with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasWithTransaction {
-  fn with_transaction_cap(Self) -> @Effect.Provided[WithTransaction]
+/// Generated upstream default value for `effect/cluster/ClusterSchema.WithTransaction`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn WithTransaction::default_value() -> WithTransaction {
+  WithTransaction(false)
 }
 
 ///|
-pub impl HasWithTransaction for @Effect.Provided[WithTransaction] with fn with_transaction_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `WithTransaction` from the Effect environment.
+/// Read `WithTransaction` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.WithTransaction`
 /// - **TS Signature**: `WithTransaction: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#WithTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L85
-pub fn[E, R : HasWithTransaction] with_transaction() -> @Effect.Effect[
-  WithTransaction,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[WithTransaction] = HasWithTransaction::with_transaction_cap
-  ignore(_cap)
-  @Effect.service(HasWithTransaction::with_transaction_cap)
+pub fn[E, R] with_transaction() -> @Effect.Effect[WithTransaction, E, R] {
+  let _ov : @Effect.Effect[WithTransaction?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(WithTransaction::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/cluster/ClusterSchema.WithTransaction` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/ClusterSchema.WithTransaction.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#WithTransaction
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L85
-pub fn WithTransaction::value_of(self : WithTransaction) -> Bool {
-  ffi_svc_with_transaction_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] WithTransaction::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : WithTransaction,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -195,68 +168,45 @@ pub fn WithTransaction::value_of(self : WithTransaction) -> Bool {
 /// - **TS Signature**: `Uninterruptible: Reference<"client" | "server" | boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Uninterruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L104
-#external
-pub type Uninterruptible
+pub(all) struct Uninterruptible(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for Uninterruptible with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for Uninterruptible with fn reference_id() {
+  "effect/cluster/ClusterSchema/Uninterruptible"
 }
 
 ///|
-pub extend Uninterruptible with @Effect.ServiceTag::{service_id}
+pub extend Uninterruptible with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasUninterruptible {
-  fn uninterruptible_cap(Self) -> @Effect.Provided[Uninterruptible]
+/// Generated upstream default value for `effect/cluster/ClusterSchema.Uninterruptible`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn Uninterruptible::default_value() -> Uninterruptible {
+  Uninterruptible(false)
 }
 
 ///|
-pub impl HasUninterruptible for @Effect.Provided[Uninterruptible] with fn uninterruptible_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `Uninterruptible` from the Effect environment.
+/// Read `Uninterruptible` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.Uninterruptible`
 /// - **TS Signature**: `Uninterruptible: Reference<"client" | "server" | boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Uninterruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L104
-pub fn[E, R : HasUninterruptible] uninterruptible() -> @Effect.Effect[
-  Uninterruptible,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[Uninterruptible] = HasUninterruptible::uninterruptible_cap
-  ignore(_cap)
-  @Effect.service(HasUninterruptible::uninterruptible_cap)
+pub fn[E, R] uninterruptible() -> @Effect.Effect[Uninterruptible, E, R] {
+  let _ov : @Effect.Effect[Uninterruptible?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(Uninterruptible::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `effect/cluster/ClusterSchema.Uninterruptible` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/ClusterSchema.Uninterruptible.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Uninterruptible
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L104
-pub fn Uninterruptible::to_string(self : Uninterruptible) -> String {
-  ffi_svc_uninterruptible_to_string(self).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/cluster/ClusterSchema.Uninterruptible.valueOf`
-/// - **TS Signature**: `valueOf(): string | boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Uninterruptible
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L104
-pub fn Uninterruptible::value_of(
-  self : Uninterruptible,
-) -> UninterruptibleValueOfOut {
-  ffi_svc_uninterruptible_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Uninterruptible::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Uninterruptible,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -275,57 +225,49 @@ pub fn Uninterruptible::value_of(
 /// - **TS Signature**: `InterruptOnTermination: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#InterruptOnTermination
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L125
-#external
-pub type InterruptOnTermination
+pub(all) struct InterruptOnTermination(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for InterruptOnTermination with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for InterruptOnTermination with fn reference_id() {
+  "effect/cluster/ClusterSchema/InterruptOnTermination"
 }
 
 ///|
-pub extend InterruptOnTermination with @Effect.ServiceTag::{service_id}
+pub extend InterruptOnTermination with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasInterruptOnTermination {
-  fn interrupt_on_termination_cap(Self) -> @Effect.Provided[
-    InterruptOnTermination,
-  ]
+/// Generated upstream default value for `effect/cluster/ClusterSchema.InterruptOnTermination`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn InterruptOnTermination::default_value() -> InterruptOnTermination {
+  InterruptOnTermination(false)
 }
 
 ///|
-pub impl HasInterruptOnTermination for @Effect.Provided[InterruptOnTermination] with fn interrupt_on_termination_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `InterruptOnTermination` from the Effect environment.
+/// Read `InterruptOnTermination` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.InterruptOnTermination`
 /// - **TS Signature**: `InterruptOnTermination: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#InterruptOnTermination
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L125
-pub fn[E, R : HasInterruptOnTermination] interrupt_on_termination() -> @Effect.Effect[
+pub fn[E, R] interrupt_on_termination() -> @Effect.Effect[
   InterruptOnTermination,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[InterruptOnTermination] = HasInterruptOnTermination::interrupt_on_termination_cap
-  ignore(_cap)
-  @Effect.service(HasInterruptOnTermination::interrupt_on_termination_cap)
+  let _ov : @Effect.Effect[InterruptOnTermination?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(InterruptOnTermination::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/cluster/ClusterSchema.InterruptOnTermination` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/ClusterSchema.InterruptOnTermination.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#InterruptOnTermination
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L125
-pub fn InterruptOnTermination::value_of(self : InterruptOnTermination) -> Bool {
-  ffi_svc_interrupt_on_termination_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] InterruptOnTermination::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : InterruptOnTermination,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -381,36 +323,33 @@ pub fn schema_is_uninterruptible_for_client(context : Context) -> Bool {
 pub type ShardGroup
 
 ///|
-pub impl @Effect.ServiceTag for ShardGroup with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for ShardGroup with fn reference_id() {
+  "effect/cluster/ClusterSchema/ShardGroup"
 }
 
 ///|
-pub extend ShardGroup with @Effect.ServiceTag::{service_id}
+pub extend ShardGroup with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasShardGroup {
-  fn shard_group_cap(Self) -> @Effect.Provided[ShardGroup]
-}
-
-///|
-pub impl HasShardGroup for @Effect.Provided[ShardGroup] with fn shard_group_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `ShardGroup` from the Effect environment.
+/// Read the override of `ShardGroup` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.ShardGroup`
 /// - **TS Signature**: `ShardGroup: Reference<(entityId: string & Brand<"~effect/cluster/EntityId">) => string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#ShardGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L187
-pub fn[E, R : HasShardGroup] shard_group() -> @Effect.Effect[ShardGroup, E, R] {
-  let _cap : (R) -> @Effect.Provided[ShardGroup] = HasShardGroup::shard_group_cap
-  ignore(_cap)
-  @Effect.service(HasShardGroup::shard_group_cap)
+pub fn[E, R] shard_group_override() -> @Effect.Effect[ShardGroup?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/cluster/ClusterSchema.ShardGroup` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] ShardGroup::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : ShardGroup,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -425,55 +364,49 @@ pub fn[E, R : HasShardGroup] shard_group() -> @Effect.Effect[ShardGroup, E, R] {
 /// - **TS Signature**: `ClientTracingEnabled: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#ClientTracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L204
-#external
-pub type ClientTracingEnabled
+pub(all) struct ClientTracingEnabled(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for ClientTracingEnabled with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for ClientTracingEnabled with fn reference_id() {
+  "effect/cluster/ClusterSchema/ClientTracingEnabled"
 }
 
 ///|
-pub extend ClientTracingEnabled with @Effect.ServiceTag::{service_id}
+pub extend ClientTracingEnabled with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasClientTracingEnabled {
-  fn client_tracing_enabled_cap(Self) -> @Effect.Provided[ClientTracingEnabled]
+/// Generated upstream default value for `effect/cluster/ClusterSchema.ClientTracingEnabled`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn ClientTracingEnabled::default_value() -> ClientTracingEnabled {
+  ClientTracingEnabled(true)
 }
 
 ///|
-pub impl HasClientTracingEnabled for @Effect.Provided[ClientTracingEnabled] with fn client_tracing_enabled_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `ClientTracingEnabled` from the Effect environment.
+/// Read `ClientTracingEnabled` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.ClientTracingEnabled`
 /// - **TS Signature**: `ClientTracingEnabled: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#ClientTracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L204
-pub fn[E, R : HasClientTracingEnabled] client_tracing_enabled() -> @Effect.Effect[
+pub fn[E, R] client_tracing_enabled() -> @Effect.Effect[
   ClientTracingEnabled,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[ClientTracingEnabled] = HasClientTracingEnabled::client_tracing_enabled_cap
-  ignore(_cap)
-  @Effect.service(HasClientTracingEnabled::client_tracing_enabled_cap)
+  let _ov : @Effect.Effect[ClientTracingEnabled?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(ClientTracingEnabled::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/cluster/ClusterSchema.ClientTracingEnabled` for `eff`.
 ///
-/// - **Upstream**: `effect/cluster/ClusterSchema.ClientTracingEnabled.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#ClientTracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L204
-pub fn ClientTracingEnabled::value_of(self : ClientTracingEnabled) -> Bool {
-  ffi_svc_client_tracing_enabled_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] ClientTracingEnabled::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : ClientTracingEnabled,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -497,32 +430,31 @@ pub fn ClientTracingEnabled::value_of(self : ClientTracingEnabled) -> Bool {
 pub type Dynamic
 
 ///|
-pub impl @Effect.ServiceTag for Dynamic with fn service_id() {
-  "effect/cluster/ClusterSchema/Abandon"
+pub impl @Effect.UpstreamReference for Dynamic with fn reference_id() {
+  "effect/cluster/ClusterSchema/Dynamic"
 }
 
 ///|
-pub extend Dynamic with @Effect.ServiceTag::{service_id}
+pub extend Dynamic with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasDynamic {
-  fn dynamic_cap(Self) -> @Effect.Provided[Dynamic]
-}
-
-///|
-pub impl HasDynamic for @Effect.Provided[Dynamic] with fn dynamic_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Dynamic` from the Effect environment.
+/// Read the override of `Dynamic` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/cluster/ClusterSchema.Dynamic`
 /// - **TS Signature**: `Dynamic: Reference<(annotations: Context<never>, request: Request<AnyWithProps>) => Context<never>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Dynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L225
-pub fn[E, R : HasDynamic] dynamic() -> @Effect.Effect[Dynamic, E, R] {
-  let _cap : (R) -> @Effect.Provided[Dynamic] = HasDynamic::dynamic_cap
-  ignore(_cap)
-  @Effect.service(HasDynamic::dynamic_cap)
+pub fn[E, R] dynamic_override() -> @Effect.Effect[Dynamic?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/cluster/ClusterSchema.Dynamic` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Dynamic::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Dynamic,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

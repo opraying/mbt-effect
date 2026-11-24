@@ -122,10 +122,10 @@ pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L632
 pub fn ConfigProvider::map_input(
-  self_ : ConfigProvider,
+  self : ConfigProvider,
   f : ConfigProviderF,
 ) -> ConfigProvider {
-  ffi_config_provider_map_input(self_, f)
+  ffi_config_provider_map_input(self, f)
 }
 
 ///|
@@ -146,30 +146,33 @@ pub fn ConfigProvider::map_input(
 /// - **TS Signature**: `fromDotEnv(options?: { readonly path?: string | undefined; readonly expandVariables?: boolean | undefined; readonly preserveEmptyStrings?: boolean | undefined; } | undefined): Effect<ConfigProvider, PlatformError, FileSystem>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#fromDotEnv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L1499
-pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dot_env(
+pub fn[R : @FileSystem.HasFileSystem] provider_from_dot_env(
   path? : String,
   expand_variables? : Bool,
   preserve_empty_strings? : Bool,
-) -> @Effect.Effect[ConfigProvider, E, R] {
+) -> @Effect.Effect[ConfigProvider, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
-  @Effect.unsafe_from_js(
-    ffi_provider_from_dot_env(
-      ffi_opts_config_provider_options(
-        match path {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match expand_variables {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match preserve_empty_strings {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_provider_from_dot_env(
+        ffi_opts_config_provider_options(
+          match path {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match expand_variables {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match preserve_empty_strings {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }
 

@@ -16,8 +16,11 @@
 /// - **TS Signature**: `Order(self: LogLevel, that: LogLevel): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#Order
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L146
-pub fn LogLevel::order(self_ : LogLevel, that : LogLevel) -> Ordering {
-  ffi_log_level_order(@ffi.js(self_), @ffi.js(that))
+pub fn log_level_order(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
+) -> Ordering {
+  ffi_log_level_order(@ffi.js(self_.to_string()), @ffi.js(that.to_string()))
 }
 
 ///|
@@ -36,8 +39,14 @@ pub fn LogLevel::order(self_ : LogLevel, that : LogLevel) -> Ordering {
 /// - **TS Signature**: `Equivalence(self: LogLevel, that: LogLevel): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L176
-pub fn LogLevel::equivalence(self_ : LogLevel, that : LogLevel) -> Bool {
-  ffi_log_level_equivalence(@ffi.js(self_), @ffi.js(that))
+pub fn log_level_equivalence(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
+) -> Bool {
+  ffi_log_level_equivalence(
+    @ffi.js(self_.to_string()),
+    @ffi.js(that.to_string()),
+  )
 }
 
 ///|
@@ -58,8 +67,8 @@ pub fn LogLevel::equivalence(self_ : LogLevel, that : LogLevel) -> Bool {
 /// - **TS Signature**: `getOrdinal(self: LogLevel): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#getOrdinal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L205
-pub fn LogLevel::get_ordinal(self_ : LogLevel) -> Double {
-  ffi_log_level_get_ordinal(@ffi.js(self_))
+pub fn log_level_get_ordinal(self_ : @Effect.LogLevel) -> Double {
+  ffi_log_level_get_ordinal(@ffi.js(self_.to_string()))
 }
 
 ///|
@@ -77,8 +86,14 @@ pub fn LogLevel::get_ordinal(self_ : LogLevel) -> Double {
 /// - **TS Signature**: `isGreaterThan(self: LogLevel, that: LogLevel): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L244
-pub fn LogLevel::is_greater_than(self_ : LogLevel, that : LogLevel) -> Bool {
-  ffi_log_level_is_greater_than(@ffi.js(self_), @ffi.js(that))
+pub fn log_level_is_greater_than(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
+) -> Bool {
+  ffi_log_level_is_greater_than(
+    @ffi.js(self_.to_string()),
+    @ffi.js(that.to_string()),
+  )
 }
 
 ///|
@@ -97,11 +112,14 @@ pub fn LogLevel::is_greater_than(self_ : LogLevel, that : LogLevel) -> Bool {
 /// - **TS Signature**: `isGreaterThanOrEqualTo(self: LogLevel, that: LogLevel): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L352
-pub fn LogLevel::is_greater_than_or_equal_to(
-  self_ : LogLevel,
-  that : LogLevel,
+pub fn log_level_is_greater_than_or_equal_to(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
 ) -> Bool {
-  ffi_log_level_is_greater_than_or_equal_to(@ffi.js(self_), @ffi.js(that))
+  ffi_log_level_is_greater_than_or_equal_to(
+    @ffi.js(self_.to_string()),
+    @ffi.js(that.to_string()),
+  )
 }
 
 ///|
@@ -119,8 +137,14 @@ pub fn LogLevel::is_greater_than_or_equal_to(
 /// - **TS Signature**: `isLessThan(self: LogLevel, that: LogLevel): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L452
-pub fn LogLevel::is_less_than(self_ : LogLevel, that : LogLevel) -> Bool {
-  ffi_log_level_is_less_than(@ffi.js(self_), @ffi.js(that))
+pub fn log_level_is_less_than(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
+) -> Bool {
+  ffi_log_level_is_less_than(
+    @ffi.js(self_.to_string()),
+    @ffi.js(that.to_string()),
+  )
 }
 
 ///|
@@ -139,11 +163,14 @@ pub fn LogLevel::is_less_than(self_ : LogLevel, that : LogLevel) -> Bool {
 /// - **TS Signature**: `isLessThanOrEqualTo(self: LogLevel, that: LogLevel): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L560
-pub fn LogLevel::is_less_than_or_equal_to(
-  self_ : LogLevel,
-  that : LogLevel,
+pub fn log_level_is_less_than_or_equal_to(
+  self_ : @Effect.LogLevel,
+  that : @Effect.LogLevel,
 ) -> Bool {
-  ffi_log_level_is_less_than_or_equal_to(@ffi.js(self_), @ffi.js(that))
+  ffi_log_level_is_less_than_or_equal_to(
+    @ffi.js(self_.to_string()),
+    @ffi.js(that.to_string()),
+  )
 }
 
 ///|
@@ -163,8 +190,8 @@ pub fn LogLevel::is_less_than_or_equal_to(
 /// - **TS Signature**: `isEnabled(self: LogLevel): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LogLevel#isEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LogLevel.ts#L659
-pub fn[E, R] LogLevel::is_enabled(
-  self_ : LogLevel,
+pub fn[E, R] log_level_is_enabled(
+  self_ : @Effect.LogLevel,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_log_level_is_enabled(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_log_level_is_enabled(@ffi.js(self_.to_string())))
 }

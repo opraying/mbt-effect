@@ -42,6 +42,28 @@ pub fn Duration::millis_f(ms : Double) -> Duration {
 }
 
 ///|
+/// Create a `Duration` from signed 64-bit nanoseconds (`Duration.nanos`).
+/// Normalizes `Int64` to a signed 64-bit JS `BigInt` via `@ffi.ffi_i64_out`.
+///
+/// - **Upstream**: `effect/Duration.nanos`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#nanos
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts
+pub fn Duration::nanos(ns : Int64) -> Duration {
+  @ffi.ffi_duration_nanos_js(@ffi.ffi_i64_out(ns)).cast()
+}
+
+///|
+/// Create a `Duration` from signed 64-bit microseconds (`Duration.micros`).
+/// Normalizes `Int64` to a signed 64-bit JS `BigInt` via `@ffi.ffi_i64_out`.
+///
+/// - **Upstream**: `effect/Duration.micros`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#micros
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts
+pub fn Duration::micros(us : Int64) -> Duration {
+  @ffi.ffi_duration_micros_js(@ffi.ffi_i64_out(us)).cast()
+}
+
+///|
 /// - **Upstream**: `effect/Duration.seconds`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#seconds
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L781
@@ -347,6 +369,8 @@ pub impl ToDuration for Int32 with fn to_duration(self) {
 
 ///|
 pub impl ToDuration for Int64 with fn to_duration(self) {
+  // `Int64::to_double` preserves sign in MoonBit JS; for exact signed 64-bit
+  // nanosecond durations, use `Duration::nanos(ns)` (normalized via `@ffi.ffi_i64_out`).
   Duration::millis_f(self.to_double())
 }
 

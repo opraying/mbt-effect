@@ -43,7 +43,7 @@ pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(
 /// the router root.
 ///
 /// - **Upstream**: `effect/observability/OtlpProxy.layer`
-/// - **TS Signature**: `layer(options?: { readonly baseUrl: string; readonly urls?: Partial<Record<Signal, string>> | undefined; readonly headers?: Input | undefined; readonly maxBodySize?: Input | undefined; readonly timeout?: Input | undefined; readonly prefix?: string | undefined; readonly signals?: ... | undefined; }): Layer<never, never, HttpClient | HttpRouter>`
+/// - **TS Signature**: `layer(options?: { readonly baseUrl: string; readonly urls?: Partial<Record<Signal, string>> | undefined; readonly headers?: Input | undefined; readonly maxBodySize?: Input | undefined; readonly timeout?: Input | undefined; readonly prefix?: string | undef…): Layer<never, never, HttpClient | HttpRouter>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpProxy#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpProxy.ts#L146
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(
@@ -74,12 +74,10 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(
 /// endpoint get no route.
 ///
 /// - **Upstream**: `effect/observability/OtlpProxy.layerFromConfig`
-/// - **TS Signature**: `layerFromConfig(options?: { readonly headers?: Input | undefined; readonly maxBodySize?: Input | undefined; readonly timeout?: Input | undefined; readonly prefix?: string | undefined; readonly signals?: ... | undefined; } | undefined): Layer<never, never, HttpClient | HttpRouter>`
+/// - **TS Signature**: `layerFromConfig(options?: { readonly headers?: Input | undefined; readonly maxBodySize?: Input | undefined; readonly timeout?: Input | undefined; readonly prefix?: string | undefined; readonly signals?: readonly Signal[] | undefined; } | undefined): Layer<never, never, HttpClient | HttpRouter>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpProxy#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpProxy.ts#L180
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(
-  headers? : @Effect.Duration,
-  max_body_size? : @Effect.Duration,
   timeout? : @Effect.Duration,
   prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
@@ -88,14 +86,6 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_proxy_layer_from_config(
       ffi_opts_otlp_proxy_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match max_body_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
         match timeout {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

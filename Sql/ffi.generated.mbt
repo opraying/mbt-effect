@@ -31,14 +31,10 @@ extern "js" fn ffi_client_active_transaction_connection(
 extern "js" fn ffi_client_transaction_connection(client_id : Int32) -> Service = "TransactionConnection"
 
 ///|
-extern "js" fn ffi_svc_safe_integers_value_of(self_ : SafeIntegers) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
 extern "js" fn ffi_svc_connection_execute(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
   transform_rows : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params, transformRows) => self_.execute(sql, params, transformRows)
@@ -47,7 +43,7 @@ extern "js" fn ffi_svc_connection_execute(
 extern "js" fn ffi_svc_connection_execute_raw(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.executeRaw(sql, params)
 
@@ -55,16 +51,25 @@ extern "js" fn ffi_svc_connection_execute_raw(
 extern "js" fn ffi_svc_connection_execute_stream(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
   transform_rows : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params, transformRows) => self_.executeStream(sql, params, transformRows)
 
 ///|
+fn _gen_decode_err_sql_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(SqlError::from_raw(e.cast()))
+  }
+}
+
+///|
 extern "js" fn ffi_svc_connection_execute_values(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.executeValues(sql, params)
 
@@ -72,7 +77,7 @@ extern "js" fn ffi_svc_connection_execute_values(
 extern "js" fn ffi_svc_connection_execute_values_unprepared(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.executeValuesUnprepared(sql, params)
 
@@ -80,7 +85,7 @@ extern "js" fn ffi_svc_connection_execute_values_unprepared(
 extern "js" fn ffi_svc_connection_execute_unprepared(
   self_ : Connection,
   sql : String,
-  params : FixedArray[@ffi.Js],
+  params : @ffi.Js,
   transform_rows : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params, transformRows) => self_.executeUnprepared(sql, params, transformRows)
@@ -113,6 +118,11 @@ extern "js" fn ffi_error_classify_sqlite_error(
 ) -> @ffi.Js = "classifySqliteError"
 
 ///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
+
+///|
 #module("effect/sql/SqlModel")
 extern "js" fn ffi_model_make_repository(
   model : @ffi.Js,
@@ -136,6 +146,17 @@ extern "js" fn ffi_resolver_request(
   payload : @ffi.Js,
   resolver : RequestResolver,
 ) -> @ffi.Js = "request"
+
+///|
+fn _gen_try_decode_union_a0c506d4(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "SchemaError" => {
+      let _e : Error = @Schema.SchemaError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 #module("effect/sql/SqlResolver")
@@ -182,15 +203,7 @@ extern "js" fn ffi_stream_async_pause_resume(
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_fragment(
-  segments : FixedArray[@ffi.Js],
-) -> Fragment = "fragment"
-
-///|
-extern "js" fn ffi_svc_span_propagation_enabled_value_of(
-  self_ : SpanPropagationEnabled,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
+extern "js" fn ffi_statement_fragment(segments : @ffi.Js) -> Fragment = "fragment"
 
 ///|
 #module("effect/sql/Statement")
@@ -219,9 +232,7 @@ extern "js" fn ffi_statement_parameter(value : @ffi.Js) -> Parameter = "paramete
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_array_helper(
-  value : FixedArray[@ffi.Js],
-) -> ArrayHelper = "arrayHelper"
+extern "js" fn ffi_statement_array_helper(value : @ffi.Js) -> ArrayHelper = "arrayHelper"
 
 ///|
 #module("effect/sql/Statement")
@@ -240,7 +251,7 @@ extern "js" fn ffi_statement_record_update_helper(
 #module("effect/sql/Statement")
 extern "js" fn ffi_statement_record_update_helper_single(
   value : @ffi.Js,
-  omit : FixedArray[@ffi.Js],
+  omit : @ffi.Js,
 ) -> RecordUpdateHelperSingle = "recordUpdateHelperSingle"
 
 ///|
@@ -263,7 +274,7 @@ extern "js" fn ffi_statement(
   acquirer : Acquirer,
   compiler : Compiler,
   strings : TemplateStringsArray,
-  args : FixedArray[@ffi.Js],
+  args : @ffi.Js,
   span_attributes : StatementSpanAttributes,
   transform_rows : @ffi.Js,
   borrower : @ffi.Js,
@@ -279,15 +290,15 @@ extern "js" fn ffi_statement_join(
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_and_(clauses : FixedArray[@ffi.Js]) -> Fragment = "and"
+extern "js" fn ffi_statement_and_(clauses : @ffi.Js) -> Fragment = "and"
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_or_(clauses : FixedArray[@ffi.Js]) -> Fragment = "or"
+extern "js" fn ffi_statement_or_(clauses : @ffi.Js) -> Fragment = "or"
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_csv(values : FixedArray[@ffi.Js]) -> Fragment = "csv"
+extern "js" fn ffi_statement_csv(values : @ffi.Js) -> Fragment = "csv"
 
 ///|
 #module("effect/sql/Statement")
@@ -303,7 +314,7 @@ extern "js" fn ffi_statement_default_escape(
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_primitive_kind(value : @ffi.Js) -> PrimitiveKind = "primitiveKind"
+extern "js" fn ffi_statement_primitive_kind(value : @ffi.Js) -> @ffi.Js = "primitiveKind"
 
 ///|
 #module("effect/sql/Statement")

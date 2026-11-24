@@ -5,7 +5,7 @@
 /// each attempt.
 ///
 /// - **Upstream**: `effect/workflow/Activity.retry`
-/// - **TS Signature**: `retry<A, E, R, O extends NoExcessProperties<Omit<Options<E>, "schedule">, O>>(self: Effect<A, E, R>, options: O): Effect<A, (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer _R>; } ? E : O extends { times: number; } ? E : O extends { until: Refinement<...>; } ? E2 : ...) | ... | ... | ..., R | ... 2 more ... | ...>`
+/// - **TS Signature**: `retry<A, E, R, O extends NoExcessProperties<Omit<Options<E>, "schedule">, O>>(self: Effect<A, E, R>, options: O): Effect<A, (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer _R>; } ? E : O extends { times: number; } ? E : O extends { until: Refinement<E, infer E2 extends E>; } ? E2 : O extends { while: Refinement<E, infer E2 extends E>; } ? Exclude<E, E2> : E) | (O extends { schedule: Schedule<infer _O, infer _I, infer E, infer _R>; } ? E : never) | (O extends { while: (...args: any[]) => Effect<infer _A, infer E, infer _R>; } ? E : never) | (O extends { until: (...args: any[]) => Effect<infer _A, infer E, infer _R>; } ? E : never), R | (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer R>; } ? R : never) | (O extends { while: (...args: any[]) => Effect<infer _A, infer _E, infer R>; } ? R : never) | (O extends { until: (...args: any[]) => Effect<infer _A, infer _E, infer R>; } ? R : never)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L227
 pub fn[A, O, E, R] activity_retry(
@@ -23,160 +23,45 @@ pub fn[A, O, E, R] activity_retry(
 /// - **TS Signature**: `CurrentAttempt: Reference<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-#external
-pub type CurrentAttempt
+pub(all) struct CurrentAttempt(Double)
 
 ///|
-pub impl @Effect.ServiceTag for CurrentAttempt with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentAttempt with fn reference_id() {
   "effect/workflow/Activity/CurrentAttempt"
 }
 
 ///|
-pub extend CurrentAttempt with @Effect.ServiceTag::{service_id}
+pub extend CurrentAttempt with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentAttempt {
-  fn current_attempt_cap(Self) -> @Effect.Provided[CurrentAttempt]
+/// Generated upstream default value for `effect/workflow/Activity.CurrentAttempt`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn CurrentAttempt::default_value() -> CurrentAttempt {
+  CurrentAttempt(1.0)
 }
 
 ///|
-pub impl HasCurrentAttempt for @Effect.Provided[CurrentAttempt] with fn current_attempt_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentAttempt` from the Effect environment.
+/// Read `CurrentAttempt` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/workflow/Activity.CurrentAttempt`
 /// - **TS Signature**: `CurrentAttempt: Reference<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn[E, R : HasCurrentAttempt] current_attempt() -> @Effect.Effect[
-  CurrentAttempt,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CurrentAttempt] = HasCurrentAttempt::current_attempt_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentAttempt::current_attempt_cap)
+pub fn[E, R] current_attempt() -> @Effect.Effect[CurrentAttempt, E, R] {
+  let _ov : @Effect.Effect[CurrentAttempt?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(CurrentAttempt::default_value()) })
 }
 
 ///|
-/// Returns a string representation of an object.
+/// Locally override `effect/workflow/Activity.CurrentAttempt` for `eff`.
 ///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.toString`
-/// - **TS Signature**: `toString(radix?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::to_string(
-  self : CurrentAttempt,
-  radix? : Int32,
-) -> String {
-  ffi_svc_current_attempt_to_string(
-    self,
-    match radix {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string representing a number in fixed-point notation.
-///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.toFixed`
-/// - **TS Signature**: `toFixed(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::to_fixed(
-  self : CurrentAttempt,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_current_attempt_to_fixed(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented in exponential notation.
-///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.toExponential`
-/// - **TS Signature**: `toExponential(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::to_exponential(
-  self : CurrentAttempt,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_current_attempt_to_exponential(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented either in exponential or fixed-point notation with a specified number of digits.
-///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.toPrecision`
-/// - **TS Signature**: `toPrecision(precision?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::to_precision(
-  self : CurrentAttempt,
-  precision? : Int32,
-) -> String {
-  ffi_svc_current_attempt_to_precision(
-    self,
-    match precision {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.valueOf`
-/// - **TS Signature**: `valueOf(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::value_of(self : CurrentAttempt) -> Double {
-  ffi_svc_current_attempt_value_of(self).cast()
-}
-
-///|
-/// Converts a number to a string by using the current or specified locale.
-///
-/// - **Upstream**: `effect/workflow/Activity.CurrentAttempt.toLocaleString`
-/// - **TS Signature**: `toLocaleString(locales?: string | string[] | undefined, options?: NumberFormatOptions | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
-pub fn CurrentAttempt::to_locale_string(
-  self : CurrentAttempt,
-  locales? : CurrentAttemptToLocaleStringLocales,
-  options? : NumberFormatOptions,
-) -> String {
-  ffi_svc_current_attempt_to_locale_string(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentAttempt::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentAttempt,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -209,7 +94,7 @@ pub fn[E, R] activity_idempotency_key(
 /// first completed success or failure using unioned success and error schemas.
 ///
 /// - **Upstream**: `effect/workflow/Activity.raceAll`
-/// - **TS Signature**: `raceAll<Activities extends readonly [Any, ...Any[]]>(name: string, activities: Activities): Effect<Activities[number] extends Activity<infer _A extends Constraint, infer _E extends Constraint, infer _R> ? _A["Type"] : never, ..., WorkflowEngine | ... 1 more ... | ...>`
+/// - **TS Signature**: `raceAll<Activities extends readonly [Any, ...Any[]]>(name: string, activities: Activities): Effect<Activities[number] extends Activity<infer _A extends Constraint, infer _E extends Constraint, infer _R> ? _A["Type"] : never, Activities[number] extends Activity<infer _A extends Constraint, infer _E extends Constraint, infer _R> ? _E["Type"] : never, WorkflowEngine | WorkflowInstance | (Activities[number] extends Activity<infer Success extends Constraint, infer Error extends Constraint, infer R> ? R | Error["DecodingServices"] | Success["DecodingServices"] : never)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#raceAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L302
 pub fn[E, R : HasWorkflowEngine] activity_race_all(

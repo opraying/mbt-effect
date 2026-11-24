@@ -67,19 +67,22 @@ pub fn[E, RIn] sharding_config_layer_defaults() -> @Effect.Layer[
 /// are provided, overlays those options on top of the loaded values.
 ///
 /// - **Upstream**: `effect/cluster/ShardingConfig.layerFromEnv`
-/// - **TS Signature**: `layerFromEnv(options?: Partial<{ readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; readonly runnerShardWeight: number; ... 20 more ...; readonly simulateRemoteSerialization: boolean; }> | undefined): Layer<ShardingConfig, ConfigError, never>`
+/// - **TS Signature**: `layerFromEnv(options?: Partial<{ readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; readonly runnerShardWeight: number; readonly availableShardGroups: readonly string[]; readonly assignedShardGroups: readonly stri…): Layer<ShardingConfig, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingConfig#layerFromEnv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingConfig.ts#L462
-pub fn[E, RIn] sharding_config_layer_from_env(
+pub fn[RIn] sharding_config_layer_from_env(
   options? : ShardingConfigOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_sharding_config_layer_from_env(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_sharding_config_layer_from_env(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Config.ConfigError::from_raw,
   )
 }
 
@@ -88,7 +91,7 @@ pub fn[E, RIn] sharding_config_layer_from_env(
 /// `assigned` shard groups.
 ///
 /// - **Upstream**: `effect/cluster/ShardingConfig.shardGroupConfig`
-/// - **TS Signature**: `shardGroupConfig(config: { readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; readonly runnerShardWeight: number; ... 20 more ...; readonly simulateRemoteSerialization: boolean; }): { readonly available: ReadonlySet<string>; readonly assigned: ReadonlySet<string>; }`
+/// - **TS Signature**: `shardGroupConfig(config: { readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; readonly runnerShardWeight: number; readonly availableShardGroups: readonly string[]; readonly assignedShardGroups: readonly string[]; re…): { readonly available: ReadonlySet<string>; readonly assigned: ReadonlySet<string>; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingConfig#shardGroupConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingConfig.ts#L478
 pub fn sharding_config_shard_group_config(

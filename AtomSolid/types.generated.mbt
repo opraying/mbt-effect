@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for AtomSolid. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for AtomSolid. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
@@ -9,11 +9,6 @@ pub type Accessor
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
 #external
 pub type AtomRef
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
-pub type AtomSolidAtom
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
@@ -59,6 +54,11 @@ pub type HooksUseAtomSetOut
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
 #external
 pub type ReadonlyRef
+
+///|
+/// - **Extension**: Generated opaque handle for `AtomSolid`.
+#external
+pub type RegistryContextOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.

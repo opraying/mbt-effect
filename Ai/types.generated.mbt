@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Ai. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Ai. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -63,52 +63,7 @@ pub type ConstraintCodec
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type DimensionsToLocaleStringLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type Dynamic
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type FailureOriginToLocaleUpperCaseLocales
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -158,51 +113,6 @@ pub type MessageConstructorParams
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ModelNameMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ModelNameToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type NumberFormatOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type Options
 
 ///|
@@ -214,11 +124,6 @@ pub type PartConstructorParams
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type Persisted
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type PreliminaryBufferValueOfOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -243,46 +148,6 @@ pub type Provider
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ProviderNameMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ProviderNameToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type Provides
 
 ///|
@@ -294,16 +159,6 @@ pub type RawInput
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type ReasoningPart
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type RegExp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type RegExpStringIterator
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -323,52 +178,7 @@ pub type Span
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type StringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type TelemetryAddSpanAttributesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TitleToLocaleUpperCaseLocales
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.

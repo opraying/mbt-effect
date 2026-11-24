@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isPart(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L70
-pub fn prompt_is_part(u : @Schema.Unknown) -> Bool {
+pub fn[A] prompt_is_part(u : A) -> Bool {
   ffi_prompt_is_part(@ffi.js(u))
 }
 
@@ -15,14 +15,20 @@ pub fn prompt_is_part(u : @Schema.Unknown) -> Bool {
 /// Creates a new content part of the specified type.
 ///
 /// - **Upstream**: `effect/ai/Prompt.makePart`
-/// - **TS Signature**: `makePart<Type extends "file" | "reasoning" | "text" | "tool-approval-request" | "tool-approval-response" | "tool-call" | "tool-result">(type: Type, params: Omit<Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...>, "options" | ... 1 more ... | "~effect/ai/Prompt/Part"> & ...): Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...>`
+/// - **TS Signature**: `makePart<Type extends "file" | "reasoning" | "text" | "tool-approval-request" | "tool-approval-response" | "tool-call" | "tool-result">(type: Type, params?: Omit<Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").FilePart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").ReasoningPart, { type…): Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").FilePart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").ReasoningPart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effe…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makePart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L184
-pub fn[T] prompt_make_part(
-  type_ : T,
-  params : PromptParams,
+pub fn prompt_make_part(
+  type_ : String,
+  params? : PromptParams,
 ) -> PromptMakePartOut {
-  ffi_prompt_make_part(@ffi.js(type_), params)
+  ffi_prompt_make_part(
+    type_,
+    match params {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
+  )
 }
 
 ///|
@@ -77,11 +83,9 @@ pub fn prompt_tool_call_part(params : PartConstructorParams) -> ToolCallPart {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#toolModelOutputToText
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L744
 pub fn prompt_tool_model_output_to_text(
-  parts : Array[ToolModelOutputPart],
+  parts : ArrayView[ToolModelOutputPart],
 ) -> String {
-  ffi_prompt_tool_model_output_to_text(
-    FixedArray::from_array(parts.map(fn(x) { @ffi.js(x) })),
-  )
+  ffi_prompt_tool_model_output_to_text(@ffi.js(FixedArray::from_array(parts)))
 }
 
 ///|
@@ -130,7 +134,7 @@ pub fn prompt_tool_approval_request_part(
 /// - **TS Signature**: `isMessage(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1172
-pub fn prompt_is_message(u : @Schema.Unknown) -> Bool {
+pub fn[A] prompt_is_message(u : A) -> Bool {
   ffi_prompt_is_message(@ffi.js(u))
 }
 
@@ -138,14 +142,20 @@ pub fn prompt_is_message(u : @Schema.Unknown) -> Bool {
 /// Creates a new message with the specified role.
 ///
 /// - **Upstream**: `effect/ai/Prompt.makeMessage`
-/// - **TS Signature**: `makeMessage<Role extends "assistant" | "system" | "tool" | "user">(role: Role, params: Omit<Extract<...> | Extract<...> | Extract<...> | Extract<...>, "options" | ... 1 more ... | "~effect/ai/Prompt/Message"> & ...): Extract<...> | Extract<...> | Extract<...> | Extract<...>`
+/// - **TS Signature**: `makeMessage<Role extends "assistant" | "system" | "tool" | "user">(role: Role, params?: Omit<Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").SystemMessage…): Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").SystemMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modu…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makeMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1245
-pub fn[T] prompt_make_message(
-  role : T,
-  params : PromptParams,
+pub fn prompt_make_message(
+  role : String,
+  params? : PromptParams,
 ) -> PromptMakeMessageOut {
-  ffi_prompt_make_message(@ffi.js(role), params)
+  ffi_prompt_make_message(
+    role,
+    match params {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
+  )
 }
 
 ///|
@@ -166,7 +176,7 @@ pub fn prompt_tool_message(params : MessageConstructorParams) -> ToolMessage {
 /// - **TS Signature**: `isPrompt(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1973
-pub fn prompt_is_prompt(u : @Schema.Unknown) -> Bool {
+pub fn[A] prompt_is_prompt(u : A) -> Bool {
   ffi_prompt_is_prompt(@ffi.js(u))
 }
 
@@ -177,10 +187,8 @@ pub fn prompt_is_prompt(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `fromMessages(messages: readonly Message[]): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#fromMessages
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2189
-pub fn prompt_from_messages(messages : Array[Message]) -> Prompt {
-  ffi_prompt_from_messages(
-    FixedArray::from_array(messages.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn prompt_from_messages(messages : ArrayView[Message]) -> Prompt {
+  ffi_prompt_from_messages(@ffi.js(FixedArray::from_array(messages)))
 }
 
 ///|
@@ -194,10 +202,8 @@ pub fn prompt_from_messages(messages : Array[Message]) -> Prompt {
 /// - **TS Signature**: `fromResponseParts(parts: readonly AnyPart[]): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#fromResponseParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2244
-pub fn prompt_from_response_parts(parts : Array[AnyPart]) -> Prompt {
-  ffi_prompt_from_response_parts(
-    FixedArray::from_array(parts.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn prompt_from_response_parts(parts : ArrayView[AnyPart]) -> Prompt {
+  ffi_prompt_from_response_parts(@ffi.js(FixedArray::from_array(parts)))
 }
 
 ///|
@@ -210,8 +216,8 @@ pub fn prompt_from_response_parts(parts : Array[AnyPart]) -> Prompt {
 /// - **TS Signature**: `prependSystem(self: Prompt, content: string): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#prependSystem
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2657
-pub fn Prompt::prepend_system(self_ : Prompt, content : String) -> Prompt {
-  ffi_prompt_prepend_system(self_, content)
+pub fn Prompt::prepend_system(self : Prompt, content : String) -> Prompt {
+  ffi_prompt_prepend_system(self, content)
 }
 
 ///|
@@ -224,6 +230,6 @@ pub fn Prompt::prepend_system(self_ : Prompt, content : String) -> Prompt {
 /// - **TS Signature**: `appendSystem(self: Prompt, content: string): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#appendSystem
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2772
-pub fn Prompt::append_system(self_ : Prompt, content : String) -> Prompt {
-  ffi_prompt_append_system(self_, content)
+pub fn Prompt::append_system(self : Prompt, content : String) -> Prompt {
+  ffi_prompt_append_system(self, content)
 }

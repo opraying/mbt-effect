@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isZipError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#isZipError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L89
-pub fn zip_is_zip_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] zip_is_zip_error(u : A) -> Bool {
   ffi_zip_is_zip_error(@ffi.js(u))
 }
 
@@ -27,6 +27,7 @@ pub fn zip_is_zip_error(u : @Schema.Unknown) -> Bool {
 pub fn zip_file(
   path : String,
   content : String,
+  method_? : Method,
   mtime? : Double,
   mode? : Int32,
 ) -> ContentEntry {
@@ -34,8 +35,12 @@ pub fn zip_file(
     path,
     content,
     ffi_opts_zip_options(
+      match method_ {
+        Some(_ov) => @ffi.js(_ov.to_string())
+        None => @ffi.ffi_undefined()
+      },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
       match mode {
@@ -61,6 +66,7 @@ pub fn zip_file(
 ///
 /// - **Upstream**: `effect/encoding/Zip.fileStream`
 /// - **TS Signature**: `fileStream<E, R>(path: string, body: Stream<Uint8Array<ArrayBufferLike>, E, R>, options?: FileStreamOptions | undefined): Entry<E, R>`
+/// - **Allowed `method_`**: `"Deflate"` | `"Store"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#fileStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L302
 pub fn[T, U] zip_file_stream(
@@ -68,17 +74,22 @@ pub fn[T, U] zip_file_stream(
   body : @Stream.Stream[Bytes, T, U],
   mtime? : Double,
   mode? : Int32,
-  size? : Int32,
+  method_? : String,
+  size? : Double,
 ) -> Entry {
   ffi_zip_file_stream(
     path,
     @ffi.js(body),
     ffi_opts_zip_options_2(
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
       match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match method_ {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -111,7 +122,7 @@ pub fn zip_directory(
     path,
     ffi_opts_zip_options_3(
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
       match mode {
@@ -136,7 +147,7 @@ pub fn zip_directory(
 /// checked against its CRC-32 and sizes. Reading stops at the central directory.
 ///
 /// - **Upstream**: `effect/encoding/Zip.decode`
-/// - **TS Signature**: `decode<IE, Done>(): Channel<readonly [Entry<IE | ZipError, never>, ...Entry<IE | ZipError, never>[]], IE | ZipError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<...>[]], IE, Done, never>`
+/// - **TS Signature**: `decode<IE, Done>(): Channel<readonly [Entry<IE | ZipError, never>, ...Entry<IE | ZipError, never>[]], IE | ZipError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L394
 pub fn zip_decode() -> Channel {
@@ -158,7 +169,7 @@ pub fn zip_decode() -> Channel {
 /// falls between 1970 and 2038. ZIP64 fields are added when a size, an offset
 ///
 /// - **Upstream**: `effect/encoding/Zip.encode`
-/// - **TS Signature**: `encode<IE, Done, In extends ContentEntry | Entry<any, any>>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | ZipError | (In extends Entry<...> ? E : never), ... 4 more ..., ...>`
+/// - **TS Signature**: `encode<IE, Done, In extends ContentEntry | Entry<any, any>>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | ZipError | (In extends Entry<infer E, any> ? E : never), Done, readonly [In, ...In[]], IE, Done, In extends Entry<any, infer R> ? R : never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L526
 pub fn zip_encode() -> Channel {

@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isRpc(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#isRpc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L44
-pub fn is_rpc(u : @Schema.Unknown) -> Bool {
+pub fn[A] is_rpc(u : A) -> Bool {
   ffi_is_rpc(@ffi.js(u))
 }
 
@@ -15,7 +15,7 @@ pub fn is_rpc(u : @Schema.Unknown) -> Bool {
 /// Creates a custom `Rpc` constructor that can transform the output schemas.
 ///
 /// - **Upstream**: `effect/rpc/Rpc.custom`
-/// - **TS Signature**: `custom<Def extends Custom>(f: (options: OutDefault) => (Def & OutDefault)["out"]): <const Tag extends string, Payload extends Schema.Top | Schema.Struct.Fields = Void, Success extends Schema.Top = Void, Error extends Schema.Top = Never, const Stream extends boolean = false, Out extends Custom.OutDefault = Kind<Def, Success, Error>>(tag: Tag, options?: ... | undefined) => Rpc<...>`
+/// - **TS Signature**: `custom<Def extends Custom>(f: (options: OutDefault) => (Def & OutDefault)["out"]): <const Tag extends string, Payload extends Schema.Top | Schema.Struct.Fields = Void, Success extends Schema.Top = Void, Error extends Schema.Top = Never, const Stream extends boolean = false, Out extends Custom.OutDefault = Kind<Def, Success, Error>>(tag: Tag, options?: { readonly payload?: Payload | undefined; readon…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#custom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1086
 pub fn custom(f : RpcF) -> RpcCustomOut {
@@ -59,40 +59,33 @@ pub fn[T] exit_schema(self_ : T) -> Exit {
 pub type ParseOptions
 
 ///|
-pub impl @Effect.ServiceTag for ParseOptions with fn service_id() {
+pub impl @Effect.UpstreamReference for ParseOptions with fn reference_id() {
   "effect/rpc/Rpc/ParseOptions"
 }
 
 ///|
-pub extend ParseOptions with @Effect.ServiceTag::{service_id}
+pub extend ParseOptions with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasParseOptions {
-  fn parse_options_cap(Self) -> @Effect.Provided[ParseOptions]
-}
-
-///|
-pub impl HasParseOptions for @Effect.Provided[ParseOptions] with fn parse_options_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `ParseOptions` from the Effect environment.
+/// Read the override of `ParseOptions` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/rpc/Rpc.ParseOptions`
 /// - **TS Signature**: `ParseOptions: Reference<ParseOptions>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#ParseOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1257
-pub fn[E, R : HasParseOptions] parse_options() -> @Effect.Effect[
-  ParseOptions,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[ParseOptions] = HasParseOptions::parse_options_cap
-  ignore(_cap)
-  @Effect.service(HasParseOptions::parse_options_cap)
+pub fn[E, R] parse_options_override() -> @Effect.Effect[ParseOptions?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/rpc/Rpc.ParseOptions` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] ParseOptions::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : ParseOptions,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -110,770 +103,45 @@ pub fn[E, R : HasParseOptions] parse_options() -> @Effect.Effect[
 /// - **TS Signature**: `TracingEnabled: Reference<"both" | "client" | "none" | "server">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-#external
-pub type TracingEnabled
+pub(all) struct TracingEnabled(String)
 
 ///|
-pub impl @Effect.ServiceTag for TracingEnabled with fn service_id() {
+pub impl @Effect.UpstreamReference for TracingEnabled with fn reference_id() {
   "effect/rpc/Rpc/TracingEnabled"
 }
 
 ///|
-pub extend TracingEnabled with @Effect.ServiceTag::{service_id}
+pub extend TracingEnabled with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasTracingEnabled {
-  fn tracing_enabled_cap(Self) -> @Effect.Provided[TracingEnabled]
+/// Generated upstream default value for `effect/rpc/Rpc.TracingEnabled`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn TracingEnabled::default_value() -> TracingEnabled {
+  TracingEnabled("both")
 }
 
 ///|
-pub impl HasTracingEnabled for @Effect.Provided[TracingEnabled] with fn tracing_enabled_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `TracingEnabled` from the Effect environment.
+/// Read `TracingEnabled` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/rpc/Rpc.TracingEnabled`
 /// - **TS Signature**: `TracingEnabled: Reference<"both" | "client" | "none" | "server">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn[E, R : HasTracingEnabled] tracing_enabled() -> @Effect.Effect[
-  TracingEnabled,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[TracingEnabled] = HasTracingEnabled::tracing_enabled_cap
-  ignore(_cap)
-  @Effect.service(HasTracingEnabled::tracing_enabled_cap)
+pub fn[E, R] tracing_enabled() -> @Effect.Effect[TracingEnabled, E, R] {
+  let _ov : @Effect.Effect[TracingEnabled?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(TracingEnabled::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `effect/rpc/Rpc.TracingEnabled` for `eff`.
 ///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_string(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::char_at(self : TracingEnabled, pos : Int32) -> String {
-  ffi_svc_tracing_enabled_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::char_code_at(
-  self : TracingEnabled,
-  index : Int32,
-) -> Double {
-  ffi_svc_tracing_enabled_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::index_of(
-  self : TracingEnabled,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_tracing_enabled_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::last_index_of(
-  self : TracingEnabled,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_tracing_enabled_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::locale_compare(
-  self : TracingEnabled,
-  that : String,
-) -> Double {
-  ffi_svc_tracing_enabled_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::match_(
-  self : TracingEnabled,
-  regexp : TracingEnabledMatchRegexp,
-) -> TracingEnabledMatchOut {
-  ffi_svc_tracing_enabled_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::replace(
-  self : TracingEnabled,
-  search_value : TracingEnabledReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_tracing_enabled_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::search(
-  self : TracingEnabled,
-  regexp : TracingEnabledSearchRegexp,
-) -> Double {
-  ffi_svc_tracing_enabled_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::slice(
-  self : TracingEnabled,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_tracing_enabled_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::split(
-  self : TracingEnabled,
-  separator : TracingEnabledSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_tracing_enabled_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::substring(
-  self : TracingEnabled,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_tracing_enabled_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_lower_case(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_locale_lower_case(
-  self : TracingEnabled,
-  locales? : TracingEnabledToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_tracing_enabled_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_upper_case(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_locale_upper_case(
-  self : TracingEnabled,
-  locales? : TracingEnabledToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_tracing_enabled_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::trim(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::substr(
-  self : TracingEnabled,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_tracing_enabled_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::value_of(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::code_point_at(
-  self : TracingEnabled,
-  pos : Int32,
-) -> Double {
-  ffi_svc_tracing_enabled_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::includes(
-  self : TracingEnabled,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_tracing_enabled_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::ends_with(
-  self : TracingEnabled,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_tracing_enabled_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::normalize(
-  self : TracingEnabled,
-  form : String,
-) -> String {
-  ffi_svc_tracing_enabled_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::repeat(self : TracingEnabled, count : Int32) -> String {
-  ffi_svc_tracing_enabled_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::starts_with(
-  self : TracingEnabled,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_tracing_enabled_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::anchor(self : TracingEnabled, name : String) -> String {
-  ffi_svc_tracing_enabled_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::big(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::blink(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::bold(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::fixed(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::fontcolor(
-  self : TracingEnabled,
-  color : String,
-) -> String {
-  ffi_svc_tracing_enabled_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::fontsize(self : TracingEnabled, size : Int32) -> String {
-  ffi_svc_tracing_enabled_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::italics(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::link(self : TracingEnabled, url : String) -> String {
-  ffi_svc_tracing_enabled_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::small(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::strike(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::sub(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::sup(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::iterator_281474976710661(
-  self : TracingEnabled,
-) -> StringIterator {
-  ffi_svc_tracing_enabled_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::pad_start(
-  self : TracingEnabled,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_tracing_enabled_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::pad_end(
-  self : TracingEnabled,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_tracing_enabled_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::trim_end(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::trim_start(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::trim_left(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::trim_right(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::match_all(
-  self : TracingEnabled,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_tracing_enabled_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::replace_all(
-  self : TracingEnabled,
-  search_value : TracingEnabledReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_tracing_enabled_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::at(self : TracingEnabled, index : Int32) -> String? {
-  ffi_svc_tracing_enabled_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::is_well_formed(self : TracingEnabled) -> Bool {
-  ffi_svc_tracing_enabled_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/rpc/Rpc.TracingEnabled.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
-pub fn TracingEnabled::to_well_formed(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_well_formed(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] TracingEnabled::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : TracingEnabled,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -934,11 +202,11 @@ pub fn unwrap(value : WrapperOr) -> @Schema.Unknown {
 /// - **TS Signature**: `wrapMap<A extends object, B extends object>(self: WrapperOr<A>, f: (value: A) => B): WrapperOr<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#wrapMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1372
-pub fn[A] WrapperOr::wrap_map(
-  self_ : WrapperOr,
-  f : (A) -> @Schema.Unknown,
+pub fn WrapperOr::wrap_map(
+  self : WrapperOr,
+  f : (@Schema.Unknown) -> @Schema.Unknown,
 ) -> WrapperOr {
-  ffi_wrapper_or_wrap_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
+  ffi_wrapper_or_wrap_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|

@@ -7,24 +7,27 @@
 /// - **TS Signature**: `make(options?: { readonly root: string; readonly index?: string | undefined; readonly spa?: boolean | undefined; readonly cacheControl?: string | undefined; readonly mimeTypes?: Record<string, string> | undefined; }): Effect<Effect<HttpServerResponse, HttpServerError, HttpServerRequest>, PlatformError, FileSystem | HttpPlatform | Path>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpStaticServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpStaticServer.ts#L75
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
   options? : HttpStaticServerOptions,
 ) -> @Effect.Effect[
   @Effect.Effect[HttpServerResponse, HttpServerError, HttpServerRequest],
-  E,
+  @FileSystem.PlatformError,
   R,
 ] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(
-    ffi_static_server_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_static_server_make(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }
 
@@ -35,19 +38,22 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
 /// - **TS Signature**: `layer(options?: { readonly root: string; readonly index?: string | undefined; readonly spa?: boolean | undefined; readonly cacheControl?: string | undefined; readonly mimeTypes?: Record<string, string> | undefined; readonly prefix?: string | undefined; }): Layer<never, PlatformError, FileSystem | HttpPlatform | HttpRouter | Path>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpStaticServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpStaticServer.ts#L261
-pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(
+pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(
   options? : HttpStaticServerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.NoEnv, @FileSystem.PlatformError, RIn] {
   let _cap_file_system : (RIn) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (RIn) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_layer_from_js(
-    ffi_static_server_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_static_server_layer(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @FileSystem.PlatformError::from_raw,
   )
 }

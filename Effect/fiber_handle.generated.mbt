@@ -8,8 +8,8 @@
 /// - **TS Signature**: `isFiberHandle(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#isFiberHandle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L98
-pub fn fiber_handle_is_fiber_handle(u : FiberHandleU) -> Bool {
-  ffi_fiber_handle_is_fiber_handle(u)
+pub fn[A] fiber_handle_is_fiber_handle(u : A) -> Bool {
+  ffi_fiber_handle_is_fiber_handle(@ffi.js(u))
 }
 
 ///|
@@ -43,7 +43,7 @@ pub fn[E, R : HasScope] fiber_handle_make() -> Effect[FiberHandle, E, R] {
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
 /// - **Upstream**: `effect/FiberHandle.makeRuntime`
-/// - **TS Signature**: `makeRuntime<R, E, A>(): Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Fiber<...>, never, R | Scope>`
+/// - **TS Signature**: `makeRuntime<R, E, A>(): Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boole…, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#makeRuntime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L202
 pub fn[E, R : HasScope] fiber_handle_make_runtime() -> Effect[
@@ -71,7 +71,7 @@ pub fn[E, R : HasScope] fiber_handle_make_runtime() -> Effect[
 /// unless `onlyIfMissing` is set. The returned Promise resolves with the
 ///
 /// - **Upstream**: `effect/FiberHandle.makeRuntimePromise`
-/// - **TS Signature**: `makeRuntimePromise<R, A, E>(): Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Promise<...>, never, R | Scope>`
+/// - **TS Signature**: `makeRuntimePromise<R, A, E>(): Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boole…, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#makeRuntimePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L259
 pub fn[E, R : HasScope] fiber_handle_make_runtime_promise() -> Effect[
@@ -98,13 +98,13 @@ pub fn[E, R : HasScope] fiber_handle_make_runtime_promise() -> Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#setUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L316
 pub fn[XA, XE] FiberHandle::set_unsafe(
-  self_ : FiberHandle,
+  self : FiberHandle,
   fiber : Fiber[XA, XE],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
 ) -> Unit {
   ffi_fiber_handle_set_unsafe(
-    self_,
+    self,
     @ffi.js(fiber),
     ffi_opts_fiber_handle_options(
       match only_if_missing {
@@ -136,16 +136,16 @@ pub fn[XA, XE] FiberHandle::set_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L481
 pub fn[XA, XE, E, R] FiberHandle::set(
-  self_ : FiberHandle,
+  self : FiberHandle,
   fiber : Fiber[XA, XE],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(
     ffi_fiber_handle_set(
-      self_,
+      self,
       @ffi.js(fiber),
-      ffi_opts_fiber_handle_options_2(
+      ffi_opts_fiber_handle_options(
         match only_if_missing {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -160,29 +160,6 @@ pub fn[XA, XE, E, R] FiberHandle::set(
 }
 
 ///|
-/// Retrieves the fiber from the FiberHandle synchronously.
-///
-/// **When to use**
-///
-/// Use when synchronous inspection of the current fiber is needed and an
-/// `Option` result is enough outside the Effect workflow.
-///
-/// - **Upstream**: `effect/FiberHandle.getUnsafe`
-/// - **TS Signature**: `getUnsafe<A, E>(self: FiberHandle<A, E>): Option<Fiber<A, E>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#getUnsafe
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L617
-pub fn FiberHandle::get_unsafe(
-  self_ : FiberHandle,
-) -> Fiber[FiberHandleGetUnsafeOutValue, FiberHandleGetUnsafeOutValue]? {
-  let _jo0 = ffi_fiber_handle_get_unsafe(self_)
-  if @ffi.ffi_option_is_some(_jo0) {
-    Some(@ffi.ffi_option_value(_jo0).cast())
-  } else {
-    None
-  }
-}
-
-///|
 /// Retrieves the fiber from the FiberHandle effectfully.
 ///
 /// - **Upstream**: `effect/FiberHandle.get`
@@ -190,10 +167,10 @@ pub fn FiberHandle::get_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L648
 pub fn[E, R] FiberHandle::get(
-  self_ : FiberHandle,
+  self : FiberHandle,
 ) -> Effect[Fiber[FiberHandleGetResultValue, E]?, E, R] {
   unsafe_from_js(
-    @ffi.ffi_map(ffi_fiber_handle_get(self_), fn(_ev) {
+    @ffi.ffi_map(ffi_fiber_handle_get(self), fn(_ev) {
       let _ec : Fiber[FiberHandleGetResultValue, E]? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -215,8 +192,8 @@ pub fn[E, R] FiberHandle::get(
 /// - **TS Signature**: `clear<A, E>(self: FiberHandle<A, E>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L682
-pub fn[E, R] FiberHandle::clear(self_ : FiberHandle) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_fiber_handle_clear(self_))
+pub fn[E, R] FiberHandle::clear(self : FiberHandle) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_fiber_handle_clear(self))
 }
 
 ///|
@@ -238,7 +215,7 @@ pub fn[E, R] FiberHandle::clear(self_ : FiberHandle) -> Effect[Unit, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L763
 pub fn[XA, XE, E, R] FiberHandle::run(
-  self_ : FiberHandle,
+  self : FiberHandle,
   effect : Effect[XA, XE, R],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
@@ -246,9 +223,9 @@ pub fn[XA, XE, E, R] FiberHandle::run(
 ) -> Effect[Fiber[XA, XE], E, R] {
   unsafe_from_js(
     ffi_fiber_handle_run(
-      self_,
+      self,
       @ffi.js(effect),
-      ffi_opts_fiber_handle_options_3(
+      ffi_opts_fiber_handle_options_2(
         match only_if_missing {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -277,11 +254,11 @@ pub fn[XA, XE, E, R] FiberHandle::run(
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
 /// - **Upstream**: `effect/FiberHandle.runtime`
-/// - **TS Signature**: `runtime<A, E>(self: FiberHandle<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Fiber<...>, never, R>`
+/// - **TS Signature**: `runtime<A, E>(self: FiberHandle<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Fiber<XA, XE>, never, …`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#runtime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L970
-pub fn FiberHandle::runtime(self_ : FiberHandle) -> FiberHandleRuntimeOut {
-  ffi_fiber_handle_runtime(self_)
+pub fn FiberHandle::runtime(self : FiberHandle) -> FiberHandleRuntimeOut {
+  ffi_fiber_handle_runtime(self)
 }
 
 ///|
@@ -296,13 +273,13 @@ pub fn FiberHandle::runtime(self_ : FiberHandle) -> FiberHandleRuntimeOut {
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
 /// - **Upstream**: `effect/FiberHandle.runtimePromise`
-/// - **TS Signature**: `runtimePromise<A, E>(self: FiberHandle<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Promise<...>, never,...`
+/// - **TS Signature**: `runtimePromise<A, E>(self: FiberHandle<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: { readonly signal?: AbortSignal | undefined; readonly scheduler?: Scheduler | undefined; readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined) => Promise<XA>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#runtimePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L1047
 pub fn FiberHandle::runtime_promise(
-  self_ : FiberHandle,
+  self : FiberHandle,
 ) -> FiberHandleRuntimePromiseOut {
-  ffi_fiber_handle_runtime_promise(self_)
+  ffi_fiber_handle_runtime_promise(self)
 }
 
 ///|
@@ -323,8 +300,8 @@ pub fn FiberHandle::runtime_promise(
 /// - **TS Signature**: `join<A, E>(self: FiberHandle<A, E>): Effect<void, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#join
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L1123
-pub fn[E, R] FiberHandle::join(self_ : FiberHandle) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_fiber_handle_join(self_))
+pub fn[E, R] FiberHandle::join(self : FiberHandle) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_fiber_handle_join(self))
 }
 
 ///|
@@ -334,8 +311,6 @@ pub fn[E, R] FiberHandle::join(self_ : FiberHandle) -> Effect[Unit, E, R] {
 /// - **TS Signature**: `awaitEmpty<A, E>(self: FiberHandle<A, E>): Effect<void, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#awaitEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L1153
-pub fn[E, R] FiberHandle::await_empty(
-  self_ : FiberHandle,
-) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_fiber_handle_await_empty(self_))
+pub fn[E, R] FiberHandle::await_empty(self : FiberHandle) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_fiber_handle_await_empty(self))
 }

@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Atom. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Atom. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -24,11 +24,6 @@ pub type AtomF
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type AtomFn
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -98,7 +93,12 @@ pub type AtomRegistryGetResultResult
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomRegistryU
+pub type AtomRegistryToStreamElem
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
+pub type AtomRegistryToStreamResultElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -118,17 +118,17 @@ pub type AtomSerializableOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomStream
+pub type AtomToStreamElem
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
+pub type AtomToStreamResultElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type AtomTransformOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomU
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -163,17 +163,7 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type HydrationOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityInvalidateKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityInvalidateUnsafeKeys
+pub type FnContext
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -183,27 +173,7 @@ pub type ReactivityKeys
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type ReactivityMutationKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityQueryKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityRegisterUnsafeKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type ReactivityRegisterUnsafeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityStreamKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -213,7 +183,7 @@ pub type SharedRuntimeFactory
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type Success
+pub type Type
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.

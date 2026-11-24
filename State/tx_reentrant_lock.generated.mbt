@@ -21,9 +21,9 @@ pub fn[E, R] tx_reentrant_lock_make() -> @Effect.Effect[TxReentrantLock, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#acquireRead
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L152
 pub fn[E, R] TxReentrantLock::acquire_read(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_read(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_read(self))
 }
 
 ///|
@@ -45,9 +45,9 @@ pub fn[E, R] TxReentrantLock::acquire_read(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#acquireWrite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L209
 pub fn[E, R] TxReentrantLock::acquire_write(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_write(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_write(self))
 }
 
 ///|
@@ -66,9 +66,9 @@ pub fn[E, R] TxReentrantLock::acquire_write(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#releaseRead
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L306
 pub fn[E, R] TxReentrantLock::release_read(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_read(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_read(self))
 }
 
 ///|
@@ -87,9 +87,9 @@ pub fn[E, R] TxReentrantLock::release_read(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#releaseWrite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L367
 pub fn[E, R] TxReentrantLock::release_write(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_write(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_write(self))
 }
 
 ///|
@@ -101,11 +101,11 @@ pub fn[E, R] TxReentrantLock::release_write(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L400
 pub fn[E, R : @Effect.HasScope] TxReentrantLock::read_lock(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_lock(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_lock(self))
 }
 
 ///|
@@ -117,11 +117,11 @@ pub fn[E, R : @Effect.HasScope] TxReentrantLock::read_lock(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L439
 pub fn[E, R : @Effect.HasScope] TxReentrantLock::write_lock(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_lock(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_lock(self))
 }
 
 ///|
@@ -133,11 +133,11 @@ pub fn[E, R : @Effect.HasScope] TxReentrantLock::write_lock(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withReadLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L486
 pub fn[A, E, R] TxReentrantLock::with_read_lock(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_read_lock(self_, @ffi.js(effect)),
+    ffi_tx_reentrant_lock_with_read_lock(self, @ffi.js(effect)),
   )
 }
 
@@ -150,11 +150,11 @@ pub fn[A, E, R] TxReentrantLock::with_read_lock(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withWriteLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L567
 pub fn[A, E, R] TxReentrantLock::with_write_lock(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_write_lock(self_, @ffi.js(effect)),
+    ffi_tx_reentrant_lock_with_write_lock(self, @ffi.js(effect)),
   )
 }
 
@@ -171,12 +171,10 @@ pub fn[A, E, R] TxReentrantLock::with_write_lock(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L652
 pub fn[A, E, R] TxReentrantLock::with_lock(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_lock(self_, @ffi.js(effect)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_with_lock(self, @ffi.js(effect)))
 }
 
 ///|
@@ -187,9 +185,9 @@ pub fn[A, E, R] TxReentrantLock::with_lock(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLocks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L740
 pub fn[E, R] TxReentrantLock::read_locks(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locks(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locks(self))
 }
 
 ///|
@@ -200,9 +198,9 @@ pub fn[E, R] TxReentrantLock::read_locks(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLocks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L770
 pub fn[E, R] TxReentrantLock::write_locks(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locks(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locks(self))
 }
 
 ///|
@@ -213,9 +211,9 @@ pub fn[E, R] TxReentrantLock::write_locks(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#locked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L796
 pub fn[E, R] TxReentrantLock::locked(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_locked(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_locked(self))
 }
 
 ///|
@@ -226,9 +224,9 @@ pub fn[E, R] TxReentrantLock::locked(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLocked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L822
 pub fn[E, R] TxReentrantLock::read_locked(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locked(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locked(self))
 }
 
 ///|
@@ -239,9 +237,9 @@ pub fn[E, R] TxReentrantLock::read_locked(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLocked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L848
 pub fn[E, R] TxReentrantLock::write_locked(
-  self_ : TxReentrantLock,
+  self : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locked(self_))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locked(self))
 }
 
 ///|
@@ -251,6 +249,6 @@ pub fn[E, R] TxReentrantLock::write_locked(
 /// - **TS Signature**: `isTxReentrantLock(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#isTxReentrantLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L875
-pub fn tx_reentrant_lock_is_tx_reentrant_lock(u : TxReentrantLockU) -> Bool {
-  ffi_tx_reentrant_lock_is_tx_reentrant_lock(u)
+pub fn[A] tx_reentrant_lock_is_tx_reentrant_lock(u : A) -> Bool {
+  ffi_tx_reentrant_lock_is_tx_reentrant_lock(@ffi.js(u))
 }

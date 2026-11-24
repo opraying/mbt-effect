@@ -74,12 +74,15 @@ pub fn[E, R : HasRateLimiterStore] rate_limiter_store() -> @Effect.Effect[
 /// - **TS Signature**: `adaptiveConsume(options: AdaptiveConsumeOptions): Effect<AdaptiveConsumeResult, RateLimiterError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiterStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L64
-pub fn[E, R] RateLimiterStore::adaptive_consume(
+pub fn[R] RateLimiterStore::adaptive_consume(
   self : RateLimiterStore,
   options : AdaptiveConsumeOptions,
-) -> @Effect.Effect[AdaptiveConsumeResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_adaptive_consume(self, options),
+) -> @Effect.Effect[AdaptiveConsumeResult, RateLimiterError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_rate_limiter_store_adaptive_consume(self, options),
+    ),
+    RateLimiterError::from_raw,
   )
 }
 
@@ -90,12 +93,15 @@ pub fn[E, R] RateLimiterStore::adaptive_consume(
 /// - **TS Signature**: `adaptiveFeedback(options: AdaptiveFeedbackOptions): Effect<void, RateLimiterError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiterStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L66
-pub fn[E, R] RateLimiterStore::adaptive_feedback(
+pub fn[R] RateLimiterStore::adaptive_feedback(
   self : RateLimiterStore,
   options : AdaptiveFeedbackOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_adaptive_feedback(self, options),
+) -> @Effect.Effect[Unit, RateLimiterError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_rate_limiter_store_adaptive_feedback(self, options),
+    ),
+    RateLimiterError::from_raw,
   )
 }
 
@@ -106,18 +112,33 @@ pub fn[E, R] RateLimiterStore::adaptive_feedback(
 /// - **TS Signature**: `fixedWindow(options?: { readonly key: string; readonly tokens: number; readonly refillRate: Duration; readonly limit: number | undefined; }): Effect<readonly [count: number, ttl: number], RateLimiterError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiterStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L649
-pub fn[E, R] RateLimiterStore::fixed_window(
+pub fn[R] RateLimiterStore::fixed_window(
   self : RateLimiterStore,
-  options? : RateLimiterStoreFixedWindowOptions,
-) -> @Effect.Effect[RateLimiterStoreFixedWindowResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_fixed_window(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : RateLimiterStoreOptions,
+) -> @Effect.Effect[(Double, Double), RateLimiterError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_rate_limiter_store_fixed_window(
+          self,
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : (Double, Double) = {
+            let _jt0 = _ev
+            (
+              @ffi.ffi_tuple_at(_jt0, 0).cast(),
+              @ffi.ffi_tuple_at(_jt0, 1).cast(),
+            )
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    RateLimiterError::from_raw,
   )
 }
 
@@ -128,11 +149,24 @@ pub fn[E, R] RateLimiterStore::fixed_window(
 /// - **TS Signature**: `tokenBucket(options: { readonly key: string; readonly tokens: number; readonly limit: number; readonly refillRate: Duration; readonly allowOverflow: boolean; }): Effect<readonly [remaining: number, elapsedMillis: number], RateLimiterError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiterStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L649
-pub fn[E, R] RateLimiterStore::token_bucket(
+pub fn[R] RateLimiterStore::token_bucket(
   self : RateLimiterStore,
-  options : RateLimiterStoreTokenBucketOptions,
-) -> @Effect.Effect[RateLimiterStoreTokenBucketResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_rate_limiter_store_token_bucket(self, options))
+  options : RateLimiterStoreOptions,
+) -> @Effect.Effect[(Double, Double), RateLimiterError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_svc_rate_limiter_store_token_bucket(self, options), fn(
+        _ev,
+      ) {
+        let _ec : (Double, Double) = {
+          let _jt0 = _ev
+          (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
+        }
+        @ffi.js(_ec)
+      }),
+    ),
+    RateLimiterError::from_raw,
+  )
 }
 
 ///|
@@ -147,7 +181,7 @@ pub fn[E, R] RateLimiterStore::token_bucket(
 /// percent-encoded so different keys never share Redis state.
 ///
 /// - **Upstream**: `effect/persistence/RateLimiter.makeStoreRedis`
-/// - **TS Signature**: `makeStoreRedis(options?: { readonly prefix?: string | undefined; } | undefined): Effect<{ readonly fixedWindow: (options: { readonly key: string; readonly tokens: number; readonly refillRate: Duration; readonly limit: number | undefined; }) => Effect<readonly [count: number, ttl: number], RateLimiterError, never>; readonly tokenBucket: ...; readonly adaptiveConsume: ...; readonly adaptiveFeedbac...`
+/// - **TS Signature**: `makeStoreRedis(options?: { readonly prefix?: string | undefined; } | undefined): Effect<{ readonly fixedWindow: (options: { readonly key: string; readonly tokens: number; readonly refillRate: Duration; readonly limit: number | undefined; }) => Effect<readonly [count: number, ttl: number], RateLimiterError, never>; readonly to…, never, Redis>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#makeStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1021
 pub fn[E, R] rate_limiter_make_store_redis(
@@ -177,7 +211,7 @@ pub fn[E, RIn] rate_limiter_layer_store_redis(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_rate_limiter_layer_store_redis(
-      ffi_opts_rate_limiter_options_2(
+      ffi_opts_rate_limiter_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -195,15 +229,18 @@ pub fn[E, RIn] rate_limiter_layer_store_redis(
 /// - **TS Signature**: `layerStoreRedisConfig(options?: Config<{ readonly prefix?: string | undefined; }> | { readonly prefix?: Config<string | undefined> | undefined; }): Layer<RateLimiterStore, ConfigError, Redis>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#layerStoreRedisConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1497
-pub fn[E, RIn] rate_limiter_layer_store_redis_config(
+pub fn[RIn] rate_limiter_layer_store_redis_config(
   options? : RateLimiterOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_rate_limiter_layer_store_redis_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_rate_limiter_layer_store_redis_config(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Config.ConfigError::from_raw,
   )
 }

@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isSqlError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#isSqlError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L471
-pub fn error_is_sql_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] error_is_sql_error(u : A) -> Bool {
   ffi_error_is_sql_error(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn error_is_sql_error(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isSqlErrorReason(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#isSqlErrorReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L480
-pub fn error_is_sql_error_reason(u : @Schema.Unknown) -> Bool {
+pub fn[A] error_is_sql_error_reason(u : A) -> Bool {
   ffi_error_is_sql_error_reason(@ffi.js(u))
 }
 
@@ -27,27 +27,31 @@ pub fn error_is_sql_error_reason(u : @Schema.Unknown) -> Bool {
 /// `code` or `errno`, with optional message and operation metadata.
 ///
 /// - **Upstream**: `effect/sql/SqlError.classifySqliteError`
-/// - **TS Signature**: `classifySqliteError(cause: unknown, __1?: SqliteClassifyOptions | undefined): SqlErrorReason`
+/// - **TS Signature**: `classifySqliteError(cause: unknown, __1?: SqliteClassifyOptions | undefined): Effect<never, AuthenticationError | AuthorizationError | ConnectionError | ConstraintError | DeadlockError | LockTimeoutError | SerializationError | SqlSyntaxError | StatementTimeoutError | UniqueViolation | UnknownError, never>`
+/// - **Error Union**: `AuthenticationError | AuthorizationError | ConnectionError | ConstraintError | DeadlockError | LockTimeoutError | SerializationError | SqlSyntaxError | StatementTimeoutError | UniqueViolation | UnknownError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#classifySqliteError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L557
-pub fn[E, R] error_classify_sqlite_error(
+pub fn[R] error_classify_sqlite_error(
   cause : @Schema.Unknown,
   message? : String,
   operation? : String,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_error_classify_sqlite_error(
-      @ffi.js(cause),
-      ffi_opts_sql_error_p_1(
-        match message {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match operation {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_error_classify_sqlite_error(
+        @ffi.js(cause),
+        ffi_opts_sql_error_p_1(
+          match message {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match operation {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_none,
   )
 }

@@ -51,7 +51,7 @@ pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[
 /// Creates an OpenRouter model descriptor with decision support.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterDecisionModel.model`
-/// - **TS Signature**: `model(model: string, config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: string]: Json; }; readonly criteria: ...; } | ... | ...; }; readonly provider?: ... | ... 1 more ... | undefined; readonly se...): Model<"openrouter", DecisionModel, OpenRouterClient>`
+/// - **TS Signature**: `model(model: string, config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: string]: Json; }; readonly criteria: { readonly…): Layer<DecisionModel | ModelName | ProviderName, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterDecisionModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L60
 pub fn[E, RIn] open_router_decision_model_model(
@@ -85,16 +85,21 @@ pub fn[E, RIn] open_router_decision_model_model(
 /// Probabilities arrive rounded to two decimals, so small sum drift is rescaled.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterDecisionModel.make`
-/// - **TS Signature**: `make(options: { readonly model: string; readonly config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: string]: Json; }; readonly criteria: ...; } | ... | ...; }; readonly provider?: ....): Effect<DecisionModel, never, OpenRouterClient>`
+/// - **TS Signature**: `make(options?: { readonly model: string; readonly config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: str…): Effect<DecisionModel, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterDecisionModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L78
 pub fn[E, R] open_router_decision_model_make(
-  options : OpenRouterDecisionModelOptions,
+  options? : OpenRouterDecisionModelOptions,
 ) -> @Effect.Effect[DecisionModel, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_open_router_decision_model_make_run(@ffi.js(options))
+        ffi_open_router_decision_model_make_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
       }),
       fn(eff) { eff },
     ),
@@ -105,13 +110,18 @@ pub fn[E, R] open_router_decision_model_make(
 /// Provides a decision model using the OpenRouter client service.
 ///
 /// - **Upstream**: `@effect/ai-openrouter/OpenRouterDecisionModel.layer`
-/// - **TS Signature**: `layer(options: { readonly model: string; readonly config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: string]: Json; }; readonly criteria: ...; } | ... | ...; }; readonly provider?: ....): Layer<DecisionModel, never, OpenRouterClient>`
+/// - **TS Signature**: `layer(options?: { readonly model: string; readonly config?: Pick<{ readonly model: string; readonly state: unknown; readonly questions: { readonly [x: string]: { readonly type: "choice"; readonly instructions: string | readonly Json[] | { readonly [x: str…): Layer<DecisionModel, never, OpenRouterClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterDecisionModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L172
 pub fn[E, RIn] open_router_decision_model_layer(
-  options : OpenRouterDecisionModelOptions,
+  options? : OpenRouterDecisionModelOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_decision_model_layer_load(@ffi.js(options))
+    ffi_open_router_decision_model_layer_load(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    )
   })
 }

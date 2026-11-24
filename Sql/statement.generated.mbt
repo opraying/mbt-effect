@@ -7,10 +7,8 @@
 /// - **TS Signature**: `fragment(segments: readonly Segment[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#fragment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L87
-pub fn statement_fragment(segments : Array[Segment]) -> Fragment {
-  ffi_statement_fragment(
-    FixedArray::from_array(segments.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn statement_fragment(segments : ArrayView[Segment]) -> Fragment {
+  ffi_statement_fragment(@ffi.js(FixedArray::from_array(segments)))
 }
 
 ///|
@@ -25,40 +23,37 @@ pub fn statement_fragment(segments : Array[Segment]) -> Fragment {
 pub type CurrentTransformer
 
 ///|
-pub impl @Effect.ServiceTag for CurrentTransformer with fn service_id() {
-  "effect/sql/Statement/CurrentTransformer"
+pub impl @Effect.UpstreamReference for CurrentTransformer with fn reference_id() {
+  "effect/sql/CurrentTransformer"
 }
 
 ///|
-pub extend CurrentTransformer with @Effect.ServiceTag::{service_id}
+pub extend CurrentTransformer with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentTransformer {
-  fn current_transformer_cap(Self) -> @Effect.Provided[CurrentTransformer]
-}
-
-///|
-pub impl HasCurrentTransformer for @Effect.Provided[CurrentTransformer] with fn current_transformer_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentTransformer` from the Effect environment.
+/// Read the override of `CurrentTransformer` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/sql/Statement.CurrentTransformer`
 /// - **TS Signature**: `CurrentTransformer: Reference<Transformer | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#CurrentTransformer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L148
-pub fn[E, R : HasCurrentTransformer] current_transformer() -> @Effect.Effect[
-  CurrentTransformer,
+pub fn[E, R] current_transformer_override() -> @Effect.Effect[
+  CurrentTransformer?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[CurrentTransformer] = HasCurrentTransformer::current_transformer_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentTransformer::current_transformer_cap)
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/sql/Statement.CurrentTransformer` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentTransformer::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentTransformer,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -76,57 +71,49 @@ pub fn[E, R : HasCurrentTransformer] current_transformer() -> @Effect.Effect[
 /// - **TS Signature**: `SpanPropagationEnabled: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#SpanPropagationEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L167
-#external
-pub type SpanPropagationEnabled
+pub(all) struct SpanPropagationEnabled(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for SpanPropagationEnabled with fn service_id() {
-  "effect/sql/Statement/SpanPropagationEnabled"
+pub impl @Effect.UpstreamReference for SpanPropagationEnabled with fn reference_id() {
+  "effect/sql/SpanPropagationEnabled"
 }
 
 ///|
-pub extend SpanPropagationEnabled with @Effect.ServiceTag::{service_id}
+pub extend SpanPropagationEnabled with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasSpanPropagationEnabled {
-  fn span_propagation_enabled_cap(Self) -> @Effect.Provided[
-    SpanPropagationEnabled,
-  ]
+/// Generated upstream default value for `effect/sql/Statement.SpanPropagationEnabled`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn SpanPropagationEnabled::default_value() -> SpanPropagationEnabled {
+  SpanPropagationEnabled(false)
 }
 
 ///|
-pub impl HasSpanPropagationEnabled for @Effect.Provided[SpanPropagationEnabled] with fn span_propagation_enabled_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `SpanPropagationEnabled` from the Effect environment.
+/// Read `SpanPropagationEnabled` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/sql/Statement.SpanPropagationEnabled`
 /// - **TS Signature**: `SpanPropagationEnabled: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#SpanPropagationEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L167
-pub fn[E, R : HasSpanPropagationEnabled] span_propagation_enabled() -> @Effect.Effect[
+pub fn[E, R] span_propagation_enabled() -> @Effect.Effect[
   SpanPropagationEnabled,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[SpanPropagationEnabled] = HasSpanPropagationEnabled::span_propagation_enabled_cap
-  ignore(_cap)
-  @Effect.service(HasSpanPropagationEnabled::span_propagation_enabled_cap)
+  let _ov : @Effect.Effect[SpanPropagationEnabled?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(SpanPropagationEnabled::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/sql/Statement.SpanPropagationEnabled` for `eff`.
 ///
-/// - **Upstream**: `effect/sql/Statement.SpanPropagationEnabled.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#SpanPropagationEnabled
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L167
-pub fn SpanPropagationEnabled::value_of(self : SpanPropagationEnabled) -> Bool {
-  ffi_svc_span_propagation_enabled_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] SpanPropagationEnabled::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : SpanPropagationEnabled,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -136,7 +123,7 @@ pub fn SpanPropagationEnabled::value_of(self : SpanPropagationEnabled) -> Bool {
 /// - **TS Signature**: `isFragment(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#isFragment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L178
-pub fn statement_is_fragment(u : @Schema.Unknown) -> Bool {
+pub fn[A] statement_is_fragment(u : A) -> Bool {
   ffi_statement_is_fragment(@ffi.js(u))
 }
 
@@ -161,13 +148,12 @@ pub fn statement_is_custom(kind : StatementKind) -> StatementIsCustomOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L232
 pub fn statement_literal(
   value : String,
-  params? : Array[@Schema.Unknown],
+  params? : ArrayView[@Schema.Unknown],
 ) -> Literal {
   ffi_statement_literal(
     value,
     match params {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   )
@@ -203,10 +189,10 @@ pub fn statement_parameter(value : @Schema.Unknown) -> Parameter {
 /// - **TS Signature**: `arrayHelper(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#arrayHelper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L314
-pub fn statement_array_helper(value : Array[@Schema.Unknown]) -> ArrayHelper {
-  ffi_statement_array_helper(
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  )
+pub fn statement_array_helper(
+  value : ArrayView[@Schema.Unknown],
+) -> ArrayHelper {
+  ffi_statement_array_helper(@ffi.js(FixedArray::from_array(value)))
 }
 
 ///|
@@ -247,11 +233,11 @@ pub fn statement_record_update_helper(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L442
 pub fn statement_record_update_helper_single(
   value : Map[String, @Schema.Unknown],
-  omit : Array[String],
+  omit : ArrayView[String],
 ) -> RecordUpdateHelperSingle {
   ffi_statement_record_update_helper_single(
     @ffi.ffi_map_to_record(value, fn(_mv0) { @ffi.js(_mv0) }),
-    FixedArray::from_array(omit.map(fn(x) { @ffi.js(x) })),
+    @ffi.js(FixedArray::from_array(omit)),
   )
 }
 
@@ -303,34 +289,46 @@ pub fn statement_make(
 /// into bound parameters.
 ///
 /// - **Upstream**: `effect/sql/Statement.statement`
-/// - **TS Signature**: `statement<A>(acquirer: Acquirer, compiler: Compiler, strings: TemplateStringsArray, args: any[], spanAttributes: readonly (readonly [string, unknown])[], transformRows?: (<A_1 extends object>(row: readonly A_1[]) => readonly A_1[]) | undefined, borrower?: Borrower | undefined): Statement<A>`
+/// - **TS Signature**: `statement<A>(acquirer: Acquirer, compiler: Compiler, strings: TemplateStringsArray, args: any[], spanAttributes: readonly (readonly [string, unknown])[], transformRows?: (<A_1 extends object>(row: readonly A_1[]) => readonly A_1[]) | undefined, borrower?: Borrower | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#statement
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L719
-pub fn[E, R] statement(
+pub fn[R] statement(
   acquirer : Acquirer,
   compiler : Compiler,
   strings : TemplateStringsArray,
-  args : Array[@Schema.Unknown],
+  args : ArrayView[@Schema.Unknown],
   span_attributes : StatementSpanAttributes,
   transform_rows? : StatementTransformRows,
   borrower? : Borrower,
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_statement(
-      acquirer,
-      compiler,
-      strings,
-      FixedArray::from_array(args.map(fn(x) { @ffi.js(x) })),
-      span_attributes,
-      match transform_rows {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-      match borrower {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Effect[Array[@Schema.Unknown], SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_statement(
+          acquirer,
+          compiler,
+          strings,
+          @ffi.js(FixedArray::from_array(args)),
+          span_attributes,
+          match transform_rows {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+          match borrower {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    SqlError::from_raw,
   )
 }
 
@@ -369,8 +367,8 @@ pub fn statement_join(
 /// - **TS Signature**: `and(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#and
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L801
-pub fn statement_and_(clauses : Array[StatementClausesItem]) -> Fragment {
-  ffi_statement_and_(FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })))
+pub fn statement_and_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
+  ffi_statement_and_(@ffi.js(FixedArray::from_array(clauses)))
 }
 
 ///|
@@ -381,8 +379,8 @@ pub fn statement_and_(clauses : Array[StatementClausesItem]) -> Fragment {
 /// - **TS Signature**: `or(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#or
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L811
-pub fn statement_or_(clauses : Array[StatementClausesItem]) -> Fragment {
-  ffi_statement_or_(FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })))
+pub fn statement_or_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
+  ffi_statement_or_(@ffi.js(FixedArray::from_array(clauses)))
 }
 
 ///|
@@ -393,8 +391,8 @@ pub fn statement_or_(clauses : Array[StatementClausesItem]) -> Fragment {
 /// - **TS Signature**: `csv(values: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#csv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L821
-pub fn statement_csv(values : Array[StatementValuesItem]) -> Fragment {
-  ffi_statement_csv(FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })))
+pub fn statement_csv(values : ArrayView[StatementValuesItem]) -> Fragment {
+  ffi_statement_csv(@ffi.js(FixedArray::from_array(values)))
 }
 
 ///|
@@ -430,7 +428,9 @@ pub fn statement_default_escape(c : String) -> StatementDefaultEscapeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#primitiveKind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1251
 pub fn statement_primitive_kind(value : @Schema.Unknown) -> PrimitiveKind {
-  ffi_statement_primitive_kind(@ffi.js(value))
+  PrimitiveKind::from_string(
+    ffi_statement_primitive_kind(@ffi.js(value)).cast(),
+  ).unwrap_or(PrimitiveKind::Date)
 }
 
 ///|
@@ -466,7 +466,12 @@ pub fn statement_default_transforms(
 pub fn statement_span_target(
   span_attributes : StatementSpanAttributes,
 ) -> String? {
-  ffi_statement_span_target(span_attributes).cast()
+  let _jo0 = ffi_statement_span_target(span_attributes)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
 }
 
 ///|

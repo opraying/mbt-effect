@@ -32,8 +32,8 @@ pub fn[A, E, R : HasScope] scoped_ref_from_acquire(
 /// - **TS Signature**: `getUnsafe<A>(self: ScopedRef<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedRef#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedRef.ts#L116
-pub fn ScopedRef::get_unsafe(self_ : ScopedRef) -> ScopedRefGetUnsafeOut {
-  ffi_scoped_ref_get_unsafe(self_)
+pub fn ScopedRef::get_unsafe(self : ScopedRef) -> ScopedRefGetUnsafeOut {
+  ffi_scoped_ref_get_unsafe(self)
 }
 
 ///|
@@ -49,9 +49,9 @@ pub fn ScopedRef::get_unsafe(self_ : ScopedRef) -> ScopedRefGetUnsafeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedRef#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedRef.ts#L132
 pub fn[E, R] ScopedRef::get(
-  self_ : ScopedRef,
+  self : ScopedRef,
 ) -> Effect[ScopedRefGetResult, E, R] {
-  unsafe_from_js(ffi_scoped_ref_get(self_))
+  unsafe_from_js(ffi_scoped_ref_get(self))
 }
 
 ///|
@@ -99,8 +99,8 @@ pub fn[E, R : HasScope] scoped_ref_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedRef#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedRef.ts#L182
 pub fn[A, E, R] ScopedRef::set(
-  self_ : ScopedRef,
+  self : ScopedRef,
   acquire : Effect[A, E, R],
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_scoped_ref_set(self_, @ffi.js(acquire)))
+  unsafe_from_js(ffi_scoped_ref_set(self, @ffi.js(acquire)))
 }

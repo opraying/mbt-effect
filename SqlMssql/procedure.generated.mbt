@@ -17,7 +17,7 @@ pub fn[E, R] procedure_make(name : String) -> @Effect.Effect[Procedure, E, R] {
 /// Adds a typed input parameter to a SQL Server stored procedure definition.
 ///
 /// - **Upstream**: `@effect/sql-mssql/Procedure.param`
-/// - **TS Signature**: `param<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<...>) => Procedure<...>`
+/// - **TS Signature**: `param<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<I, O, never>) => Procedure<{ [K in keyof (I & { [K in N]: Parameter<A>; })]: (I & { [K in N]: Para…`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#param
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L149
 pub fn[E, R] procedure_param() -> @Effect.Effect[ProcedureParamOut, E, R] {
@@ -28,7 +28,7 @@ pub fn[E, R] procedure_param() -> @Effect.Effect[ProcedureParamOut, E, R] {
 /// Adds a typed output parameter to a SQL Server stored procedure definition.
 ///
 /// - **Upstream**: `@effect/sql-mssql/Procedure.outputParam`
-/// - **TS Signature**: `outputParam<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<...>) => Procedure<...>`
+/// - **TS Signature**: `outputParam<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<I, O, never>) => Procedure<I, { [K in keyof (O & { [K in N]: Parameter<A>; })]: (O & { [K in N]: P…`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#outputParam
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L175
 pub fn[E, R] procedure_output_param() -> @Effect.Effect[

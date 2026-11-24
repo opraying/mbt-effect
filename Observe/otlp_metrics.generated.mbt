@@ -11,7 +11,7 @@
 /// flushes narrow the delta aggregation windows.
 ///
 /// - **Upstream**: `effect/observability/OtlpMetrics.make`
-/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 4 more ...; readonly temporality?: AggregationTemporality | undefined; }): Effect<void, never, Flusher | HttpClient | OtlpSerialization | Scope>`
+/// - **TS Signature**: `make(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Effect<void, never, Flusher | HttpClient | OtlpSerialization | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpMetrics#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpMetrics.ts#L84
 pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_metrics_make(
@@ -35,7 +35,7 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_metrics_make(
 /// Layer that starts the OTLP metrics exporter created by `make`.
 ///
 /// - **Upstream**: `effect/observability/OtlpMetrics.layer`
-/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 4 more ...; readonly temporality?: AggregationTemporality | undefined; }): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layer(options?: { readonly url: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | und…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpMetrics#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpMetrics.ts#L413
 pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer(
@@ -68,18 +68,16 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpMetrics#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpMetrics.ts#L446
 pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer_from_config(
-  headers? : @Effect.Duration,
+  options? : OtlpMetricsOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_otlp_metrics_layer_from_config(
-      ffi_opts_otlp_metrics_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

@@ -93,8 +93,8 @@ pub fn IndexedDbTransaction::object_store(
 pub fn[K] IndexedDbTransaction::add_event_listener(
   self : IndexedDbTransaction,
   type_ : K,
-  listener : IndexedDbTransactionAddEventListenerListener,
-  options? : IndexedDbTransactionAddEventListenerOptions,
+  listener : IndexedDbTransactionListener,
+  options? : IndexedDbTransactionOptions,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_add_event_listener(
@@ -119,8 +119,8 @@ pub fn[K] IndexedDbTransaction::add_event_listener(
 pub fn[K] IndexedDbTransaction::remove_event_listener(
   self : IndexedDbTransaction,
   type_ : K,
-  listener : IndexedDbTransactionRemoveEventListenerListener,
-  options? : IndexedDbTransactionRemoveEventListenerOptions,
+  listener : IndexedDbTransactionListener,
+  options? : IndexedDbTransactionOptions,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_remove_event_listener(
@@ -146,14 +146,14 @@ pub fn IndexedDbTransaction::dispatch_event(
   self : IndexedDbTransaction,
   event : Event,
 ) -> Bool {
-  ffi_svc_indexed_db_transaction_dispatch_event(self, event).cast()
+  @ffi.ffi_to_bool(ffi_svc_indexed_db_transaction_dispatch_event(self, event))
 }
 
 ///|
 /// Creates an `IndexedDbQueryBuilder` from an open database reference, key-range constructor, table map, and reactivity service.
 ///
 /// - **Upstream**: `@effect/platform-browser/IndexedDbQueryBuilder.make`
-/// - **TS Signature**: `make<Source extends AnyWithProps>(__0?: { readonly database: MutableRef<IDBDatabase>; readonly IDBKeyRange: { new (): IDBKeyRange; prototype: IDBKeyRange; bound(lower: any, upper: any, lowerOpen?: boolean | undefined, upperOpen?: boolean | undefined): IDBKeyRange; lowerBound(lower: any, open?: boolean | undefined): IDBKeyRange; only(value: any): IDBKeyRan...): IndexedDbQueryBuilder<Source>`
+/// - **TS Signature**: `make<Source extends AnyWithProps>(__0?: { readonly database: MutableRef<IDBDatabase>; readonly IDBKeyRange: { new (): IDBKeyRange; prototype: IDBKeyRange; bound(lower: any, upper: any, lowerOpen?: boolean | undefined, upperOpen?: boolean | undefined): IDBKeyRange; lowerBound(low…): IndexedDbQueryBuilder<Source>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L2058
 pub fn[E, R] indexed_db_query_builder_make(

@@ -18,8 +18,7 @@
 /// - **TS Signature**: `InterruptExitCode: typeof InterruptExitCode`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-#external
-pub type InterruptExitCode
+pub(all) struct InterruptExitCode(Double)
 
 ///|
 pub impl ServiceTag for InterruptExitCode with fn service_id() {
@@ -62,122 +61,6 @@ pub fn[E, R : HasInterruptExitCode] interrupt_exit_code() -> Effect[
 }
 
 ///|
-/// Returns a string representation of an object.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.toString`
-/// - **TS Signature**: `toString(radix?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::to_string(
-  self : InterruptExitCode,
-  radix? : Int32,
-) -> String {
-  ffi_svc_interrupt_exit_code_to_string(
-    self,
-    match radix {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string representing a number in fixed-point notation.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.toFixed`
-/// - **TS Signature**: `toFixed(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::to_fixed(
-  self : InterruptExitCode,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_interrupt_exit_code_to_fixed(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented in exponential notation.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.toExponential`
-/// - **TS Signature**: `toExponential(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::to_exponential(
-  self : InterruptExitCode,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_interrupt_exit_code_to_exponential(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented either in exponential or fixed-point notation with a specified number of digits.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.toPrecision`
-/// - **TS Signature**: `toPrecision(precision?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::to_precision(
-  self : InterruptExitCode,
-  precision? : Int32,
-) -> String {
-  ffi_svc_interrupt_exit_code_to_precision(
-    self,
-    match precision {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.valueOf`
-/// - **TS Signature**: `valueOf(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::value_of(self : InterruptExitCode) -> Double {
-  ffi_svc_interrupt_exit_code_value_of(self).cast()
-}
-
-///|
-/// Converts a number to a string by using the current or specified locale.
-///
-/// - **Upstream**: `effect/Runtime.InterruptExitCode.toLocaleString`
-/// - **TS Signature**: `toLocaleString(locales?: string | string[] | undefined, options?: NumberFormatOptions | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
-pub fn InterruptExitCode::to_locale_string(
-  self : InterruptExitCode,
-  locales? : InterruptExitCodeToLocaleStringLocales,
-  options? : NumberFormatOptions,
-) -> String {
-  ffi_svc_interrupt_exit_code_to_locale_string(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
 /// The default teardown function that determines exit codes from an Effect exit.
 ///
 /// **When to use**
@@ -197,7 +80,7 @@ pub fn InterruptExitCode::to_locale_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L183
 pub fn runtime_default_teardown(
   exit : EffectExit,
-  on_exit : (Int32) -> Unit,
+  on_exit : (Double) -> Unit,
 ) -> Unit {
   ffi_runtime_default_teardown(exit, fn(_fx) {
     on_exit(_fx.cast())
@@ -219,7 +102,7 @@ pub fn runtime_default_teardown(
 /// and exit behavior.
 ///
 /// - **Upstream**: `effect/Runtime.makeRunMain`
-/// - **TS Signature**: `makeRunMain(f: <E, A>(options: { readonly fiber: Fiber<A, E>; readonly teardown: Teardown; }) => void): { (options?: { readonly disableErrorReporting?: boolean | undefined; readonly teardown?: Teardown | undefined; } | undefined): <E, A>(effect: Effect<A, E, never>) => void; <E, A>(effect: Effect<...>, options?: ... | undefined): void; }`
+/// - **TS Signature**: `makeRunMain(f: <E, A>(options: { readonly fiber: Fiber<A, E>; readonly teardown: Teardown; }) => void): { (options?: { readonly disableErrorReporting?: boolean | undefined; readonly teardown?: Teardown | undefined; } | undefined): <E, A>(effect: Effect<A, E, never>) => void; <E, A>(effect: Effect<A, E, never>, options?: { readonly disableErrorReporting?: boolean | undefined; readonly teardown?: Teardown | undefined; } |…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#makeRunMain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L265
 pub fn runtime_make_run_main(f : RuntimeF) -> RuntimeMakeRunMainOut {

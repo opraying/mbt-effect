@@ -14,7 +14,7 @@ pub type Runners
 
 ///|
 pub impl @Effect.ServiceTag for Runners with fn service_id() {
-  "effect/cluster/Runners/Runners"
+  "effect/cluster/Runners"
 }
 
 ///|
@@ -50,11 +50,13 @@ pub fn[E, R : HasRunners] runners() -> @Effect.Effect[Runners, E, R] {
 /// - **TS Signature**: `ping(address: RunnerAddress): Effect<void, RunnerUnavailable, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#Runners
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
-pub fn[E, R] Runners::ping(
+pub fn[R] Runners::ping(
   self : Runners,
   address : RunnerAddress,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_ping(self, address))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_runners_ping(self, address)),
+  )
 }
 
 ///|
@@ -62,13 +64,17 @@ pub fn[E, R] Runners::ping(
 ///
 /// - **Upstream**: `effect/cluster/Runners.Runners.sendLocal`
 /// - **TS Signature**: `sendLocal<R extends Any>(options: { readonly message: Outgoing<R>; readonly send: <Rpc extends Rpc.Any>(message: IncomingLocal<Rpc>) => Effect<void, AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull, never>; readonly simulateRemoteSerialization: boolean; }): Effect<void, AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError, never>`
+/// - **Error Union**: `AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#Runners
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
-pub fn[E, R] Runners::send_local(
+pub fn[R] Runners::send_local(
   self : Runners,
-  options : RunnersSendLocalOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_send_local(self, options))
+  options : RunnersOptions,
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_svc_runners_send_local(self, options)),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -76,13 +82,17 @@ pub fn[E, R] Runners::send_local(
 ///
 /// - **Upstream**: `effect/cluster/Runners.Runners.send`
 /// - **TS Signature**: `send<R extends Any>(options: { readonly address: RunnerAddress; readonly message: Outgoing<R>; }): Effect<void, AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError | RunnerUnavailable, never>`
+/// - **Error Union**: `AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError | RunnerUnavailable` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#Runners
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
-pub fn[E, R] Runners::send(
+pub fn[R] Runners::send(
   self : Runners,
-  options : RunnersSendOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_send(self, options))
+  options : RunnersOptions,
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_svc_runners_send(self, options)),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -90,13 +100,17 @@ pub fn[E, R] Runners::send(
 ///
 /// - **Upstream**: `effect/cluster/Runners.Runners.notify`
 /// - **TS Signature**: `notify<R extends Any>(options: { readonly address: Option<RunnerAddress>; readonly message: Outgoing<R>; readonly discard: boolean; }): Effect<void, AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError | RunnerUnavailable, never>`
+/// - **Error Union**: `AlreadyProcessingMessage | EntityNotAssignedToRunner | MailboxFull | PersistenceError | RunnerUnavailable` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#Runners
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
-pub fn[E, R] Runners::notify(
+pub fn[R] Runners::notify(
   self : Runners,
-  options : RunnersNotifyOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_notify(self, options))
+  options : RunnersOptions,
+) -> @Effect.Effect[Unit, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_svc_runners_notify(self, options)),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -106,17 +120,19 @@ pub fn[E, R] Runners::notify(
 /// - **TS Signature**: `notifyLocal<R extends Any>(options?: { readonly message: Outgoing<R>; readonly notify: (options: IncomingLocal<any>) => Effect<void, EntityNotAssignedToRunner, never>; readonly discard: boolean; readonly storageOnly?: boolean | undefined; }): Effect<void, PersistenceError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#Runners
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
-pub fn[E, R] Runners::notify_local(
+pub fn[R] Runners::notify_local(
   self : Runners,
-  options? : RunnersNotifyLocalOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runners_notify_local(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : RunnersOptions,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_runners_notify_local(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -149,15 +165,22 @@ pub fn[E, R] Runners::on_runner_unavailable(
 /// **Details**
 ///
 /// - **Upstream**: `effect/cluster/Runners.make`
-/// - **TS Signature**: `make(options: Omit<{ readonly ping: (address: RunnerAddress) => Effect<void, RunnerUnavailable, never>; readonly sendLocal: <R extends Rpc.Any>(options: { readonly message: Outgoing<R>; readonly send: ...; readonly simulateRemoteSerialization: boolean; }) => Effect<...>; readonly send: ...; readonly notify: ...; readonly notifyLo...): Effect<{ readonly ping: (address: RunnerAddress) => Effect<void, RunnerUnavailable, never>; readonly sendLocal: <R extends Rpc.Any>(options: { readonly message: Outgoing<R>; readonly send: ...; readonly simulateRemoteSerialization: boolean; }) => Effect<...>; readonly send: ...; readonly notify: ...; readonly notify...`
+/// - **TS Signature**: `make(options?: Omit<{ readonly ping: (address: RunnerAddress) => Effect<void, RunnerUnavailable, never>; readonly sendLocal: <R extends Rpc.Any>(options: { readonly message: Outgoing<R>; readonly send: <Rpc extends Rpc.Any>(message: IncomingLocal<Rpc>) =…): Effect<{ readonly ping: (address: RunnerAddress) => Effect<void, RunnerUnavailable, never>; readonly sendLocal: <R extends Rpc.Any>(options: { readonly message: Outgoing<R>; readonly send: <Rpc extends Rpc.Any>(message: IncomingLocal<Rpc>) => Eff…, never, Generator | MessageStorage | Scope | ShardingConfig>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L167
 pub fn[E, R : @Effect.HasScope] runners_make(
-  options : RunnersOptions,
+  options? : RunnersOptions,
 ) -> @Effect.Effect[RunnersMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_runners_make(options))
+  @Effect.unsafe_from_js(
+    ffi_runners_make(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -234,7 +257,7 @@ pub fn[E, R : HasRpcClientProtocol] rpc_client_protocol() -> @Effect.Effect[
 
 ///|
 /// - **Upstream**: `effect/cluster/Runners.RpcClientProtocol.make`
-/// - **TS Signature**: `make(address: RunnerAddress): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: ... | undefined) => Effect<...>; readonly supportsAck: boolean; readonly supportsTransferables: boolean; ...`
+/// - **TS Signature**: `make(address: RunnerAddress): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: readonly Transferable[] | undefine…, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#RpcClientProtocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L823
 pub fn[E, R : @Effect.HasScope] RpcClientProtocol::make(

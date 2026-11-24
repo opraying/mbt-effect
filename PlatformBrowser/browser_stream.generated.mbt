@@ -18,7 +18,7 @@ pub fn[K, E, R] stream_from_event_listener_window(
   options? : BrowserStreamOptions,
 ) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
+    @ffi.ffi_stream_unwrap(
       @ffi.ffi_promise(fn() {
         ffi_stream_from_event_listener_window_run(
           @ffi.js(type_),
@@ -28,7 +28,6 @@ pub fn[K, E, R] stream_from_event_listener_window(
           },
         )
       }),
-      fn(s) { s },
     ),
   )
 }
@@ -51,7 +50,7 @@ pub fn[K, E, R] stream_from_event_listener_document(
   options? : BrowserStreamOptions,
 ) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
+    @ffi.ffi_stream_unwrap(
       @ffi.ffi_promise(fn() {
         ffi_stream_from_event_listener_document_run(
           @ffi.js(type_),
@@ -61,7 +60,6 @@ pub fn[K, E, R] stream_from_event_listener_document(
           },
         )
       }),
-      fn(s) { s },
     ),
   )
 }

@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#makeParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L95
 pub fn[E, R] pg_protocol_make_parser(
-  max_message_size? : Int32,
+  max_message_size? : Double,
 ) -> @Effect.Effect[Parser, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {

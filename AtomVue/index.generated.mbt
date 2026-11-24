@@ -22,7 +22,7 @@ pub fn[E, R] inject_registry() -> @Effect.Effect[@Atom.Registry, E, R] {
 /// needs its own result.
 ///
 /// - **Upstream**: `@effect/atom-vue.useAtom`
-/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [Readonly<Ref<R, R>>, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? ... : ...]`
+/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [Readonly<Ref<R, R>>, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L125
 pub fn[E, R] use_atom(
@@ -68,7 +68,7 @@ pub fn[E, R] use_atom_value(
 /// needs its own result.
 ///
 /// - **Upstream**: `@effect/atom-vue.useAtomSet`
-/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W, options?: { readonly signal?: AbortSignal | undefined; } | undefined) => Promise<Success<R>> : ...`
+/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W, options?: { readonly signal?: AbortSignal | undefined; } | undefined) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W, options?: { readonly signal?: AbortSignal | undefined; } | undefined) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => v…`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtomSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L215
 pub fn[E, R] use_atom_set(

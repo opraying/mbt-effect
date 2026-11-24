@@ -13,8 +13,8 @@
 /// - **TS Signature**: `make<K extends Any, R, ServiceMode extends "construction" | "lookup">(lookup: (key: K) => Effect<Success<K>, Error<K>, R>, options?: { readonly storeId: string; readonly timeToLive: TimeToLiveFn<K>; readonly inMemoryCapacity?: number | undefined; readonly inMemoryTTL?: TimeToLiveFn<K> | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<PersistedCache<K, "lookup" extends ServiceMode ? R : never>, never, Persistence | Scope | ("lookup" extends ServiceMode ? never : R)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedCache#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedCache.ts#L60
-pub fn[K, E, R : @Effect.HasScope] persisted_cache_make(
-  lookup : (K) -> @Effect.Effect[Success, PersistenceError, R],
+pub fn[E, R : @Effect.HasScope] persisted_cache_make(
+  lookup : (@Schema.Unknown) -> @Effect.Effect[Success, PersistenceError, R],
   options? : PersistedCacheOptions,
 ) -> @Effect.Effect[PersistedCache, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap

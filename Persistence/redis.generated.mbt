@@ -81,7 +81,7 @@ pub fn[E, R : @Effect.HasScope] Redis::subscribe(
 /// including reserved ones with a command in flight.
 ///
 /// - **Upstream**: `effect/persistence/Redis.make`
-/// - **TS Signature**: `make(options?: { readonly send: <A = unknown>(command: string, ...args: readonly string[]) => Effect<A, RedisError, never>; readonly subscribe: (channel: string, onMessage: (message: RedisMessage) => void) => Effect<...>; readonly connect: Effect<...>; readonly pool?: PoolOptions | undefined; }): Effect<{ readonly send: <A = unknown>(command: string, ...args: readonly string[]) => Effect<A, RedisError, never>; readonly subscribe: (channel: string) => Effect<Dequeue<RedisMessage, RedisError>, never, Scope>; readonly eval: ...; readonly reserve: Effect<...>; }, never, Scope>`
+/// - **TS Signature**: `make(options?: { readonly send: <A = unknown>(command: string, ...args: readonly string[]) => Effect<A, RedisError, never>; readonly subscribe: (channel: string, onMessage: (message: RedisMessage) => void) => Effect<Effect<void, RedisError, never>, Redis…): Effect<{ readonly send: <A = unknown>(command: string, ...args: readonly string[]) => Effect<A, RedisError, never>; readonly subscribe: (channel: string) => Effect<Dequeue<RedisMessage, RedisError>, never, Scope>; readonly eval: <Config extends {…, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/Redis#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L142
 pub fn[E, R : @Effect.HasScope] redis_make(
@@ -111,6 +111,9 @@ pub fn[E, R : @Effect.HasScope] redis_make(
 /// - **TS Signature**: `script<Params extends readonly any[]>(f: (...params: Params) => readonly unknown[], options: { readonly lua: string; readonly numberOfKeys: number | ((...params: Params) => number); }): Script<{ params: Params; result: void; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/Redis#script
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L352
-pub fn redis_script(f : Array[RedisFItem], options : RedisOptions) -> Script {
-  ffi_redis_script(FixedArray::from_array(f.map(fn(x) { @ffi.js(x) })), options)
+pub fn redis_script(
+  f : ArrayView[RedisFItem],
+  options : RedisOptions,
+) -> Script {
+  ffi_redis_script(@ffi.js(FixedArray::from_array(f)), options)
 }

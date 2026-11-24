@@ -18,764 +18,45 @@
 /// - **TS Signature**: `FailureOrigin: Reference<FailureOrigin>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-#external
-pub type FailureOrigin
+pub(all) struct FailureOrigin(String)
 
 ///|
-pub impl @Effect.ServiceTag for FailureOrigin with fn service_id() {
+pub impl @Effect.UpstreamReference for FailureOrigin with fn reference_id() {
   "effect/ai/Toolkit/FailureOrigin"
 }
 
 ///|
-pub extend FailureOrigin with @Effect.ServiceTag::{service_id}
+pub extend FailureOrigin with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasFailureOrigin {
-  fn failure_origin_cap(Self) -> @Effect.Provided[FailureOrigin]
+/// Generated upstream default value for `effect/ai/Toolkit.FailureOrigin`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn FailureOrigin::default_value() -> FailureOrigin {
+  FailureOrigin("result")
 }
 
 ///|
-pub impl HasFailureOrigin for @Effect.Provided[FailureOrigin] with fn failure_origin_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `FailureOrigin` from the Effect environment.
+/// Read `FailureOrigin` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Toolkit.FailureOrigin`
 /// - **TS Signature**: `FailureOrigin: Reference<FailureOrigin>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn[E, R : HasFailureOrigin] failure_origin() -> @Effect.Effect[
-  FailureOrigin,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[FailureOrigin] = HasFailureOrigin::failure_origin_cap
-  ignore(_cap)
-  @Effect.service(HasFailureOrigin::failure_origin_cap)
+pub fn[E, R] failure_origin() -> @Effect.Effect[FailureOrigin, E, R] {
+  let _ov : @Effect.Effect[FailureOrigin?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(FailureOrigin::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `effect/ai/Toolkit.FailureOrigin` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_string(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::char_at(self : FailureOrigin, pos : Int32) -> String {
-  ffi_svc_failure_origin_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::char_code_at(
-  self : FailureOrigin,
-  index : Int32,
-) -> Double {
-  ffi_svc_failure_origin_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::index_of(
-  self : FailureOrigin,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_failure_origin_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::last_index_of(
-  self : FailureOrigin,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_failure_origin_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::locale_compare(
-  self : FailureOrigin,
-  that : String,
-) -> Double {
-  ffi_svc_failure_origin_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::match_(
-  self : FailureOrigin,
-  regexp : FailureOriginMatchRegexp,
-) -> FailureOriginMatchOut {
-  ffi_svc_failure_origin_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::replace(
-  self : FailureOrigin,
-  search_value : FailureOriginReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_failure_origin_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::search(
-  self : FailureOrigin,
-  regexp : FailureOriginSearchRegexp,
-) -> Double {
-  ffi_svc_failure_origin_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::slice(
-  self : FailureOrigin,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_failure_origin_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::split(
-  self : FailureOrigin,
-  separator : FailureOriginSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_failure_origin_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::substring(
-  self : FailureOrigin,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_failure_origin_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_lower_case(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_locale_lower_case(
-  self : FailureOrigin,
-  locales? : FailureOriginToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_failure_origin_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_upper_case(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_locale_upper_case(
-  self : FailureOrigin,
-  locales? : FailureOriginToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_failure_origin_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::trim(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::substr(
-  self : FailureOrigin,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_failure_origin_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::value_of(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::code_point_at(
-  self : FailureOrigin,
-  pos : Int32,
-) -> Double {
-  ffi_svc_failure_origin_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::includes(
-  self : FailureOrigin,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_failure_origin_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::ends_with(
-  self : FailureOrigin,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_failure_origin_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::normalize(self : FailureOrigin, form : String) -> String {
-  ffi_svc_failure_origin_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::repeat(self : FailureOrigin, count : Int32) -> String {
-  ffi_svc_failure_origin_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::starts_with(
-  self : FailureOrigin,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_failure_origin_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::anchor(self : FailureOrigin, name : String) -> String {
-  ffi_svc_failure_origin_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::big(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::blink(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::bold(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::fixed(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::fontcolor(self : FailureOrigin, color : String) -> String {
-  ffi_svc_failure_origin_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::fontsize(self : FailureOrigin, size : Int32) -> String {
-  ffi_svc_failure_origin_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::italics(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::link(self : FailureOrigin, url : String) -> String {
-  ffi_svc_failure_origin_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::small(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::strike(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::sub(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::sup(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::iterator_281474976710661(
-  self : FailureOrigin,
-) -> StringIterator {
-  ffi_svc_failure_origin_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::pad_start(
-  self : FailureOrigin,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_failure_origin_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::pad_end(
-  self : FailureOrigin,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_failure_origin_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::trim_end(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::trim_start(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::trim_left(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::trim_right(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::match_all(
-  self : FailureOrigin,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_failure_origin_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::replace_all(
-  self : FailureOrigin,
-  search_value : FailureOriginReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_failure_origin_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::at(self : FailureOrigin, index : Int32) -> String? {
-  ffi_svc_failure_origin_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::is_well_formed(self : FailureOrigin) -> Bool {
-  ffi_svc_failure_origin_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/ai/Toolkit.FailureOrigin.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
-pub fn FailureOrigin::to_well_formed(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_well_formed(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] FailureOrigin::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : FailureOrigin,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -796,79 +77,45 @@ pub fn FailureOrigin::to_well_formed(self : FailureOrigin) -> String {
 /// - **TS Signature**: `PreliminaryBuffer: Reference<number | "unbounded">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-#external
-pub type PreliminaryBuffer
+pub(all) struct PreliminaryBuffer(String)
 
 ///|
-pub impl @Effect.ServiceTag for PreliminaryBuffer with fn service_id() {
+pub impl @Effect.UpstreamReference for PreliminaryBuffer with fn reference_id() {
   "effect/ai/Toolkit/PreliminaryBuffer"
 }
 
 ///|
-pub extend PreliminaryBuffer with @Effect.ServiceTag::{service_id}
+pub extend PreliminaryBuffer with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasPreliminaryBuffer {
-  fn preliminary_buffer_cap(Self) -> @Effect.Provided[PreliminaryBuffer]
+/// Generated upstream default value for `effect/ai/Toolkit.PreliminaryBuffer`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn PreliminaryBuffer::default_value() -> PreliminaryBuffer {
+  PreliminaryBuffer("unbounded")
 }
 
 ///|
-pub impl HasPreliminaryBuffer for @Effect.Provided[PreliminaryBuffer] with fn preliminary_buffer_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `PreliminaryBuffer` from the Effect environment.
+/// Read `PreliminaryBuffer` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer`
 /// - **TS Signature**: `PreliminaryBuffer: Reference<number | "unbounded">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn[E, R : HasPreliminaryBuffer] preliminary_buffer() -> @Effect.Effect[
-  PreliminaryBuffer,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[PreliminaryBuffer] = HasPreliminaryBuffer::preliminary_buffer_cap
-  ignore(_cap)
-  @Effect.service(HasPreliminaryBuffer::preliminary_buffer_cap)
+pub fn[E, R] preliminary_buffer() -> @Effect.Effect[PreliminaryBuffer, E, R] {
+  let _ov : @Effect.Effect[PreliminaryBuffer?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(PreliminaryBuffer::default_value()) })
 }
 
 ///|
-/// Returns a string representation of an object.
+/// Locally override `effect/ai/Toolkit.PreliminaryBuffer` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn PreliminaryBuffer::to_string(self : PreliminaryBuffer) -> String {
-  ffi_svc_preliminary_buffer_to_string(self).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer.valueOf`
-/// - **TS Signature**: `valueOf(): string | number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn PreliminaryBuffer::value_of(
-  self : PreliminaryBuffer,
-) -> PreliminaryBufferValueOfOut {
-  ffi_svc_preliminary_buffer_value_of(self).cast()
-}
-
-///|
-/// Converts a number to a string by using the current or specified locale.
-///
-/// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer.toLocaleString`
-/// - **TS Signature**: `toLocaleString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn PreliminaryBuffer::to_locale_string(self : PreliminaryBuffer) -> String {
-  ffi_svc_preliminary_buffer_to_locale_string(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] PreliminaryBuffer::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : PreliminaryBuffer,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -889,53 +136,47 @@ pub fn PreliminaryBuffer::to_locale_string(self : PreliminaryBuffer) -> String {
 /// - **TS Signature**: `RecordToolArguments: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#RecordToolArguments
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L378
-#external
-pub type RecordToolArguments
+pub(all) struct RecordToolArguments(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for RecordToolArguments with fn service_id() {
+pub impl @Effect.UpstreamReference for RecordToolArguments with fn reference_id() {
   "effect/ai/Toolkit/RecordToolArguments"
 }
 
 ///|
-pub extend RecordToolArguments with @Effect.ServiceTag::{service_id}
+pub extend RecordToolArguments with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasRecordToolArguments {
-  fn record_tool_arguments_cap(Self) -> @Effect.Provided[RecordToolArguments]
+/// Generated upstream default value for `effect/ai/Toolkit.RecordToolArguments`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn RecordToolArguments::default_value() -> RecordToolArguments {
+  RecordToolArguments(false)
 }
 
 ///|
-pub impl HasRecordToolArguments for @Effect.Provided[RecordToolArguments] with fn record_tool_arguments_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `RecordToolArguments` from the Effect environment.
+/// Read `RecordToolArguments` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/ai/Toolkit.RecordToolArguments`
 /// - **TS Signature**: `RecordToolArguments: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#RecordToolArguments
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L378
-pub fn[E, R : HasRecordToolArguments] record_tool_arguments() -> @Effect.Effect[
+pub fn[E, R] record_tool_arguments() -> @Effect.Effect[
   RecordToolArguments,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[RecordToolArguments] = HasRecordToolArguments::record_tool_arguments_cap
-  ignore(_cap)
-  @Effect.service(HasRecordToolArguments::record_tool_arguments_cap)
+  let _ov : @Effect.Effect[RecordToolArguments?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(RecordToolArguments::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/ai/Toolkit.RecordToolArguments` for `eff`.
 ///
-/// - **Upstream**: `effect/ai/Toolkit.RecordToolArguments.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#RecordToolArguments
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L378
-pub fn RecordToolArguments::value_of(self : RecordToolArguments) -> Bool {
-  ffi_svc_record_tool_arguments_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] RecordToolArguments::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : RecordToolArguments,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

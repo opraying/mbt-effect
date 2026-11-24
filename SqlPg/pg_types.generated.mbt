@@ -11,17 +11,30 @@
 pub fn[E, R] pg_types_array_oid_for(
   element_oid : Int32,
   registry? : Registry,
-) -> @Effect.Effect[Double, E, R] {
+) -> @Effect.Effect[Double?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_array_oid_for_run(
-        @ffi.js(element_oid),
-        match registry {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_array_oid_for_run(
+          @ffi.js(element_oid),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Double? = {
+          let _jo0 = _ev
+          if @ffi.ffi_is_nullish(_jo0) {
+            None
+          } else {
+            Some(_jo0.cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -95,14 +108,14 @@ pub fn[E, R] pg_types_unregister(oid : Int32) -> @Effect.Effect[Unit, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#makeFieldReader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L1807
 pub fn[E, R] pg_types_make_field_reader(
-  columns : Array[Column],
+  columns : ArrayView[Column],
   registry? : Registry,
 ) -> @Effect.Effect[Result[FieldReader, CodecError], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       @ffi.ffi_promise(fn() {
         ffi_pg_types_make_field_reader_run(
-          FixedArray::from_array(columns.map(fn(x) { @ffi.js(x) })),
+          @ffi.js(FixedArray::from_array(columns)),
           match registry {
             Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
@@ -333,11 +346,16 @@ pub fn[E, R] pg_types_write_parameter(
 /// - **TS Signature**: `bool(value: boolean | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#bool
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2011
-pub fn[E, R] pg_types_bool(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_bool(value : Bool?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_bool_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_bool_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -348,11 +366,16 @@ pub fn[E, R] pg_types_bool(
 /// - **TS Signature**: `int2(value: number | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#int2
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2020
-pub fn[E, R] pg_types_int2(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_int2(value : Double?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_int2_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_int2_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -363,11 +386,16 @@ pub fn[E, R] pg_types_int2(
 /// - **TS Signature**: `int4(value: number | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#int4
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2029
-pub fn[E, R] pg_types_int4(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_int4(value : Double?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_int4_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_int4_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -378,11 +406,16 @@ pub fn[E, R] pg_types_int4(
 /// - **TS Signature**: `int8(value: bigint | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#int8
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2038
-pub fn[E, R] pg_types_int8(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_int8(value : Int64?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_int8_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_int8_run(
+        match value {
+          Some(_ov0) => @ffi.ffi_i64_out(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -393,11 +426,16 @@ pub fn[E, R] pg_types_int8(
 /// - **TS Signature**: `oid(value: number | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#oid
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2047
-pub fn[E, R] pg_types_oid(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_oid(value : Double?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_oid_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_oid_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -409,10 +447,17 @@ pub fn[E, R] pg_types_oid(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#float4
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2056
 pub fn[E, R] pg_types_float4(
-  value : PgTypesValue,
+  value : Double?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_float4_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_float4_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -424,10 +469,17 @@ pub fn[E, R] pg_types_float4(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#float8
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2065
 pub fn[E, R] pg_types_float8(
-  value : PgTypesValue,
+  value : Double?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_float8_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_float8_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -439,10 +491,17 @@ pub fn[E, R] pg_types_float8(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#numeric
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2074
 pub fn[E, R] pg_types_numeric(
-  value : PgTypesValue,
+  value : String?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_numeric_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_numeric_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -453,11 +512,16 @@ pub fn[E, R] pg_types_numeric(
 /// - **TS Signature**: `text(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#text
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2083
-pub fn[E, R] pg_types_text(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_text(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_text_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_text_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -469,10 +533,17 @@ pub fn[E, R] pg_types_text(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#varchar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2092
 pub fn[E, R] pg_types_varchar(
-  value : PgTypesValue,
+  value : String?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_varchar_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_varchar_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -484,10 +555,17 @@ pub fn[E, R] pg_types_varchar(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#bpchar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2101
 pub fn[E, R] pg_types_bpchar(
-  value : PgTypesValue,
+  value : String?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_bpchar_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_bpchar_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -498,11 +576,16 @@ pub fn[E, R] pg_types_bpchar(
 /// - **TS Signature**: `name(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#name
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2110
-pub fn[E, R] pg_types_name(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_name(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_name_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_name_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -513,11 +596,16 @@ pub fn[E, R] pg_types_name(
 /// - **TS Signature**: `bytea(value: Uint8Array<ArrayBufferLike> | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#bytea
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2119
-pub fn[E, R] pg_types_bytea(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_bytea(value : Bytes?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_bytea_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_bytea_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -558,11 +646,16 @@ pub fn[E, R] pg_types_jsonb(
 /// - **TS Signature**: `uuid(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#uuid
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2146
-pub fn[E, R] pg_types_uuid(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_uuid(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_uuid_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_uuid_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -573,11 +666,16 @@ pub fn[E, R] pg_types_uuid(
 /// - **TS Signature**: `inet(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#inet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2155
-pub fn[E, R] pg_types_inet(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_inet(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_inet_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_inet_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -588,11 +686,16 @@ pub fn[E, R] pg_types_inet(
 /// - **TS Signature**: `cidr(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#cidr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2164
-pub fn[E, R] pg_types_cidr(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_cidr(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_cidr_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_cidr_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -603,11 +706,16 @@ pub fn[E, R] pg_types_cidr(
 /// - **TS Signature**: `date(value: string | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#date
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2173
-pub fn[E, R] pg_types_date(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_date(value : String?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_date_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_date_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -618,11 +726,16 @@ pub fn[E, R] pg_types_date(
 /// - **TS Signature**: `time(value: bigint | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#time
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2182
-pub fn[E, R] pg_types_time(
-  value : PgTypesValue,
-) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_time(value : Int64?) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_time_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_time_run(
+        match value {
+          Some(_ov0) => @ffi.ffi_i64_out(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -634,10 +747,17 @@ pub fn[E, R] pg_types_time(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#timetz
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2191
 pub fn[E, R] pg_types_timetz(
-  value : PgTypesValue,
+  value : String?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_timetz_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_timetz_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -650,10 +770,17 @@ pub fn[E, R] pg_types_timetz(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#timestamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2201
 pub fn[E, R] pg_types_timestamp(
-  value : Double,
+  value : Double?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_timestamp_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_timestamp_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -665,10 +792,17 @@ pub fn[E, R] pg_types_timestamp(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#timestamptz
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2210
 pub fn[E, R] pg_types_timestamptz(
-  value : Double,
+  value : Double?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_timestamptz_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_timestamptz_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -680,10 +814,17 @@ pub fn[E, R] pg_types_timestamptz(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#interval
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2219
 pub fn[E, R] pg_types_interval(
-  value : PgTypesValue,
+  value : Interval?,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_types_interval_run(@ffi.js(value)) }),
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_interval_run(
+        match value {
+          Some(_ov0) => @ffi.js(_ov0)
+          None => @ffi.ffi_null()
+        },
+      )
+    }),
   )
 }
 
@@ -695,7 +836,7 @@ pub fn[E, R] pg_types_interval(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2228
 pub fn[E, R] pg_types_array(
-  values : PgTypesValues,
+  values : ArrayView[@Schema.Unknown],
   element_oid : Int32,
   registry? : Registry,
 ) -> @Effect.Effect[Result[Parameter, CodecError], E, R] {
@@ -703,7 +844,7 @@ pub fn[E, R] pg_types_array(
     @ffi.ffi_map(
       @ffi.ffi_promise(fn() {
         ffi_pg_types_array_run(
-          @ffi.js(values),
+          @ffi.js(FixedArray::from_array(values)),
           @ffi.js(element_oid),
           match registry {
             Some(_pv) => @ffi.js(_pv)

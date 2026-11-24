@@ -18,13 +18,17 @@ pub fn[T] resolver_sql_request(payload : T) -> SqlRequest {
 ///
 /// - **Upstream**: `effect/sql/SqlResolver.request`
 /// - **TS Signature**: `request<In, A, E, R>(payload: In, resolver: RequestResolver<SqlRequest<In, A, E, R>>): Effect<A, E | SchemaError, R>`
+/// - **Error Union**: `E | SchemaError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#request
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L77
-pub fn[T, E, R] resolver_request(
+pub fn[T, R] resolver_request(
   payload : T,
   resolver : RequestResolver,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_resolver_request(@ffi.js(payload), resolver))
+) -> @Effect.Effect[@Schema.Unknown, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_resolver_request(@ffi.js(payload), resolver)),
+    _gen_try_decode_union_a0c506d4,
+  )
 }
 
 ///|
@@ -51,7 +55,7 @@ pub fn resolver_ordered(options : SqlResolverOptions) -> RequestResolver {
 /// request with `NoSuchElementError` when no result group exists.
 ///
 /// - **Upstream**: `effect/sql/SqlResolver.grouped`
-/// - **TS Signature**: `grouped<Req extends Constraint, Res extends Constraint, K, Row, E, R>(options: { readonly Request: Req; readonly RequestGroupKey: (request: Req["Type"]) => K; readonly Result: Res; readonly ResultGroupKey: (result: Res["Type"], row: NoInfer<Row>) => K; readonly execute: ...; }): RequestResolver<SqlRequest<Req["Type"], [Res["Type"], ...Res["Type"][]], E | NoSuchElementError | SchemaError, R | Req["EncodingServices"] | Res["DecodingServices"]>>`
+/// - **TS Signature**: `grouped<Req extends Constraint, Res extends Constraint, K, Row, E, R>(options: { readonly Request: Req; readonly RequestGroupKey: (request: Req["Type"]) => K; readonly Result: Res; readonly ResultGroupKey: (result: Res["Type"], row: NoInfer<Row>) => K; readonly execute: (requests: [Req["Encoded"], ...Req["Encoded"][]…): RequestResolver<SqlRequest<Req["Type"], [Res["Type"], ...Res["Type"][]], E | NoSuchElementError | SchemaError, R | Req["EncodingServices"] | Res["DecodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L185
 pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
@@ -64,7 +68,7 @@ pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
 /// ids with `NoSuchElementError`.
 ///
 /// - **Upstream**: `effect/sql/SqlResolver.findById`
-/// - **TS Signature**: `findById<Id extends Constraint, Res extends Constraint, Row, E, R>(options: { readonly Id: Id; readonly Result: Res; readonly ResultId: (result: Res["Type"], row: NoInfer<Row>) => Id["Type"]; readonly execute: (requests: [Id["Encoded"], ...Id["Encoded"][]]) => Effect<...>; }): RequestResolver<SqlRequest<Id["Type"], Res["Type"], E | NoSuchElementError | SchemaError, R | Id["EncodingServices"] | Res["DecodingServices"]>>`
+/// - **TS Signature**: `findById<Id extends Constraint, Res extends Constraint, Row, E, R>(options: { readonly Id: Id; readonly Result: Res; readonly ResultId: (result: Res["Type"], row: NoInfer<Row>) => Id["Type"]; readonly execute: (requests: [Id["Encoded"], ...Id["Encoded"][]]) => Effect<readonly Row[], E, R>; }): RequestResolver<SqlRequest<Id["Type"], Res["Type"], E | NoSuchElementError | SchemaError, R | Id["EncodingServices"] | Res["DecodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#findById
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L256
 pub fn resolver_find_by_id(options : SqlResolverOptions) -> RequestResolver {

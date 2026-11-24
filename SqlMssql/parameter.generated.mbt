@@ -11,16 +11,16 @@ pub fn[E, R] parameter_make(
   name : String,
   type_ : DataType,
   output? : Bool,
-  length? : Int32,
-  precision? : Int32,
-  scale? : Int32,
+  length? : Double,
+  precision? : Double,
+  scale? : Double,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_parameter_make_run(
         @ffi.js(name),
         @ffi.js(type_),
-        ffi_opts_parameter_options(
+        ffi_opts_mssql_client_options(
           match output {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()

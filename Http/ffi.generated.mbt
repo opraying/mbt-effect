@@ -18,15 +18,11 @@ extern "js" fn ffi_cookies_from_readonly_record(cookies : @ffi.Js) -> Cookies = 
 
 ///|
 #module("effect/http/Cookies")
-extern "js" fn ffi_cookies_from_iterable(
-  cookies : FixedArray[@ffi.Js],
-) -> Cookies = "fromIterable"
+extern "js" fn ffi_cookies_from_iterable(cookies : @ffi.Js) -> Cookies = "fromIterable"
 
 ///|
 #module("effect/http/Cookies")
-extern "js" fn ffi_cookies_from_set_cookie(
-  headers : FixedArray[@ffi.Js],
-) -> Cookies = "fromSetCookie"
+extern "js" fn ffi_cookies_from_set_cookie(headers : @ffi.Js) -> Cookies = "fromSetCookie"
 
 ///|
 #module("effect/http/Cookies")
@@ -38,20 +34,24 @@ extern "js" fn ffi_opts_cookies_options(
   expires : @ffi.Js,
   max_age : @ffi.Js,
   path : @ffi.Js,
+  priority : @ffi.Js,
   http_only : @ffi.Js,
   secure : @ffi.Js,
   partitioned : @ffi.Js,
+  same_site : @ffi.Js,
   host_only : @ffi.Js,
 ) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
+  #| (domain, expires, maxAge, path, priority, httpOnly, secure, partitioned, sameSite, hostOnly) => {
   #|   const _o = {};
   #|   if (domain !== undefined) _o["domain"] = domain;
   #|   if (expires !== undefined) _o["expires"] = expires;
   #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
   #|   if (path !== undefined) _o["path"] = path;
+  #|   if (priority !== undefined) _o["priority"] = priority;
   #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
   #|   if (secure !== undefined) _o["secure"] = secure;
   #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
+  #|   if (sameSite !== undefined) _o["sameSite"] = sameSite;
   #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -63,30 +63,6 @@ extern "js" fn ffi_cookies_make_cookie(
   value : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "makeCookie"
-
-///|
-extern "js" fn ffi_opts_cookies_options_2(
-  domain : @ffi.Js,
-  expires : @ffi.Js,
-  max_age : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (expires !== undefined) _o["expires"] = expires;
-  #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/Cookies")
@@ -107,7 +83,7 @@ extern "js" fn ffi_cookies_set_cookie(
 #module("effect/http/Cookies")
 extern "js" fn ffi_cookies_set_all_cookie(
   self_ : Cookies,
-  cookies : FixedArray[@ffi.Js],
+  cookies : @ffi.Js,
 ) -> Cookies = "setAllCookie"
 
 ///|
@@ -127,30 +103,6 @@ extern "js" fn ffi_cookies_get(self_ : Cookies, name : String) -> @ffi.Js = "get
 extern "js" fn ffi_cookies_get_value(self_ : Cookies, name : String) -> @ffi.Js = "getValue"
 
 ///|
-extern "js" fn ffi_opts_cookies_options_3(
-  domain : @ffi.Js,
-  expires : @ffi.Js,
-  max_age : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (expires !== undefined) _o["expires"] = expires;
-  #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/Cookies")
 extern "js" fn ffi_cookies_set(
   self_ : Cookies,
@@ -158,30 +110,6 @@ extern "js" fn ffi_cookies_set(
   value : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "set"
-
-///|
-extern "js" fn ffi_opts_cookies_options_4(
-  domain : @ffi.Js,
-  expires : @ffi.Js,
-  max_age : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (expires !== undefined) _o["expires"] = expires;
-  #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/Cookies")
@@ -193,21 +121,25 @@ extern "js" fn ffi_cookies_set_unsafe(
 ) -> Cookies = "setUnsafe"
 
 ///|
-extern "js" fn ffi_opts_cookies_options_5(
+extern "js" fn ffi_opts_cookies_options_2(
   domain : @ffi.Js,
   path : @ffi.Js,
+  priority : @ffi.Js,
   http_only : @ffi.Js,
   secure : @ffi.Js,
   partitioned : @ffi.Js,
+  same_site : @ffi.Js,
   host_only : @ffi.Js,
 ) -> @ffi.Js =
-  #| (domain, path, httpOnly, secure, partitioned, hostOnly) => {
+  #| (domain, path, priority, httpOnly, secure, partitioned, sameSite, hostOnly) => {
   #|   const _o = {};
   #|   if (domain !== undefined) _o["domain"] = domain;
   #|   if (path !== undefined) _o["path"] = path;
+  #|   if (priority !== undefined) _o["priority"] = priority;
   #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
   #|   if (secure !== undefined) _o["secure"] = secure;
   #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
+  #|   if (sameSite !== undefined) _o["sameSite"] = sameSite;
   #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -219,26 +151,6 @@ extern "js" fn ffi_cookies_expire_cookie(
   name : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "expireCookie"
-
-///|
-extern "js" fn ffi_opts_cookies_options_6(
-  domain : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/Cookies")
@@ -281,18 +193,18 @@ extern "js" fn ffi_cookies_to_set_cookie_headers(self_ : Cookies) -> @ffi.Js = "
 ///|
 #module("effect/http/Cookies")
 extern "js" fn ffi_cookies_merge_into_array(
-  self_ : FixedArray[@ffi.Js],
+  self_ : @ffi.Js,
   url : String,
   cookies : Cookies,
-  now : Int32,
+  now : Double,
 ) -> @ffi.Js = "mergeIntoArray"
 
 ///|
 #module("effect/http/Cookies")
 extern "js" fn ffi_cookies_to_request_cookie_header(
-  self_ : FixedArray[@ffi.Js],
+  self_ : @ffi.Js,
   url : String,
-  now : Int32,
+  now : Double,
 ) -> @ffi.Js = "toRequestCookieHeader"
 
 ///|
@@ -324,348 +236,6 @@ extern "js" fn ffi_etag_layer() -> @ffi.Js =
 ///|
 extern "js" fn ffi_etag_layer_weak() -> @ffi.Js =
   #| () => import("effect/http/Etag").then((m) => m.layerWeak)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_string(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_char_at(
-  self_ : StreamBodyFallback,
-  pos : Int32,
-) -> @ffi.Js =
-  #| (self_, pos) => self_.charAt(pos)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_char_code_at(
-  self_ : StreamBodyFallback,
-  index : Int32,
-) -> @ffi.Js =
-  #| (self_, index) => self_.charCodeAt(index)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_index_of(
-  self_ : StreamBodyFallback,
-  search_string : String,
-  position : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchString, position) => self_.indexOf(searchString, position)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_last_index_of(
-  self_ : StreamBodyFallback,
-  search_string : String,
-  position : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchString, position) => self_.lastIndexOf(searchString, position)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_locale_compare(
-  self_ : StreamBodyFallback,
-  that : String,
-) -> @ffi.Js =
-  #| (self_, that) => self_.localeCompare(that)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_match_(
-  self_ : StreamBodyFallback,
-  regexp : StreamBodyFallbackMatchRegexp,
-) -> @ffi.Js =
-  #| (self_, regexp) => self_.match(regexp)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_replace(
-  self_ : StreamBodyFallback,
-  search_value : StreamBodyFallbackReplaceSearchValue,
-  replace_value : String,
-) -> @ffi.Js =
-  #| (self_, searchValue, replaceValue) => self_.replace(searchValue, replaceValue)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_search(
-  self_ : StreamBodyFallback,
-  regexp : StreamBodyFallbackSearchRegexp,
-) -> @ffi.Js =
-  #| (self_, regexp) => self_.search(regexp)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_slice(
-  self_ : StreamBodyFallback,
-  start : @ffi.Js,
-  end : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, start, end) => self_.slice(start, end)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_split(
-  self_ : StreamBodyFallback,
-  separator : StreamBodyFallbackSplitSeparator,
-  limit : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, separator, limit) => self_.split(separator, limit)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_substring(
-  self_ : StreamBodyFallback,
-  start : Int32,
-  end : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, start, end) => self_.substring(start, end)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_lower_case(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.toLowerCase()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_locale_lower_case(
-  self_ : StreamBodyFallback,
-  locales : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, locales) => self_.toLocaleLowerCase(locales)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_upper_case(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.toUpperCase()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_locale_upper_case(
-  self_ : StreamBodyFallback,
-  locales : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, locales) => self_.toLocaleUpperCase(locales)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_trim(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.trim()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_substr(
-  self_ : StreamBodyFallback,
-  from : Int32,
-  length : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, from, length) => self_.substr(from, length)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_value_of(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_code_point_at(
-  self_ : StreamBodyFallback,
-  pos : Int32,
-) -> @ffi.Js =
-  #| (self_, pos) => self_.codePointAt(pos)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_includes(
-  self_ : StreamBodyFallback,
-  search_string : String,
-  position : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchString, position) => self_.includes(searchString, position)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_ends_with(
-  self_ : StreamBodyFallback,
-  search_string : String,
-  end_position : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchString, endPosition) => self_.endsWith(searchString, endPosition)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_normalize(
-  self_ : StreamBodyFallback,
-  form : String,
-) -> @ffi.Js =
-  #| (self_, form) => self_.normalize(form)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_repeat(
-  self_ : StreamBodyFallback,
-  count : Int32,
-) -> @ffi.Js =
-  #| (self_, count) => self_.repeat(count)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_starts_with(
-  self_ : StreamBodyFallback,
-  search_string : String,
-  position : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchString, position) => self_.startsWith(searchString, position)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_anchor(
-  self_ : StreamBodyFallback,
-  name : String,
-) -> @ffi.Js =
-  #| (self_, name) => self_.anchor(name)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_big(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.big()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_blink(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.blink()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_bold(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.bold()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_fixed(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.fixed()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_fontcolor(
-  self_ : StreamBodyFallback,
-  color : String,
-) -> @ffi.Js =
-  #| (self_, color) => self_.fontcolor(color)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_fontsize(
-  self_ : StreamBodyFallback,
-  size : Int32,
-) -> @ffi.Js =
-  #| (self_, size) => self_.fontsize(size)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_italics(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.italics()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_link(
-  self_ : StreamBodyFallback,
-  url : String,
-) -> @ffi.Js =
-  #| (self_, url) => self_.link(url)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_small(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.small()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_strike(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.strike()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_sub(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.sub()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_sup(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.sup()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_iterator_281474976710661(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.__@iterator@281474976710661()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_pad_start(
-  self_ : StreamBodyFallback,
-  target_length : Int32,
-  pad_string : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, targetLength, padString) => self_.padStart(targetLength, padString)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_pad_end(
-  self_ : StreamBodyFallback,
-  target_length : Int32,
-  pad_string : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, targetLength, padString) => self_.padEnd(targetLength, padString)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_trim_end(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.trimEnd()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_trim_start(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.trimStart()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_trim_left(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.trimLeft()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_trim_right(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.trimRight()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_match_all(
-  self_ : StreamBodyFallback,
-  regexp : RegExp,
-) -> @ffi.Js =
-  #| (self_, regexp) => self_.matchAll(regexp)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_replace_all(
-  self_ : StreamBodyFallback,
-  search_value : StreamBodyFallbackReplaceAllSearchValue,
-  replace_value : String,
-) -> @ffi.Js =
-  #| (self_, searchValue, replaceValue) => self_.replaceAll(searchValue, replaceValue)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_at(
-  self_ : StreamBodyFallback,
-  index : Int32,
-) -> @ffi.Js =
-  #| (self_, index) => self_.at(index)
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_is_well_formed(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.isWellFormed()
-
-///|
-extern "js" fn ffi_svc_stream_body_fallback_to_well_formed(
-  self_ : StreamBodyFallback,
-) -> @ffi.Js =
-  #| (self_) => self_.toWellFormed()
 
 ///|
 extern "js" fn ffi_opts_find_my_way_options(
@@ -711,212 +281,8 @@ extern "js" fn ffi_headers_redact(self_ : Headers, key : HeadersKey) -> @ffi.Js 
 #module("effect/http/Headers")
 extern "js" fn ffi_headers_is_redacted_name(
   name : String,
-  patterns : FixedArray[@ffi.Js],
+  patterns : @ffi.Js,
 ) -> Bool = "isRedactedName"
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_to_string(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_to_locale_string(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.toLocaleString()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_join(
-  self_ : CurrentRedactedNames,
-  separator : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, separator) => self_.join(separator)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_slice(
-  self_ : CurrentRedactedNames,
-  start : @ffi.Js,
-  end : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, start, end) => self_.slice(start, end)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_index_of(
-  self_ : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesIndexOfSearchElement,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.indexOf(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_last_index_of(
-  self_ : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesLastIndexOfSearchElement,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.lastIndexOf(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_every(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesEveryPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.every(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_some(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesSomePredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.some(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_for_each(
-  self_ : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesForEachCallbackfn,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callbackfn, thisArg) => self_.forEach(callbackfn, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_map(
-  self_ : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesMapCallbackfn,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callbackfn, thisArg) => self_.map(callbackfn, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_filter(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFilterPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.filter(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_reduce(
-  self_ : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesReduceCallbackfn,
-) -> @ffi.Js =
-  #| (self_, callbackfn) => self_.reduce(callbackfn)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_reduce_right(
-  self_ : CurrentRedactedNames,
-  callbackfn : CurrentRedactedNamesReduceRightCallbackfn,
-) -> @ffi.Js =
-  #| (self_, callbackfn) => self_.reduceRight(callbackfn)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_find(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.find(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_find_index(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindIndexPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findIndex(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_iterator_281474976710661(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.__@iterator@281474976710661()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_entries(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.entries()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_keys(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.keys()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_values(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.values()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_includes(
-  self_ : CurrentRedactedNames,
-  search_element : CurrentRedactedNamesIncludesSearchElement,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.includes(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_flat_map(
-  self_ : CurrentRedactedNames,
-  callback : CurrentRedactedNamesFlatMapCallback,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callback, thisArg) => self_.flatMap(callback, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_flat(
-  self_ : CurrentRedactedNames,
-  depth : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, depth) => self_.flat(depth)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_at(
-  self_ : CurrentRedactedNames,
-  index : Int32,
-) -> @ffi.Js =
-  #| (self_, index) => self_.at(index)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_find_last(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindLastPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findLast(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_find_last_index(
-  self_ : CurrentRedactedNames,
-  predicate : CurrentRedactedNamesFindLastIndexPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findLastIndex(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_to_reversed(
-  self_ : CurrentRedactedNames,
-) -> @ffi.Js =
-  #| (self_) => self_.toReversed()
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_to_sorted(
-  self_ : CurrentRedactedNames,
-  compare_fn : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, compareFn) => self_.toSorted(compareFn)
-
-///|
-extern "js" fn ffi_svc_current_redacted_names_with_(
-  self_ : CurrentRedactedNames,
-  index : Int32,
-  value : CurrentRedactedNamesWithValue,
-) -> @ffi.Js =
-  #| (self_, index, value) => self_.with(index, value)
 
 ///|
 #module("effect/http/Headers")
@@ -928,7 +294,7 @@ extern "js" fn ffi_headers_parse_http_date(input : String) -> @ffi.Js = "parseHt
 
 ///|
 #module("effect/http/Headers")
-extern "js" fn ffi_date_time_format_http_date(self_ : DateTime) -> String = "formatHttpDate"
+extern "js" fn ffi_headers_format_http_date(self_ : DateTime) -> String = "formatHttpDate"
 
 ///|
 #module("effect/http/Headers")
@@ -950,8 +316,8 @@ extern "js" fn ffi_retry_after_format_retry_after(self_ : RetryAfter) -> String 
 #module("effect/http/Headers")
 extern "js" fn ffi_retry_after_retry_after_delay(
   self_ : RetryAfter,
-  now : Int32,
-) -> @ffi.Js = "retryAfterDelay"
+  now : Double,
+) -> Duration = "retryAfterDelay"
 
 ///|
 #module("effect/http/Headers")
@@ -1008,12 +374,18 @@ extern "js" fn ffi_body_json(body : @ffi.Js, content_type : @ffi.Js) -> @ffi.Js 
 
 ///|
 extern "js" fn ffi_opts_http_body_options_2(
+  errors : @ffi.Js,
+  on_excess_property : @ffi.Js,
   disable_checks : @ffi.Js,
+  concurrency : @ffi.Js,
   report_input : @ffi.Js,
 ) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
+  #| (errors, onExcessProperty, disableChecks, concurrency, reportInput) => {
   #|   const _o = {};
+  #|   if (errors !== undefined) _o["errors"] = errors;
+  #|   if (onExcessProperty !== undefined) _o["onExcessProperty"] = onExcessProperty;
   #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
   #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -1028,7 +400,7 @@ extern "js" fn ffi_body_json_schema(
 ///|
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_url_params(
-  url_params : @ffi.Js,
+  url_params : Input,
   content_type : @ffi.Js,
 ) -> Bytes = "urlParams"
 
@@ -1050,16 +422,12 @@ extern "js" fn ffi_body_stream(
 
 ///|
 extern "js" fn ffi_opts_http_body_options_3(
-  bytes_to_read : @ffi.Js,
   chunk_size : @ffi.Js,
-  offset : @ffi.Js,
   content_type : @ffi.Js,
 ) -> @ffi.Js =
-  #| (bytesToRead, chunkSize, offset, contentType) => {
+  #| (chunkSize, contentType) => {
   #|   const _o = {};
-  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
   #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
-  #|   if (offset !== undefined) _o["offset"] = offset;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -1067,22 +435,6 @@ extern "js" fn ffi_opts_http_body_options_3(
 ///|
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_file(path : String, options : @ffi.Js) -> @ffi.Js = "file"
-
-///|
-extern "js" fn ffi_opts_http_body_options_4(
-  bytes_to_read : @ffi.Js,
-  chunk_size : @ffi.Js,
-  offset : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (bytesToRead, chunkSize, offset, contentType) => {
-  #|   const _o = {};
-  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
-  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
-  #|   if (offset !== undefined) _o["offset"] = offset;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpBody")
@@ -1102,17 +454,13 @@ extern "js" fn ffi_client_execute(request : HttpClientRequest) -> @ffi.Js = "exe
 
 ///|
 extern "js" fn ffi_opts_http_client_options(
-  url_params : @ffi.Js,
   hash : @ffi.Js,
-  headers : @ffi.Js,
   accept : @ffi.Js,
   accept_json : @ffi.Js,
 ) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
+  #| (hash, accept, acceptJson) => {
   #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
   #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (accept !== undefined) _o["accept"] = accept;
   #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -1120,189 +468,42 @@ extern "js" fn ffi_opts_http_client_options(
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_get(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "get"
-
-///|
-extern "js" fn ffi_opts_http_client_options_2(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_get(url : String, options : @ffi.Js) -> @ffi.Js = "get"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_query(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "query"
-
-///|
-extern "js" fn ffi_opts_http_client_options_3(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_query(url : String, options : @ffi.Js) -> @ffi.Js = "query"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_head(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "head"
-
-///|
-extern "js" fn ffi_opts_http_client_options_4(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_head(url : String, options : @ffi.Js) -> @ffi.Js = "head"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_post(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "post"
-
-///|
-extern "js" fn ffi_opts_http_client_options_5(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_post(url : String, options : @ffi.Js) -> @ffi.Js = "post"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_patch(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "patch"
-
-///|
-extern "js" fn ffi_opts_http_client_options_6(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_patch(url : String, options : @ffi.Js) -> @ffi.Js = "patch"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_put(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "put"
-
-///|
-extern "js" fn ffi_opts_http_client_options_7(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_put(url : String, options : @ffi.Js) -> @ffi.Js = "put"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_del(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "del"
-
-///|
-extern "js" fn ffi_opts_http_client_options_8(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+extern "js" fn ffi_client_del(url : String, options : @ffi.Js) -> @ffi.Js = "del"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_options(
-  url : HttpClientUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "options"
+extern "js" fn ffi_client_options(url : String, options : @ffi.Js) -> @ffi.Js = "options"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_with_transform(self_ : With, f : HttpClientF) -> With = "transform"
+extern "js" fn ffi_with_transform(
+  self_ : With,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> With = "transform"
 
 ///|
 #module("effect/http/HttpClient")
@@ -1379,7 +580,7 @@ extern "js" fn ffi_with_map_request_input_effect(
 extern "js" fn ffi_with_retry(self_ : With, options : @ffi.Js) -> With = "retry"
 
 ///|
-extern "js" fn ffi_opts_http_client_options_9(times : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_http_client_options_2(times : @ffi.Js) -> @ffi.Js =
   #| (times) => {
   #|   const _o = {};
   #|   if (times !== undefined) _o["times"] = times;
@@ -1439,12 +640,6 @@ extern "js" fn ffi_with_with_cookies_ref(self_ : With, ref_ : @ffi.Js) -> With =
 extern "js" fn ffi_with_with_scope(self_ : With) -> With = "withScope"
 
 ///|
-extern "js" fn ffi_svc_tracer_propagation_enabled_value_of(
-  self_ : TracerPropagationEnabled,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
 #module("effect/http/HttpClient")
 extern "js" fn ffi_client_layer_merged_context(effect : @ffi.Js) -> @ffi.Js = "layerMergedContext"
 
@@ -1475,7 +670,7 @@ extern "js" fn ffi_client_request_is_http_client_request(u : @ffi.Js) -> Bool = 
 extern "js" fn ffi_client_request_make_with(
   method_ : String,
   url : String,
-  url_params : @ffi.Js,
+  url_params : Input,
   hash : @ffi.Js,
   headers : Headers,
   body : HttpBody,
@@ -1488,52 +683,16 @@ extern "js" fn ffi_client_request_make(
 ) -> HttpClientRequestMakeOut = "make"
 
 ///|
-extern "js" fn ffi_opts_http_client_request_options(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_client_request_query(
-  url : HttpClientRequestUrl,
+  url : String,
   options : @ffi.Js,
 ) -> HttpClientRequest = "query"
 
 ///|
-extern "js" fn ffi_opts_http_client_request_options_2(
-  url_params : @ffi.Js,
-  hash : @ffi.Js,
-  headers : @ffi.Js,
-  accept : @ffi.Js,
-  accept_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (urlParams, hash, headers, accept, acceptJson) => {
-  #|   const _o = {};
-  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
-  #|   if (hash !== undefined) _o["hash"] = hash;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (accept !== undefined) _o["accept"] = accept;
-  #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_client_request_trace(
-  url : HttpClientRequestUrl,
+  url : String,
   options : @ffi.Js,
 ) -> HttpClientRequest = "trace"
 
@@ -1548,7 +707,7 @@ extern "js" fn ffi_http_client_request_modify(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_set_method(
   self_ : HttpClientRequest,
-  method_ : HttpMethod,
+  method_ : @ffi.Js,
 ) -> HttpClientRequest = "setMethod"
 
 ///|
@@ -1583,7 +742,7 @@ extern "js" fn ffi_http_client_request_upgrade(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_set_url(
   self_ : HttpClientRequest,
-  url : HttpClientRequestUrl,
+  url : String,
 ) -> HttpClientRequest = "setUrl"
 
 ///|
@@ -1605,7 +764,7 @@ extern "js" fn ffi_http_client_request_append_url_param(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_append_url_params(
   self_ : HttpClientRequest,
-  input : @ffi.Js,
+  input : Input,
 ) -> HttpClientRequest = "appendUrlParams"
 
 ///|
@@ -1629,7 +788,7 @@ extern "js" fn ffi_http_client_request_set_body(
 ) -> HttpClientRequest = "setBody"
 
 ///|
-extern "js" fn ffi_opts_http_client_request_options_3(
+extern "js" fn ffi_opts_http_client_request_options(
   min_size : @ffi.Js,
 ) -> @ffi.Js =
   #| (minSize) => {
@@ -1642,7 +801,7 @@ extern "js" fn ffi_opts_http_client_request_options_3(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_compress_body(
   self_ : HttpClientRequest,
-  algorithm : CompressionAlgorithm,
+  algorithm : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "compressBody"
 
@@ -1664,7 +823,7 @@ extern "js" fn ffi_http_client_request_body_json_unsafe(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_body_url_params(
   self_ : HttpClientRequest,
-  input : @ffi.Js,
+  input : Input,
 ) -> HttpClientRequest = "bodyUrlParams"
 
 ///|
@@ -1682,40 +841,12 @@ extern "js" fn ffi_http_client_request_body_form_data_record(
 ) -> HttpClientRequest = "bodyFormDataRecord"
 
 ///|
-extern "js" fn ffi_opts_http_client_request_options_4(
-  content_type : @ffi.Js,
-  content_length : @ffi.Js,
-) -> @ffi.Js =
-  #| (contentType, contentLength) => {
-  #|   const _o = {};
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   if (contentLength !== undefined) _o["contentLength"] = contentLength;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_body_stream(
   self_ : HttpClientRequest,
   body : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpClientRequest = "bodyStream"
-
-///|
-extern "js" fn ffi_opts_http_client_request_options_5(
-  bytes_to_read : @ffi.Js,
-  chunk_size : @ffi.Js,
-  offset : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (bytesToRead, chunkSize, offset, contentType) => {
-  #|   const _o = {};
-  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
-  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
-  #|   if (offset !== undefined) _o["offset"] = offset;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpClientRequest")
@@ -1765,18 +896,6 @@ extern "js" fn ffi_client_response_schema_json(
 ) -> HttpClientResponseSchemaJsonOut = "schemaJson"
 
 ///|
-extern "js" fn ffi_opts_http_client_response_options(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_no_body(
   schema : Codec,
@@ -1798,35 +917,11 @@ extern "js" fn ffi_http_client_response_filter_status(
 ) -> @ffi.Js = "filterStatus"
 
 ///|
-extern "js" fn ffi_opts_http_client_response_options_2(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_body_url_params(
   schema : ConstraintCodec,
   options : @ffi.Js,
 ) -> HttpClientResponseSchemaBodyUrlParamsOut = "schemaBodyUrlParams"
-
-///|
-extern "js" fn ffi_opts_http_client_response_options_3(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpClientResponse")
@@ -1881,13 +976,6 @@ extern "js" fn ffi_effect_to_web_handler_with(
 
 ///|
 #module("effect/http/HttpEffect")
-extern "js" fn ffi_effect_to_web_handler(
-  self_ : @ffi.Js,
-  middleware : @ffi.Js,
-) -> HttpEffectToWebHandlerOut = "toWebHandler"
-
-///|
-#module("effect/http/HttpEffect")
 extern "js" fn ffi_effect_to_web_handler_layer_with(
   layer : @ffi.Js,
   options : @ffi.Js,
@@ -1921,35 +1009,11 @@ extern "js" fn ffi_incoming_message_schema_body_json(
 ) -> HttpIncomingMessageSchemaBodyJsonOut = "schemaBodyJson"
 
 ///|
-extern "js" fn ffi_opts_http_incoming_message_options(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpIncomingMessage")
 extern "js" fn ffi_incoming_message_schema_body_url_params(
   schema : ConstraintCodec,
   options : @ffi.Js,
 ) -> HttpIncomingMessageSchemaBodyUrlParamsOut = "schemaBodyUrlParams"
-
-///|
-extern "js" fn ffi_opts_http_incoming_message_options_2(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpIncomingMessage")
@@ -1967,7 +1031,7 @@ extern "js" fn ffi_http_incoming_message_inspect(
 
 ///|
 #module("effect/http/HttpMethod")
-extern "js" fn ffi_method_has_body(method_ : HttpMethod) -> Bool = "hasBody"
+extern "js" fn ffi_method_has_body(method_ : @ffi.Js) -> Bool = "hasBody"
 
 ///|
 #module("effect/http/HttpMethod")
@@ -1984,16 +1048,8 @@ extern "js" fn ffi_middleware_with_logger_disabled(self_ : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/http/HttpMiddleware")
 extern "js" fn ffi_middleware_layer_tracer_disabled_for_urls(
-  urls : FixedArray[@ffi.Js],
+  urls : @ffi.Js,
 ) -> @ffi.Js = "layerTracerDisabledForUrls"
-
-///|
-#module("effect/http/HttpMiddleware")
-extern "js" fn ffi_middleware_logger(http_app : @ffi.Js) -> @ffi.Js = "logger"
-
-///|
-#module("effect/http/HttpMiddleware")
-extern "js" fn ffi_middleware_tracer(http_app : @ffi.Js) -> @ffi.Js = "tracer"
 
 ///|
 #module("effect/http/HttpMiddleware")
@@ -2036,20 +1092,26 @@ extern "js" fn ffi_middleware_compression(
 ) -> HttpMiddlewareCompressionOut = "compression"
 
 ///|
-extern "js" fn ffi_opts_http_middleware_options_2(
-  max_decompressed_size : @ffi.Js,
-) -> @ffi.Js =
-  #| (maxDecompressedSize) => {
-  #|   const _o = {};
-  #|   if (maxDecompressedSize !== undefined) _o["maxDecompressedSize"] = maxDecompressedSize;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpMiddleware")
 extern "js" fn ffi_middleware_decompression(
   options : @ffi.Js,
 ) -> HttpMiddlewareDecompressionOut = "decompression"
+
+///|
+extern "js" fn ffi_opts_http_platform_options(
+  status : @ffi.Js,
+  status_text : @ffi.Js,
+  content_type : @ffi.Js,
+  chunk_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (status, statusText, contentType, chunkSize) => {
+  #|   const _o = {};
+  #|   if (status !== undefined) _o["status"] = status;
+  #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (contentType !== undefined) _o["contentType"] = contentType;
+  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_http_platform_file_response(
@@ -2058,6 +1120,26 @@ extern "js" fn ffi_svc_http_platform_file_response(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, path, options) => self_.fileResponse(path, options)
+
+///|
+extern "js" fn ffi_opts_http_platform_options_2(
+  status : @ffi.Js,
+  status_text : @ffi.Js,
+  content_type : @ffi.Js,
+  bytes_to_read : @ffi.Js,
+  chunk_size : @ffi.Js,
+  offset : @ffi.Js,
+) -> @ffi.Js =
+  #| (status, statusText, contentType, bytesToRead, chunkSize, offset) => {
+  #|   const _o = {};
+  #|   if (status !== undefined) _o["status"] = status;
+  #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (contentType !== undefined) _o["contentType"] = contentType;
+  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
+  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   if (offset !== undefined) _o["offset"] = offset;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_http_platform_file_web_response(
@@ -2092,10 +1174,6 @@ extern "js" fn ffi_platform_make_compression_web(
 extern "js" fn ffi_server_error_is_http_server_error(u : @ffi.Js) -> Bool = "isHttpServerError"
 
 ///|
-extern "js" fn ffi_svc_client_abort_value_of(self_ : ClientAbort) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
 #module("effect/http/HttpServerError")
 extern "js" fn ffi_server_error_cause_response(cause : Cause) -> @ffi.Js = "causeResponse"
 
@@ -2112,16 +1190,6 @@ extern "js" fn ffi_server_error_exit_response(
 ) -> HttpServerResponse = "exitResponse"
 
 ///|
-extern "js" fn ffi_opts_http_server_request_upgrade_with_options(
-  headers : @ffi.Js,
-) -> @ffi.Js =
-  #| (headers) => {
-  #|   const _o = {};
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 extern "js" fn ffi_svc_http_server_request_upgrade_with(
   self_ : HttpServerRequest,
   options : @ffi.Js,
@@ -2129,18 +1197,20 @@ extern "js" fn ffi_svc_http_server_request_upgrade_with(
   #| (self_, options) => self_.upgradeWith(options)
 
 ///|
-extern "js" fn ffi_opts_http_server_request_modify_options(
+extern "js" fn ffi_opts_http_server_request_options(
   url : @ffi.Js,
   headers : @ffi.Js,
   remote_address : @ffi.Js,
   peer_address : @ffi.Js,
+  protocol : @ffi.Js,
 ) -> @ffi.Js =
-  #| (url, headers, remoteAddress, peerAddress) => {
+  #| (url, headers, remoteAddress, peerAddress, protocol) => {
   #|   const _o = {};
   #|   if (url !== undefined) _o["url"] = url;
   #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (remoteAddress !== undefined) _o["remoteAddress"] = remoteAddress;
   #|   if (peerAddress !== undefined) _o["peerAddress"] = peerAddress;
+  #|   if (protocol !== undefined) _o["protocol"] = protocol;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -2164,32 +1234,24 @@ extern "js" fn ffi_svc_http_server_request_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_http_server_request_node_inspect_symbol_281474976710706(
+extern "js" fn ffi_svc_http_server_request_node_inspect_symbol_281474976710734(
   self_ : HttpServerRequest,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_search_params_from_url(
-  url : String,
+  url : @ffi.Js,
 ) -> @ffi.Js = "searchParamsFromURL"
+
+///|
+extern "js" fn ffi_gen_ensure_array(v : @ffi.Js) -> @ffi.Js =
+  #| (v) => Array.isArray(v) ? v : [v]
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_upgrade_channel() -> Channel = "upgradeChannel"
-
-///|
-extern "js" fn ffi_opts_http_server_request_options(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerRequest")
@@ -2199,35 +1261,11 @@ extern "js" fn ffi_server_request_schema_cookies(
 ) -> @ffi.Js = "schemaCookies"
 
 ///|
-extern "js" fn ffi_opts_http_server_request_options_2(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_headers(
   schema : ConstraintCodec,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaHeaders"
-
-///|
-extern "js" fn ffi_opts_http_server_request_options_3(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerRequest")
@@ -2244,16 +1282,15 @@ extern "js" fn ffi_server_request_schema_body_json(
 ) -> @ffi.Js = "schemaBodyJson"
 
 ///|
-extern "js" fn ffi_opts_http_server_request_options_4(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+fn _gen_try_decode_union_a0c506d4(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "SchemaError" => {
+      let _e : Error = @Schema.SchemaError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
 
 ///|
 #module("effect/http/HttpServerRequest")
@@ -2263,35 +1300,11 @@ extern "js" fn ffi_server_request_schema_body_form(
 ) -> @ffi.Js = "schemaBodyForm"
 
 ///|
-extern "js" fn ffi_opts_http_server_request_options_5(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_url_params(
   schema : ConstraintCodec,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaBodyUrlParams"
-
-///|
-extern "js" fn ffi_opts_http_server_request_options_6(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerRequest")
@@ -2375,13 +1388,11 @@ extern "js" fn ffi_server_response_is_http_server_response(u : @ffi.Js) -> Bool 
 extern "js" fn ffi_opts_http_server_response_options(
   status : @ffi.Js,
   status_text : @ffi.Js,
-  headers : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, headers) => {
+  #| (status, statusText) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -2392,38 +1403,22 @@ extern "js" fn ffi_server_response_empty(
 ) -> HttpServerResponse = "empty"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_2(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_redirect(
-  location : HttpServerResponseLocation,
+  location : String,
   options : @ffi.Js,
 ) -> HttpServerResponse = "redirect"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_3(
+extern "js" fn ffi_opts_http_server_response_options_2(
   status : @ffi.Js,
   status_text : @ffi.Js,
-  headers : @ffi.Js,
   content_type : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, headers, contentType) => {
+  #| (status, statusText, contentType) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -2436,43 +1431,11 @@ extern "js" fn ffi_server_response_uint8_array(
 ) -> HttpServerResponse = "uint8Array"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_4(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers, contentType) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_text(
   body : String,
   options : @ffi.Js,
 ) -> HttpServerResponse = "text"
-
-///|
-extern "js" fn ffi_opts_http_server_response_options_5(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers, contentType) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerResponse")
@@ -2482,39 +1445,11 @@ extern "js" fn ffi_server_response_json(
 ) -> @ffi.Js = "json"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_6(
-  disable_checks : @ffi.Js,
-  report_input : @ffi.Js,
-) -> @ffi.Js =
-  #| (disableChecks, reportInput) => {
-  #|   const _o = {};
-  #|   if (disableChecks !== undefined) _o["disableChecks"] = disableChecks;
-  #|   if (reportInput !== undefined) _o["reportInput"] = reportInput;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_schema_json(
   schema : ConstraintCodec,
   options : @ffi.Js,
 ) -> HttpServerResponseSchemaJsonOut = "schemaJson"
-
-///|
-extern "js" fn ffi_opts_http_server_response_options_7(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers, contentType) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerResponse")
@@ -2524,41 +1459,23 @@ extern "js" fn ffi_server_response_json_unsafe(
 ) -> HttpServerResponse = "jsonUnsafe"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_8(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-  content_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers, contentType) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_url_params(
-  body : @ffi.Js,
+  body : Input,
   options : @ffi.Js,
 ) -> HttpServerResponse = "urlParams"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_9(
+extern "js" fn ffi_opts_http_server_response_options_3(
   status : @ffi.Js,
   status_text : @ffi.Js,
-  headers : @ffi.Js,
   content_type : @ffi.Js,
   content_length : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, headers, contentType, contentLength) => {
+  #| (status, statusText, contentType, contentLength) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   if (contentLength !== undefined) _o["contentLength"] = contentLength;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -2572,43 +1489,11 @@ extern "js" fn ffi_server_response_raw(
 ) -> HttpServerResponse = "raw"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_10(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_form_data(
   body : FormData,
   options : @ffi.Js,
 ) -> HttpServerResponse = "formData"
-
-///|
-extern "js" fn ffi_opts_http_server_response_options_11(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  headers : @ffi.Js,
-  content_type : @ffi.Js,
-  content_length : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, headers, contentType, contentLength) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (headers !== undefined) _o["headers"] = headers;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   if (contentLength !== undefined) _o["contentLength"] = contentLength;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerResponse")
@@ -2650,7 +1535,7 @@ extern "js" fn ffi_http_server_response_remove_header(
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_http_server_response_set_headers(
   self_ : HttpServerResponse,
-  input : @ffi.Js,
+  input : Input,
 ) -> HttpServerResponse = "setHeaders"
 
 ///|
@@ -2668,30 +1553,6 @@ extern "js" fn ffi_http_server_response_replace_cookies(
 ) -> HttpServerResponse = "replaceCookies"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_12(
-  domain : @ffi.Js,
-  expires : @ffi.Js,
-  max_age : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (expires !== undefined) _o["expires"] = expires;
-  #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_http_server_response_set_cookie(
   self_ : HttpServerResponse,
@@ -2699,26 +1560,6 @@ extern "js" fn ffi_http_server_response_set_cookie(
   value : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "setCookie"
-
-///|
-extern "js" fn ffi_opts_http_server_response_options_13(
-  domain : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerResponse")
@@ -2729,30 +1570,6 @@ extern "js" fn ffi_http_server_response_expire_cookie(
 ) -> @ffi.Js = "expireCookie"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_14(
-  domain : @ffi.Js,
-  expires : @ffi.Js,
-  max_age : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, expires, maxAge, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (expires !== undefined) _o["expires"] = expires;
-  #|   if (maxAge !== undefined) _o["maxAge"] = maxAge;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_http_server_response_set_cookie_unsafe(
   self_ : HttpServerResponse,
@@ -2760,26 +1577,6 @@ extern "js" fn ffi_http_server_response_set_cookie_unsafe(
   value : String,
   options : @ffi.Js,
 ) -> HttpServerResponse = "setCookieUnsafe"
-
-///|
-extern "js" fn ffi_opts_http_server_response_options_15(
-  domain : @ffi.Js,
-  path : @ffi.Js,
-  http_only : @ffi.Js,
-  secure : @ffi.Js,
-  partitioned : @ffi.Js,
-  host_only : @ffi.Js,
-) -> @ffi.Js =
-  #| (domain, path, httpOnly, secure, partitioned, hostOnly) => {
-  #|   const _o = {};
-  #|   if (domain !== undefined) _o["domain"] = domain;
-  #|   if (path !== undefined) _o["path"] = path;
-  #|   if (httpOnly !== undefined) _o["httpOnly"] = httpOnly;
-  #|   if (secure !== undefined) _o["secure"] = secure;
-  #|   if (partitioned !== undefined) _o["partitioned"] = partitioned;
-  #|   if (hostOnly !== undefined) _o["hostOnly"] = hostOnly;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/http/HttpServerResponse")
@@ -2840,7 +1637,7 @@ extern "js" fn ffi_server_response_omits_body(
 ) -> Bool = "omitsBody"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_16(
+extern "js" fn ffi_opts_http_server_response_options_4(
   without_body : @ffi.Js,
 ) -> @ffi.Js =
   #| (withoutBody) => {
@@ -2857,7 +1654,7 @@ extern "js" fn ffi_server_response_to_web(
 ) -> Response = "toWeb"
 
 ///|
-extern "js" fn ffi_opts_http_server_response_options_17(
+extern "js" fn ffi_opts_http_server_response_options_5(
   request : @ffi.Js,
 ) -> @ffi.Js =
   #| (request) => {
@@ -2896,7 +1693,7 @@ extern "js" fn ffi_static_server_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 ///|
 #module("effect/http/HttpStatus")
 extern "js" fn ffi_status_from_literal(
-  literal : @ffi.Js,
+  literal : String,
 ) -> HttpStatusFromLiteralOut = "fromLiteral"
 
 ///|
@@ -2978,7 +1775,7 @@ extern "js" fn ffi_multipart_make_channel(headers : @ffi.Js) -> Channel = "makeC
 
 ///|
 #module("effect/http/Multipart")
-extern "js" fn ffi_channel_collect_uint8_array(self_ : Channel) -> @ffi.Js = "collectUint8Array"
+extern "js" fn ffi_multipart_collect_uint8_array(self_ : Channel) -> @ffi.Js = "collectUint8Array"
 
 ///|
 #module("effect/http/Multipart")
@@ -2990,17 +1787,11 @@ extern "js" fn ffi_multipart_to_persisted(
 ///|
 extern "js" fn ffi_opts_multipart_options(
   max_parts : @ffi.Js,
-  max_field_size : @ffi.Js,
-  max_file_size : @ffi.Js,
-  max_total_size : @ffi.Js,
   field_mime_types : @ffi.Js,
 ) -> @ffi.Js =
-  #| (maxParts, maxFieldSize, maxFileSize, maxTotalSize, fieldMimeTypes) => {
+  #| (maxParts, fieldMimeTypes) => {
   #|   const _o = {};
   #|   if (maxParts !== undefined) _o["maxParts"] = maxParts;
-  #|   if (maxFieldSize !== undefined) _o["maxFieldSize"] = maxFieldSize;
-  #|   if (maxFileSize !== undefined) _o["maxFileSize"] = maxFileSize;
-  #|   if (maxTotalSize !== undefined) _o["maxTotalSize"] = maxTotalSize;
   #|   if (fieldMimeTypes !== undefined) _o["fieldMimeTypes"] = fieldMimeTypes;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -3008,227 +1799,6 @@ extern "js" fn ffi_opts_multipart_options(
 ///|
 #module("effect/http/Multipart")
 extern "js" fn ffi_multipart_limits_services(options : @ffi.Js) -> Context = "limitsServices"
-
-///|
-extern "js" fn ffi_svc_max_field_size_to_string(
-  self_ : MaxFieldSize,
-  radix : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, radix) => self_.toString(radix)
-
-///|
-extern "js" fn ffi_svc_max_field_size_to_locale_string(
-  self_ : MaxFieldSize,
-  locales : LocalesArgument,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, locales, options) => self_.toLocaleString(locales, options)
-
-///|
-extern "js" fn ffi_svc_max_field_size_value_of(self_ : MaxFieldSize) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_to_string(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_to_locale_string(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.toLocaleString()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_join(
-  self_ : FieldMimeTypes,
-  separator : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, separator) => self_.join(separator)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_slice(
-  self_ : FieldMimeTypes,
-  start : @ffi.Js,
-  end : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, start, end) => self_.slice(start, end)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_index_of(
-  self_ : FieldMimeTypes,
-  search_element : String,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.indexOf(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_last_index_of(
-  self_ : FieldMimeTypes,
-  search_element : String,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.lastIndexOf(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_every(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesEveryPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.every(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_some(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesSomePredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.some(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_for_each(
-  self_ : FieldMimeTypes,
-  callbackfn : FieldMimeTypesForEachCallbackfn,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callbackfn, thisArg) => self_.forEach(callbackfn, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_map(
-  self_ : FieldMimeTypes,
-  callbackfn : FieldMimeTypesMapCallbackfn,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callbackfn, thisArg) => self_.map(callbackfn, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_filter(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesFilterPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.filter(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_reduce(
-  self_ : FieldMimeTypes,
-  callbackfn : FieldMimeTypesReduceCallbackfn,
-) -> @ffi.Js =
-  #| (self_, callbackfn) => self_.reduce(callbackfn)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_reduce_right(
-  self_ : FieldMimeTypes,
-  callbackfn : FieldMimeTypesReduceRightCallbackfn,
-) -> @ffi.Js =
-  #| (self_, callbackfn) => self_.reduceRight(callbackfn)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_find(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesFindPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.find(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_find_index(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesFindIndexPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findIndex(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_iterator_281474976710661(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.__@iterator@281474976710661()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_entries(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.entries()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_keys(self_ : FieldMimeTypes) -> @ffi.Js =
-  #| (self_) => self_.keys()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_values(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.values()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_includes(
-  self_ : FieldMimeTypes,
-  search_element : String,
-  from_index : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, searchElement, fromIndex) => self_.includes(searchElement, fromIndex)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_flat_map(
-  self_ : FieldMimeTypes,
-  callback : FieldMimeTypesFlatMapCallback,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callback, thisArg) => self_.flatMap(callback, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_flat(
-  self_ : FieldMimeTypes,
-  depth : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, depth) => self_.flat(depth)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_at(
-  self_ : FieldMimeTypes,
-  index : Int32,
-) -> @ffi.Js =
-  #| (self_, index) => self_.at(index)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_find_last(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesFindLastPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findLast(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_find_last_index(
-  self_ : FieldMimeTypes,
-  predicate : FieldMimeTypesFindLastIndexPredicate,
-  this_arg : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, predicate, thisArg) => self_.findLastIndex(predicate, thisArg)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_to_reversed(
-  self_ : FieldMimeTypes,
-) -> @ffi.Js =
-  #| (self_) => self_.toReversed()
-
-///|
-extern "js" fn ffi_svc_field_mime_types_to_sorted(
-  self_ : FieldMimeTypes,
-  compare_fn : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, compareFn) => self_.toSorted(compareFn)
-
-///|
-extern "js" fn ffi_svc_field_mime_types_with_(
-  self_ : FieldMimeTypes,
-  index : Int32,
-  value : String,
-) -> @ffi.Js =
-  #| (self_, index, value) => self_.with(index, value)
 
 ///|
 #module("effect/http/MultipartParser")
@@ -3266,70 +1836,79 @@ extern "js" fn ffi_url_from_string(url : String, base : @ffi.Js) -> @ffi.Js = "f
 ///|
 #module("effect/http/Url")
 extern "js" fn ffi_url_mutate(
-  self_ : String,
+  self_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
-) -> String = "mutate"
+) -> @ffi.Js = "mutate"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_hash(url : String, hash : String) -> String = "setHash"
+extern "js" fn ffi_url_set_hash(url : @ffi.Js, hash : String) -> @ffi.Js = "setHash"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_host(url : String, host : String) -> String = "setHost"
+extern "js" fn ffi_url_set_host(url : @ffi.Js, host : String) -> @ffi.Js = "setHost"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_hostname(url : String, hostname : String) -> String = "setHostname"
+extern "js" fn ffi_url_set_hostname(
+  url : @ffi.Js,
+  hostname : String,
+) -> @ffi.Js = "setHostname"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_href(url : String, href : String) -> String = "setHref"
+extern "js" fn ffi_url_set_href(url : @ffi.Js, href : String) -> @ffi.Js = "setHref"
 
 ///|
 #module("effect/http/Url")
 extern "js" fn ffi_url_set_password(
-  url : String,
+  url : @ffi.Js,
   password : RedactedSecret,
-) -> String = "setPassword"
+) -> @ffi.Js = "setPassword"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_pathname(url : String, pathname : String) -> String = "setPathname"
+extern "js" fn ffi_url_set_pathname(
+  url : @ffi.Js,
+  pathname : String,
+) -> @ffi.Js = "setPathname"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_port(url : String, port : UrlPort) -> String = "setPort"
+extern "js" fn ffi_url_set_port(url : @ffi.Js, port : UrlPort) -> @ffi.Js = "setPort"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_protocol(url : String, protocol : String) -> String = "setProtocol"
+extern "js" fn ffi_url_set_protocol(
+  url : @ffi.Js,
+  protocol : String,
+) -> @ffi.Js = "setProtocol"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_search(url : String, search : String) -> String = "setSearch"
+extern "js" fn ffi_url_set_search(url : @ffi.Js, search : String) -> @ffi.Js = "setSearch"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_username(url : String, username : String) -> String = "setUsername"
+extern "js" fn ffi_url_set_username(
+  url : @ffi.Js,
+  username : String,
+) -> @ffi.Js = "setUsername"
 
 ///|
 #module("effect/http/Url")
 extern "js" fn ffi_url_set_url_params(
-  url : String,
-  url_params : @ffi.Js,
-) -> String = "setUrlParams"
+  url : @ffi.Js,
+  url_params : Input,
+) -> @ffi.Js = "setUrlParams"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_params(url : String) -> UrlParams = "urlParams"
+extern "js" fn ffi_url_params(url : @ffi.Js) -> UrlParams = "urlParams"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_modify_url_params(
-  url : String,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> String = "modifyUrlParams"
+extern "js" fn ffi_url_modify_url_params(url : @ffi.Js, f : UrlF) -> @ffi.Js = "modifyUrlParams"
 
 ///|
 #module("effect/http/UrlParams")
@@ -3372,7 +1951,7 @@ extern "js" fn ffi_url_params_redact(
 #module("effect/http/UrlParams")
 extern "js" fn ffi_url_params_is_redacted_name(
   name : String,
-  patterns : FixedArray[@ffi.Js],
+  patterns : @ffi.Js,
 ) -> Bool = "isRedactedName"
 
 ///|

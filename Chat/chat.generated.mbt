@@ -60,46 +60,50 @@ pub fn[E, R : HasChatService] chat_service() -> @Effect.Effect[
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.post`
-/// - **TS Signature**: `post(thread: { readonly platform: string; readonly id: string; }, content?: { readonly markdown: string; readonly replyTo?: { readonly messageId: string; readonly authorId?: string | undefined; readonly isSelf?: boolean | undefined; } | undefined; readonly files?: ... | undefined; readonly actions?: ... | undefined; }): Effect<Posted, ChatError, never>`
+/// - **TS Signature**: `post(thread: { readonly platform: string; readonly id: string; }, content?: { readonly markdown: string; readonly replyTo?: { readonly messageId: string; readonly authorId?: string | undefined; readonly isSelf?: boolean | undefined; } | undefined; readonly files?: readonly File[] | undefined; readonly actions?: re…): Effect<Posted, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::post(
+pub fn[R] ChatService::post(
   self : ChatService,
-  thread : ChatServicePostThread,
-  content? : ChatServicePostContent,
-) -> @Effect.Effect[Posted, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_post(
-      self,
-      thread,
-      match content {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  thread : ChatServiceThread,
+  content? : ChatServiceContent,
+) -> @Effect.Effect[Posted, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_post(
+        self,
+        thread,
+        match content {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.edit`
-/// - **TS Signature**: `edit(thread: { readonly platform: string; readonly id: string; }, messageId: string, content?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | ... 2 more ... | undefined; readonly value?: string | undefined; } | ...)[] | ...): Effect<void, ChatError, never>`
+/// - **TS Signature**: `edit(thread: { readonly platform: string; readonly id: string; }, messageId: string, content?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | …): Effect<void, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::edit(
+pub fn[R] ChatService::edit(
   self : ChatService,
-  thread : ChatServiceEditThread,
+  thread : ChatServiceThread,
   message_id : String,
-  content? : ChatServiceEditContent,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_edit(
-      self,
-      thread,
-      message_id,
-      match content {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  content? : ChatServiceContent,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_edit(
+        self,
+        thread,
+        message_id,
+        match content {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -109,47 +113,56 @@ pub fn[E, R] ChatService::edit(
 /// - **TS Signature**: `delete(thread: { readonly platform: string; readonly id: string; }, messageId: string): Effect<void, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::delete_(
+pub fn[R] ChatService::delete_(
   self : ChatService,
-  thread : ChatServiceDeleteThread,
+  thread : ChatServiceThread,
   message_id : String,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_service_delete_(self, thread, message_id))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_delete_(self, thread, message_id),
+    ),
+  )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.fetchMessage`
-/// - **TS Signature**: `fetchMessage(thread: { readonly platform: string; readonly id: string; }, messageId: string): Effect<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }, ChatError, never>`
+/// - **TS Signature**: `fetchMessage(thread: { readonly platform: string; readonly id: string; }, messageId: string): Effect<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::fetch_message(
+pub fn[R] ChatService::fetch_message(
   self : ChatService,
-  thread : ChatServiceFetchMessageThread,
+  thread : ChatServiceThread,
   message_id : String,
-) -> @Effect.Effect[ChatServiceFetchMessageResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_fetch_message(self, thread, message_id),
+) -> @Effect.Effect[ChatServiceFetchMessageResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_fetch_message(self, thread, message_id),
+    ),
   )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.history`
-/// - **TS Signature**: `history(thread: { readonly platform: string; readonly id: string; }, options?: { readonly direction: "backward" | "forward"; readonly from?: string | undefined; }): Stream<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }, ChatError, never>`
+/// - **TS Signature**: `history(thread: { readonly platform: string; readonly id: string; }, options?: { readonly direction: "backward" | "forward"; readonly from?: string | undefined; }): Stream<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::history(
+pub fn[R] ChatService::history(
   self : ChatService,
-  thread : ChatServiceHistoryThread,
-  options? : ChatServiceHistoryOptions,
-) -> @Stream.Stream[ChatServiceHistoryElem, E, R] {
+  thread : ChatServiceThread,
+  options? : ChatServiceOptions,
+) -> @Stream.Stream[ChatServiceHistoryElem, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_chat_service_history(
-      self,
-      thread,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_chat_service_history(
+        self,
+        thread,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }
@@ -159,21 +172,24 @@ pub fn[E, R] ChatService::history(
 /// - **TS Signature**: `download(thread: { readonly platform: string; readonly id: string; }, attachment?: { readonly id: string; readonly name?: string | undefined; readonly contentType?: string | undefined; readonly size?: number | undefined; }, options: { readonly maxBytes: number; }): Stream<Uint8Array<ArrayBufferLike>, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::download(
+pub fn[R] ChatService::download(
   self : ChatService,
-  thread : ChatServiceDownloadThread,
-  attachment? : ChatServiceDownloadAttachment,
-  options : ChatServiceDownloadOptions,
-) -> @Stream.Stream[Bytes, E, R] {
+  thread : ChatServiceThread,
+  attachment? : ChatServiceAttachment,
+  options : ChatServiceOptions,
+) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_chat_service_download(
-      self,
-      thread,
-      match attachment {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-      options,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_chat_service_download(
+        self,
+        thread,
+        match attachment {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        options,
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }
@@ -183,22 +199,24 @@ pub fn[E, R] ChatService::download(
 /// - **TS Signature**: `startThread(thread: { readonly platform: string; readonly id: string; }, messageId: string, options?: { readonly name?: string | undefined; } | undefined): Effect<{ readonly platform: string; readonly id: string; }, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::start_thread(
+pub fn[R] ChatService::start_thread(
   self : ChatService,
-  thread : ChatServiceStartThreadThread,
+  thread : ChatServiceThread,
   message_id : String,
   name? : String,
-) -> @Effect.Effect[ChatServiceStartThreadResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_start_thread(
-      self,
-      thread,
-      message_id,
-      ffi_opts_chat_service_start_thread_options(
-        match name {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[ChatServiceStartThreadResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_start_thread(
+        self,
+        thread,
+        message_id,
+        ffi_opts_chat_service_options(
+          match name {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -209,55 +227,61 @@ pub fn[E, R] ChatService::start_thread(
 /// - **TS Signature**: `getThread(thread: { readonly platform: string; readonly id: string; }): Effect<ThreadInfo, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::get_thread(
+pub fn[R] ChatService::get_thread(
   self : ChatService,
-  thread : ChatServiceGetThreadThread,
-) -> @Effect.Effect[ThreadInfo, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_service_get_thread(self, thread))
+  thread : ChatServiceThread,
+) -> @Effect.Effect[ThreadInfo, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_chat_service_get_thread(self, thread)),
+  )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.opener`
-/// - **TS Signature**: `opener(thread: { readonly platform: string; readonly id: string; }): Effect<Option<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }>, ChatError, never>`
+/// - **TS Signature**: `opener(thread: { readonly platform: string; readonly id: string; }): Effect<Option<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly …, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::opener(
+pub fn[R] ChatService::opener(
   self : ChatService,
-  thread : ChatServiceOpenerThread,
-) -> @Effect.Effect[ChatServiceOpenerResultValue?, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_svc_chat_service_opener(self, thread), fn(_ev) {
-      let _ec : ChatServiceOpenerResultValue? = {
-        let _jo0 = _ev
-        if @ffi.ffi_option_is_some(_jo0) {
-          Some(@ffi.ffi_option_value(_jo0).cast())
-        } else {
-          None
+  thread : ChatServiceThread,
+) -> @Effect.Effect[ChatServiceOpenerResultValue?, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_svc_chat_service_opener(self, thread), fn(_ev) {
+        let _ec : ChatServiceOpenerResultValue? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
         }
-      }
-      @ffi.js(_ec)
-    }),
+        @ffi.js(_ec)
+      }),
+    ),
   )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/Chat.Chat.followUp`
-/// - **TS Signature**: `followUp(deferred: { readonly _tag: "Defer"; readonly command: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; }; readonly visibility: "ephemeral" | "public"; }, content?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | ... 2 more ... | undefined; readonly value?: string | undefined; } | ...)[] | ...): Effect<void, ChatError, never>`
+/// - **TS Signature**: `followUp(deferred: { readonly _tag: "Defer"; readonly command: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; }…, content?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | …): Effect<void, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::follow_up(
+pub fn[R] ChatService::follow_up(
   self : ChatService,
-  deferred : ChatServiceFollowUpDeferred,
-  content? : ChatServiceFollowUpContent,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_follow_up(
-      self,
-      deferred,
-      match content {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  deferred : ChatServiceDeferred,
+  content? : ChatServiceContent,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_follow_up(
+        self,
+        deferred,
+        match content {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -267,21 +291,23 @@ pub fn[E, R] ChatService::follow_up(
 /// - **TS Signature**: `getUser(platform: string, id: string, options?: { readonly in?: { readonly platform: string; readonly id: string; } | undefined; } | undefined): Effect<User, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::get_user(
+pub fn[R] ChatService::get_user(
   self : ChatService,
   platform : String,
   id : String,
-  options? : ChatServiceGetUserOptions,
-) -> @Effect.Effect[User, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_get_user(
-      self,
-      platform,
-      id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : ChatServiceOptions,
+) -> @Effect.Effect[User, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_get_user(
+        self,
+        platform,
+        id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -291,11 +317,13 @@ pub fn[E, R] ChatService::get_user(
 /// - **TS Signature**: `descriptor(platform: string): Effect<Descriptor, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn[E, R] ChatService::descriptor(
+pub fn[R] ChatService::descriptor(
   self : ChatService,
   platform : String,
-) -> @Effect.Effect[Descriptor, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_service_descriptor(self, platform))
+) -> @Effect.Effect[Descriptor, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_chat_service_descriptor(self, platform)),
+  )
 }
 
 ///|

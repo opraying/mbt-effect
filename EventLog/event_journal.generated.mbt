@@ -28,8 +28,8 @@ pub fn event_journal_make_remote_id_unsafe() -> RemoteId {
 /// - **TS Signature**: `EntryIdOrder(self: EntryId, that: EntryId): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#EntryIdOrder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L301
-pub fn EntryId::entry_id_order(self_ : EntryId, that : EntryId) -> Ordering {
-  ffi_entry_id_entry_id_order(self_, that)
+pub fn EntryId::entry_id_order(self : EntryId, that : EntryId) -> Ordering {
+  ffi_entry_id_entry_id_order(self, that)
 }
 
 ///|
@@ -50,7 +50,7 @@ pub fn EntryId::entry_id_order(self_ : EntryId, that : EntryId) -> Ordering {
 /// - **TS Signature**: `makeEntryIdUnsafe(options?: { msecs?: number | undefined; } | undefined): EntryId`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#makeEntryIdUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L389
-pub fn event_journal_make_entry_id_unsafe(msecs? : Int32) -> EntryId {
+pub fn event_journal_make_entry_id_unsafe(msecs? : Double) -> EntryId {
   ffi_event_journal_make_entry_id_unsafe(
     ffi_opts_event_journal_options(
       match msecs {
@@ -102,21 +102,23 @@ pub fn[E, RIn] event_journal_layer_memory() -> @Effect.Layer[
 /// connection can be closed when the scope ends.
 ///
 /// - **Upstream**: `effect/eventlog/EventJournal.makeIndexedDb`
-/// - **TS Signature**: `makeIndexedDb(options?: { readonly database?: string | undefined; } | undefined): Effect<{ readonly entries: Effect<readonly Entry[], EventJournalError, never>; readonly entriesById: (ids: readonly EntryId[]) => Effect<readonly (Entry | undefined)[], EventJournalError, never>; ... 8 more ...; readonly withLock: ...; }, EventJournalError, Scope>`
+/// - **TS Signature**: `makeIndexedDb(options?: { readonly database?: string | undefined; } | undefined): Effect<{ readonly entries: Effect<readonly Entry[], EventJournalError, never>; readonly entriesById: (ids: readonly EntryId[]) => Effect<readonly (Entry | undefined)[], EventJournalError, never>; readonly write: <A, E, R>(options: { readonly even…, EventJournalError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#makeIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L796
-pub fn[E, R : @Effect.HasScope] event_journal_make_indexed_db(
+pub fn[R : @Effect.HasScope] event_journal_make_indexed_db(
   database? : String,
-) -> @Effect.Effect[EventJournalMakeIndexedDbResult, E, R] {
+) -> @Effect.Effect[EventJournalMakeIndexedDbResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_event_journal_make_indexed_db(
-      ffi_opts_event_journal_options_2(
-        match database {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_event_journal_make_indexed_db(
+        ffi_opts_event_journal_options_2(
+          match database {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -130,16 +132,18 @@ pub fn[E, R : @Effect.HasScope] event_journal_make_indexed_db(
 /// - **TS Signature**: `layerIndexedDb(options?: { readonly database?: string | undefined; } | undefined): Layer<EventJournal, EventJournalError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#layerIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L1190
-pub fn[E, RIn] event_journal_layer_indexed_db(
+pub fn[RIn] event_journal_layer_indexed_db(
   database? : String,
-) -> @Effect.Layer[@Effect.Provided[EventJournal], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_event_journal_layer_indexed_db(
-      ffi_opts_event_journal_options_3(
-        match database {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Layer[@Effect.Provided[EventJournal], @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_event_journal_layer_indexed_db(
+        ffi_opts_event_journal_options_2(
+          match database {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )

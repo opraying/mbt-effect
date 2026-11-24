@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Workflow. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Workflow. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -13,7 +13,7 @@ pub type ActivityRaceAllResult
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type CurrentAttemptToLocaleStringLocales
+pub type Cause
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -33,16 +33,6 @@ pub type DurableClockOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type DurableDeferredEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type DurableDeferredIntoResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type DurableDeferredOptions
 
 ///|
@@ -54,16 +44,6 @@ pub type DurableQueue
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
 pub type DurableQueueF
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type DurableQueueFArg
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type DurableQueueFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -99,11 +79,6 @@ pub type HttpApiGroup
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
 pub type Identifier
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type NumberFormatOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.

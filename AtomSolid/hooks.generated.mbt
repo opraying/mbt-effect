@@ -19,12 +19,12 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtomInitialValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L41
 pub fn[E, R] hooks_use_atom_initial_values(
-  initial_values : Array[HooksInitialValuesItem],
+  initial_values : ArrayView[HooksInitialValuesItem],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_initial_values_run(
-        FixedArray::from_array(initial_values.map(fn(x) { @ffi.js(x) })),
+        @ffi.js(FixedArray::from_array(initial_values)),
       )
     }),
   )
@@ -38,9 +38,9 @@ pub fn[E, R] hooks_use_atom_initial_values(
 /// - **TS Signature**: `useAtomValue<A, B>(atom: () => Atom<A>, f: (_: A) => B): Accessor<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtomValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L64
-pub fn[A, E, R] hooks_use_atom_value(
+pub fn[E, R] hooks_use_atom_value(
   atom : HooksAtom,
-  f : (A) -> @Schema.Unknown,
+  f : (@Schema.Unknown) -> @Schema.Unknown,
 ) -> @Effect.Effect[Accessor, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -88,7 +88,7 @@ pub fn[E, R] hooks_use_atom_mount(
 /// needs its own result.
 ///
 /// - **Upstream**: `@effect/atom-solid/Hooks.useAtomSet`
-/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<...>>> : ...`
+/// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtomSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L181
 pub fn[E, R] hooks_use_atom_set(
@@ -138,7 +138,7 @@ pub fn[E, R] hooks_use_atom_refresh(
 /// `AsyncResult` atoms, `promise` and `promiseExit` modes return promises for the
 ///
 /// - **Upstream**: `@effect/atom-solid/Hooks.useAtom`
-/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [value: Accessor<R>, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<...> : ...]`
+/// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [value: Accessor<R>, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L246
 pub fn[E, R] hooks_use_atom(
@@ -165,9 +165,9 @@ pub fn[E, R] hooks_use_atom(
 /// - **TS Signature**: `useAtomSubscribe<A>(atom: () => Atom<A>, f: (_: A) => void, options?: { readonly immediate?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtomSubscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L275
-pub fn[A, E, R] hooks_use_atom_subscribe(
+pub fn[E, R] hooks_use_atom_subscribe(
   atom : HooksAtom,
-  f : (A) -> Unit,
+  f : (@Schema.Unknown) -> Unit,
   immediate? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
@@ -194,20 +194,43 @@ pub fn[A, E, R] hooks_use_atom_subscribe(
 ///
 /// - **Upstream**: `@effect/atom-solid/Hooks.useAtomResource`
 /// - **TS Signature**: `useAtomResource<A, E>(atom: () => Atom<AsyncResult<A, E>>, options?: (ResourceOptions<A> & { readonly suspendOnWaiting?: boolean | undefined; }) | undefined): ResourceReturn<A, void>`
+/// - **Allowed `ssr_load_from`**: `"initial"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/Hooks#useAtomResource
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/Hooks.ts#L293
 pub fn[E, R] hooks_use_atom_resource(
   atom : HooksAtom,
-  options? : HooksOptions,
+  initial_value? : @Schema.Unknown,
+  name? : String,
+  defer_stream? : Bool,
+  ssr_load_from? : String,
+  suspend_on_waiting? : Bool,
 ) -> @Effect.Effect[ResourceReturn, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_resource_run(
         @ffi.js(atom),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_hooks_options_2(
+          match initial_value {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match name {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match defer_stream {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match ssr_load_from {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match suspend_on_waiting {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

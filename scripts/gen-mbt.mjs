@@ -21,6 +21,20 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import * as ast from "typescript/unstable/ast"
 import { API } from "typescript/unstable/sync"
 import { resolveUpstreamMeta, scanSourceDocs } from "./tsrs-ir.mjs"
+import {
+  classifyExternType,
+  marshalInt64In,
+  marshalOptBoolIn,
+  marshalOptIn,
+  marshalUIntIn,
+  optionalParamNeedsJsMarshal,
+  unmarshalArrayOut,
+  unmarshalBoolOut,
+  unmarshalEffectOptionOut,
+  unmarshalInt32Out,
+  unmarshalOptBoolOut,
+  unmarshalOptOut,
+} from "./abi.mjs"
 
 const argv = process.argv.slice(2)
 const flag = (name) => {
@@ -141,7 +155,16 @@ function generate(sf) {
   }
   if (!service) fail("no interface or ServiceClass " + serviceName + " in " + dtsFile)
 
-  const flatten = (t) => (t.kind === K.UnionType ? [...t.types].flatMap(flatten) : [t])
+  const externalTypes = new Set(["Js", "@ffi.Js", serviceName, ...opaque.values()])
+
+  const flatten = (t) =>
+    t.kind === K.ParenthesizedType
+      ? flatten(t.type)
+      : t.kind === K.UnionType
+        ? [...t.types].flatMap(flatten)
+        : [t]
+  const isNullType = (p) =>
+    p.kind === K.NullKeyword || (p.kind === K.LiteralType && p.literal?.kind === K.NullKeyword)
   // TypeScript type -> MoonBit type of a value that crosses as it is.
   function mbt(t, position) {
     switch (t.kind) {
@@ -150,6 +173,7 @@ function generate(sf) {
       // A number given to JavaScript is an Int (Int? is not boxed, Double? is);
       // a number that comes back is whatever JavaScript made: a Double.
       case K.NumberKeyword: return position === "in" ? "Int" : "Double"
+      case K.BigIntKeyword: return "Int64"
       case K.VoidKeyword: return "Unit"
       case K.LiteralType: if (t.literal.kind === K.StringLiteral) return "String"; break
       case K.UnionType: {
@@ -175,11 +199,14 @@ function generate(sf) {
     }
     throw new Unsupported("a " + K[t.kind] + " type")
   }
-  // "T | undefined" -> { inner: T, optional: true } or { inner: t, optional: false }
-  const splitUndefined = (t) => {
+  // Strip `undefined` (and optionally `null` on output) from ANY union containing it (B9).
+  const splitUndefined = (t, { stripNull = false } = {}) => {
     const parts = flatten(t)
-    const rest = parts.filter((p) => p.kind !== K.UndefinedKeyword)
-    if (rest.length === 1 && rest.length < parts.length) return { inner: rest[0], optional: true }
+    const rest = parts.filter((p) => p.kind !== K.UndefinedKeyword && !(stripNull && isNullType(p)))
+    if (rest.length > 0 && rest.length < parts.length) {
+      const inner = rest.length === 1 ? rest[0] : { kind: K.UnionType, types: rest }
+      return { inner, optional: true }
+    }
     return { inner: t, optional: false }
   }
   const defined = (t) => splitUndefined(t).inner
@@ -248,6 +275,78 @@ function generate(sf) {
   const liftHelpers = new Map()
   let count = 0
 
+  const ensureOptBoolHelper = () => {
+    if (!liftHelpers.has("opt_bool_js")) {
+      liftHelpers.set(
+        "opt_bool_js",
+        "fn opt_bool_js(v : Bool?) -> @ffi.Js {\n  " + marshalOptBoolIn("v", { varName: "b" }) + "\n}",
+      )
+    }
+    return "opt_bool_js"
+  }
+
+  const assertExternParamAllowed = (externType, where) => {
+    const res = classifyExternType(externType, {
+      position: "param",
+      externalTypes,
+      strictExternalOption: true,
+    })
+    if (!res.allowed) {
+      fail("forbidden extern param type `" + externType + "` in " + where + ": " + res.reason)
+    }
+  }
+
+  // Marshal an input parameter according to `scripts/abi.mjs` so forbidden types
+  // (`Bool?`, boxed options, raw `Int64`/`UInt`, etc.) never appear in `extern "js"`.
+  const marshalParam = (varName, baseType, isOptional, where) => {
+    let externType
+    let callExpr
+    if (isOptional) {
+      if (baseType === "Bool") {
+        externType = "@ffi.Js"
+        callExpr = ensureOptBoolHelper() + "(" + varName + ")"
+      } else if (baseType === "Int64") {
+        externType = "@ffi.Js"
+        callExpr = marshalOptIn(varName, marshalInt64In)
+      } else if (baseType === "UInt") {
+        externType = "@ffi.Js"
+        callExpr = marshalOptIn(varName, marshalUIntIn)
+      } else if (optionalParamNeedsJsMarshal(baseType)) {
+        externType = "@ffi.Js"
+        callExpr = marshalOptIn(varName)
+      } else {
+        externType = baseType + "?"
+        callExpr = varName
+      }
+    } else if (baseType === "Int64") {
+      externType = "@ffi.Js"
+      callExpr = marshalInt64In(varName)
+    } else if (baseType === "UInt") {
+      externType = "@ffi.Js"
+      callExpr = marshalUIntIn(varName)
+    } else {
+      externType = baseType
+      callExpr = varName
+    }
+    assertExternParamAllowed(externType, where)
+    return { externType, callExpr }
+  }
+
+  const needsChannelDecode = (baseType) =>
+    baseType === "Int" || baseType === "Int32" || baseType.startsWith("Array[")
+
+  const decodeValueExpr = (baseType, jsExpr) => {
+    if (baseType === "Int" || baseType === "Int32") return unmarshalInt32Out(jsExpr)
+    if (baseType === "Bool") return unmarshalBoolOut(jsExpr)
+    if (baseType.startsWith("Array[")) return unmarshalArrayOut(jsExpr)
+    return jsExpr + ".cast()"
+  }
+
+  const decodeOptExpr = (baseType, jsExpr) => {
+    if (baseType === "Bool") return unmarshalOptBoolOut(jsExpr)
+    return unmarshalOptOut(jsExpr, (v) => decodeValueExpr(baseType, v))
+  }
+
   const orderedMembers = [...service.members]
     .filter((m) => (m.kind === K.PropertySignature || m.kind === K.MethodSignature) && m.name.kind === K.Identifier)
     .sort((a, b) => sourceOrder(a.name.text) - sourceOrder(b.name.text))
@@ -283,13 +382,26 @@ function generate(sf) {
             throw new Unsupported("a non-array rest parameter")
           }
           const elemType = mbt(p.type.typeArguments[0], "in")
-          extern.push({ js: pname, type: "FixedArray[" + elemType + "]" })
-          params.push(ident(pname) + " : Array[" + elemType + "]")
-          call.push("FixedArray::from_array(" + ident(pname) + ")")
+          const varName = ident(pname)
+          if (elemType === "Int64") {
+            assertExternParamAllowed("FixedArray[@ffi.Js]", name + "." + pname)
+            extern.push({ js: pname, type: "FixedArray[@ffi.Js]" })
+            call.push("FixedArray::makei(" + varName + ".length(), fn(_i) { " + marshalInt64In(varName + "[_i]") + " })")
+          } else if (elemType === "UInt") {
+            assertExternParamAllowed("FixedArray[@ffi.Js]", name + "." + pname)
+            extern.push({ js: pname, type: "FixedArray[@ffi.Js]" })
+            call.push("FixedArray::makei(" + varName + ".length(), fn(_i) { " + marshalUIntIn(varName + "[_i]") + " })")
+          } else {
+            const fixedType = "FixedArray[" + elemType + "]"
+            assertExternParamAllowed(fixedType, name + "." + pname)
+            extern.push({ js: pname, type: fixedType })
+            call.push("FixedArray::from_array(" + varName + ")")
+          }
+          params.push(varName + " : Array[" + elemType + "]")
           args.push("..." + pname)
           continue
         }
-        const type = defined(p.type)
+        const { inner: type, optional: typeOpt } = splitUndefined(p.type)
         const optMembers = optionMembers(type)
         if (optMembers) {
           const keys = []
@@ -305,27 +417,33 @@ function generate(sf) {
               if (e instanceof Unsupported) continue
               throw e
             }
-            // Only unboxed scalar options may cross an extern directly (AGENTS.md).
             if (ktype !== "Bool" && ktype !== "Int" && ktype !== "String") continue
-            extern.push({ js: kname, type: ktype + "?" })
-            params.push(ident(kname) + "? : " + ktype)
-            call.push(ident(kname))
+            const varName = ident(kname)
+            const { externType, callExpr } = marshalParam(varName, ktype, true, name + "." + kname)
+            extern.push({ js: kname, type: externType })
+            params.push(varName + "? : " + ktype)
+            call.push(callExpr)
             keys.push(kname)
           }
           if (keys.length > 0) args.push("{ " + keys.join(", ") + " }")
         } else {
           const ptype = mbt(type, "in")
-          if (p.questionToken) {
+          const varName = ident(pname)
+          const isOpt = Boolean(p.questionToken || typeOpt)
+          if (isOpt) {
             if (ptype !== "Bool" && ptype !== "Int" && ptype !== "String") {
               throw new Unsupported("an optional " + ptype + " parameter")
             }
-            extern.push({ js: pname, type: ptype + "?" })
-            params.push(ident(pname) + "? : " + ptype)
+            const { externType, callExpr } = marshalParam(varName, ptype, true, name + "." + pname)
+            extern.push({ js: pname, type: externType })
+            params.push(varName + "? : " + ptype)
+            call.push(callExpr)
           } else {
-            extern.push({ js: pname, type: ptype })
-            params.push(ident(pname) + " : " + ptype)
+            const { externType, callExpr } = marshalParam(varName, ptype, false, name + "." + pname)
+            extern.push({ js: pname, type: externType })
+            params.push(varName + " : " + ptype)
+            call.push(callExpr)
           }
-          call.push(ident(pname))
           args.push(pname)
         }
       }
@@ -347,14 +465,25 @@ function generate(sf) {
         const [a, e, r] = ret.typeArguments ?? []
         const errInfo = resolveError(e)
         const { bound, useBound } = resolveScope(r)
-        const { inner: aInner, optional: aOpt } = a ? splitUndefined(a) : { inner: undefined, optional: false }
+        const { inner: aInner, optional: aOpt } = a ? splitUndefined(a, { stripNull: true }) : { inner: undefined, optional: false }
         const baseResult = aInner ? mbt(aInner, "out") : "Unit"
         const result = aOpt ? baseResult + "?" : baseResult
         const typeParams = errInfo ? "[" + bound + "]" : "[E, " + bound + "]"
         const errOut = errInfo ? errInfo.mbtType : "E"
         let bodyExpr
         if (aOpt) {
-          const mapped = "@ffi.ffi_map(" + ffiCall + ", fn(v) {\n    let o : " + baseResult + "? = if @ffi.ffi_is_undefined(v) { None } else { Some(v.cast()) }\n    @ffi.js(o)\n  })"
+          const decoded = baseResult === "Bool"
+            ? "if @ffi.ffi_is_nullish(v) { None } else { Some(@ffi.ffi_to_bool(v)) }"
+            : "if @ffi.ffi_is_nullish(v) { None } else { Some(" + decodeValueExpr(baseResult, "v") + ") }"
+          const mapped = "@ffi.ffi_map(" + ffiCall + ", fn(v) {\n    let o : " + baseResult + "? = " + decoded + "\n    @ffi.js(o)\n  })"
+          if (errInfo) {
+            const h = ensureLift(errInfo)
+            bodyExpr = h.lift + "(" + mapped + ")"
+          } else {
+            bodyExpr = "@Effect.unsafe_from_js(" + mapped + ")"
+          }
+        } else if (needsChannelDecode(baseResult)) {
+          const mapped = "@ffi.ffi_map(" + ffiCall + ", fn(v) { @ffi.js(" + decodeValueExpr(baseResult, "v") + ") })"
           if (errInfo) {
             const h = ensureLift(errInfo)
             bodyExpr = h.lift + "(" + mapped + ")"
@@ -379,17 +508,28 @@ function generate(sf) {
         const [a, e, r] = ret.typeArguments ?? []
         const errInfo = resolveError(e)
         const { bound, useBound } = resolveScope(r)
-        const result = a ? mbt(a, "out") : "Unit"
+        const { inner: aInner, optional: aOpt } = a ? splitUndefined(a, { stripNull: true }) : { inner: undefined, optional: false }
+        const baseResult = aInner ? mbt(aInner, "out") : "Unit"
+        const result = aOpt ? baseResult + "?" : baseResult
         const typeParams = errInfo ? "[" + bound + "]" : "[E, " + bound + "]"
         const errOut = errInfo ? errInfo.mbtType : "E"
+        let rawStream = ffiCall
+        if (aOpt) {
+          const decoded = baseResult === "Bool"
+            ? "if @ffi.ffi_is_nullish(v) { None } else { Some(@ffi.ffi_to_bool(v)) }"
+            : "if @ffi.ffi_is_nullish(v) { None } else { Some(" + decodeValueExpr(baseResult, "v") + ") }"
+          rawStream = "@ffi.ffi_stream_map(" + rawStream + ", fn(v) {\n    let o : " + baseResult + "? = " + decoded + "\n    @ffi.js(o)\n  })"
+        } else if (needsChannelDecode(baseResult)) {
+          rawStream = "@ffi.ffi_stream_map(" + rawStream + ", fn(v) { @ffi.js(" + decodeValueExpr(baseResult, "v") + ") })"
+        }
         let bodyExpr
         if (errInfo) {
           const suffix = errors.size > 1 ? "_" + snake(errInfo.decodeFn) : ""
           const fnName = "lift_stream" + suffix
           liftHelpers.set(fnName, "fn[A, R] " + fnName + "(stream : @ffi.Js) -> @Stream.Stream[A, " + errInfo.mbtType + ", R] {\n  @Stream.unsafe_from_js(@ffi.ffi_stream_map_error(stream, " + errInfo.decodeFn + "))\n}")
-          bodyExpr = fnName + "(" + ffiCall + ")"
+          bodyExpr = fnName + "(" + rawStream + ")"
         } else {
-          bodyExpr = "@Stream.unsafe_from_js(" + ffiCall + ")"
+          bodyExpr = "@Stream.unsafe_from_js(" + rawStream + ")"
         }
         ffiBlocks.push(externDecl)
         pubBlocks.push(
@@ -399,13 +539,22 @@ function generate(sf) {
         const [a, input, , e, r] = ret.typeArguments ?? []
         const errInfo = resolveError(e)
         const { bound, useBound } = resolveScope(r)
-        const result = a ? mbt(a, "out") : "Unit"
+        const { inner: aInner, optional: aOpt } = a ? splitUndefined(a, { stripNull: true }) : { inner: undefined, optional: false }
+        const baseResult = aInner ? mbt(aInner, "out") : "Unit"
+        const result = aOpt ? baseResult + "?" : baseResult
         const inType = input ? mbt(input, "in") : "Unit"
         const typeParams = errInfo ? "[" + bound + "]" : "[E, " + bound + "]"
         const errOut = errInfo ? errInfo.mbtType : "E"
         let rawSink = ffiCall
-        if (result === "Unit") {
+        if (aOpt) {
+          const decoded = baseResult === "Bool"
+            ? "if @ffi.ffi_is_nullish(v) { None } else { Some(@ffi.ffi_to_bool(v)) }"
+            : "if @ffi.ffi_is_nullish(v) { None } else { Some(" + decodeValueExpr(baseResult, "v") + ") }"
+          rawSink = "@ffi.ffi_sink_map(" + rawSink + ", fn(v) {\n    let o : " + baseResult + "? = " + decoded + "\n    @ffi.js(o)\n  })"
+        } else if (result === "Unit") {
           rawSink = "@ffi.ffi_sink_map(" + rawSink + ", fn(_) { @ffi.js(()) })"
+        } else if (needsChannelDecode(baseResult)) {
+          rawSink = "@ffi.ffi_sink_map(" + rawSink + ", fn(v) { @ffi.js(" + decodeValueExpr(baseResult, "v") + ") })"
         }
         if (errInfo) {
           rawSink = "@ffi.ffi_sink_map_error(" + rawSink + ", " + errInfo.decodeFn + ")"
@@ -417,13 +566,20 @@ function generate(sf) {
         )
       } else if (retRef === "Option.Option" || retRef === "Option") {
         const inner = mbt(ret.typeArguments[0], "out")
+        const bodyExpr = unmarshalEffectOptionOut(ffiCall, (v) => decodeValueExpr(inner, v), { varName: "o" })
         ffiBlocks.push(externDecl)
         pubBlocks.push(
-          memberDoc + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + inner + "? {\n  let o = " + ffiCall + "\n  if @ffi.ffi_option_is_some(o) { Some(@ffi.ffi_option_value(o).cast()) } else { None }\n}",
+          memberDoc + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + inner + "? {\n  " + bodyExpr + "\n}",
         )
       } else {
-        const result = mbt(ret, "out")
-        const bodyExpr = result === "Unit" ? "ignore(" + ffiCall + ")" : ffiCall + ".cast()"
+        const { inner: retInner, optional: retOpt } = splitUndefined(ret, { stripNull: true })
+        const baseResult = mbt(retInner, "out")
+        const result = retOpt ? baseResult + "?" : baseResult
+        const bodyExpr = retOpt
+          ? decodeOptExpr(baseResult, ffiCall)
+          : baseResult === "Unit"
+            ? "ignore(" + ffiCall + ")"
+            : decodeValueExpr(baseResult, ffiCall)
         ffiBlocks.push(externDecl)
         pubBlocks.push(
           memberDoc + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + result + " {\n  " + bodyExpr + "\n}",
@@ -478,7 +634,11 @@ function generate(sf) {
     ...liftHelpers.values(),
   ]
   const used = pubBlocks.join("\n")
-  const helpers = head.filter((b) => !/^fn(\[.*?\])? (lift\w*)\(/.test(b) || new RegExp("\\b" + /^fn(\[.*?\])? (lift\w*)\(/.exec(b)[2] + "\\(").test(used + head.join("\n").replace(b, "")))
+  const helpers = head.filter((b) => {
+    const m = /^fn(?:\[.*?\])? ((?:lift|opt_)\w*)\(/.exec(b)
+    if (!m) return true
+    return new RegExp("\\b" + m[1] + "\\(").test(used + head.join("\n").replace(b, ""))
+  })
   const note = skipped.length ? "// Not generated (" + skipped.length + "):\n" + skipped.map((s) => "//   " + s).join("\n") + "\n\n" : ""
   const header = "// Generated by scripts/gen-mbt.mjs from " + specifier + " (.d.ts for the types, src/*.ts for order/docs, .js for the service id). Do not edit.\n//\n"
   const text = header + note + [...helpers, ...pubBlocks].map((b) => "///|\n" + b + "\n").join("\n")

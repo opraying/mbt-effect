@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlPg. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlPg. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -58,6 +58,11 @@ pub type FrontendMessage
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
+pub type Interval
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
 pub type MigratorOptions
 
 ///|
@@ -98,7 +103,7 @@ pub type PgClientAcquire
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientAndClausesItem
+pub type PgClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -108,17 +113,12 @@ pub type PgClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
+pub type PgClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -133,12 +133,7 @@ pub type PgClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientOnDialectOrElseOptions
+pub type PgClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -158,32 +153,17 @@ pub type PgClientOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientOrClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientReactiveKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientReactiveMailboxKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgClientTransform
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientUpdateOmitItem
+pub type PgClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientUpdateValuesValue
+pub type PgClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -204,11 +184,6 @@ pub type PgMigratorMakeOut
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -249,16 +224,6 @@ pub type PgProtocolWriteParameter
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgTypesEncodeParameterOutOk
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgTypesValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgTypesValues
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -314,11 +279,6 @@ pub type SqlPgResult
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type StartupParameters
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type TemplateStringsArray
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.

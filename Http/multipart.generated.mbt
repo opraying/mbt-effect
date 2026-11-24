@@ -12,7 +12,7 @@
 /// - **TS Signature**: `isPart(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L118
-pub fn multipart_is_part(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_part(u : A) -> Bool {
   ffi_multipart_is_part(@ffi.js(u))
 }
 
@@ -23,7 +23,7 @@ pub fn multipart_is_part(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isStreamPart(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isStreamPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L127
-pub fn multipart_is_stream_part(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_stream_part(u : A) -> Bool {
   ffi_multipart_is_stream_part(@ffi.js(u))
 }
 
@@ -34,7 +34,7 @@ pub fn multipart_is_stream_part(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isField(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isField
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L136
-pub fn multipart_is_field(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_field(u : A) -> Bool {
   ffi_multipart_is_field(@ffi.js(u))
 }
 
@@ -45,7 +45,7 @@ pub fn multipart_is_field(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isFile(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L166
-pub fn multipart_is_file(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_file(u : A) -> Bool {
   ffi_multipart_is_file(@ffi.js(u))
 }
 
@@ -56,7 +56,7 @@ pub fn multipart_is_file(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isPersistedFile(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isPersistedFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L195
-pub fn multipart_is_persisted_file(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_persisted_file(u : A) -> Bool {
   ffi_multipart_is_persisted_file(@ffi.js(u))
 }
 
@@ -67,7 +67,7 @@ pub fn multipart_is_persisted_file(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isMultipartError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isMultipartError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L316
-pub fn multipart_is_multipart_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] multipart_is_multipart_error(u : A) -> Bool {
   ffi_multipart_is_multipart_error(@ffi.js(u))
 }
 
@@ -99,18 +99,47 @@ pub fn multipart_schema_persisted(
 ///
 /// - **Upstream**: `effect/http/Multipart.schemaJson`
 /// - **TS Signature**: `schemaJson<A, RD>(schema: ConstraintDecoder<A, RD>, options?: (ParseOptions & JsonOptions) | undefined): { (field: string): (persisted: Persisted) => Effect<A, SchemaError, RD>; (persisted: Persisted, field: string): Effect<A, SchemaError, RD>; }`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L438
 pub fn multipart_schema_json(
   schema : ConstraintDecoder,
-  options? : MultipartOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
 ) -> MultipartSchemaJsonOut {
   ffi_multipart_schema_json(
     schema,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -170,10 +199,10 @@ pub fn multipart_make_channel(headers : Map[String, String]) -> Channel {
 /// - **TS Signature**: `collectUint8Array<OE, OD, R>(self: Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], OE, OD, unknown, unknown, unknown, R>): Effect<Uint8Array<ArrayBuffer>, OE, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#collectUint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L722
-pub fn[E, R] Channel::collect_uint8_array(
+pub fn[E, R] multipart_collect_uint8_array(
   self_ : Channel,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_collect_uint8_array(self_))
+  @Effect.unsafe_from_js(ffi_multipart_collect_uint8_array(self_))
 }
 
 ///|
@@ -192,23 +221,25 @@ pub fn[E, R] Channel::collect_uint8_array(
 /// - **TS Signature**: `toPersisted(stream: Stream<Part, MultipartError, never>, writeFile?: ((path: string, file: File) => Effect<void, MultipartError, FileSystem>) | undefined): Effect<Persisted, MultipartError, FileSystem | Path | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#toPersisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L742
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_to_persisted(
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_to_persisted(
   stream : @Stream.Stream[Part, MultipartError, @Effect.NoEnv],
   write_file? : MultipartWriteFile,
-) -> @Effect.Effect[Persisted, E, R] {
+) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_multipart_to_persisted(
-      @ffi.js(stream),
-      match write_file {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_multipart_to_persisted(
+        @ffi.js(stream),
+        match write_file {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -222,15 +253,12 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] mult
 /// size, and MIME types that should be parsed as fields.
 ///
 /// - **Upstream**: `effect/http/Multipart.limitsServices`
-/// - **TS Signature**: `limitsServices(options?: { readonly maxParts?: number | undefined; readonly maxFieldSize?: Input | undefined; readonly maxFileSize?: Input | undefined; readonly maxTotalSize?: Input | undefined; readonly fieldMimeTypes?: ... | undefined; }): Context<never>`
+/// - **TS Signature**: `limitsServices(options?: { readonly maxParts?: number | undefined; readonly maxFieldSize?: Input | undefined; readonly maxFileSize?: Input | undefined; readonly maxTotalSize?: Input | undefined; readonly fieldMimeTypes?: readonly string[] | undefined; }): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#limitsServices
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L835
 pub fn multipart_limits_services(
   max_parts? : Int32,
-  max_field_size? : @Effect.Duration,
-  max_file_size? : @Effect.Duration,
-  max_total_size? : @Effect.Duration,
-  field_mime_types? : Array[String],
+  field_mime_types? : ArrayView[String],
 ) -> Context {
   ffi_multipart_limits_services(
     ffi_opts_multipart_options(
@@ -238,21 +266,8 @@ pub fn multipart_limits_services(
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
-      match max_field_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_file_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match max_total_size {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
       match field_mime_types {
-        Some(_ov) =>
-          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -274,34 +289,33 @@ pub fn multipart_limits_services(
 pub type MaxParts
 
 ///|
-pub impl @Effect.ServiceTag for MaxParts with fn service_id() {
+pub impl @Effect.UpstreamReference for MaxParts with fn reference_id() {
   "effect/http/Multipart/MaxParts"
 }
 
 ///|
-pub extend MaxParts with @Effect.ServiceTag::{service_id}
+pub extend MaxParts with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMaxParts {
-  fn max_parts_cap(Self) -> @Effect.Provided[MaxParts]
-}
-
-///|
-pub impl HasMaxParts for @Effect.Provided[MaxParts] with fn max_parts_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `MaxParts` from the Effect environment.
+/// Read the override of `MaxParts` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/Multipart.MaxParts`
 /// - **TS Signature**: `MaxParts: Reference<number | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L900
-pub fn[E, R : HasMaxParts] max_parts() -> @Effect.Effect[MaxParts, E, R] {
-  let _cap : (R) -> @Effect.Provided[MaxParts] = HasMaxParts::max_parts_cap
-  ignore(_cap)
-  @Effect.service(HasMaxParts::max_parts_cap)
+pub fn[E, R] max_parts_override() -> @Effect.Effect[MaxParts?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/http/Multipart.MaxParts` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MaxParts::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MaxParts,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -319,90 +333,33 @@ pub fn[E, R : HasMaxParts] max_parts() -> @Effect.Effect[MaxParts, E, R] {
 pub type MaxFieldSize
 
 ///|
-pub impl @Effect.ServiceTag for MaxFieldSize with fn service_id() {
+pub impl @Effect.UpstreamReference for MaxFieldSize with fn reference_id() {
   "effect/http/Multipart/MaxFieldSize"
 }
 
 ///|
-pub extend MaxFieldSize with @Effect.ServiceTag::{service_id}
+pub extend MaxFieldSize with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMaxFieldSize {
-  fn max_field_size_cap(Self) -> @Effect.Provided[MaxFieldSize]
-}
-
-///|
-pub impl HasMaxFieldSize for @Effect.Provided[MaxFieldSize] with fn max_field_size_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `MaxFieldSize` from the Effect environment.
+/// Read the override of `MaxFieldSize` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/Multipart.MaxFieldSize`
 /// - **TS Signature**: `MaxFieldSize: Reference<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFieldSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
-pub fn[E, R : HasMaxFieldSize] max_field_size() -> @Effect.Effect[
-  MaxFieldSize,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[MaxFieldSize] = HasMaxFieldSize::max_field_size_cap
-  ignore(_cap)
-  @Effect.service(HasMaxFieldSize::max_field_size_cap)
+pub fn[E, R] max_field_size_override() -> @Effect.Effect[MaxFieldSize?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Returns a string representation of an object.
+/// Locally override `effect/http/Multipart.MaxFieldSize` for `eff`.
 ///
-/// - **Upstream**: `effect/http/Multipart.MaxFieldSize.toString`
-/// - **TS Signature**: `toString(radix?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFieldSize
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
-pub fn MaxFieldSize::to_string(self : MaxFieldSize, radix? : Int32) -> String {
-  ffi_svc_max_field_size_to_string(
-    self,
-    match radix {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string representation appropriate to the host environment's current locale.
-///
-/// - **Upstream**: `effect/http/Multipart.MaxFieldSize.toLocaleString`
-/// - **TS Signature**: `toLocaleString(locales: LocalesArgument, options?: BigIntToLocaleStringOptions | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFieldSize
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
-pub fn MaxFieldSize::to_locale_string(
-  self : MaxFieldSize,
-  locales : LocalesArgument,
-  options? : BigIntToLocaleStringOptions,
-) -> String {
-  ffi_svc_max_field_size_to_locale_string(
-    self,
-    locales,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/http/Multipart.MaxFieldSize.valueOf`
-/// - **TS Signature**: `valueOf(): bigint`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFieldSize
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
-pub fn MaxFieldSize::value_of(self : MaxFieldSize) -> Int64 {
-  ffi_svc_max_field_size_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MaxFieldSize::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MaxFieldSize,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -420,40 +377,33 @@ pub fn MaxFieldSize::value_of(self : MaxFieldSize) -> Int64 {
 pub type MaxFileSize
 
 ///|
-pub impl @Effect.ServiceTag for MaxFileSize with fn service_id() {
+pub impl @Effect.UpstreamReference for MaxFileSize with fn reference_id() {
   "effect/http/Multipart/MaxFileSize"
 }
 
 ///|
-pub extend MaxFileSize with @Effect.ServiceTag::{service_id}
+pub extend MaxFileSize with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMaxFileSize {
-  fn max_file_size_cap(Self) -> @Effect.Provided[MaxFileSize]
-}
-
-///|
-pub impl HasMaxFileSize for @Effect.Provided[MaxFileSize] with fn max_file_size_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `MaxFileSize` from the Effect environment.
+/// Read the override of `MaxFileSize` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/Multipart.MaxFileSize`
 /// - **TS Signature**: `MaxFileSize: Reference<ByteSize | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFileSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L930
-pub fn[E, R : HasMaxFileSize] max_file_size() -> @Effect.Effect[
-  MaxFileSize,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[MaxFileSize] = HasMaxFileSize::max_file_size_cap
-  ignore(_cap)
-  @Effect.service(HasMaxFileSize::max_file_size_cap)
+pub fn[E, R] max_file_size_override() -> @Effect.Effect[MaxFileSize?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/http/Multipart.MaxFileSize` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MaxFileSize::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MaxFileSize,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -472,479 +422,35 @@ pub fn[E, R : HasMaxFileSize] max_file_size() -> @Effect.Effect[
 pub type FieldMimeTypes
 
 ///|
-pub impl @Effect.ServiceTag for FieldMimeTypes with fn service_id() {
+pub impl @Effect.UpstreamReference for FieldMimeTypes with fn reference_id() {
   "effect/http/Multipart/FieldMimeTypes"
 }
 
 ///|
-pub extend FieldMimeTypes with @Effect.ServiceTag::{service_id}
+pub extend FieldMimeTypes with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasFieldMimeTypes {
-  fn field_mime_types_cap(Self) -> @Effect.Provided[FieldMimeTypes]
-}
-
-///|
-pub impl HasFieldMimeTypes for @Effect.Provided[FieldMimeTypes] with fn field_mime_types_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `FieldMimeTypes` from the Effect environment.
+/// Read the override of `FieldMimeTypes` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/Multipart.FieldMimeTypes`
 /// - **TS Signature**: `FieldMimeTypes: Reference<readonly string[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn[E, R : HasFieldMimeTypes] field_mime_types() -> @Effect.Effect[
-  FieldMimeTypes,
+pub fn[E, R] field_mime_types_override() -> @Effect.Effect[
+  FieldMimeTypes?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[FieldMimeTypes] = HasFieldMimeTypes::field_mime_types_cap
-  ignore(_cap)
-  @Effect.service(HasFieldMimeTypes::field_mime_types_cap)
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Returns a string representation of an array.
+/// Locally override `effect/http/Multipart.FieldMimeTypes` for `eff`.
 ///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::to_string(self : FieldMimeTypes) -> String {
-  ffi_svc_field_mime_types_to_string(self).cast()
-}
-
-///|
-/// Returns a string representation of an array. The elements are converted to string using their toLocaleString methods.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.toLocaleString`
-/// - **TS Signature**: `toLocaleString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::to_locale_string(self : FieldMimeTypes) -> String {
-  ffi_svc_field_mime_types_to_locale_string(self).cast()
-}
-
-///|
-/// Adds all the elements of an array separated by the specified separator string.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.join`
-/// - **TS Signature**: `join(separator?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::join(
-  self : FieldMimeTypes,
-  separator? : String,
-) -> String {
-  ffi_svc_field_mime_types_join(
-    self,
-    match separator {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a section of an array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::slice(
-  self : FieldMimeTypes,
-  start? : Int32,
-  end? : Int32,
-) -> Array[String] {
-  ffi_svc_field_mime_types_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the first occurrence of a value in an array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.indexOf`
-/// - **TS Signature**: `indexOf(searchElement: string, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::index_of(
-  self : FieldMimeTypes,
-  search_element : String,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_field_mime_types_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the last occurrence of a specified value in an array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchElement: string, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::last_index_of(
-  self : FieldMimeTypes,
-  search_element : String,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_field_mime_types_last_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether all the members of an array satisfy the specified test.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.every`
-/// - **TS Signature**: `every<S extends string>(predicate: (value: string, index: number, array: readonly string[]) => value is S, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::every(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesEveryPredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_field_mime_types_every(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Determines whether the specified callback function returns true for any element of an array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.some`
-/// - **TS Signature**: `some(predicate: (value: string, index: number, array: readonly string[]) => unknown, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::some(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesSomePredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_field_mime_types_some(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Performs the specified action for each element in an array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.forEach`
-/// - **TS Signature**: `forEach(callbackfn: (value: string, index: number, array: readonly string[]) => void, thisArg: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::for_each(
-  self : FieldMimeTypes,
-  callbackfn : FieldMimeTypesForEachCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Unit {
-  ignore(ffi_svc_field_mime_types_for_each(self, callbackfn, @ffi.js(this_arg)))
-}
-
-///|
-/// Calls a defined callback function on each element of an array, and returns an array that contains the results.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.map`
-/// - **TS Signature**: `map<U>(callbackfn: (value: string, index: number, array: readonly string[]) => U, thisArg: any): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::map(
-  self : FieldMimeTypes,
-  callbackfn : FieldMimeTypesMapCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_field_mime_types_map(self, callbackfn, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the elements of an array that meet the condition specified in a callback function.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.filter`
-/// - **TS Signature**: `filter<S extends string>(predicate: (value: string, index: number, array: readonly string[]) => value is S, thisArg: any): S[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::filter(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesFilterPredicate,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_field_mime_types_filter(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.reduce`
-/// - **TS Signature**: `reduce(callbackfn: (previousValue: string, currentValue: string, currentIndex: number, array: readonly string[]) => string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::reduce(
-  self : FieldMimeTypes,
-  callbackfn : FieldMimeTypesReduceCallbackfn,
-) -> String {
-  ffi_svc_field_mime_types_reduce(self, callbackfn).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array, in descending order. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.reduceRight`
-/// - **TS Signature**: `reduceRight(callbackfn: (previousValue: string, currentValue: string, currentIndex: number, array: readonly string[]) => string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::reduce_right(
-  self : FieldMimeTypes,
-  callbackfn : FieldMimeTypesReduceRightCallbackfn,
-) -> String {
-  ffi_svc_field_mime_types_reduce_right(self, callbackfn).cast()
-}
-
-///|
-/// Returns the value of the first element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.find`
-/// - **TS Signature**: `find<S extends string>(predicate: (value: string, index: number, obj: readonly string[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::find(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesFindPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_field_mime_types_find(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the first element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.findIndex`
-/// - **TS Signature**: `findIndex(predicate: (value: string, index: number, obj: readonly string[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::find_index(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesFindIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_field_mime_types_find_index(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Iterator of values in the array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): ArrayIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::iterator_281474976710661(
-  self : FieldMimeTypes,
-) -> ArrayIterator {
-  ffi_svc_field_mime_types_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Returns an iterable of key, value pairs for every entry in the array
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.entries`
-/// - **TS Signature**: `entries(): ArrayIterator<[number, string]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::entries(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_entries(self).cast()
-}
-
-///|
-/// Returns an iterable of keys in the array
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.keys`
-/// - **TS Signature**: `keys(): ArrayIterator<number>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::keys(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_keys(self).cast()
-}
-
-///|
-/// Returns an iterable of values in the array
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.values`
-/// - **TS Signature**: `values(): ArrayIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::values(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_values(self).cast()
-}
-
-///|
-/// Determines whether an array includes a certain element, returning true or false as appropriate.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.includes`
-/// - **TS Signature**: `includes(searchElement: string, fromIndex?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::includes(
-  self : FieldMimeTypes,
-  search_element : String,
-  from_index? : Int32,
-) -> Bool {
-  ffi_svc_field_mime_types_includes(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Calls a defined callback function on each element of an array. Then, flattens the result into
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.flatMap`
-/// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: string, index: number, array: string[]) => U | readonly U[], thisArg?: This | undefined): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn[T] FieldMimeTypes::flat_map(
-  self : FieldMimeTypes,
-  callback : FieldMimeTypesFlatMapCallback,
-  this_arg? : T,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_field_mime_types_flat_map(
-    self,
-    callback,
-    match this_arg {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a new array with all sub-array elements concatenated into it recursively up to the
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.flat`
-/// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn[T] FieldMimeTypes::flat(
-  self : FieldMimeTypes,
-  depth? : T,
-) -> Array[FlatArray] {
-  ffi_svc_field_mime_types_flat(
-    self,
-    match depth {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the item located at the specified index.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::at(self : FieldMimeTypes, index : Int32) -> String? {
-  ffi_svc_field_mime_types_at(self, index).cast()
-}
-
-///|
-/// Returns the value of the last element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.findLast`
-/// - **TS Signature**: `findLast<S extends string>(predicate: (value: string, index: number, array: readonly string[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::find_last(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesFindLastPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_field_mime_types_find_last(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the last element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.findLastIndex`
-/// - **TS Signature**: `findLastIndex(predicate: (value: string, index: number, array: readonly string[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::find_last_index(
-  self : FieldMimeTypes,
-  predicate : FieldMimeTypesFindLastIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_field_mime_types_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Copies the array and returns the copied array with all of its elements reversed.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.toReversed`
-/// - **TS Signature**: `toReversed(): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::to_reversed(self : FieldMimeTypes) -> Array[String] {
-  ffi_svc_field_mime_types_to_reversed(self).cast()
-}
-
-///|
-/// Copies and sorts the array.
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.toSorted`
-/// - **TS Signature**: `toSorted(compareFn?: ((a: string, b: string) => number) | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::to_sorted(
-  self : FieldMimeTypes,
-  compare_fn? : FieldMimeTypesToSortedCompareFn,
-) -> Array[String] {
-  ffi_svc_field_mime_types_to_sorted(
-    self,
-    match compare_fn {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Copies an array, then overwrites the value at the provided index with the
-///
-/// - **Upstream**: `effect/http/Multipart.FieldMimeTypes.with`
-/// - **TS Signature**: `with(index: number, value: string): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::with_(
-  self : FieldMimeTypes,
-  index : Int32,
-  value : String,
-) -> Array[String] {
-  ffi_svc_field_mime_types_with_(self, index, value).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] FieldMimeTypes::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : FieldMimeTypes,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Schema. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Schema. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -84,11 +84,6 @@ pub type Declaration
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type DecodeTo
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type DecodingDefaultOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -373,6 +368,11 @@ pub type Overrideable
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
+pub type ParseOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
 pub type Records
 
 ///|
@@ -613,11 +613,6 @@ pub type SchemaFlipOut
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type SchemaFRetValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type SchemaFromBrandOut
 
 ///|
@@ -723,16 +718,6 @@ pub type SchemaRefinement
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type SchemaRefinementArg
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaRefinementRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type SchemaRefineOut
 
 ///|
@@ -779,11 +764,6 @@ pub type SchemaToTaggedUnionOut
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaTransformation
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaVersion
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.

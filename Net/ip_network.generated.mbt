@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isIpv4Network(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#isIpv4Network
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L101
-pub fn ip_network_is_ipv4_network(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_network_is_ipv4_network(u : A) -> Bool {
   ffi_ip_network_is_ipv4_network(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn ip_network_is_ipv4_network(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpv6Network(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#isIpv6Network
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L110
-pub fn ip_network_is_ipv6_network(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_network_is_ipv6_network(u : A) -> Bool {
   ffi_ip_network_is_ipv6_network(@ffi.js(u))
 }
 
@@ -29,7 +29,7 @@ pub fn ip_network_is_ipv6_network(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpNetwork(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#isIpNetwork
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L119
-pub fn ip_network_is_ip_network(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_network_is_ip_network(u : A) -> Bool {
   ffi_ip_network_is_ip_network(@ffi.js(u))
 }
 
@@ -44,6 +44,7 @@ pub fn ip_network_is_ip_network(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `make<A extends IpAddress>(address: A, prefixLength: number): Result<IpNetwork<A>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L181
+#warnings("-result_error_return")
 pub fn[A] ip_network_make(
   address : A,
   prefix_length : Int32,
@@ -52,7 +53,12 @@ pub fn[A] ip_network_make(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -69,6 +75,7 @@ pub fn[A] ip_network_make(
 /// - **TS Signature**: `fromAddress<A extends IpAddress>(address: A, prefixLength: number): Result<IpNetwork<Family<A>>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#fromAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L210
+#warnings("-result_error_return")
 pub fn[A] ip_network_from_address(
   address : A,
   prefix_length : Int32,
@@ -77,7 +84,12 @@ pub fn[A] ip_network_from_address(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -89,8 +101,8 @@ pub fn[A] ip_network_from_address(
 /// - **TS Signature**: `fromInterface<A extends IpAddress>(self: IpInterface<A>): IpNetwork<Family<A>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#fromInterface
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L228
-pub fn IpInterface::from_interface(self_ : IpInterface) -> IpNetwork {
-  ffi_ip_interface_from_interface(self_)
+pub fn IpNetwork::from_interface(ip_interface : IpInterface) -> IpNetwork {
+  ffi_ip_network_from_interface(ip_interface)
 }
 
 ///|
@@ -100,6 +112,7 @@ pub fn IpInterface::from_interface(self_ : IpInterface) -> IpNetwork {
 /// - **TS Signature**: `ipv4FromString(input: string): Result<Ipv4Network, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#ipv4FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L239
+#warnings("-result_error_return")
 pub fn ip_network_ipv4_from_string(
   input : String,
 ) -> Result[Ipv4Network, NetAddressError] {
@@ -107,7 +120,12 @@ pub fn ip_network_ipv4_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -118,6 +136,7 @@ pub fn ip_network_ipv4_from_string(
 /// - **TS Signature**: `ipv6FromString(input: string): Result<Ipv6Network, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#ipv6FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L253
+#warnings("-result_error_return")
 pub fn ip_network_ipv6_from_string(
   input : String,
 ) -> Result[Ipv6Network, NetAddressError] {
@@ -125,7 +144,12 @@ pub fn ip_network_ipv6_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -136,6 +160,7 @@ pub fn ip_network_ipv6_from_string(
 /// - **TS Signature**: `fromString(input: string): Result<IpNetwork<IpAddress>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#fromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L267
+#warnings("-result_error_return")
 pub fn ip_network_from_string(
   input : String,
 ) -> Result[IpNetwork, NetAddressError] {
@@ -143,7 +168,12 @@ pub fn ip_network_from_string(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -156,6 +186,7 @@ pub fn ip_network_from_string(
 /// - **TS Signature**: `ipv4FromInput(input: Ipv4NetworkInput): Result<Ipv4Network, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#ipv4FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L291
+#warnings("-result_error_return")
 pub fn ip_network_ipv4_from_input(
   input : Ipv4NetworkInput,
 ) -> Result[Ipv4Network, NetAddressError] {
@@ -163,7 +194,12 @@ pub fn ip_network_ipv4_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -176,6 +212,7 @@ pub fn ip_network_ipv4_from_input(
 /// - **TS Signature**: `ipv6FromInput(input: Ipv6NetworkInput): Result<Ipv6Network, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#ipv6FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L306
+#warnings("-result_error_return")
 pub fn ip_network_ipv6_from_input(
   input : Ipv6NetworkInput,
 ) -> Result[Ipv6Network, NetAddressError] {
@@ -183,7 +220,12 @@ pub fn ip_network_ipv6_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -200,6 +242,7 @@ pub fn ip_network_ipv6_from_input(
 /// - **TS Signature**: `fromInput(input: IpNetworkInput): Result<IpNetwork<IpAddress>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L325
+#warnings("-result_error_return")
 pub fn ip_network_from_input(
   input : IpNetworkInput,
 ) -> Result[IpNetwork, NetAddressError] {
@@ -207,7 +250,12 @@ pub fn ip_network_from_input(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -270,8 +318,8 @@ pub fn ip_network_from_string_unsafe(input : String) -> IpNetwork {
 /// - **TS Signature**: `format(self: IpNetwork<IpAddress>): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L380
-pub fn IpNetwork::format(self_ : IpNetwork) -> String {
-  ffi_ip_network_format(self_)
+pub fn IpNetwork::format(self : IpNetwork) -> String {
+  ffi_ip_network_format(self)
 }
 
 ///|
@@ -281,8 +329,8 @@ pub fn IpNetwork::format(self_ : IpNetwork) -> String {
 /// - **TS Signature**: `firstAddress<A extends IpAddress>(self: IpNetwork<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#firstAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L389
-pub fn IpNetwork::first_address(self_ : IpNetwork) -> @Schema.Unknown {
-  ffi_ip_network_first_address(self_).cast()
+pub fn IpNetwork::first_address(self : IpNetwork) -> @Schema.Unknown {
+  ffi_ip_network_first_address(self).cast()
 }
 
 ///|
@@ -294,8 +342,8 @@ pub fn IpNetwork::first_address(self_ : IpNetwork) -> @Schema.Unknown {
 /// - **TS Signature**: `lastAddress<A extends IpAddress>(self: IpNetwork<A>): Family<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#lastAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L400
-pub fn IpNetwork::last_address(self_ : IpNetwork) -> Family {
-  ffi_ip_network_last_address(self_)
+pub fn IpNetwork::last_address(self : IpNetwork) -> Family {
+  ffi_ip_network_last_address(self)
 }
 
 ///|
@@ -305,8 +353,8 @@ pub fn IpNetwork::last_address(self_ : IpNetwork) -> Family {
 /// - **TS Signature**: `addressCount(self: IpNetwork<IpAddress>): bigint`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#addressCount
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L413
-pub fn IpNetwork::address_count(self_ : IpNetwork) -> Int64 {
-  ffi_ip_network_address_count(self_)
+pub fn IpNetwork::address_count(self : IpNetwork) -> Int64 {
+  ffi_ip_network_address_count(self)
 }
 
 ///|
@@ -316,8 +364,8 @@ pub fn IpNetwork::address_count(self_ : IpNetwork) -> Int64 {
 /// - **TS Signature**: `contains(self: IpNetwork<IpAddress>, address: IpAddress): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#contains
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L430
-pub fn IpNetwork::contains(self_ : IpNetwork, address : IpAddress) -> Bool {
-  ffi_ip_network_contains(self_, address)
+pub fn IpNetwork::contains(self : IpNetwork, address : IpAddress) -> Bool {
+  ffi_ip_network_contains(self, address)
 }
 
 ///|
@@ -327,11 +375,8 @@ pub fn IpNetwork::contains(self_ : IpNetwork, address : IpAddress) -> Bool {
 /// - **TS Signature**: `containsNetwork(self: IpNetwork<IpAddress>, other: IpNetwork<IpAddress>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#containsNetwork
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L456
-pub fn IpNetwork::contains_network(
-  self_ : IpNetwork,
-  other : IpNetwork,
-) -> Bool {
-  ffi_ip_network_contains_network(self_, other)
+pub fn IpNetwork::contains_network(self : IpNetwork, other : IpNetwork) -> Bool {
+  ffi_ip_network_contains_network(self, other)
 }
 
 ///|
@@ -341,6 +386,6 @@ pub fn IpNetwork::contains_network(
 /// - **TS Signature**: `overlaps(self: IpNetwork<IpAddress>, other: IpNetwork<IpAddress>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#overlaps
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L484
-pub fn IpNetwork::overlaps(self_ : IpNetwork, other : IpNetwork) -> Bool {
-  ffi_ip_network_overlaps(self_, other)
+pub fn IpNetwork::overlaps(self : IpNetwork, other : IpNetwork) -> Bool {
+  ffi_ip_network_overlaps(self, other)
 }

@@ -1,14 +1,9 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Cli. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Cli. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type Action
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ArgumentOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -118,16 +113,6 @@ pub type FallbackPrompt
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type FileParseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type FlagOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type GlobalFlagOptions
 
 ///|
@@ -183,11 +168,6 @@ pub type NumberOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type OptionIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type Output2
 
 ///|
@@ -233,11 +213,6 @@ pub type SharedFlags
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type Shell
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type Simplify
 
 ///|
@@ -249,3 +224,46 @@ pub type TextOptions
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type ToggleOptions
+
+///|
+/// String-literal union `Shell` from `effect/cli/Completions`.
+///
+/// - **Extension**: Generated named string-union enum for `Cli`.
+#derive(Eq)
+pub(all) enum Shell {
+  Bash
+  Fish
+  Powershell
+  Zsh
+}
+
+///|
+pub extend Shell with Eq::{equal, not_equal}
+
+///|
+pub impl Show for Shell with fn output(self, logger) {
+  let s = match self {
+    Bash => "bash"
+    Fish => "fish"
+    Powershell => "powershell"
+    Zsh => "zsh"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend Shell with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `Shell`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn Shell::from_string(s : String) -> Shell? {
+  match s {
+    "bash" => Some(Bash)
+    "fish" => Some(Fish)
+    "powershell" => Some(Powershell)
+    "zsh" => Some(Zsh)
+    _ => None
+  }
+}

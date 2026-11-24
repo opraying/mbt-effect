@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isTxEnqueue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxEnqueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L273
-pub fn tx_queue_is_tx_enqueue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_enqueue(u)
+pub fn[A] tx_queue_is_tx_enqueue(u : A) -> Bool {
+  ffi_tx_queue_is_tx_enqueue(@ffi.js(u))
 }
 
 ///|
@@ -18,8 +18,8 @@ pub fn tx_queue_is_tx_enqueue(u : TxQueueU) -> Bool {
 /// - **TS Signature**: `isTxDequeue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxDequeue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L291
-pub fn tx_queue_is_tx_dequeue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_dequeue(u)
+pub fn[A] tx_queue_is_tx_dequeue(u : A) -> Bool {
+  ffi_tx_queue_is_tx_dequeue(@ffi.js(u))
 }
 
 ///|
@@ -29,8 +29,8 @@ pub fn tx_queue_is_tx_dequeue(u : TxQueueU) -> Bool {
 /// - **TS Signature**: `isTxQueue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L309
-pub fn tx_queue_is_tx_queue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_queue(u)
+pub fn[A] tx_queue_is_tx_queue(u : A) -> Bool {
+  ffi_tx_queue_is_tx_queue(@ffi.js(u))
 }
 
 ///|
@@ -111,10 +111,10 @@ pub fn[E, R] tx_queue_sliding(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L556
 pub fn[A, E, R] TxEnqueue::offer(
-  self_ : TxEnqueue,
+  self : TxEnqueue,
   value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_offer(self_, @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_offer(self, @ffi.js(value)))
 }
 
 ///|
@@ -130,13 +130,19 @@ pub fn[A, E, R] TxEnqueue::offer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offerAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L685
 pub fn[A, E, R] TxEnqueue::offer_all(
-  self_ : TxEnqueue,
-  values : Array[A],
+  self : TxEnqueue,
+  values : ArrayView[A],
 ) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_enqueue_offer_all(
-      self_,
-      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+    @ffi.ffi_map(
+      ffi_tx_enqueue_offer_all(self, @ffi.js(FixedArray::from_array(values))),
+      fn(_ev) {
+        let _ec : Array[A] = {
+          let _ja0 : FixedArray[A] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -154,9 +160,9 @@ pub fn[A, E, R] TxEnqueue::offer_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L795
 pub fn[E, R] TxDequeue::take(
-  self_ : TxDequeue,
+  self : TxDequeue,
 ) -> @Effect.Effect[TxQueueTakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_take(self_))
+  @Effect.unsafe_from_js(ffi_tx_dequeue_take(self))
 }
 
 ///|
@@ -167,10 +173,10 @@ pub fn[E, R] TxDequeue::take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L852
 pub fn[E, R] TxDequeue::poll(
-  self_ : TxDequeue,
+  self : TxDequeue,
 ) -> @Effect.Effect[TxQueuePollResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_dequeue_poll(self_), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_dequeue_poll(self), fn(_ev) {
       let _ec : TxQueuePollResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -196,9 +202,17 @@ pub fn[E, R] TxDequeue::poll(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L912
 pub fn[E, R] TxDequeue::take_all(
-  self_ : TxDequeue,
-) -> @Effect.Effect[TxQueueTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_take_all(self_))
+  self : TxDequeue,
+) -> @Effect.Effect[Array[TxQueueTakeAllResultItem], E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_dequeue_take_all(self), fn(_ev) {
+      let _ec : Array[TxQueueTakeAllResultItem] = {
+        let _ja0 : FixedArray[TxQueueTakeAllResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -213,10 +227,18 @@ pub fn[E, R] TxDequeue::take_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L971
 pub fn[E, R] TxDequeue::take_n(
-  self_ : TxDequeue,
+  self : TxDequeue,
   n : Int32,
 ) -> @Effect.Effect[Array[TxQueueTakeNResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_take_n(self_, n))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_dequeue_take_n(self, n), fn(_ev) {
+      let _ec : Array[TxQueueTakeNResultItem] = {
+        let _ja0 : FixedArray[TxQueueTakeNResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -232,11 +254,19 @@ pub fn[E, R] TxDequeue::take_n(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1129
 pub fn[E, R] TxDequeue::take_between(
-  self_ : TxDequeue,
+  self : TxDequeue,
   min : Int32,
   max : Int32,
 ) -> @Effect.Effect[Array[TxQueueTakeBetweenResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_take_between(self_, min, max))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_dequeue_take_between(self, min, max), fn(_ev) {
+      let _ec : Array[TxQueueTakeBetweenResultItem] = {
+        let _ja0 : FixedArray[TxQueueTakeBetweenResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -251,9 +281,9 @@ pub fn[E, R] TxDequeue::take_between(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#peek
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1299
 pub fn[E, R] TxDequeue::peek(
-  self_ : TxDequeue,
+  self : TxDequeue,
 ) -> @Effect.Effect[TxQueuePeekResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_peek(self_))
+  @Effect.unsafe_from_js(ffi_tx_dequeue_peek(self))
 }
 
 ///|
@@ -264,9 +294,9 @@ pub fn[E, R] TxDequeue::peek(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1337
 pub fn[E, R] TxQueueState::size(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_size(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_size(self))
 }
 
 ///|
@@ -277,9 +307,9 @@ pub fn[E, R] TxQueueState::size(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1364
 pub fn[E, R] TxQueueState::is_empty(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_empty(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_empty(self))
 }
 
 ///|
@@ -290,9 +320,9 @@ pub fn[E, R] TxQueueState::is_empty(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1391
 pub fn[E, R] TxQueueState::is_non_empty(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_non_empty(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_non_empty(self))
 }
 
 ///|
@@ -303,9 +333,9 @@ pub fn[E, R] TxQueueState::is_non_empty(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1418
 pub fn[E, R] TxQueueState::is_full(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_full(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_full(self))
 }
 
 ///|
@@ -320,9 +350,9 @@ pub fn[E, R] TxQueueState::is_full(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1450
 pub fn[E, R] TxEnqueue::interrupt(
-  self_ : TxEnqueue,
+  self : TxEnqueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_interrupt(self_))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_interrupt(self))
 }
 
 ///|
@@ -337,10 +367,10 @@ pub fn[E, R] TxEnqueue::interrupt(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1479
 pub fn[E, R] TxEnqueue::fail(
-  self_ : TxEnqueue,
+  self : TxEnqueue,
   error : E,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_fail(self_, @ffi.js(error)))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_fail(self, @ffi.js(error)))
 }
 
 ///|
@@ -355,10 +385,10 @@ pub fn[E, R] TxEnqueue::fail(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1580
 pub fn[E, R] TxEnqueue::fail_cause(
-  self_ : TxEnqueue,
+  self : TxEnqueue,
   cause : Cause,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_fail_cause(self_, cause))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_fail_cause(self, cause))
 }
 
 ///|
@@ -372,8 +402,8 @@ pub fn[E, R] TxEnqueue::fail_cause(
 /// - **TS Signature**: `end<A, E>(self: TxEnqueue<A, E | Done<void>>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#end
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1693
-pub fn[E, R] TxEnqueue::end(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_end(self_))
+pub fn[E, R] TxEnqueue::end(self : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_enqueue_end(self))
 }
 
 ///|
@@ -387,10 +417,20 @@ pub fn[E, R] TxEnqueue::end(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
 /// - **TS Signature**: `clear<A, E>(self: TxEnqueue<A, E>): Effect<A[], ExcludeDone<E>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1727
-pub fn[E, R] TxEnqueue::clear(
-  self_ : TxEnqueue,
-) -> @Effect.Effect[Array[TxQueueClearResultItem], E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_clear(self_))
+pub fn[R] TxEnqueue::clear(
+  self : TxEnqueue,
+) -> @Effect.Effect[Array[TxQueueClearResultItem], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_tx_enqueue_clear(self), fn(_ev) {
+        let _ec : Array[TxQueueClearResultItem] = {
+          let _ja0 : FixedArray[TxQueueClearResultItem] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      }),
+    ),
+  )
 }
 
 ///|
@@ -405,9 +445,9 @@ pub fn[E, R] TxEnqueue::clear(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1778
 pub fn[E, R] TxEnqueue::shutdown(
-  self_ : TxEnqueue,
+  self : TxEnqueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_shutdown(self_))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_shutdown(self))
 }
 
 ///|
@@ -418,9 +458,9 @@ pub fn[E, R] TxEnqueue::shutdown(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isOpen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1809
 pub fn[E, R] TxQueueState::is_open(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_open(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_open(self))
 }
 
 ///|
@@ -431,9 +471,9 @@ pub fn[E, R] TxQueueState::is_open(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isClosing
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1838
 pub fn[E, R] TxQueueState::is_closing(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_closing(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_closing(self))
 }
 
 ///|
@@ -444,9 +484,9 @@ pub fn[E, R] TxQueueState::is_closing(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1866
 pub fn[E, R] TxQueueState::is_done(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_done(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_done(self))
 }
 
 ///|
@@ -457,9 +497,9 @@ pub fn[E, R] TxQueueState::is_done(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1894
 pub fn[E, R] TxQueueState::is_shutdown(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_is_shutdown(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_shutdown(self))
 }
 
 ///|
@@ -470,7 +510,7 @@ pub fn[E, R] TxQueueState::is_shutdown(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#awaitCompletion
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1921
 pub fn[E, R] TxQueueState::await_completion(
-  self_ : TxQueueState,
+  self : TxQueueState,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_state_await_completion(self_))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_await_completion(self))
 }

@@ -14,7 +14,7 @@
 /// Requires the "computer-use-2024-10-22" beta header.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.Bash_20241022`
-/// - **TS Signature**: `Bash_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.bash_20241022", "AnthropicBash", { readonly args: Void; readonly parameters: Struct<{ readonly command: String; readonly restart: optionalKey<Boolean>; }>; readonly success: String; readonly failure: Never; readonly failureMode: ...; }, true, never>`
+/// - **TS Signature**: `Bash_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.bash_20241022", "AnthropicBash", { readonly args: Void; readonly parameters: Struct<{ readonly command: String; readonly restart: optionalKey<Boolean>; }>; readonly success: String; readonly failure: Never; readonly failureMode: Mode extends undefined ? "error" : Mode; }, true, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Bash_20241022
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L75
 pub fn[E, R] anthropic_tool_bash_20241022(
@@ -48,7 +48,7 @@ pub fn[E, R] anthropic_tool_bash_20241022(
 /// Requires the "computer-use-2025-01-24" beta header.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.Bash_20250124`
-/// - **TS Signature**: `Bash_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.bash_20250124", "AnthropicBash", { readonly args: Void; readonly parameters: Struct<{ readonly command: String; readonly restart: optionalKey<Boolean>; }>; readonly success: String; readonly failure: Never; readonly failureMode: ...; }, true, never>`
+/// - **TS Signature**: `Bash_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.bash_20250124", "AnthropicBash", { readonly args: Void; readonly parameters: Struct<{ readonly command: String; readonly restart: optionalKey<Boolean>; }>; readonly success: String; readonly failure: Never; readonly failureMode: Mode extends undefined ? "error" : Mode; }, true, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Bash_20250124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L106
 pub fn[E, R] anthropic_tool_bash_20250124(
@@ -57,7 +57,7 @@ pub fn[E, R] anthropic_tool_bash_20250124(
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_bash_20250124_run(
-        ffi_opts_anthropic_tool_args_2(
+        ffi_opts_anthropic_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -83,12 +83,12 @@ pub fn[E, R] anthropic_tool_bash_20250124(
 /// execution, and text editor operations.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecution_20250522`
-/// - **TS Signature**: `CodeExecution_20250522<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.code_execution_20250522", "AnthropicCodeExecution", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly type: Literal<"programmatic-tool-call">; readonly code: String; }>, Struct<...>, Struct<...>, Struct<...>, Struct<...>]>; readonly success: Union<...>; readonly...`
+/// - **TS Signature**: `CodeExecution_20250522<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.code_execution_20250522", "AnthropicCodeExecution", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly type: Literal<"programmatic-tool-call">; readonly code: String; }>, Struct<{ readonly type: Literal<"bash_code_execution">; readonly command: String; }>, Struct<{…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#CodeExecution_20250522
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L429
 pub fn[E, R] anthropic_tool_code_execution_20250522(
   args : Unit,
-) -> @Effect.Effect[AnthropicToolCodeExecution20250522Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_code_execution_20250522_run(@ffi.js(args))
@@ -110,12 +110,12 @@ pub fn[E, R] anthropic_tool_code_execution_20250522(
 /// bash commands, and text editor view, create, and replace operations.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecution_20250825`
-/// - **TS Signature**: `CodeExecution_20250825<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.code_execution_20250825", "AnthropicCodeExecution", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly code: String; }>, Struct<{ readonly type: Literal<"bash_code_execution">; readonly command: String; }>, Struct<...>, Struct<...>, Struct<...>]>; readonly succes...`
+/// - **TS Signature**: `CodeExecution_20250825<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.code_execution_20250825", "AnthropicCodeExecution", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly code: String; }>, Struct<{ readonly type: Literal<"bash_code_execution">; readonly command: String; }>, Struct<{ readonly type: Literal<"text_editor_code_executio…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#CodeExecution_20250825
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L461
 pub fn[E, R] anthropic_tool_code_execution_20250825(
   args : Unit,
-) -> @Effect.Effect[AnthropicToolCodeExecution20250825Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_code_execution_20250825_run(@ffi.js(args))
@@ -132,12 +132,12 @@ pub fn[E, R] anthropic_tool_code_execution_20250825(
 /// Basic actions only: screenshot, left_click, type, key, mouse_move.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUse_20241022`
-/// - **TS Signature**: `ComputerUse_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; }): ProviderDefined<"anthropic.computer_use_20241022", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; }>; readonly parameters: Union<...>; readonly success: String; readonly failure: Never; readonly failureMode: ...; }...`
+/// - **TS Signature**: `ComputerUse_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; }): ProviderDefined<"anthropic.computer_use_20241022", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly action: Literal<"key">; readonly text: String; }>, Struct<{…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#ComputerUse_20241022
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L1353
 pub fn[E, R] anthropic_tool_computer_use_20241022(
   args? : AnthropicToolArgs,
-) -> @Effect.Effect[AnthropicToolComputerUse20241022Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20241022_run(
@@ -165,12 +165,12 @@ pub fn[E, R] anthropic_tool_computer_use_20241022(
 /// right_click, middle_click, double_click, triple_click, left_mouse_down,
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUse_20250124`
-/// - **TS Signature**: `ComputerUse_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; }): ProviderDefined<"anthropic.computer_20250124", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; }>; readonly parameters: Union<...>; readonly success: String; readonly failure: Never; readonly failureMode: ...; }, tr...`
+/// - **TS Signature**: `ComputerUse_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; }): ProviderDefined<"anthropic.computer_20250124", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly action: Literal<"key">; readonly text: String; }>, Struct<{ rea…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#ComputerUse_20250124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L1385
 pub fn[E, R] anthropic_tool_computer_use_20250124(
   args? : AnthropicToolArgs,
-) -> @Effect.Effect[AnthropicToolComputerUse20250124Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20250124_run(
@@ -198,12 +198,12 @@ pub fn[E, R] anthropic_tool_computer_use_20250124(
 /// detailed screen region inspection.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUse_20251124`
-/// - **TS Signature**: `ComputerUse_20251124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; readonly enableZoom?: boolean | undefined; }): ProviderDefined<"anthropic.computer_20251124", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; readonly enableZoom: optional<...>; }>; readonly parameters: Union<...>; readonly success: String; readonly failure: Nev...`
+/// - **TS Signature**: `ComputerUse_20251124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly displayWidthPx: number; readonly displayHeightPx: number; readonly displayNumber?: number | undefined; readonly enableZoom?: boolean | undefined; }): ProviderDefined<"anthropic.computer_20251124", "AnthropicComputerUse", { readonly args: Struct<{ readonly displayWidthPx: Int; readonly displayHeightPx: Int; readonly displayNumber: optional<Int>; readonly enableZoom: optional<Boolean>; }>; readonly parameters: Union<readonly [Struct<{ readonly action: Literal<"key">;…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#ComputerUse_20251124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L1420
 pub fn[E, R] anthropic_tool_computer_use_20251124(
   args? : AnthropicToolArgs,
-) -> @Effect.Effect[AnthropicToolComputerUse20251124Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20251124_run(
@@ -225,16 +225,16 @@ pub fn[E, R] anthropic_tool_computer_use_20251124(
 /// files within the model's memory space.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.Memory_20250818`
-/// - **TS Signature**: `Memory_20250818<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.memory_20250818", "AnthropicMemory", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"create">; readonly path: String; readonly file_text: String; }>, ... 4 more ..., Struct<...>]>; readonly success: String; readonly failure: Never; readonly f...`
+/// - **TS Signature**: `Memory_20250818<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.memory_20250818", "AnthropicMemory", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"create">; readonly path: String; readonly file_text: String; }>, Struct<{ readonly command: Literal<"delete">; readonly path: String; }>, Struct<{ readonly com…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Memory_20250818
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L1707
 pub fn[E, R] anthropic_tool_memory_20250818(
   failure_mode? : @Schema.Unknown,
-) -> @Effect.Effect[AnthropicToolMemory20250818Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_memory_20250818_run(
-        ffi_opts_anthropic_tool_args_3(
+        ffi_opts_anthropic_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -259,16 +259,16 @@ pub fn[E, R] anthropic_tool_memory_20250818(
 /// `create`, `str_replace`, `insert`, and `undo_edit` commands.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditor_20241022`
-/// - **TS Signature**: `TextEditor_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.text_editor_20241022", "AnthropicTextEditor", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<...>; }>, Struct<...>, Struct<...>, Struct<...>, Struct<...>]>; readonly success: St...`
+/// - **TS Signature**: `TextEditor_20241022<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.text_editor_20241022", "AnthropicTextEditor", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<Tuple<readonly [Int, Int]>>; }>, Struct<{ readonly command: Literal<"create">; readonl…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20241022
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2047
 pub fn[E, R] anthropic_tool_text_editor_20241022(
   failure_mode? : @Schema.Unknown,
-) -> @Effect.Effect[AnthropicToolTextEditor20241022Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20241022_run(
-        ffi_opts_anthropic_tool_args_4(
+        ffi_opts_anthropic_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -293,16 +293,16 @@ pub fn[E, R] anthropic_tool_text_editor_20241022(
 /// supports `view`, `create`, `str_replace`, `insert`, and `undo_edit` commands.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditor_20250124`
-/// - **TS Signature**: `TextEditor_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.text_editor_20250124", "AnthropicTextEditor", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<...>; }>, Struct<...>, Struct<...>, Struct<...>, Struct<...>]>; readonly success: St...`
+/// - **TS Signature**: `TextEditor_20250124<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; }): ProviderDefined<"anthropic.text_editor_20250124", "AnthropicTextEditor", { readonly args: Void; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<Tuple<readonly [Int, Int]>>; }>, Struct<{ readonly command: Literal<"create">; readonl…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2076
 pub fn[E, R] anthropic_tool_text_editor_20250124(
   failure_mode? : @Schema.Unknown,
-) -> @Effect.Effect[AnthropicToolTextEditor20250124Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250124_run(
-        ffi_opts_anthropic_tool_args_5(
+        ffi_opts_anthropic_tool_args(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -328,17 +328,17 @@ pub fn[E, R] anthropic_tool_text_editor_20250124(
 /// **Gotchas**
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditor_20250429`
-/// - **TS Signature**: `TextEditor_20250429<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly max_characters?: number | undefined; }): ProviderDefined<"anthropic.text_editor_20250429", "AnthropicTextEditor", { readonly args: Struct<{ readonly max_characters: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<...>; readonly path: String; readonly view_range: optionalKey<...>; }>, Struct<...>, Struct<...>, Stru...`
+/// - **TS Signature**: `TextEditor_20250429<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly max_characters?: number | undefined; }): ProviderDefined<"anthropic.text_editor_20250429", "AnthropicTextEditor", { readonly args: Struct<{ readonly max_characters: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<Tuple<readonly [Int, Int]>>; }>, Struct…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250429
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2108
 pub fn[E, R] anthropic_tool_text_editor_20250429(
   failure_mode? : @Schema.Unknown,
   max_characters? : Int32,
-) -> @Effect.Effect[AnthropicToolTextEditor20250429Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250429_run(
-        ffi_opts_anthropic_tool_args_6(
+        ffi_opts_anthropic_tool_args_2(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -366,17 +366,17 @@ pub fn[E, R] anthropic_tool_text_editor_20250429(
 /// This version does not support the `undo_edit` command.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditor_20250728`
-/// - **TS Signature**: `TextEditor_20250728<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly max_characters?: number | undefined; }): ProviderDefined<"anthropic.text_editor_20250728", "AnthropicTextEditor", { readonly args: Struct<{ readonly max_characters: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<...>; readonly path: String; readonly view_range: optionalKey<...>; }>, Struct<...>, Struct<...>, Stru...`
+/// - **TS Signature**: `TextEditor_20250728<Mode extends FailureMode | undefined>(args?: { readonly failureMode?: Mode | undefined; readonly max_characters?: number | undefined; }): ProviderDefined<"anthropic.text_editor_20250728", "AnthropicTextEditor", { readonly args: Struct<{ readonly max_characters: optional<Int>; }>; readonly parameters: Union<readonly [Struct<{ readonly command: Literal<"view">; readonly path: String; readonly view_range: optionalKey<Tuple<readonly [Int, Int]>>; }>, Struct…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250728
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2134
 pub fn[E, R] anthropic_tool_text_editor_20250728(
   failure_mode? : @Schema.Unknown,
   max_characters? : Int32,
-) -> @Effect.Effect[AnthropicToolTextEditor20250728Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250728_run(
-        ffi_opts_anthropic_tool_args_7(
+        ffi_opts_anthropic_tool_args_2(
           match failure_mode {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -405,34 +405,28 @@ pub fn[E, R] anthropic_tool_text_editor_20250728(
 /// Generally available (no beta header required).
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebSearch_20250305`
-/// - **TS Signature**: `WebSearch_20250305<Mode extends FailureMode | undefined>(args?: { readonly maxUses?: number | undefined; readonly allowedDomains?: readonly string[] | undefined; readonly blockedDomains?: readonly string[] | undefined; readonly userLocation?: { readonly type: "approximate"; readonly city?: string | undefined; readonly region?: string | undefined; readonly country?: string | unde...): ProviderDefined<"anthropic.web_search_20250305", "AnthropicWebSearch", { readonly args: Struct<{ readonly maxUses: optional<Int>; readonly allowedDomains: optional<$Array<String>>; readonly blockedDomains: optional<...>; readonly userLocation: optional<...>; }>; readonly parameters: Struct<...>; readonly success: $A...`
+/// - **TS Signature**: `WebSearch_20250305<Mode extends FailureMode | undefined>(args?: { readonly maxUses?: number | undefined; readonly allowedDomains?: readonly string[] | undefined; readonly blockedDomains?: readonly string[] | undefined; readonly userLocation?: { readonly type: "approximate"; readonly city?: string | und…): ProviderDefined<"anthropic.web_search_20250305", "AnthropicWebSearch", { readonly args: Struct<{ readonly maxUses: optional<Int>; readonly allowedDomains: optional<$Array<String>>; readonly blockedDomains: optional<$Array<String>>; readonly userLocation: optional<Struct<{ readonly type: Literal<"approximate">; readonl…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#WebSearch_20250305
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2320
 pub fn[E, R] anthropic_tool_web_search_20250305(
   max_uses? : Int32,
-  allowed_domains? : Array[String],
-  blocked_domains? : Array[String],
-) -> @Effect.Effect[AnthropicToolWebSearch20250305Out, E, R] {
+  allowed_domains? : ArrayView[String],
+  blocked_domains? : ArrayView[String],
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_search_20250305_run(
-        ffi_opts_anthropic_tool_args_8(
+        ffi_opts_anthropic_tool_args_3(
           match max_uses {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
           match allowed_domains {
-            Some(_ov) =>
-              @ffi.js(
-                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
-              )
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
             None => @ffi.ffi_undefined()
           },
           match blocked_domains {
-            Some(_ov) =>
-              @ffi.js(
-                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
-              )
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
             None => @ffi.ffi_undefined()
           },
         ),
@@ -456,35 +450,29 @@ pub fn[E, R] anthropic_tool_web_search_20250305(
 /// this tool adds the "web-fetch-2025-09-10" beta header.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebFetch_20250910`
-/// - **TS Signature**: `WebFetch_20250910<Mode extends FailureMode | undefined>(args?: { readonly maxUses?: number | undefined; readonly allowedDomains?: readonly string[] | undefined; readonly blockedDomains?: readonly string[] | undefined; readonly citations?: { readonly enabled: boolean; } | undefined; readonly maxContentTokens?: number | undefined; }): ProviderDefined<"anthropic.web_fetch_20250910", "AnthropicWebFetch", { readonly args: Struct<{ readonly maxUses: optional<Int>; readonly allowedDomains: optional<$Array<String>>; readonly blockedDomains: optional<...>; readonly citations: optional<...>; readonly maxContentTokens: optional<...>; }>; readonly paramete...`
+/// - **TS Signature**: `WebFetch_20250910<Mode extends FailureMode | undefined>(args?: { readonly maxUses?: number | undefined; readonly allowedDomains?: readonly string[] | undefined; readonly blockedDomains?: readonly string[] | undefined; readonly citations?: { readonly enabled: boolean; } | undefined; readonly maxContent…): ProviderDefined<"anthropic.web_fetch_20250910", "AnthropicWebFetch", { readonly args: Struct<{ readonly maxUses: optional<Int>; readonly allowedDomains: optional<$Array<String>>; readonly blockedDomains: optional<$Array<String>>; readonly citations: optional<Struct<{ readonly enabled: Boolean; }>>; readonly maxContent…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#WebFetch_20250910
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2540
 pub fn[E, R] anthropic_tool_web_fetch_20250910(
   max_uses? : Int32,
-  allowed_domains? : Array[String],
-  blocked_domains? : Array[String],
+  allowed_domains? : ArrayView[String],
+  blocked_domains? : ArrayView[String],
   max_content_tokens? : Int32,
-) -> @Effect.Effect[AnthropicToolWebFetch20250910Out, E, R] {
+) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_fetch_20250910_run(
-        ffi_opts_anthropic_tool_args_9(
+        ffi_opts_anthropic_tool_args_4(
           match max_uses {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
           match allowed_domains {
-            Some(_ov) =>
-              @ffi.js(
-                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
-              )
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
             None => @ffi.ffi_undefined()
           },
           match blocked_domains {
-            Some(_ov) =>
-              @ffi.js(
-                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
-              )
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
             None => @ffi.ffi_undefined()
           },
           match max_content_tokens {
@@ -515,55 +503,45 @@ pub fn[E, R] anthropic_tool_web_fetch_20250910(
 /// - **TS Signature**: `DeferLoading: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#DeferLoading
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2679
-#external
-pub type DeferLoading
+pub(all) struct DeferLoading(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for DeferLoading with fn service_id() {
+pub impl @Effect.UpstreamReference for DeferLoading with fn reference_id() {
   "@effect/ai-anthropic/AnthropicTool/DeferLoading"
 }
 
 ///|
-pub extend DeferLoading with @Effect.ServiceTag::{service_id}
+pub extend DeferLoading with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasDeferLoading {
-  fn defer_loading_cap(Self) -> @Effect.Provided[DeferLoading]
+/// Generated upstream default value for `@effect/ai-anthropic/AnthropicTool.DeferLoading`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn DeferLoading::default_value() -> DeferLoading {
+  DeferLoading(false)
 }
 
 ///|
-pub impl HasDeferLoading for @Effect.Provided[DeferLoading] with fn defer_loading_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `DeferLoading` from the Effect environment.
+/// Read `DeferLoading` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.DeferLoading`
 /// - **TS Signature**: `DeferLoading: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#DeferLoading
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2679
-pub fn[E, R : HasDeferLoading] defer_loading() -> @Effect.Effect[
-  DeferLoading,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[DeferLoading] = HasDeferLoading::defer_loading_cap
-  ignore(_cap)
-  @Effect.service(HasDeferLoading::defer_loading_cap)
+pub fn[E, R] defer_loading() -> @Effect.Effect[DeferLoading, E, R] {
+  let _ov : @Effect.Effect[DeferLoading?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(DeferLoading::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `@effect/ai-anthropic/AnthropicTool.DeferLoading` for `eff`.
 ///
-/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.DeferLoading.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#DeferLoading
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2679
-pub fn DeferLoading::value_of(self : DeferLoading) -> Bool {
-  ffi_svc_defer_loading_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] DeferLoading::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : DeferLoading,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -577,7 +555,7 @@ pub fn DeferLoading::value_of(self : DeferLoading) -> Bool {
 /// Requires the "advanced-tool-use-2025-11-20" beta header.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ToolSearchRegex_20251119`
-/// - **TS Signature**: `ToolSearchRegex_20251119<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.tool_search_tool_regex_20251119", "AnthropicToolSearchRegex", { readonly args: Void; readonly parameters: Struct<{ readonly pattern: String; readonly limit: optionalKey<Int>; }>; readonly success: $Array<...>; readonly failure: Struct<...>; readonly failureMode: ...; }, false, never>`
+/// - **TS Signature**: `ToolSearchRegex_20251119<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.tool_search_tool_regex_20251119", "AnthropicToolSearchRegex", { readonly args: Void; readonly parameters: Struct<{ readonly pattern: String; readonly limit: optionalKey<Int>; }>; readonly success: $Array<Struct<{ readonly cache_control: optionalKey<Union<readonly [Union<readonly [Struct<{ re…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#ToolSearchRegex_20251119
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2697
 pub fn[E, R] anthropic_tool_tool_search_regex_20251119(
@@ -605,7 +583,7 @@ pub fn[E, R] anthropic_tool_tool_search_regex_20251119(
 /// argument names, and argument descriptions.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ToolSearchBM25_20251119`
-/// - **TS Signature**: `ToolSearchBM25_20251119<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.tool_search_tool_bm25_20251119", "AnthropicToolSearchBM25", { readonly args: Void; readonly parameters: Struct<{ readonly query: String; readonly limit: optionalKey<Int>; }>; readonly success: $Array<...>; readonly failure: Struct<...>; readonly failureMode: ...; }, false, never>`
+/// - **TS Signature**: `ToolSearchBM25_20251119<Mode extends FailureMode | undefined>(args: void): ProviderDefined<"anthropic.tool_search_tool_bm25_20251119", "AnthropicToolSearchBM25", { readonly args: Void; readonly parameters: Struct<{ readonly query: String; readonly limit: optionalKey<Int>; }>; readonly success: $Array<Struct<{ readonly cache_control: optionalKey<Union<readonly [Union<readonly [Struct<{ readon…`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#ToolSearchBM25_20251119
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2727
 pub fn[E, R] anthropic_tool_tool_search_bm25_20251119(

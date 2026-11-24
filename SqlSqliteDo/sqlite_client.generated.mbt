@@ -51,24 +51,35 @@ pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[
 /// Create unsafe SQL query
 ///
 /// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.SqliteClient.unsafe`
-/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Statement<A>`
+/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
-pub fn[E, R] SqliteClient::unsafe_(
+pub fn[R] SqliteClient::unsafe_(
   self : SqliteClient,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_sqlite_client_unsafe_(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  params? : ArrayView[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_sqlite_client_unsafe_(
+          self,
+          sql,
+          match params {
+            Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -88,12 +99,9 @@ pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::in_(
   self : SqliteClient,
-  value : Array[@Schema.Unknown],
+  value : ArrayView[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_sqlite_client_in_(
-    self,
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
 ///|
@@ -103,7 +111,7 @@ pub fn SqliteClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::insert(
   self : SqliteClient,
-  value : SqliteClientInsertValue,
+  value : SqliteClientValue,
 ) -> RecordInsertHelper {
   ffi_svc_sqlite_client_insert(self, value).cast()
 }
@@ -118,14 +126,13 @@ pub fn SqliteClient::insert(
 pub fn[A] SqliteClient::update(
   self : SqliteClient,
   value : A,
-  omit? : Array[SqliteClientUpdateOmitItem],
+  omit? : ArrayView[SqliteClientOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_sqlite_client_update(
     self,
     @ffi.js(value),
     match omit {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -140,12 +147,9 @@ pub fn[A] SqliteClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::and_(
   self : SqliteClient,
-  clauses : Array[SqliteClientAndClausesItem],
+  clauses : ArrayView[SqliteClientClausesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_and_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -157,12 +161,9 @@ pub fn SqliteClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::or_(
   self : SqliteClient,
-  clauses : Array[SqliteClientOrClausesItem],
+  clauses : ArrayView[SqliteClientClausesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_or_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -174,12 +175,9 @@ pub fn SqliteClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::csv(
   self : SqliteClient,
-  values : Array[SqliteClientCsvValuesItem],
+  values : ArrayView[SqliteClientValuesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_csv(
-    self,
-    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
 ///|
@@ -214,19 +212,19 @@ pub fn SqliteClient::join(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::on_dialect(
   self : SqliteClient,
-  options : SqliteClientOnDialectOptions,
+  options : SqliteClientOptions,
 ) -> SqliteClientOnDialectOut {
   ffi_svc_sqlite_client_on_dialect(self, options).cast()
 }
 
 ///|
 /// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.SqliteClient.onDialectOrElse`
-/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: ... | undefined; }): A | B | C | D | E | F`
+/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn SqliteClient::on_dialect_or_else(
   self : SqliteClient,
-  options? : SqliteClientOnDialectOrElseOptions,
+  options? : SqliteClientOptions,
 ) -> SqliteClientOnDialectOrElseOut {
   ffi_svc_sqlite_client_on_dialect_or_else(
     self,
@@ -255,14 +253,20 @@ pub fn SqliteClient::without_transforms(
 ///
 /// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.SqliteClient.withTransaction`
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
+/// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
-pub fn[A, E, R] SqliteClient::with_transaction(
+pub fn[A, E : Error, R] SqliteClient::with_transaction(
   self : SqliteClient,
   self_ : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_sqlite_client_with_transaction(self, @ffi.js(self_)),
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_sqlite_client_with_transaction(self, @ffi.js(self_)),
+    ),
+    _gen_try_decode_union_965f2c2a,
   )
 }
 
@@ -291,7 +295,7 @@ pub fn[E, R] SqliteClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn[A, E, R] SqliteClient::reactive(
   self : SqliteClient,
-  keys : SqliteClientReactiveKeys,
+  keys : SqliteClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
@@ -308,7 +312,7 @@ pub fn[A, E, R] SqliteClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L68
 pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
   self : SqliteClient,
-  keys : SqliteClientReactiveMailboxKeys,
+  keys : SqliteClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -342,20 +346,23 @@ pub fn[E, R : @Effect.HasScope] sqlite_client_make(
 /// Creates a layer from a `Config`-wrapped Durable Object SQLite client configuration, providing both `SqliteClient` and `SqlClient`.
 ///
 /// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.layerConfig`
-/// - **TS Signature**: `layerConfig(config?: Config<SqliteClientConfig> | { readonly db?: Config<SqlStorage | undefined> | { readonly exec: Config<<T extends Record<string, SqlStorageValue>>(query: string, ...bindings: ...) => SqlStorageCursor<...>>; readonly databaseSize: Config<...>; readonly Cursor: Config<...> | ...; readonly Statement: Config<...> | ...; ...): Layer<SqlClient | SqliteClient, ConfigError, never>`
+/// - **TS Signature**: `layerConfig(config?: Config<SqliteClientConfig> | { readonly db?: Config<SqlStorage | undefined> | { readonly exec: Config<<T extends Record<string, SqlStorageValue>>(query: string, ...bindings: any[]) => SqlStorageCursor<T>>; readonly databaseSize: Config<num…): Layer<SqlClient | SqliteClient, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L351
-pub fn[E, RIn] sqlite_client_layer_config(
+pub fn[RIn] sqlite_client_layer_config(
   config? : SqliteClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_sqlite_client_layer_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_sqlite_client_layer_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }
 
 ///|

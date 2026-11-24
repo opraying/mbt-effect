@@ -116,7 +116,7 @@ extern "js" fn ffi_svc_persisted_queue_store_offer(
 ///|
 extern "js" fn ffi_svc_persisted_queue_store_take(
   self_ : PersistedQueueStore,
-  options : PersistedQueueStoreTakeOptions,
+  options : PersistedQueueStoreOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.take(options)
 
@@ -158,29 +158,13 @@ extern "js" fn ffi_persisted_queue_make_store_redis(
 ) -> @ffi.Js = "makeStoreRedis"
 
 ///|
-extern "js" fn ffi_opts_persisted_queue_options_3(
-  prefix : @ffi.Js,
-  poll_interval : @ffi.Js,
-  lock_refresh_interval : @ffi.Js,
-  lock_expiration : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix, pollInterval, lockRefreshInterval, lockExpiration) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   if (pollInterval !== undefined) _o["pollInterval"] = pollInterval;
-  #|   if (lockRefreshInterval !== undefined) _o["lockRefreshInterval"] = lockRefreshInterval;
-  #|   if (lockExpiration !== undefined) _o["lockExpiration"] = lockExpiration;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/persistence/PersistedQueue")
 extern "js" fn ffi_persisted_queue_layer_store_redis(
   options : @ffi.Js,
 ) -> @ffi.Js = "layerStoreRedis"
 
 ///|
-extern "js" fn ffi_opts_persisted_queue_options_4(
+extern "js" fn ffi_opts_persisted_queue_options_3(
   table_name : @ffi.Js,
   poll_interval : @ffi.Js,
   lock_refresh_interval : @ffi.Js,
@@ -198,22 +182,6 @@ extern "js" fn ffi_opts_persisted_queue_options_4(
 ///|
 #module("effect/persistence/PersistedQueue")
 extern "js" fn ffi_persisted_queue_make_store_sql(options : @ffi.Js) -> @ffi.Js = "makeStoreSql"
-
-///|
-extern "js" fn ffi_opts_persisted_queue_options_5(
-  table_name : @ffi.Js,
-  poll_interval : @ffi.Js,
-  lock_refresh_interval : @ffi.Js,
-  lock_expiration : @ffi.Js,
-) -> @ffi.Js =
-  #| (tableName, pollInterval, lockRefreshInterval, lockExpiration) => {
-  #|   const _o = {};
-  #|   if (tableName !== undefined) _o["tableName"] = tableName;
-  #|   if (pollInterval !== undefined) _o["pollInterval"] = pollInterval;
-  #|   if (lockRefreshInterval !== undefined) _o["lockRefreshInterval"] = lockRefreshInterval;
-  #|   if (lockExpiration !== undefined) _o["lockExpiration"] = lockExpiration;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/persistence/PersistedQueue")
@@ -249,7 +217,7 @@ extern "js" fn ffi_svc_rate_limiter_store_fixed_window(
 ///|
 extern "js" fn ffi_svc_rate_limiter_store_token_bucket(
   self_ : RateLimiterStore,
-  options : RateLimiterStoreTokenBucketOptions,
+  options : RateLimiterStoreOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.tokenBucket(options)
 
@@ -264,14 +232,6 @@ extern "js" fn ffi_opts_rate_limiter_options(prefix : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/persistence/RateLimiter")
 extern "js" fn ffi_rate_limiter_make_store_redis(options : @ffi.Js) -> @ffi.Js = "makeStoreRedis"
-
-///|
-extern "js" fn ffi_opts_rate_limiter_options_2(prefix : @ffi.Js) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/persistence/RateLimiter")
@@ -300,10 +260,7 @@ extern "js" fn ffi_redis_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/persistence/Redis")
-extern "js" fn ffi_redis_script(
-  f : FixedArray[@ffi.Js],
-  options : RedisOptions,
-) -> Script = "script"
+extern "js" fn ffi_redis_script(f : @ffi.Js, options : RedisOptions) -> Script = "script"
 
 ///|
 extern "js" fn ffi_svc_user_directories_config(

@@ -15,11 +15,11 @@
 /// The success response is a `text/event-stream` of AG-UI events sent as
 ///
 /// - **Upstream**: `effect/ai/AgUiServer.endpoint`
-/// - **TS Signature**: `endpoint<Name extends string, Path extends PathInput>(name: Name, path: Path): HttpApiEndpoint<Name, "POST", Path, never, never, toCodecJson<Struct<{ readonly threadId: String; readonly runId: String; readonly protocolVersion: optionalKey<String>; ... 6 more ...; readonly resume: optionalKey<...>; }>>, ... 4 more ..., never>`
+/// - **TS Signature**: `endpoint<Name extends string, Path extends PathInput>(name: Name, path: Path): HttpApiEndpoint<Name, "POST", Path, never, never, toCodecJson<Struct<{ readonly threadId: String; readonly runId: String; readonly protocolVersion: optionalKey<String>; readonly parentRunId: optionalKey<String>; readonly state: optionalKey<Unknown>; readonly messages: decodeTo<$Array<toType<Union<readonly [Struct<{ re…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#endpoint
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L79
-pub fn[T, U] ag_ui_server_endpoint(name : T, path : U) -> HttpApiEndpoint {
-  ffi_ag_ui_server_endpoint(@ffi.js(name), @ffi.js(path))
+pub fn[T] ag_ui_server_endpoint(name : String, path : T) -> HttpApiEndpoint {
+  ffi_ag_ui_server_endpoint(name, @ffi.js(path))
 }
 
 ///|
@@ -36,7 +36,7 @@ pub fn[T, U] ag_ui_server_endpoint(name : T, path : U) -> HttpApiEndpoint {
 /// services available to the handler.
 ///
 /// - **Upstream**: `effect/ai/AgUiServer.handler`
-/// - **TS Signature**: `handler<E, R>(run?: (input: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string | undefined; ... 5 more ...; readonly content: string; } | ... 5 more ... | ....): ({ payload }: { readonly payload: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: ...; readonly tools: ...; readonly context: ...; readonly forwardedProps?: unknown; readonly re...`
+/// - **TS Signature**: `handler<E, R>(run?: (input: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string…): ({ payload }: { readonly payload: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string | undefined; readonly id: string; readonly metadata?:…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#handler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L111
 pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut {
@@ -91,7 +91,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_ht
 /// The services the agent needs are captured when the handler is created. Each
 ///
 /// - **Upstream**: `effect/ai/AgUiServer.agentHandler`
-/// - **TS Signature**: `agentHandler<R>(agent: Agent<R>): Effect<({ payload }: { readonly payload: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: ...; readonly tools: ...; readonly context: ...; readonly forwardedProps?: unknown; read...`
+/// - **TS Signature**: `agentHandler<R>(agent: Agent<R>): Effect<({ payload }: { readonly payload: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ reado…, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#agentHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L277
 pub fn[E, R] ag_ui_server_agent_handler(
@@ -162,7 +162,7 @@ pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R] {
 ///   go back to the model until a round needs no tools, `maxSteps` rounds have
 ///
 /// - **Upstream**: `effect/ai/AgUiServer.agent`
-/// - **TS Signature**: `agent<Tools extends Record<string, Any>>(options?: { readonly toolkit: Toolkit<Tools>; readonly system?: string | undefined; readonly maxSteps?: number | undefined; }): Agent<LanguageModel | HandlersFor<Tools> | Exclude<...> | Exclude<...>>`
+/// - **TS Signature**: `agent<Tools extends Record<string, Any>>(options?: { readonly toolkit: Toolkit<Tools>; readonly system?: string | undefined; readonly maxSteps?: number | undefined; }): Agent<LanguageModel | HandlersFor<Tools> | Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Tool").Requirements<Tools[keyof Tools]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/AgUiServer").RunInput> | Exclude<import("/Users/kee/Workspace/github/mbt-effe…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#agent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L370
 pub fn ag_ui_server_agent(options? : AgUiServerOptions) -> Agent {

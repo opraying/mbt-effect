@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isSocket(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#isSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L47
-pub fn is_socket(u : SocketU) -> Bool {
-  ffi_is_socket(u)
+pub fn[A] is_socket(u : A) -> Bool {
+  ffi_is_socket(@ffi.js(u))
 }
 
 ///|
@@ -21,7 +21,7 @@ pub fn is_socket(u : SocketU) -> Bool {
 /// consumer that shuts the socket down by closing that scope.
 ///
 /// - **Upstream**: `effect/socket/Socket.make`
-/// - **TS Signature**: `make(options: { readonly reader: Effect<Reader<string | Uint8Array<ArrayBufferLike>>, SocketError, Scope>; readonly writer: Effect<...>; }): Socket`
+/// - **TS Signature**: `make(options: { readonly reader: Effect<Reader<string | Uint8Array<ArrayBufferLike>>, SocketError, Scope>; readonly writer: Effect<Writer, never, Scope>; }): Socket`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L196
 pub fn make(options : SocketOptions) -> Socket {
@@ -41,16 +41,33 @@ pub fn make(options : SocketOptions) -> Socket {
 /// - **TS Signature**: `readerBytes(self: Socket): Effect<Effect<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], SocketError, never>, SocketError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#readerBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L221
-pub fn[E, R : @Effect.HasScope] Socket::reader_bytes(
-  self_ : Socket,
+pub fn[R : @Effect.HasScope] Socket::reader_bytes(
+  self : Socket,
 ) -> @Effect.Effect[
   @Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv],
-  E,
+  SocketError,
   R,
 ] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_socket_reader_bytes(self_))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(ffi_socket_reader_bytes(self), fn(_ev) {
+        let _ec : @Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv] = @ffi.ffi_map(
+          _ev,
+          fn(_ec0) {
+            let _ev0 : Array[Bytes] = {
+              let _ja1 : FixedArray[Bytes] = _ec0.cast()
+              Array::from_fixed_array(_ja1)
+            }
+            @ffi.js(_ev0)
+          },
+        ).cast()
+        @ffi.js(_ec)
+      }),
+    ),
+    SocketError::from_raw,
+  )
 }
 
 ///|
@@ -71,24 +88,42 @@ pub fn[E, R : @Effect.HasScope] Socket::reader_bytes(
 /// - **TS Signature**: `readerString(self: Socket, encoding?: string | undefined): Effect<Effect<readonly [string, ...string[]], SocketError, never>, SocketError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#readerString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L265
-pub fn[E, R : @Effect.HasScope] Socket::reader_string(
-  self_ : Socket,
+pub fn[R : @Effect.HasScope] Socket::reader_string(
+  self : Socket,
   encoding? : String,
 ) -> @Effect.Effect[
   @Effect.Effect[Array[String], SocketError, @Effect.NoEnv],
-  E,
+  SocketError,
   R,
 ] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_socket_reader_string(
-      self_,
-      match encoding {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_socket_reader_string(
+          self,
+          match encoding {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : @Effect.Effect[Array[String], SocketError, @Effect.NoEnv] = @ffi.ffi_map(
+            _ev,
+            fn(_ec0) {
+              let _ev0 : Array[String] = {
+                let _ja1 : FixedArray[String] = _ec0.cast()
+                Array::from_fixed_array(_ja1)
+              }
+              @ffi.js(_ev0)
+            },
+          ).cast()
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    SocketError::from_raw,
   )
 }
 
@@ -99,8 +134,8 @@ pub fn[E, R : @Effect.HasScope] Socket::reader_string(
 /// - **TS Signature**: `isCloseEvent(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#isCloseEvent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L346
-pub fn is_close_event(u : SocketU) -> Bool {
-  ffi_is_close_event(u)
+pub fn[A] is_close_event(u : A) -> Bool {
+  ffi_is_close_event(@ffi.js(u))
 }
 
 ///|
@@ -110,8 +145,8 @@ pub fn is_close_event(u : SocketU) -> Bool {
 /// - **TS Signature**: `isSocketError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#isSocketError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L373
-pub fn is_socket_error(u : SocketU) -> Bool {
-  ffi_is_socket_error(u)
+pub fn[A] is_socket_error(u : A) -> Bool {
+  ffi_is_socket_error(@ffi.js(u))
 }
 
 ///|
@@ -125,11 +160,11 @@ pub fn is_socket_error(u : SocketU) -> Bool {
 /// end-to-end.
 ///
 /// - **Upstream**: `effect/socket/Socket.toChannel`
-/// - **TS Signature**: `toChannel<IE>(self: Socket): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, ..., IE, unknown, never>`
+/// - **TS Signature**: `toChannel<IE>(self: Socket): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#toChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L659
-pub fn Socket::to_channel(self_ : Socket) -> Channel {
-  ffi_socket_to_channel(self_)
+pub fn Socket::to_channel(self : Socket) -> Channel {
+  ffi_socket_to_channel(self)
 }
 
 ///|
@@ -141,12 +176,12 @@ pub fn Socket::to_channel(self_ : Socket) -> Channel {
 /// Uses `readerString` for decoding and close handling.
 ///
 /// - **Upstream**: `effect/socket/Socket.toChannelString`
-/// - **TS Signature**: `toChannelString<IE>(self: Socket, encoding?: string | undefined): Channel<readonly [string, ...string[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<...>)[]], IE, unknown, never>`
+/// - **TS Signature**: `toChannelString<IE>(self: Socket, encoding?: string | undefined): Channel<readonly [string, ...string[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#toChannelString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L681
-pub fn Socket::to_channel_string(self_ : Socket, encoding? : String) -> Channel {
+pub fn Socket::to_channel_string(self : Socket, encoding? : String) -> Channel {
   ffi_socket_to_channel_string(
-    self_,
+    self,
     match encoding {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -159,7 +194,7 @@ pub fn Socket::to_channel_string(self_ : Socket, encoding? : String) -> Channel 
 /// type.
 ///
 /// - **Upstream**: `effect/socket/Socket.toChannelWith`
-/// - **TS Signature**: `toChannelWith<IE>(): (self: Socket) => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, ... 4 more ..., never>`
+/// - **TS Signature**: `toChannelWith<IE>(): (self: Socket) => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#toChannelWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L739
 pub fn to_channel_with() -> SocketToChannelWithOut {
@@ -174,8 +209,8 @@ pub fn to_channel_with() -> SocketToChannelWithOut {
 /// - **TS Signature**: `toStream(self: Socket): Stream<Uint8Array<ArrayBufferLike>, SocketError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#toStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L758
-pub fn Socket::to_stream(self_ : Socket) -> SocketStream {
-  ffi_socket_to_stream(self_)
+pub fn Socket::to_stream(self : Socket) -> SocketStream {
+  ffi_socket_to_stream(self)
 }
 
 ///|
@@ -183,7 +218,7 @@ pub fn Socket::to_stream(self_ : Socket) -> SocketStream {
 /// environment.
 ///
 /// - **Upstream**: `effect/socket/Socket.makeChannel`
-/// - **TS Signature**: `makeChannel<IE>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, ..., IE, unknown, Socket>`
+/// - **TS Signature**: `makeChannel<IE>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, Socket>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#makeChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L771
 pub fn make_channel() -> Channel {
@@ -202,7 +237,7 @@ pub type WebSocket
 
 ///|
 pub impl @Effect.ServiceTag for WebSocket with fn service_id() {
-  "effect/socket/Socket/WebSocket"
+  "~effect/socket/Socket/WebSocket"
 }
 
 ///|
@@ -236,12 +271,13 @@ pub fn[E, R : HasWebSocket] web_socket() -> @Effect.Effect[WebSocket, E, R] {
 ///|
 /// - **Upstream**: `effect/socket/Socket.WebSocket.addEventListener`
 /// - **TS Signature**: `addEventListener(type: "close" | "error" | "message" | "open", listener: (event: WebSocketEvent) => void, options?: { readonly once?: boolean | undefined; } | undefined): void`
+/// - **Allowed `type_`**: `"close"` | `"error"` | `"message"` | `"open"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#WebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L816
 pub fn WebSocket::add_event_listener(
   self : WebSocket,
   type_ : String,
-  listener : WebSocketAddEventListenerListener,
+  listener : WebSocketListener,
   once? : Bool,
 ) -> Unit {
   ignore(
@@ -249,7 +285,7 @@ pub fn WebSocket::add_event_listener(
       self,
       type_,
       listener,
-      ffi_opts_web_socket_add_event_listener_options(
+      ffi_opts_web_socket_options(
         match once {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -262,12 +298,13 @@ pub fn WebSocket::add_event_listener(
 ///|
 /// - **Upstream**: `effect/socket/Socket.WebSocket.removeEventListener`
 /// - **TS Signature**: `removeEventListener(type: "close" | "error" | "message" | "open", listener: (event: WebSocketEvent) => void): void`
+/// - **Allowed `type_`**: `"close"` | `"error"` | `"message"` | `"open"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#WebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L823
 pub fn WebSocket::remove_event_listener(
   self : WebSocket,
   type_ : String,
-  listener : WebSocketRemoveEventListenerListener,
+  listener : WebSocketListener,
 ) -> Unit {
   ignore(ffi_svc_web_socket_remove_event_listener(self, type_, listener))
 }
@@ -279,7 +316,7 @@ pub fn WebSocket::remove_event_listener(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L827
 pub fn WebSocket::close(
   self : WebSocket,
-  code? : Int32,
+  code? : Double,
   reason? : String,
 ) -> Unit {
   ignore(
@@ -319,7 +356,8 @@ pub fn WebSocket::send(self : WebSocket, data : String) -> Unit {
 pub fn[E, R : HasWebSocketConstructor] make_web_socket(
   url : SocketUrl,
   open_timeout? : @Effect.Duration,
-  high_water_mark? : Int32,
+  protocols? : ArrayView[String],
+  high_water_mark? : Double,
 ) -> @Effect.Effect[Socket, E, R] {
   let _cap_web_socket_constructor : (R) -> @Effect.Provided[
     WebSocketConstructor,
@@ -331,6 +369,10 @@ pub fn[E, R : HasWebSocketConstructor] make_web_socket(
       ffi_opts_socket_options(
         match open_timeout {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match protocols {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
           None => @ffi.ffi_undefined()
         },
         match high_water_mark {
@@ -363,7 +405,7 @@ pub fn[E, R : HasWebSocketConstructor] make_web_socket(
 pub fn[U, T, E, R] from_web_socket(
   acquire : @Effect.Effect[U, SocketError, T],
   open_timeout? : @Effect.Duration,
-  high_water_mark? : Int32,
+  high_water_mark? : Double,
   disable_reconnects? : Bool,
 ) -> @Effect.Effect[Socket, E, R] {
   @Effect.unsafe_from_js(
@@ -393,19 +435,24 @@ pub fn[U, T, E, R] from_web_socket(
 /// Supports subprotocols and, with a Node or Bun constructor, handshake headers.
 ///
 /// - **Upstream**: `effect/socket/Socket.makeWebSocketChannel`
-/// - **TS Signature**: `makeWebSocketChannel<IE>(url: string, options?: { readonly openTimeout?: Input | undefined; readonly protocols?: string | string[] | undefined; readonly headers?: Readonly<Record<string, string>> | undefined; readonly highWaterMark?: number | undefined; } | undefined): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, ..., IE, unknown, WebSocketConstructor>`
+/// - **TS Signature**: `makeWebSocketChannel<IE>(url: string, options?: { readonly openTimeout?: Input | undefined; readonly protocols?: string | string[] | undefined; readonly headers?: Readonly<Record<string, string>> | undefined; readonly highWaterMark?: number | undefined; } | undefined): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, WebSocketConstructor>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#makeWebSocketChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L1268
 pub fn make_web_socket_channel(
   url : String,
   open_timeout? : @Effect.Duration,
-  high_water_mark? : Int32,
+  protocols? : ArrayView[String],
+  high_water_mark? : Double,
 ) -> Channel {
   ffi_make_web_socket_channel(
     url,
-    ffi_opts_socket_options_3(
+    ffi_opts_socket_options(
       match open_timeout {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match protocols {
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
         None => @ffi.ffi_undefined()
       },
       match high_water_mark {

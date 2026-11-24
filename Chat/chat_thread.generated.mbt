@@ -18,11 +18,8 @@ pub fn thread_make(platform : String, id : String) -> ChatThreadMakeOut {
 /// - **TS Signature**: `equals(self: { readonly platform: string; readonly id: string; }, that: { readonly platform: string; readonly id: string; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L63
-pub fn ChatThreadSelf::equals(
-  self_ : ChatThreadSelf,
-  that : ChatThreadThat,
-) -> Bool {
-  ffi_chat_thread_self_equals(self_, that)
+pub fn thread_equals(self_ : ChatThreadSelf, that : ChatThreadThat) -> Bool {
+  ffi_thread_equals(self_, that)
 }
 
 ///|

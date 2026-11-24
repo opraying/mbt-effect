@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isTarError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#isTarError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L70
-pub fn tar_is_tar_error(u : @Schema.Unknown) -> Bool {
+pub fn[A] tar_is_tar_error(u : A) -> Bool {
   ffi_tar_is_tar_error(@ffi.js(u))
 }
 
@@ -58,7 +58,7 @@ pub fn tar_file(
         None => @ffi.ffi_undefined()
       },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -84,7 +84,7 @@ pub fn tar_file(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L236
 pub fn[T, U] tar_file_stream(
   path : String,
-  size : Int32,
+  size : Double,
   body : @Stream.Stream[Bytes, T, U],
   mode? : Int32,
   uid? : Int32,
@@ -97,7 +97,7 @@ pub fn[T, U] tar_file_stream(
     path,
     size,
     @ffi.js(body),
-    ffi_opts_tar_options_2(
+    ffi_opts_tar_options(
       match mode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -119,7 +119,7 @@ pub fn[T, U] tar_file_stream(
         None => @ffi.ffi_undefined()
       },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -149,7 +149,7 @@ pub fn tar_directory(
 ) -> Entry {
   ffi_tar_directory(
     path,
-    ffi_opts_tar_options_3(
+    ffi_opts_tar_options(
       match mode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -171,7 +171,7 @@ pub fn tar_directory(
         None => @ffi.ffi_undefined()
       },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -198,7 +198,7 @@ pub fn tar_symlink(
   ffi_tar_symlink(
     path,
     target,
-    ffi_opts_tar_options_4(
+    ffi_opts_tar_options(
       match mode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -220,7 +220,7 @@ pub fn tar_symlink(
         None => @ffi.ffi_undefined()
       },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -252,7 +252,7 @@ pub fn tar_hardlink(
   ffi_tar_hardlink(
     path,
     target,
-    ffi_opts_tar_options_5(
+    ffi_opts_tar_options(
       match mode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -274,7 +274,7 @@ pub fn tar_hardlink(
         None => @ffi.ffi_undefined()
       },
       match mtime {
-        Some(_ov) => @ffi.js(_ov)
+        Some(_ov) => ffi_gen_date_from_ms(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -296,7 +296,7 @@ pub fn tar_hardlink(
 /// entry. Anything after the end-of-archive marker is ignored.
 ///
 /// - **Upstream**: `effect/encoding/Tar.decode`
-/// - **TS Signature**: `decode<IE, Done>(): Channel<readonly [Entry<IE | TarError, never>, ...Entry<IE | TarError, never>[]], IE | TarError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<...>[]], IE, Done, never>`
+/// - **TS Signature**: `decode<IE, Done>(): Channel<readonly [Entry<IE | TarError, never>, ...Entry<IE | TarError, never>[]], IE | TarError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L336
 pub fn tar_decode() -> Channel {
@@ -318,7 +318,7 @@ pub fn tar_decode() -> Channel {
 /// Headers, padding and body chunks below 16 KiB are gathered into output chunks
 ///
 /// - **Upstream**: `effect/encoding/Tar.encode`
-/// - **TS Signature**: `encode<IE, Done, In extends Entry<any, any>>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | TarError | (In extends Entry<...> ? E : never), ... 4 more ..., ...>`
+/// - **TS Signature**: `encode<IE, Done, In extends Entry<any, any>>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | TarError | (In extends Entry<infer E, any> ? E : never), Done, readonly [In, ...In[]], IE, Done, In extends Entry<any, infer R> ? R : never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L439
 pub fn tar_encode() -> Channel {

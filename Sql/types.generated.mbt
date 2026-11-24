@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Sql. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Sql. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -28,27 +28,17 @@ pub type CompilerOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type ConnectionExecuteStreamTransformRows
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteTransformRows
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteUnpreparedTransformRows
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type ConnectionExecuteValuesResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
 pub type ConnectionExecuteValuesUnpreparedResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Sql`.
+#external
+pub type ConnectionTransformRows
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -78,17 +68,7 @@ pub type MigratorMigrationsVal
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type MigratorMigrationsValRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type Parameter
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type PrimitiveKind
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -244,3 +224,58 @@ pub type StatementValuesItem
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
 pub type TemplateStringsArray
+
+///|
+/// String-literal union `PrimitiveKind` from `effect/sql/Statement`.
+///
+/// - **Extension**: Generated named string-union enum for `Sql`.
+#derive(Eq)
+pub(all) enum PrimitiveKind {
+  Date
+  Int8Array
+  Uint8Array
+  Bigint
+  Boolean
+  Null
+  Number
+  String
+}
+
+///|
+pub extend PrimitiveKind with Eq::{equal, not_equal}
+
+///|
+pub impl Show for PrimitiveKind with fn output(self, logger) {
+  let s = match self {
+    Date => "Date"
+    Int8Array => "Int8Array"
+    Uint8Array => "Uint8Array"
+    Bigint => "bigint"
+    Boolean => "boolean"
+    Null => "null"
+    Number => "number"
+    String => "string"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend PrimitiveKind with Show::{to_string, output}
+
+///|
+/// Parse an upstream string literal into `PrimitiveKind`.
+///
+/// - **Extension**: Generated enum string parser.
+pub fn PrimitiveKind::from_string(s : String) -> PrimitiveKind? {
+  match s {
+    "Date" => Some(Date)
+    "Int8Array" => Some(Int8Array)
+    "Uint8Array" => Some(Uint8Array)
+    "bigint" => Some(Bigint)
+    "boolean" => Some(Boolean)
+    "null" => Some(Null)
+    "number" => Some(Number)
+    "string" => Some(String)
+    _ => None
+  }
+}

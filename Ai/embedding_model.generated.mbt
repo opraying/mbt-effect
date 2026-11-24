@@ -12,8 +12,7 @@
 /// - **TS Signature**: `Dimensions: typeof Dimensions`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-#external
-pub type Dimensions
+pub(all) struct Dimensions(Double)
 
 ///|
 pub impl @Effect.ServiceTag for Dimensions with fn service_id() {
@@ -46,117 +45,4 @@ pub fn[E, R : HasDimensions] dimensions() -> @Effect.Effect[Dimensions, E, R] {
   let _cap : (R) -> @Effect.Provided[Dimensions] = HasDimensions::dimensions_cap
   ignore(_cap)
   @Effect.service(HasDimensions::dimensions_cap)
-}
-
-///|
-/// Returns a string representation of an object.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.toString`
-/// - **TS Signature**: `toString(radix?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::to_string(self : Dimensions, radix? : Int32) -> String {
-  ffi_svc_dimensions_to_string(
-    self,
-    match radix {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string representing a number in fixed-point notation.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.toFixed`
-/// - **TS Signature**: `toFixed(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::to_fixed(
-  self : Dimensions,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_dimensions_to_fixed(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented in exponential notation.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.toExponential`
-/// - **TS Signature**: `toExponential(fractionDigits?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::to_exponential(
-  self : Dimensions,
-  fraction_digits? : Int32,
-) -> String {
-  ffi_svc_dimensions_to_exponential(
-    self,
-    match fraction_digits {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a string containing a number represented either in exponential or fixed-point notation with a specified number of digits.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.toPrecision`
-/// - **TS Signature**: `toPrecision(precision?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::to_precision(
-  self : Dimensions,
-  precision? : Int32,
-) -> String {
-  ffi_svc_dimensions_to_precision(
-    self,
-    match precision {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.valueOf`
-/// - **TS Signature**: `valueOf(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::value_of(self : Dimensions) -> Double {
-  ffi_svc_dimensions_value_of(self).cast()
-}
-
-///|
-/// Converts a number to a string by using the current or specified locale.
-///
-/// - **Upstream**: `effect/ai/EmbeddingModel.Dimensions.toLocaleString`
-/// - **TS Signature**: `toLocaleString(locales?: string | string[] | undefined, options?: NumberFormatOptions | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
-pub fn Dimensions::to_locale_string(
-  self : Dimensions,
-  locales? : DimensionsToLocaleStringLocales,
-  options? : NumberFormatOptions,
-) -> String {
-  ffi_svc_dimensions_to_locale_string(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
 }

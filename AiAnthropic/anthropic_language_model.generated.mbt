@@ -67,11 +67,11 @@ pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[
 /// model metadata and can be supplied directly to an Effect program.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.model`
-/// - **TS Signature**: `model(model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | ... 12 more ... | (string & ...), config?: Omit<{ readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | ... 1 more ... | undefined; readonly type: "summarize"; } | null | undefined; ... 22 more ...; read...): Model<"anthropic", LanguageModel, AnthropicClient>`
+/// - **TS Signature**: `model(model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | "claude-opus-4-5" | "claude-opus-4-5-20251101" | "claude-op…, config?: Omit<{ readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | null | undefined; rea…): Layer<LanguageModel | ModelName | ProviderName, never, AnthropicClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L704
 pub fn[E, RIn] anthropic_language_model_model(
-  model : AnthropicLanguageModelModel,
+  model : String,
   config? : AnthropicLanguageModelConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
@@ -100,7 +100,7 @@ pub fn[E, RIn] anthropic_language_model_model(
 /// context values taking precedence.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.make`
-/// - **TS Signature**: `make(args_0?: { readonly model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | ... 12 more ... | (string & ...); readonly config?: Omit<...> | undefined; }): Effect<LanguageModel, never, AnthropicClient>`
+/// - **TS Signature**: `make(args_0?: { readonly model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | "claude-opus-4-5" | "claude-opus-4-5-2025…): Effect<LanguageModel, never, AnthropicClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L731
 pub fn[E, R] anthropic_language_model_make(
@@ -131,7 +131,7 @@ pub fn[E, R] anthropic_language_model_make(
 /// layer.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.layer`
-/// - **TS Signature**: `layer(options?: { readonly model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | ... 12 more ... | (string & ...); readonly config?: Omit<...> | undefined; }): Layer<LanguageModel, never, AnthropicClient>`
+/// - **TS Signature**: `layer(options?: { readonly model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | "claude-opus-4-5" | "claude-opus-4-5-2025…): Layer<LanguageModel, never, AnthropicClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L842
 pub fn[E, RIn] anthropic_language_model_layer(
@@ -162,7 +162,7 @@ pub fn[E, RIn] anthropic_language_model_layer(
 /// config, and the helper supports both `effect.pipe(withConfigOverride(overrides))`
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | ... 1 more ... | undefined; readonly type: "summarize"; } | null | undefined; ... 22 more ...; readonly ...): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | null | undefined; readonly…): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L869
 pub fn[A, E, R] anthropic_language_model_with_config_override(

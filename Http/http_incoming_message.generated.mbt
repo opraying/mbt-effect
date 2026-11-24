@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isHttpIncomingMessage(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#isHttpIncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L42
-pub fn incoming_message_is_http_incoming_message(u : @Schema.Unknown) -> Bool {
+pub fn[A] incoming_message_is_http_incoming_message(u : A) -> Bool {
   ffi_incoming_message_is_http_incoming_message(@ffi.js(u))
 }
 
@@ -16,18 +16,47 @@ pub fn incoming_message_is_http_incoming_message(u : @Schema.Unknown) -> Bool {
 ///
 /// - **Upstream**: `effect/http/HttpIncomingMessage.schemaBodyJson`
 /// - **TS Signature**: `schemaBodyJson<S extends Constraint>(schema: S, options?: (ParseOptions & JsonOptions) | undefined): <E>(self: HttpIncomingMessage<E>) => Effect<S["Type"], E | SchemaError, S["DecodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaBodyJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L80
 pub fn[S] incoming_message_schema_body_json(
   schema : S,
-  options? : HttpIncomingMessageOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
 ) -> HttpIncomingMessageSchemaBodyJsonOut {
   ffi_incoming_message_schema_body_json(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -36,18 +65,40 @@ pub fn[S] incoming_message_schema_body_json(
 ///
 /// - **Upstream**: `effect/http/HttpIncomingMessage.schemaBodyUrlParams`
 /// - **TS Signature**: `schemaBodyUrlParams<A, I extends Readonly<Record<string, string | readonly string[] | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): <E>(self: HttpIncomingMessage<E>) => Effect<A, E | SchemaError, RD>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaBodyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L104
 pub fn incoming_message_schema_body_url_params(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> HttpIncomingMessageSchemaBodyUrlParamsOut {
   ffi_incoming_message_schema_body_url_params(
     schema,
-    ffi_opts_http_incoming_message_options(
+    ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -63,18 +114,40 @@ pub fn incoming_message_schema_body_url_params(
 ///
 /// - **Upstream**: `effect/http/HttpIncomingMessage.schemaHeaders`
 /// - **TS Signature**: `schemaHeaders<A, I extends Readonly<Record<string, string | undefined>>, RD>(schema: ConstraintCodec<A, I, RD, unknown>, options?: ParseOptions | undefined): <E>(self: HttpIncomingMessage<E>) => Effect<A, SchemaError, RD>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L127
 pub fn incoming_message_schema_headers(
   schema : ConstraintCodec,
+  errors? : String,
+  on_excess_property? : String,
   disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
   report_input? : Bool,
 ) -> HttpIncomingMessageSchemaHeadersOut {
   ffi_incoming_message_schema_headers(
     schema,
-    ffi_opts_http_incoming_message_options_2(
+    ffi_opts_http_body_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match disable_checks {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
         None => @ffi.ffi_undefined()
       },
       match report_input {
@@ -96,40 +169,33 @@ pub fn incoming_message_schema_headers(
 pub type MaxBodySize
 
 ///|
-pub impl @Effect.ServiceTag for MaxBodySize with fn service_id() {
+pub impl @Effect.UpstreamReference for MaxBodySize with fn reference_id() {
   "effect/http/HttpIncomingMessage/MaxBodySize"
 }
 
 ///|
-pub extend MaxBodySize with @Effect.ServiceTag::{service_id}
+pub extend MaxBodySize with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasMaxBodySize {
-  fn max_body_size_cap(Self) -> @Effect.Provided[MaxBodySize]
-}
-
-///|
-pub impl HasMaxBodySize for @Effect.Provided[MaxBodySize] with fn max_body_size_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `MaxBodySize` from the Effect environment.
+/// Read the override of `MaxBodySize` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/http/HttpIncomingMessage.MaxBodySize`
 /// - **TS Signature**: `MaxBodySize: Reference<ByteSize | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#MaxBodySize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L142
-pub fn[E, R : HasMaxBodySize] max_body_size() -> @Effect.Effect[
-  MaxBodySize,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[MaxBodySize] = HasMaxBodySize::max_body_size_cap
-  ignore(_cap)
-  @Effect.service(HasMaxBodySize::max_body_size_cap)
+pub fn[E, R] max_body_size_override() -> @Effect.Effect[MaxBodySize?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/http/HttpIncomingMessage.MaxBodySize` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] MaxBodySize::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : MaxBodySize,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -141,8 +207,8 @@ pub fn[E, R : HasMaxBodySize] max_body_size() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#inspect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L155
 pub fn HttpIncomingMessage::inspect(
-  self_ : HttpIncomingMessage,
+  self : HttpIncomingMessage,
   that : HttpObject,
 ) -> HttpObject {
-  ffi_http_incoming_message_inspect(self_, that)
+  ffi_http_incoming_message_inspect(self, that)
 }

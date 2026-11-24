@@ -83,7 +83,7 @@ pub fn engine_make_deferred_state() -> DeferredState {
 /// The implementation must correctly persist, resume, and encode workflow state.
 ///
 /// - **Upstream**: `effect/workflow/WorkflowEngine.makeUnsafe`
-/// - **TS Signature**: `makeUnsafe(options: Encoded): { readonly register: <Name extends string, Payload extends Workflow.AnyStructSchema, Success extends Schema.Top, Error extends Schema.Top, R>(workflow: Workflow<Name, Payload, Success, Error>, execute: (payload: Payload["Type"], executionId: string) => Effect<...>) => Effect<...>; ... 8 more ...; readonly scheduleCl...`
+/// - **TS Signature**: `makeUnsafe(options: Encoded): { readonly register: <Name extends string, Payload extends Workflow.AnyStructSchema, Success extends Schema.Top, Error extends Schema.Top, R>(workflow: Workflow<Name, Payload, Success, Error>, execute: (payload: Payload["Type"], executionId: string) => Effect<Success["Type"], Error["Type"], R>) => Effect<void, never, …`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowEngine#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowEngine.ts#L514
 pub fn engine_make_unsafe(options : Encoded) -> WorkflowEngineMakeUnsafeOut {

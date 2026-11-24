@@ -6,20 +6,24 @@
 /// optional client-only mode.
 ///
 /// - **Upstream**: `@effect/platform-node/NodeClusterHttp.layer`
-/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly transport: "http" | "websocket"; readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; ... 4 more ...; readonly shardingConfig?: Partial<...> | undefined; }): ClientOnly extends true ? Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError, ...> : Layer<...>`
+/// - **TS Signature**: `layer<ClientOnly extends boolean, Storage extends "byo" | "local" | "sql">(options?: { readonly transport: "http" | "websocket"; readonly serialization?: "binary" | "ndjson" | undefined; readonly serializationMaxBufferSize?: number | "unbounded" | undefined; readonly clientOnly?: ClientOnly | undefined; readonly storage?: …): Layer<Runners | Sharding | ("byo" extends Storage ? never : MessageStorage), ConfigError | ServeError, "local" extends Storage ? never : "byo" extends Storage ? MessageStorage | RunnerStorage : SqlClient>`
+/// - **Error Union**: `ConfigError | ServeError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeClusterHttp#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeClusterHttp.ts#L61
-pub fn[E, RIn] cluster_http_layer(
+pub fn[RIn] cluster_http_layer(
   options? : NodeClusterHttpOptions,
-) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_cluster_http_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_cluster_http_layer_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_26e8bd39,
+  )
 }
 
 ///|
@@ -30,12 +34,14 @@ pub fn[E, RIn] cluster_http_layer(
 /// - **TS Signature**: `layerHttpServer: Layer<Generator | HttpPlatform | HttpServer | NodeServices, ServeError, ShardingConfig>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeClusterHttp#layerHttpServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeClusterHttp.ts#L149
-pub fn[E, RIn] cluster_http_layer_http_server() -> @Effect.Layer[
+pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[
   @Effect.NoEnv,
-  E,
+  @Effect.UpstreamError,
   RIn,
 ] {
-  @Effect.Layer::unsafe_from_promise(ffi_cluster_http_layer_http_server)
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(ffi_cluster_http_layer_http_server),
+  )
 }
 
 ///|

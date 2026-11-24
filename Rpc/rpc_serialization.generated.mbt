@@ -61,7 +61,7 @@ pub fn[E, R : HasRpcSerialization] rpc_serialization() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSerialization.ts#L62
 pub fn RpcSerialization::make_unsafe(
   self : RpcSerialization,
-  options? : RpcSerializationMakeUnsafeOptions,
+  options? : RpcSerializationOptions,
 ) -> Parser {
   ffi_svc_rpc_serialization_make_unsafe(
     self,
@@ -152,7 +152,7 @@ pub fn serialization_nd_json_rpc(
   control_messages? : Bool,
 ) -> RpcSerializationNdJsonRpcOut {
   ffi_serialization_nd_json_rpc(
-    ffi_opts_rpc_serialization_options_2(
+    ffi_opts_rpc_serialization_options(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -236,7 +236,7 @@ pub fn[E, RIn] serialization_layer_json_rpc(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_serialization_layer_json_rpc(
-      ffi_opts_rpc_serialization_options_3(
+      ffi_opts_rpc_serialization_options(
         match content_type {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -264,7 +264,7 @@ pub fn[E, RIn] serialization_layer_nd_json_rpc(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_serialization_layer_nd_json_rpc(
-      ffi_opts_rpc_serialization_options_4(
+      ffi_opts_rpc_serialization_options(
         match content_type {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -293,7 +293,7 @@ pub fn[E, RIn] serialization_layer_schema_binary(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_serialization_layer_schema_binary(
-      ffi_opts_rpc_serialization_options_5(
+      ffi_opts_rpc_serialization_options_2(
         match fingerprint_payloads {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

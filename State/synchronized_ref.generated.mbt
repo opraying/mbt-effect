@@ -29,8 +29,8 @@ pub fn[A] synchronized_ref_make_unsafe(value : A) -> SynchronizedRef[A] {
 /// - **TS Signature**: `getUnsafe<A>(self: SynchronizedRef<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L113
-pub fn[A] SynchronizedRef::get_unsafe(self_ : SynchronizedRef[A]) -> A {
-  ffi_synchronized_ref_get_unsafe(@ffi.js(self_)).cast()
+pub fn[A] SynchronizedRef::get_unsafe(self : SynchronizedRef[A]) -> A {
+  ffi_synchronized_ref_get_unsafe(@ffi.js(self)).cast()
 }
 
 ///|
@@ -47,11 +47,11 @@ pub fn[A] SynchronizedRef::get_unsafe(self_ : SynchronizedRef[A]) -> A {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L148
 pub fn[A, E, R] SynchronizedRef::get_and_set(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   value : A,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_set(@ffi.js(self_), @ffi.js(value)),
+    ffi_synchronized_ref_get_and_set(@ffi.js(self), @ffi.js(value)),
   )
 }
 
@@ -69,11 +69,11 @@ pub fn[A, E, R] SynchronizedRef::get_and_set(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L270
 pub fn[A, E, R] SynchronizedRef::get_and_update_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   f : (A) -> @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_effect(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_get_and_update_effect(@ffi.js(self), fn(_fx) {
       @ffi.js(f(_fx.cast()))
     }),
   )
@@ -94,11 +94,11 @@ pub fn[A, E, R] SynchronizedRef::get_and_update_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L340
 pub fn[A, E, R] SynchronizedRef::get_and_update_some(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> A?,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_some(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_get_and_update_some(@ffi.js(self), fn(_fx) {
       match pf(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -122,12 +122,18 @@ pub fn[A, E, R] SynchronizedRef::get_and_update_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L400
 pub fn[A, E, R] SynchronizedRef::get_and_update_some_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> @Effect.Effect[A?, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_some_effect(@ffi.js(self_), fn(_fx) {
-      @ffi.js(pf(_fx.cast()))
+    ffi_synchronized_ref_get_and_update_some_effect(@ffi.js(self), fn(_fx) {
+      @ffi.ffi_map(@ffi.js(pf(_fx.cast())), fn(_ec0) {
+        let _ev0 : A? = _ec0.cast()
+        match _ev0 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        }
+      })
     }),
   )
 }
@@ -146,10 +152,10 @@ pub fn[A, E, R] SynchronizedRef::get_and_update_some_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L597
 pub fn[A, E, R] SynchronizedRef::modify_some(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : SynchronizedRefPf,
 ) -> @Effect.Effect[SynchronizedRefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_synchronized_ref_modify_some(@ffi.js(self_), pf))
+  @Effect.unsafe_from_js(ffi_synchronized_ref_modify_some(@ffi.js(self), pf))
 }
 
 ///|
@@ -167,11 +173,11 @@ pub fn[A, E, R] SynchronizedRef::modify_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L657
 pub fn[A, E, R] SynchronizedRef::modify_some_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> @Effect.Effect[SynchronizedRefPfRet, E, R],
 ) -> @Effect.Effect[SynchronizedRefModifySomeEffectResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_modify_some_effect(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_modify_some_effect(@ffi.js(self), fn(_fx) {
       @ffi.js(pf(_fx.cast()))
     }),
   )
@@ -190,11 +196,11 @@ pub fn[A, E, R] SynchronizedRef::modify_some_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#setAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L787
 pub fn[A, E, R] SynchronizedRef::set_and_get(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   value : A,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_set_and_get(@ffi.js(self_), @ffi.js(value)),
+    ffi_synchronized_ref_set_and_get(@ffi.js(self), @ffi.js(value)),
   )
 }
 
@@ -212,11 +218,11 @@ pub fn[A, E, R] SynchronizedRef::set_and_get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L973
 pub fn[A, E, R] SynchronizedRef::update_and_get(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   f : (A) -> A,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_and_get(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_update_and_get(@ffi.js(self), fn(_fx) {
       @ffi.js(f(_fx.cast()))
     }),
   )
@@ -236,11 +242,11 @@ pub fn[A, E, R] SynchronizedRef::update_and_get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1030
 pub fn[A, E, R] SynchronizedRef::update_and_get_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   f : (A) -> @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_and_get_effect(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_update_and_get_effect(@ffi.js(self), fn(_fx) {
       @ffi.js(f(_fx.cast()))
     }),
   )
@@ -260,11 +266,11 @@ pub fn[A, E, R] SynchronizedRef::update_and_get_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1093
 pub fn[A, E, R] SynchronizedRef::update_some(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   f : (A) -> A?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_update_some(@ffi.js(self), fn(_fx) {
       match f(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -287,12 +293,18 @@ pub fn[A, E, R] SynchronizedRef::update_some(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1150
 pub fn[A, E, R] SynchronizedRef::update_some_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> @Effect.Effect[A?, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_effect(@ffi.js(self_), fn(_fx) {
-      @ffi.js(pf(_fx.cast()))
+    ffi_synchronized_ref_update_some_effect(@ffi.js(self), fn(_fx) {
+      @ffi.ffi_map(@ffi.js(pf(_fx.cast())), fn(_ec0) {
+        let _ev0 : A? = _ec0.cast()
+        match _ev0 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        }
+      })
     }),
   )
 }
@@ -312,11 +324,11 @@ pub fn[A, E, R] SynchronizedRef::update_some_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1219
 pub fn[A, E, R] SynchronizedRef::update_some_and_get(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> A?,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_and_get(@ffi.js(self_), fn(_fx) {
+    ffi_synchronized_ref_update_some_and_get(@ffi.js(self), fn(_fx) {
       match pf(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
         None => @ffi.ffi_option_none()
@@ -340,12 +352,18 @@ pub fn[A, E, R] SynchronizedRef::update_some_and_get(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1279
 pub fn[A, E, R] SynchronizedRef::update_some_and_get_effect(
-  self_ : SynchronizedRef[A],
+  self : SynchronizedRef[A],
   pf : (A) -> @Effect.Effect[A?, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_and_get_effect(@ffi.js(self_), fn(_fx) {
-      @ffi.js(pf(_fx.cast()))
+    ffi_synchronized_ref_update_some_and_get_effect(@ffi.js(self), fn(_fx) {
+      @ffi.ffi_map(@ffi.js(pf(_fx.cast())), fn(_ec0) {
+        let _ev0 : A? = _ec0.cast()
+        match _ev0 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        }
+      })
     }),
   )
 }

@@ -30,14 +30,14 @@ pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_http_api(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowProxyServer.ts#L99
 pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_rpc_handlers(
   workflows : Workflows,
-  prefix? : @Schema.Unknown,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_workflow_engine : (RIn) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
   @Effect.unsafe_layer_from_js(
     ffi_proxy_server_layer_rpc_handlers(
       workflows,
-      ffi_opts_workflow_proxy_server_options(
+      ffi_opts_workflow_proxy_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

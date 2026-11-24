@@ -15,7 +15,7 @@
 /// SQLite can keep a transaction open after COMMIT fails, for example on a
 ///
 /// - **Upstream**: `effect/sql/SqlClient.makeSqliteAcquirers`
-/// - **TS Signature**: `makeSqliteAcquirers<C extends Connection>(options?: { readonly connection: Effect<C, SqlError, never>; readonly semaphore: Semaphore; readonly isTransaction?: ((conn: C) => boolean) | undefined; }): { readonly acquirer: Effect<C, SqlError, Scope>; readonly borrower: Borrower; readonly transactionAcquirer: Effect<C, SqlError, Scope>; readonly onCommitFailure: ...; readonly isTransaction: ... | undefined; }`
+/// - **TS Signature**: `makeSqliteAcquirers<C extends Connection>(options?: { readonly connection: Effect<C, SqlError, never>; readonly semaphore: Semaphore; readonly isTransaction?: ((conn: C) => boolean) | undefined; }): { readonly acquirer: Effect<C, SqlError, Scope>; readonly borrower: Borrower; readonly transactionAcquirer: Effect<C, SqlError, Scope>; readonly onCommitFailure: (conn: Connection) => Effect<void, SqlError, never>; readonly isTransaction: ((conn: Connection) => boolean) | undefined; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#makeSqliteAcquirers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L454
 pub fn client_make_sqlite_acquirers(
@@ -47,10 +47,15 @@ pub fn client_make_sqlite_acquirers(
 /// - **TS Signature**: `activeTransactionConnection<S>(transaction: readonly [conn: S, counter: number]): Effect<S, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#activeTransactionConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L591
-pub fn[E, R] client_active_transaction_connection(
+pub fn[R] client_active_transaction_connection(
   transaction : SqlClientTransaction,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_client_active_transaction_connection(transaction))
+) -> @Effect.Effect[@Schema.Unknown, SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_client_active_transaction_connection(transaction),
+    ),
+    SqlError::from_raw,
+  )
 }
 
 ///|
@@ -73,53 +78,43 @@ pub fn client_transaction_connection(client_id : Int32) -> Service {
 /// - **TS Signature**: `SafeIntegers: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SafeIntegers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L879
-#external
-pub type SafeIntegers
+pub(all) struct SafeIntegers(Bool)
 
 ///|
-pub impl @Effect.ServiceTag for SafeIntegers with fn service_id() {
-  "effect/sql/SqlClient"
+pub impl @Effect.UpstreamReference for SafeIntegers with fn reference_id() {
+  "effect/sql/SqlClient/SafeIntegers"
 }
 
 ///|
-pub extend SafeIntegers with @Effect.ServiceTag::{service_id}
+pub extend SafeIntegers with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasSafeIntegers {
-  fn safe_integers_cap(Self) -> @Effect.Provided[SafeIntegers]
+/// Generated upstream default value for `effect/sql/SqlClient.SafeIntegers`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn SafeIntegers::default_value() -> SafeIntegers {
+  SafeIntegers(false)
 }
 
 ///|
-pub impl HasSafeIntegers for @Effect.Provided[SafeIntegers] with fn safe_integers_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `SafeIntegers` from the Effect environment.
+/// Read `SafeIntegers` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/sql/SqlClient.SafeIntegers`
 /// - **TS Signature**: `SafeIntegers: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SafeIntegers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L879
-pub fn[E, R : HasSafeIntegers] safe_integers() -> @Effect.Effect[
-  SafeIntegers,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[SafeIntegers] = HasSafeIntegers::safe_integers_cap
-  ignore(_cap)
-  @Effect.service(HasSafeIntegers::safe_integers_cap)
+pub fn[E, R] safe_integers() -> @Effect.Effect[SafeIntegers, E, R] {
+  let _ov : @Effect.Effect[SafeIntegers?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(SafeIntegers::default_value()) })
 }
 
 ///|
-/// Returns the primitive value of the specified object.
+/// Locally override `effect/sql/SqlClient.SafeIntegers` for `eff`.
 ///
-/// - **Upstream**: `effect/sql/SqlClient.SafeIntegers.valueOf`
-/// - **TS Signature**: `valueOf(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SafeIntegers
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L879
-pub fn SafeIntegers::value_of(self : SafeIntegers) -> Bool {
-  ffi_svc_safe_integers_value_of(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] SafeIntegers::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : SafeIntegers,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }

@@ -59,28 +59,30 @@ pub fn[E, R : HasGeolocation] geolocation() -> @Effect.Effect[Geolocation, E, R]
 /// - **TS Signature**: `getCurrentPosition(options?: PositionOptions | undefined): Effect<GeolocationPosition, GeolocationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Geolocation#Geolocation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L54
-pub fn[E, R] Geolocation::get_current_position(
+pub fn[R] Geolocation::get_current_position(
   self : Geolocation,
   enable_high_accuracy? : Bool,
-  maximum_age? : Int32,
-  timeout? : Int32,
-) -> @Effect.Effect[GeolocationPosition, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_geolocation_get_current_position(
-      self,
-      ffi_opts_geolocation_get_current_position_options(
-        match enable_high_accuracy {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match maximum_age {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match timeout {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  maximum_age? : Double,
+  timeout? : Double,
+) -> @Effect.Effect[GeolocationPosition, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_geolocation_get_current_position(
+        self,
+        ffi_opts_geolocation_options(
+          match enable_high_accuracy {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maximum_age {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -91,17 +93,37 @@ pub fn[E, R] Geolocation::get_current_position(
 /// - **TS Signature**: `watchPosition(options?: (PositionOptions & { readonly bufferSize?: number | undefined; }) | undefined): Stream<GeolocationPosition, GeolocationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Geolocation#Geolocation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L57
-pub fn[E, R] Geolocation::watch_position(
+pub fn[R] Geolocation::watch_position(
   self : Geolocation,
-  options? : GeolocationWatchPositionOptions,
-) -> @Stream.Stream[GeolocationPosition, E, R] {
+  enable_high_accuracy? : Bool,
+  maximum_age? : Double,
+  timeout? : Double,
+  buffer_size? : Double,
+) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_geolocation_watch_position(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_geolocation_watch_position(
+        self,
+        ffi_opts_geolocation_options_2(
+          match enable_high_accuracy {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maximum_age {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match buffer_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }
@@ -125,20 +147,39 @@ pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **TS Signature**: `watchPosition(options?: (PositionOptions & { readonly bufferSize?: number | undefined; }) | undefined): Stream<GeolocationPosition, GeolocationError, Geolocation>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Geolocation#watchPosition
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L233
-pub fn[E, R] geolocation_watch_position(
-  options? : GeolocationOptions,
-) -> @Stream.Stream[GeolocationPosition, E, R] {
+pub fn[R] geolocation_watch_position(
+  enable_high_accuracy? : Bool,
+  maximum_age? : Double,
+  timeout? : Double,
+  buffer_size? : Double,
+) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_geolocation_watch_position_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(s) { s },
+    @ffi.ffi_stream_map_error(
+      @ffi.ffi_stream_unwrap(
+        @ffi.ffi_promise(fn() {
+          ffi_geolocation_watch_position_run(
+            ffi_opts_geolocation_options_2(
+              match enable_high_accuracy {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+              match maximum_age {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+              match timeout {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+              match buffer_size {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+            ),
+          )
+        }),
+      ),
+      _gen_decode_upstream_err,
     ),
   )
 }

@@ -15,25 +15,28 @@
 /// `make` first runs the runner storage migrations, so the connection needs
 ///
 /// - **Upstream**: `effect/cluster/SqlRunnerStorage.make`
-/// - **TS Signature**: `make(options?: { readonly prefix?: string | undefined; }): Effect<{ readonly register: (runner: Runner, healthy: boolean) => Effect<number & Brand<"~effect/cluster/MachineId">, PersistenceError, never>; ... 6 more ...; readonly releaseAll: ...; }, SqlError, Scope | ... 1 more ... | SqlClient>`
+/// - **TS Signature**: `make(options?: { readonly prefix?: string | undefined; }): Effect<{ readonly register: (runner: Runner, healthy: boolean) => Effect<number & Brand<"~effect/cluster/MachineId">, PersistenceError, never>; readonly unregister: (address: RunnerAddress) => Effect<void, PersistenceError, never>; readonly getRu…, SqlError, Scope | ShardingConfig | SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L778
-pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
+pub fn[R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
   prefix? : String,
-) -> @Effect.Effect[SqlRunnerStorageMakeResult, E, R] {
+) -> @Effect.Effect[SqlRunnerStorageMakeResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(
-    ffi_sql_runner_storage_make(
-      ffi_opts_sql_runner_storage_options(
-        match prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_sql_runner_storage_make(
+        ffi_opts_sql_message_storage_options(
+          match prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -46,18 +49,29 @@ pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
 /// prefix is `cluster`. The locks table is created regardless of advisory lock settings.
 ///
 /// - **Upstream**: `effect/cluster/SqlRunnerStorage.migrations`
-/// - **TS Signature**: `migrations(options?: { readonly prefix?: string | undefined; }): Loader<never>`
+/// - **TS Signature**: `migrations(options?: { readonly prefix?: string | undefined; }): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#migrations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L798
-pub fn[E, R] sql_runner_storage_migrations(
+pub fn[R] sql_runner_storage_migrations(
   prefix? : String,
-) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_sql_runner_storage_migrations(
-      ffi_opts_sql_runner_storage_options_2(
-        match prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
+) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_sql_runner_storage_migrations(
+          ffi_opts_sql_message_storage_options(
+            match prefix {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
+        ),
+        fn(_ev) {
+          let _ec : Array[ResolvedMigration] = {
+            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
         },
       ),
     ),
@@ -85,7 +99,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_migrations(
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_migrations(
-      ffi_opts_sql_runner_storage_options_3(
+      ffi_opts_sql_message_storage_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -113,7 +127,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_storage(
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_storage(
-      ffi_opts_sql_runner_storage_options_4(
+      ffi_opts_sql_message_storage_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -142,15 +156,18 @@ pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer_with(
 ) -> @Effect.Layer[@Effect.NoEnv, @Sql.SqlError, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_layer_from_js(
-    ffi_sql_runner_storage_layer_with(
-      ffi_opts_sql_runner_storage_options_5(
-        match prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_sql_runner_storage_layer_with(
+        ffi_opts_sql_message_storage_options(
+          match prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -169,5 +186,8 @@ pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer() -> @Effect.Layer[
 ] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(ffi_sql_runner_storage_layer)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(ffi_sql_runner_storage_layer),
+    @Sql.SqlError::from_raw,
+  )
 }

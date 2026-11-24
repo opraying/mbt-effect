@@ -53,11 +53,13 @@ pub fn[E, R : HasWorkerPlatform] worker_platform() -> @Effect.Effect[
 /// - **TS Signature**: `spawn<O, I>(id: number): Effect<Worker<O, I>, WorkerError, Spawner>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Worker#WorkerPlatform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Worker.ts#L31
-pub fn[E, R] WorkerPlatform::spawn(
+pub fn[R] WorkerPlatform::spawn(
   self : WorkerPlatform,
-  id : Int32,
-) -> @Effect.Effect[Worker, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_worker_platform_spawn(self, id))
+  id : Double,
+) -> @Effect.Effect[Worker, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_worker_platform_spawn(self, id)),
+  )
 }
 
 ///|
@@ -66,7 +68,7 @@ pub fn[E, R] WorkerPlatform::spawn(
 /// the worker reports readiness.
 ///
 /// - **Upstream**: `effect/workers/Worker.makeUnsafe`
-/// - **TS Signature**: `makeUnsafe(options?: { readonly send: (message: unknown, transfers?: readonly unknown[] | undefined) => Effect<void, WorkerError, never>; readonly run: <A, E, R>(handler: (message: PlatformMessage) => Effect<A, E, R>) => Effect<...>; }): Worker<any, any>`
+/// - **TS Signature**: `makeUnsafe(options?: { readonly send: (message: unknown, transfers?: readonly unknown[] | undefined) => Effect<void, WorkerError, never>; readonly run: <A, E, R>(handler: (message: PlatformMessage) => Effect<A, E, R>) => Effect<never, E | WorkerError, R>; }): Worker<any, any>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Worker#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Worker.ts#L70
 pub fn worker_make_unsafe(options? : WorkerOptions) -> Worker {
@@ -139,7 +141,7 @@ pub fn[E, RIn] worker_layer_spawner(
 /// the worker run.
 ///
 /// - **Upstream**: `effect/workers/Worker.makePlatform`
-/// - **TS Signature**: `makePlatform<W>(): <P extends { readonly postMessage: (message: any, transfers?: any | undefined) => void; }>(options: { readonly setup: (options: { readonly worker: W; readonly scope: Scope; }) => Effect<P, WorkerError, never>; readonly listen: ...; }) => ...`
+/// - **TS Signature**: `makePlatform<W>(): <P extends { readonly postMessage: (message: any, transfers?: any | undefined) => void; }>(options: { readonly setup: (options: { readonly worker: W; readonly scope: Scope; }) => Effect<P, WorkerError, never>; readonly listen: (options: { readonly port: P; readonly emit: (data: any) => void; readonly deferred: Deferre…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Worker#makePlatform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Worker.ts#L155
 pub fn worker_make_platform() -> WorkerMakePlatformOut {

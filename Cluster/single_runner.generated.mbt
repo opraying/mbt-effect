@@ -15,20 +15,26 @@
 /// `ShardingConfig` from environment variables and overlays
 ///
 /// - **Upstream**: `effect/cluster/SingleRunner.layer`
-/// - **TS Signature**: `layer(options?: { readonly shardingConfig?: Partial<{ readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; ... 21 more ...; readonly simulateRemoteSerialization: boolean; }> | undefined; readonly runnerStorage?: "memory" | ... 1 more ... | undefined; } | undefined): Layer<MessageStorage | Runners | Sharding, ConfigError, Digest | SqlClient>`
+/// - **TS Signature**: `layer(options?: { readonly shardingConfig?: Partial<{ readonly runnerAddress: Option<RunnerAddress>; readonly runnerListenAddress: Option<RunnerAddress>; readonly runnerShardWeight: number; readonly availableShardGroups: readonly string[]; readonly assign…): Layer<MessageStorage | Runners | Sharding, ConfigError, Digest | SqlClient>`
+/// - **Allowed `runner_storage`**: `"memory"` | `"sql"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SingleRunner#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SingleRunner.ts#L61
-pub fn[E, RIn : @Sql.HasSqlClient] single_runner_layer(
-  options? : SingleRunnerOptions,
-) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn] {
+pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(
+  runner_storage? : String,
+) -> @Effect.Layer[@Effect.Provided[Sharding], @Config.ConfigError, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_layer_from_js(
-    ffi_single_runner_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_single_runner_layer(
+        ffi_opts_single_runner_options(
+          match runner_storage {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    @Config.ConfigError::from_raw,
   )
 }

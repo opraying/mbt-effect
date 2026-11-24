@@ -6,7 +6,7 @@
 /// back to the client.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.makeNoSerialization`
-/// - **TS Signature**: `makeNoSerialization<Rpcs extends Any, E, Flatten extends boolean>(group: RpcGroup<Rpcs>, options?: { readonly onFromClient: (options: { readonly message: FromClient<Rpcs>; readonly context: Context<never>; }) => Effect<void, E, never>; ... 5 more ...; readonly flatten?: Flatten | undefined; }): Effect<{ readonly client: Flatten extends true ? Flat<Rpcs, E> : { [K in keyof From<Rpcs, E>]: From<Rpcs, E>[K]; }; readonly write: (message: FromServer<...>) => Effect<...>; }, never, Scope | MiddlewareClient<...>>`
+/// - **TS Signature**: `makeNoSerialization<Rpcs extends Any, E, Flatten extends boolean>(group: RpcGroup<Rpcs>, options?: { readonly onFromClient: (options: { readonly message: FromClient<Rpcs>; readonly context: Context<never>; }) => Effect<void, E, never>; readonly supportsAck?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAtt…): Effect<{ readonly client: Flatten extends true ? Flat<Rpcs, E> : { [K in keyof From<Rpcs, E>]: From<Rpcs, E>[K]; }; readonly write: (message: FromServer<Rpcs>) => Effect<void, never, never>; }, never, Scope | MiddlewareClient<Rpcs>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#makeNoSerialization
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L219
 pub fn[E, R : @Effect.HasScope] client_make_no_serialization(
@@ -43,52 +43,33 @@ pub fn[E, R : @Effect.HasScope] client_make_no_serialization(
 pub type CurrentHeaders
 
 ///|
-pub impl @Effect.ServiceTag for CurrentHeaders with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentHeaders with fn reference_id() {
   "effect/rpc/RpcClient/CurrentHeaders"
 }
 
 ///|
-pub extend CurrentHeaders with @Effect.ServiceTag::{service_id}
+pub extend CurrentHeaders with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentHeaders {
-  fn current_headers_cap(Self) -> @Effect.Provided[CurrentHeaders]
-}
-
-///|
-pub impl HasCurrentHeaders for @Effect.Provided[CurrentHeaders] with fn current_headers_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentHeaders` from the Effect environment.
+/// Read the override of `CurrentHeaders` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.CurrentHeaders`
 /// - **TS Signature**: `CurrentHeaders: Reference<Headers>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#CurrentHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L885
-pub fn[E, R : HasCurrentHeaders] current_headers() -> @Effect.Effect[
-  CurrentHeaders,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CurrentHeaders] = HasCurrentHeaders::current_headers_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentHeaders::current_headers_cap)
+pub fn[E, R] current_headers_override() -> @Effect.Effect[CurrentHeaders?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// - **Upstream**: `effect/rpc/RpcClient.CurrentHeaders.__@symbolRedactable@76091`
-/// - **TS Signature**: `__@symbolRedactable@76091(context: Context<never>): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#CurrentHeaders
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L885
-pub fn CurrentHeaders::symbol_redactable_76091(
-  self : CurrentHeaders,
-  context : Context,
-) -> @Schema.Unknown {
-  ffi_svc_current_headers_symbol_redactable_76091(self, context).cast()
+/// Locally override `effect/rpc/RpcClient.CurrentHeaders` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentHeaders::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentHeaders,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -99,13 +80,11 @@ pub fn CurrentHeaders::symbol_redactable_76091(
 /// - **TS Signature**: `withHeaders<A, E, R>(effect: Effect<A, E, R>, headers: Input): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#withHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L897
-pub fn[A, E, R, D : @Effect.ToDuration] client_with_headers(
+pub fn[A, E, R] client_with_headers(
   effect : @Effect.Effect[A, E, R],
-  headers : D,
+  headers : Input,
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_client_with_headers(@ffi.js(effect), @ffi.js(headers.to_duration())),
-  )
+  @Effect.unsafe_from_js(ffi_client_with_headers(@ffi.js(effect), headers))
 }
 
 ///|
@@ -167,8 +146,8 @@ pub fn[E, R : HasProtocol] protocol() -> @Effect.Effect[Protocol, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L945
 pub fn[E, R] Protocol::run(
   self : Protocol,
-  client_id : Int32,
-  f : ProtocolRunF,
+  client_id : Double,
+  f : ProtocolF,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_svc_protocol_run(self, client_id, f))
 }
@@ -178,23 +157,25 @@ pub fn[E, R] Protocol::run(
 /// - **TS Signature**: `send(clientId: number, request: FromClientEncoded, transferables?: readonly Transferable[] | undefined): Effect<void, RpcClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#Protocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L945
-pub fn[E, R] Protocol::send(
+pub fn[R] Protocol::send(
   self : Protocol,
-  client_id : Int32,
+  client_id : Double,
   request : FromClientEncoded,
-  transferables? : Array[Transferable],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_protocol_send(
-      self,
-      client_id,
-      request,
-      match transferables {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  transferables? : ArrayView[Transferable],
+) -> @Effect.Effect[Unit, RpcTransportError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_protocol_send(
+        self,
+        client_id,
+        request,
+        match transferables {
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    RpcTransportError::from_raw,
   )
 }
 
@@ -221,7 +202,7 @@ pub fn[S] Protocol::codec_for(self : Protocol, schema : S) -> Codec {
 /// the window elapses or it reaches `maxSize` requests, whichever comes first.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.makeProtocolHttp`
-/// - **TS Signature**: `makeProtocolHttp(client: HttpClient, options?: { readonly batch?: { readonly window: Input; readonly maxSize?: number | undefined; } | undefined; } | undefined): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: ... | undefined) => Effect<...>; readonly supportsAck: boolean; readonly supportsTransferables: boolean; ...`
+/// - **TS Signature**: `makeProtocolHttp(client: HttpClient, options?: { readonly batch?: { readonly window: Input; readonly maxSize?: number | undefined; } | undefined; } | undefined): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: readonly Transferable[] | undefine…, never, RpcSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#makeProtocolHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L987
 pub fn[E, R] client_make_protocol_http(
@@ -251,7 +232,7 @@ pub fn[E, R] client_make_protocol_http(
 /// The timeout is checked on each ping tick; any decoded frame counts as liveness.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.makeProtocolSocket`
-/// - **TS Signature**: `makeProtocolSocket(options?: { readonly pingInterval?: Input | undefined; readonly pingTimeout?: Input | undefined; readonly retryTransientErrors?: boolean | undefined; readonly retryPolicy?: Schedule<any, SocketError, never, never> | undefined; readonly onTransientError?: ... | undefined; readonly onPingTimeout?: Effect<...> | undefined; } | u...): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: ... | undefined) => Effect<...>; readonly supportsAck: boolean; readonly supportsTransferables: boolean; ...`
+/// - **TS Signature**: `makeProtocolSocket(options?: { readonly pingInterval?: Input | undefined; readonly pingTimeout?: Input | undefined; readonly retryTransientErrors?: boolean | undefined; readonly retryPolicy?: Schedule<any, SocketError, never, never> | undefined; readonly onTransientEr…): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: readonly Transferable[] | undefine…, never, RpcSerialization | Scope | Socket>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#makeProtocolSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1246
 pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(
@@ -283,7 +264,7 @@ pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(
 /// `retryPolicy` configures retries after socket errors.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.layerProtocolSocket`
-/// - **TS Signature**: `layerProtocolSocket(options?: { readonly pingInterval?: Input | undefined; readonly pingTimeout?: Input | undefined; readonly retryTransientErrors?: boolean | undefined; readonly retryPolicy?: Schedule<any, SocketError, never, never> | undefined; readonly onTransientError?: ... | undefined; readonly onPingTimeout?: Effect<...> | undefined; } | u...): Layer<Protocol, never, RpcSerialization | Socket>`
+/// - **TS Signature**: `layerProtocolSocket(options?: { readonly pingInterval?: Input | undefined; readonly pingTimeout?: Input | undefined; readonly retryTransientErrors?: boolean | undefined; readonly retryPolicy?: Schedule<any, SocketError, never, never> | undefined; readonly onTransientEr…): Layer<Protocol, never, RpcSerialization | Socket>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#layerProtocolSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1488
 pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(
@@ -306,20 +287,29 @@ pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(
 /// to workers and supporting transferable values when the platform does.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.makeProtocolWorker`
-/// - **TS Signature**: `makeProtocolWorker(options?: { readonly size: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; } | { readonly minSize: number; readonly maxSize: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly timeToLive: Input; }): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: ... | undefined) => Effect<...>; readonly supportsAck: boolean; readonly supportsTransferables: boolean; ...`
+/// - **TS Signature**: `makeProtocolWorker(options?: { readonly size: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; } | { readonly minSize: number; readonly maxSize: number; readonly concurrency?: number | undefined; readonly targetUtiliz…): Effect<{ readonly run: (clientId: number, f: (data: FromServerEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly send: (clientId: number, request: FromClientEncoded, transferables?: readonly Transferable[] | undefine…, WorkerError, Scope | Spawner | WorkerPlatform>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#makeProtocolWorker
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1522
-pub fn[E, R : @Effect.HasScope] client_make_protocol_worker(
-  options? : RpcClientOptions,
-) -> @Effect.Effect[RpcClientMakeProtocolWorkerResult, E, R] {
+pub fn[R : @Effect.HasScope] client_make_protocol_worker(
+  concurrency? : Double,
+  target_utilization? : Double,
+) -> @Effect.Effect[RpcClientMakeProtocolWorkerResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_client_make_protocol_worker(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_client_make_protocol_worker(
+        ffi_opts_rpc_client_options(
+          match concurrency {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match target_utilization {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
   )
 }
@@ -329,18 +319,27 @@ pub fn[E, R : @Effect.HasScope] client_make_protocol_worker(
 /// platform and spawner services.
 ///
 /// - **Upstream**: `effect/rpc/RpcClient.layerProtocolWorker`
-/// - **TS Signature**: `layerProtocolWorker(options?: { readonly size: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; } | { readonly minSize: number; readonly maxSize: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly timeToLive: Input; }): Layer<Protocol, WorkerError, Spawner | WorkerPlatform>`
+/// - **TS Signature**: `layerProtocolWorker(options?: { readonly size: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; } | { readonly minSize: number; readonly maxSize: number; readonly concurrency?: number | undefined; readonly targetUtiliz…): Layer<Protocol, WorkerError, Spawner | WorkerPlatform>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#layerProtocolWorker
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1709
-pub fn[E, RIn] client_layer_protocol_worker(
-  options? : RpcClientOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_client_layer_protocol_worker(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+pub fn[RIn] client_layer_protocol_worker(
+  concurrency? : Double,
+  target_utilization? : Double,
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_client_layer_protocol_worker(
+        ffi_opts_rpc_client_options(
+          match concurrency {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match target_utilization {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
   )
 }

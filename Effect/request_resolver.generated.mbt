@@ -12,8 +12,8 @@
 /// - **TS Signature**: `isRequestResolver(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#isRequestResolver
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L159
-pub fn request_resolver_is_request_resolver(u : RequestResolverU) -> Bool {
-  ffi_request_resolver_is_request_resolver(u)
+pub fn[A] request_resolver_is_request_resolver(u : A) -> Bool {
+  ffi_request_resolver_is_request_resolver(@ffi.js(u))
 }
 
 ///|
@@ -31,7 +31,7 @@ pub fn request_resolver_is_request_resolver(u : RequestResolverU) -> Bool {
 /// `batchKey` groups request entries, `delay` schedules batch execution,
 ///
 /// - **Upstream**: `effect/RequestResolver.makeWith`
-/// - **TS Signature**: `makeWith<A extends Any>(options?: { readonly batchKey: (request: Entry<A>) => unknown; readonly preCheck?: ((entry: Entry<A>) => boolean) | undefined; readonly delay: Effect<void, never, never>; readonly collectWhile: ...; readonly runAll: ...; }): RequestResolver<A>`
+/// - **TS Signature**: `makeWith<A extends Any>(options?: { readonly batchKey: (request: Entry<A>) => unknown; readonly preCheck?: ((entry: Entry<A>) => boolean) | undefined; readonly delay: Effect<void, never, never>; readonly collectWhile: (requests: ReadonlySet<Entry<A>>) => boolean; readonly …): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L192
 pub fn request_resolver_make_with(
@@ -146,7 +146,7 @@ pub fn request_resolver_from_effect(f : RequestResolverF) -> RequestResolver {
 /// request list.
 ///
 /// - **Upstream**: `effect/RequestResolver.fromEffectTagged`
-/// - **TS Signature**: `fromEffectTagged<A extends Any & { readonly _tag: string; }>(): <Fns extends { readonly [Tag in A["_tag"]]: [Extract<A, { readonly _tag: Tag; }>] extends [infer Req] ? Req extends Request.Request<infer ReqA, infer ReqE, infer _ReqR> ? (requests: Array<Request.Entry<Req>>) => Effect.Effect<Iterable<ReqA>, ReqE> : never : never; }>(fns: Fns) => RequestResolver<...>`
+/// - **TS Signature**: `fromEffectTagged<A extends Any & { readonly _tag: string; }>(): <Fns extends { readonly [Tag in A["_tag"]]: [Extract<A, { readonly _tag: Tag; }>] extends [infer Req] ? Req extends Request.Request<infer ReqA, infer ReqE, infer _ReqR> ? (requests: Array<Request.Entry<Req>>) => Effect.Effect<Iterable<ReqA>, ReqE> : never : never; }>(fns: Fns) => RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromEffectTagged
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L545
 pub fn request_resolver_from_effect_tagged() -> RequestResolverFromEffectTaggedOut {
@@ -161,10 +161,10 @@ pub fn request_resolver_from_effect_tagged() -> RequestResolverFromEffectTaggedO
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L630
 pub fn RequestResolver::set_delay_effect(
-  self_ : RequestResolver,
+  self : RequestResolver,
   delay : Effect[Unit, NoError, NoEnv],
 ) -> RequestResolver {
-  ffi_request_resolver_set_delay_effect(self_, @ffi.js(delay))
+  ffi_request_resolver_set_delay_effect(self, @ffi.js(delay))
 }
 
 ///|
@@ -175,10 +175,10 @@ pub fn RequestResolver::set_delay_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L752
 pub fn[D : ToDuration] RequestResolver::set_delay(
-  self_ : RequestResolver,
+  self : RequestResolver,
   duration : D,
 ) -> RequestResolver {
-  ffi_request_resolver_set_delay(self_, @ffi.js(duration.to_duration()))
+  ffi_request_resolver_set_delay(self, @ffi.js(duration.to_duration()))
 }
 
 ///|
@@ -189,11 +189,28 @@ pub fn[D : ToDuration] RequestResolver::set_delay(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#around
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L876
 pub fn RequestResolver::around(
-  self_ : RequestResolver,
-  before : RequestResolverBefore,
+  self : RequestResolver,
+  before : (Array[Entry]) -> Effect[
+    RequestResolverBeforeRet,
+    EffectError,
+    NoEnv,
+  ],
   after : RequestResolverAfter,
 ) -> RequestResolver {
-  ffi_request_resolver_around(self_, before, after)
+  ffi_request_resolver_around(
+    self,
+    fn(_fx) {
+      @ffi.js(
+        before(
+          {
+            let _ja0 : FixedArray[Entry] = _fx.cast()
+            Array::from_fixed_array(_ja0)
+          },
+        ),
+      )
+    },
+    after,
+  )
 }
 
 ///|
@@ -212,10 +229,10 @@ pub fn RequestResolver::around(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#batchN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1072
 pub fn RequestResolver::batch_n(
-  self_ : RequestResolver,
+  self : RequestResolver,
   n : Int32,
 ) -> RequestResolver {
-  ffi_request_resolver_batch_n(self_, n)
+  ffi_request_resolver_batch_n(self, n)
 }
 
 ///|
@@ -227,10 +244,10 @@ pub fn RequestResolver::batch_n(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1252
 pub fn RequestResolver::grouped(
-  self_ : RequestResolver,
+  self : RequestResolver,
   f : RequestResolverF,
 ) -> RequestResolver {
-  ffi_request_resolver_grouped(self_, f)
+  ffi_request_resolver_grouped(self, f)
 }
 
 ///|
@@ -247,10 +264,10 @@ pub fn RequestResolver::grouped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#race
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1436
 pub fn RequestResolver::race(
-  self_ : RequestResolver,
+  self : RequestResolver,
   that : RequestResolver,
 ) -> RequestResolver {
-  ffi_request_resolver_race(self_, that)
+  ffi_request_resolver_race(self, that)
 }
 
 ///|
@@ -262,12 +279,12 @@ pub fn RequestResolver::race(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1591
 pub fn RequestResolver::with_span(
-  self_ : RequestResolver,
+  self : RequestResolver,
   name : String,
   options? : RequestResolverOptions,
 ) -> RequestResolver {
   ffi_request_resolver_with_span(
-    self_,
+    self,
     name,
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -291,16 +308,16 @@ pub fn RequestResolver::with_span(
 /// `Effect.request`, `timeToLive` receives the request `Exit` and the request,
 ///
 /// - **Upstream**: `effect/RequestResolver.asCache`
-/// - **TS Signature**: `asCache<A extends Any, ServiceMode extends "construction" | "lookup">(self: RequestResolver<A>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Result<A>, request: A) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<A, Success<A>, Error<A>, "construction" extends ServiceMode ? never : Services<A>>, never, "construction" extends ServiceMode ? Services<...> : never>`
+/// - **TS Signature**: `asCache<A extends Any, ServiceMode extends "construction" | "lookup">(self: RequestResolver<A>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Result<A>, request: A) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<A, Success<A>, Error<A>, "construction" extends ServiceMode ? never : Services<A>>, never, "construction" extends ServiceMode ? Services<A> : never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#asCache
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1746
 pub fn[E, R] RequestResolver::as_cache(
-  self_ : RequestResolver,
+  self : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[Cache, E, R] {
   unsafe_from_js(
     ffi_request_resolver_as_cache(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -328,12 +345,12 @@ pub fn[E, R] RequestResolver::as_cache(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withCache
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1899
 pub fn[E, R] RequestResolver::with_cache(
-  self_ : RequestResolver,
+  self : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[RequestResolver, E, R] {
   unsafe_from_js(
     ffi_request_resolver_with_cache(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -361,14 +378,14 @@ pub fn[E, R] RequestResolver::with_cache(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L2059
 pub fn[E, R : HasScope] RequestResolver::persisted(
-  self_ : RequestResolver,
+  self : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[RequestResolver, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
   unsafe_from_js(
     ffi_request_resolver_persisted(
-      self_,
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

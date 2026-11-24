@@ -108,7 +108,7 @@ pub fn WatchBackend::register(
     self,
     path,
     stat,
-    ffi_opts_watch_backend_register_options(
+    ffi_opts_watch_backend_options(
       match recursive {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

@@ -25,7 +25,7 @@ pub fn[T] interaction_errors(errors : T) -> FieldErrors {
 /// and sends nothing. It never sends it publicly instead.
 ///
 /// - **Upstream**: `effect/chat/ChatInteraction.respond`
-/// - **TS Signature**: `respond(options?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | ... 2 more ... | undefined; readonly value?: string | undefined; } | ...)[] | ...): { readonly _tag: "Respond"; readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | ... 2 more ... | undefined; readonly value?: string ...`
+/// - **TS Signature**: `respond(options?: { readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | …): { readonly _tag: "Respond"; readonly markdown: string; readonly actions?: readonly ({ readonly _tag: "LinkButton"; readonly label: string; readonly url: string; } | { readonly _tag: "Button"; readonly id: string; readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly value?: st…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#respond
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L520
 pub fn interaction_respond(
@@ -55,18 +55,21 @@ pub fn interaction_respond(
 ///
 /// - **Upstream**: `effect/chat/ChatInteraction.defer`
 /// - **TS Signature**: `defer(command: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; }, options?: { readonly visibility?: "ephemeral" | "public" | undefined; } | undefined): { readonly _tag: "Defer"; readonly command: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; }; readonly visibility: "ephemeral" | "public"; }`
+/// - **Allowed `visibility`**: `"ephemeral"` | `"public"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#defer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L551
 pub fn interaction_defer_(
   command : ChatInteractionCommand,
-  options? : ChatInteractionOptions,
+  visibility? : String,
 ) -> ChatInteractionDeferOut {
   ffi_interaction_defer_(
     command,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_chat_interaction_options(
+      match visibility {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -133,12 +136,12 @@ pub fn[S] interaction_decode_value(
 /// - **TS Signature**: `button<Id extends string, Value extends ValueSchema | undefined>(id: Id, options?: { readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly value?: Value | undefined; }): Button<Id, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#button
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L825
-pub fn[T] interaction_button(
-  id : T,
+pub fn interaction_button(
+  id : String,
   options? : ChatInteractionOptions,
 ) -> Button {
   ffi_interaction_button(
-    @ffi.js(id),
+    id,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -157,14 +160,14 @@ pub fn[T] interaction_button(
 /// - **TS Signature**: `select<Id extends string, Value extends ValueSchema | undefined>(id: Id, options?: { readonly placeholder?: string | undefined; readonly value?: Value | undefined; }): Select<Id, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#select
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L889
-pub fn[T] interaction_select(
-  id : T,
+pub fn interaction_select(
+  id : String,
   placeholder? : String,
   value? : @Schema.Unknown,
 ) -> Select {
   ffi_interaction_select(
-    @ffi.js(id),
-    ffi_opts_chat_interaction_options(
+    id,
+    ffi_opts_chat_interaction_options_2(
       match placeholder {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -267,9 +270,12 @@ pub fn interaction_text(text : String) -> Text {
 /// - **TS Signature**: `modal<Id extends string, Fs extends Fields, Metadata extends ValueSchema | undefined>(id: Id, options?: { readonly title: string; readonly submitLabel?: string | undefined; readonly metadata?: Metadata | undefined; readonly fields: Fs; }): Modal<Id, Metadata, Fs>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#modal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1195
-pub fn[T] interaction_modal(id : T, options? : ChatInteractionOptions) -> Modal {
+pub fn interaction_modal(
+  id : String,
+  options? : ChatInteractionOptions,
+) -> Modal {
   ffi_interaction_modal(
-    @ffi.js(id),
+    id,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -294,12 +300,12 @@ pub fn[T] interaction_modal(id : T, options? : ChatInteractionOptions) -> Modal 
 /// - **TS Signature**: `command<Id extends string>(id: Id, options?: { readonly description: string; readonly argument?: { readonly name: string; readonly description: string; readonly required?: boolean | undefined; } | undefined; }): Command<Id>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#command
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1323
-pub fn[T] interaction_command(
-  id : T,
+pub fn interaction_command(
+  id : String,
   options? : ChatInteractionOptions,
 ) -> Command {
   ffi_interaction_command(
-    @ffi.js(id),
+    id,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -361,24 +367,32 @@ pub fn[E, R : HasHandler] handler() -> @Effect.Effect[Handler, E, R] {
 
 ///|
 /// - **Upstream**: `effect/chat/ChatInteraction.Handler.click`
-/// - **TS Signature**: `click(event: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | ...): Effect<ClickReply, never, never>`
+/// - **TS Signature**: `click(event?: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | { readonly _t…): Effect<ClickReply, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#Handler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1623
 pub fn[E, R] Handler::click(
   self : Handler,
-  event : HandlerClickEvent,
+  event? : HandlerEvent,
 ) -> @Effect.Effect[ClickReply, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_handler_click(self, event))
+  @Effect.unsafe_from_js(
+    ffi_svc_handler_click(
+      self,
+      match event {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/ChatInteraction.Handler.submit`
-/// - **TS Signature**: `submit(event?: { readonly _tag: "ModalSubmitted"; readonly id: string; readonly metadata?: string | undefined; readonly values: { readonly [x: string]: string; }; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId?: string | undefined; readonly userId: string; readonly raw: Json; }): Effect<SubmitReply, never, never>`
+/// - **TS Signature**: `submit(event?: { readonly _tag: "ModalSubmitted"; readonly id: string; readonly metadata?: string | undefined; readonly values: { readonly [x: string]: string; }; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId?: …): Effect<SubmitReply, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#Handler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1623
 pub fn[E, R] Handler::submit(
   self : Handler,
-  event? : HandlerSubmitEvent,
+  event? : HandlerEvent,
 ) -> @Effect.Effect[SubmitReply, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_handler_submit(
@@ -398,22 +412,31 @@ pub fn[E, R] Handler::submit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1623
 pub fn[E, R] Handler::command(
   self : Handler,
-  event : HandlerCommandEvent,
+  event : HandlerEvent,
 ) -> @Effect.Effect[CommandReply, E, R] {
   @Effect.unsafe_from_js(ffi_svc_handler_command(self, event))
 }
 
 ///|
 /// - **Upstream**: `effect/chat/ChatInteraction.Handler.refused`
-/// - **TS Signature**: `refused(event: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | ... | ..., error: ChatError): Effect<void, never, never>`
+/// - **TS Signature**: `refused(event?: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | { readonly _tag: "SelectChanged"; readonl…, error: ChatError): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#Handler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1623
 pub fn[E, R] Handler::refused(
   self : Handler,
-  event : HandlerRefusedEvent,
+  event? : HandlerEvent,
   error : ChatError,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_handler_refused(self, event, error))
+  @Effect.unsafe_from_js(
+    ffi_svc_handler_refused(
+      self,
+      match event {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+      error,
+    ),
+  )
 }
 
 ///|
@@ -431,15 +454,21 @@ pub fn[E, R] Handler::refused(
 /// - A late click leaves its handler running, detached from the caller. When
 ///
 /// - **Upstream**: `effect/chat/ChatInteraction.handle`
-/// - **TS Signature**: `handle(event: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | ..., deadline: Duration): Effect<{ readonly _tag: "Late"; } | ClickReply, never, Handler>`
+/// - **TS Signature**: `handle(event?: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | { readonly _t…, deadline: Duration): Effect<{ readonly _tag: "Late"; } | ClickReply, never, Handler>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#handle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1673
 pub fn[E, R, D : @Effect.ToDuration] interaction_handle(
-  event : ChatInteractionEvent,
+  event? : ChatInteractionEvent,
   deadline : D,
 ) -> @Effect.Effect[ChatInteractionHandleResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_interaction_handle(event, @ffi.js(deadline.to_duration())),
+    ffi_interaction_handle(
+      match event {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+      @ffi.js(deadline.to_duration()),
+    ),
   )
 }
 
@@ -458,7 +487,7 @@ pub fn[E, R, D : @Effect.ToDuration] interaction_handle(
 /// - `Handler.refused` is routed to `unhandled` too, as `ReplyRefused`, and
 ///
 /// - **Upstream**: `effect/chat/ChatInteraction.layer`
-/// - **TS Signature**: `layer<R>(options?: { readonly unhandled?: ((event: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | ... | ... | ..., why: Unhandled) => Effect<...>) | undefined; } | undefined): Layer<Handler | Registry, never, R>`
+/// - **TS Signature**: `layer<R>(options?: { readonly unhandled?: ((event: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | { readonl…): Layer<Handler | Registry, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1919
 pub fn[E, RIn] interaction_layer(

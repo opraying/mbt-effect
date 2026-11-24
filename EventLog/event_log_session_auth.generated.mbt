@@ -17,10 +17,14 @@
 /// - **TS Signature**: `encodeSessionAuthPayload(payload: SessionAuthPayload): Effect<Uint8Array<ArrayBuffer>, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#encodeSessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L276
-pub fn[E, R] session_auth_encode_session_auth_payload(
+pub fn[R] session_auth_encode_session_auth_payload(
   payload : SessionAuthPayload,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_session_auth_encode_session_auth_payload(payload))
+) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_encode_session_auth_payload(payload),
+    ),
+  )
 }
 
 ///|
@@ -35,10 +39,14 @@ pub fn[E, R] session_auth_encode_session_auth_payload(
 /// - **TS Signature**: `decodeSessionAuthPayload(payload: Uint8Array<ArrayBufferLike>): Effect<SessionAuthPayload, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#decodeSessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L315
-pub fn[E, R] session_auth_decode_session_auth_payload(
+pub fn[R] session_auth_decode_session_auth_payload(
   payload : Bytes,
-) -> @Effect.Effect[SessionAuthPayload, E, R] {
-  @Effect.unsafe_from_js(ffi_session_auth_decode_session_auth_payload(payload))
+) -> @Effect.Effect[SessionAuthPayload, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_decode_session_auth_payload(payload),
+    ),
+  )
 }
 
 ///|
@@ -53,11 +61,13 @@ pub fn[E, R] session_auth_decode_session_auth_payload(
 /// - **TS Signature**: `signSessionAuthPayloadBytes(options: { readonly payload: Uint8Array<ArrayBufferLike>; readonly signingPrivateKey: Uint8Array<ArrayBufferLike>; }): Effect<Uint8Array<ArrayBuffer>, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#signSessionAuthPayloadBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L361
-pub fn[E, R] session_auth_sign_session_auth_payload_bytes(
+pub fn[R] session_auth_sign_session_auth_payload_bytes(
   options : EventLogSessionAuthOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_sign_session_auth_payload_bytes(options),
+) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_sign_session_auth_payload_bytes(options),
+    ),
   )
 }
 
@@ -71,14 +81,16 @@ pub fn[E, R] session_auth_sign_session_auth_payload_bytes(
 /// verifying on `Signature.layerWebCrypto` with the `WebCrypto` reference.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogSessionAuth.verifySessionAuthPayloadBytes`
-/// - **TS Signature**: `verifySessionAuthPayloadBytes(options: { readonly payload: Uint8Array<ArrayBufferLike>; readonly signingPublicKey: Uint8Array<ArrayBufferLike>; readonly signature: Uint8Array<...>; }): Effect<boolean, EventLogSessionAuthError, never>`
+/// - **TS Signature**: `verifySessionAuthPayloadBytes(options: { readonly payload: Uint8Array<ArrayBufferLike>; readonly signingPublicKey: Uint8Array<ArrayBufferLike>; readonly signature: Uint8Array<ArrayBufferLike>; }): Effect<boolean, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthPayloadBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L404
-pub fn[E, R] session_auth_verify_session_auth_payload_bytes(
+pub fn[R] session_auth_verify_session_auth_payload_bytes(
   options : EventLogSessionAuthOptions,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_verify_session_auth_payload_bytes(options),
+) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_verify_session_auth_payload_bytes(options),
+    ),
   )
 }
 
@@ -90,10 +102,12 @@ pub fn[E, R] session_auth_verify_session_auth_payload_bytes(
 /// - **TS Signature**: `signSessionAuthPayload(options: SessionAuthPayload & { readonly signingPrivateKey: Uint8Array<ArrayBufferLike>; }): Effect<Uint8Array<ArrayBuffer>, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#signSessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L445
-pub fn[E, R] session_auth_sign_session_auth_payload(
+pub fn[R] session_auth_sign_session_auth_payload(
   options : EventLogSessionAuthOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_session_auth_sign_session_auth_payload(options))
+) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_session_auth_sign_session_auth_payload(options)),
+  )
 }
 
 ///|
@@ -104,10 +118,14 @@ pub fn[E, R] session_auth_sign_session_auth_payload(
 /// - **TS Signature**: `verifySessionAuthPayload(options: SessionAuthPayload & { readonly signature: Uint8Array<ArrayBufferLike>; }): Effect<boolean, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L467
-pub fn[E, R] session_auth_verify_session_auth_payload(
+pub fn[R] session_auth_verify_session_auth_payload(
   options : EventLogSessionAuthOptions,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_session_auth_verify_session_auth_payload(options))
+) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_verify_session_auth_payload(options),
+    ),
+  )
 }
 
 ///|
@@ -115,14 +133,16 @@ pub fn[E, R] session_auth_verify_session_auth_payload(
 /// checking the signature over the canonical session authentication payload.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogSessionAuth.verifySessionAuthenticateRequest`
-/// - **TS Signature**: `verifySessionAuthenticateRequest(options: { readonly remoteId: string | Uint8Array<ArrayBufferLike>; readonly challenge: Uint8Array<ArrayBufferLike>; readonly publicKey: string; readonly signingPublicKey: Uint8Array<...>; readonly signature: Uint8Array<...>; readonly algorithm: string; }): Effect<boolean, EventLogSessionAuthError, never>`
+/// - **TS Signature**: `verifySessionAuthenticateRequest(options: { readonly remoteId: string | Uint8Array<ArrayBufferLike>; readonly challenge: Uint8Array<ArrayBufferLike>; readonly publicKey: string; readonly signingPublicKey: Uint8Array<ArrayBufferLike>; readonly signature: Uint8Array<ArrayBufferLike>…): Effect<boolean, EventLogSessionAuthError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthenticateRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L506
-pub fn[E, R] session_auth_verify_session_authenticate_request(
+pub fn[R] session_auth_verify_session_authenticate_request(
   options : EventLogSessionAuthOptions,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_verify_session_authenticate_request(options),
+) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_session_auth_verify_session_authenticate_request(options),
+    ),
   )
 }
 

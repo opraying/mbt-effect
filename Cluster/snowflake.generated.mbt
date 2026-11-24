@@ -148,7 +148,7 @@ pub fn Generator::next_unsafe(self : Generator) -> Snowflake {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L288
 pub fn[E, R] Generator::set_machine_id(
   self : Generator,
-  machine_id : GeneratorSetMachineIdMachineId,
+  machine_id : GeneratorMachineId,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_svc_generator_set_machine_id(self, machine_id))
 }

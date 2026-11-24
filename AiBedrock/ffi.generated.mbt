@@ -15,6 +15,15 @@ extern "js" fn ffi_svc_amazon_bedrock_client_converse_stream(
   #| (self_, request) => self_.converseStream(request)
 
 ///|
+fn _gen_decode_err_ai_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Ai.AiError::from_raw(e.cast()))
+  }
+}
+
+///|
 extern "js" fn ffi_amazon_bedrock_client_make_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockClient").then((m) => m.make(options))
 
@@ -23,26 +32,6 @@ extern "js" fn ffi_amazon_bedrock_client_layer_load(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockClient").then((m) => m.layer(options))
-
-///|
-extern "js" fn ffi_opts_amazon_bedrock_client_options(
-  region : @ffi.Js,
-  api_url : @ffi.Js,
-  access_key_id : @ffi.Js,
-  secret_access_key : @ffi.Js,
-  session_token : @ffi.Js,
-  api_key : @ffi.Js,
-) -> @ffi.Js =
-  #| (region, apiUrl, accessKeyId, secretAccessKey, sessionToken, apiKey) => {
-  #|   const _o = {};
-  #|   if (region !== undefined) _o["region"] = region;
-  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
-  #|   if (accessKeyId !== undefined) _o["accessKeyId"] = accessKeyId;
-  #|   if (secretAccessKey !== undefined) _o["secretAccessKey"] = secretAccessKey;
-  #|   if (sessionToken !== undefined) _o["sessionToken"] = sessionToken;
-  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_amazon_bedrock_client_layer_config_load(

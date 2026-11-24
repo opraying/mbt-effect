@@ -63,11 +63,13 @@ pub fn[E, R : HasOtelLoggerProvider] otel_logger_provider() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelLogger#logLevelToSeverityNumber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelLogger.ts#L62
 pub fn[E, R] otel_logger_log_level_to_severity_number(
-  level : LogLevel,
+  level : @Effect.LogLevel,
 ) -> @Effect.Effect[SeverityNumber, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
-      ffi_otel_logger_log_level_to_severity_number_run(@ffi.js(level))
+      ffi_otel_logger_log_level_to_severity_number_run(
+        @ffi.js(level.to_string()),
+      )
     }),
   )
 }
@@ -114,15 +116,17 @@ pub fn[E, RIn] otel_logger_layer(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelLogger.ts#L191
 pub fn[E, RIn] otel_logger_layer_logger_provider(
   processor : @Schema.Unknown,
-  config? : OtelLoggerConfig,
+  shutdown_timeout? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_otel_logger_layer_logger_provider_load(
       @ffi.js(processor),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_node_sdk_config(
+        match shutdown_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

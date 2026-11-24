@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isStruct(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#isStruct
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L62
-pub fn variant_schema_is_struct(u : Unknown) -> Bool {
-  ffi_variant_schema_is_struct(u)
+pub fn[A] variant_schema_is_struct(u : A) -> Bool {
+  ffi_variant_schema_is_struct(@ffi.js(u))
 }
 
 ///|
@@ -18,8 +18,8 @@ pub fn variant_schema_is_struct(u : Unknown) -> Bool {
 /// - **TS Signature**: `isField(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#isField
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L132
-pub fn variant_schema_is_field(u : Unknown) -> Bool {
-  ffi_variant_schema_is_field(u)
+pub fn[A] variant_schema_is_field(u : A) -> Bool {
+  ffi_variant_schema_is_field(@ffi.js(u))
 }
 
 ///|
@@ -44,7 +44,7 @@ pub fn[A] variant_schema_fields(self_ : A) -> VariantSchemaFieldsOut {
 /// Non-enumerable and inherited definitions are ignored. Variant names are strings.
 ///
 /// - **Upstream**: `effect/schema/VariantSchema.make`
-/// - **TS Signature**: `make<Variants extends readonly string[], Default extends Variants[number]>(options: { readonly variants: Variants; readonly defaultVariant: Default; }): { readonly Struct: <const A extends Struct.Fields>(fields: A & Validate<A, Variants[number]>) => Struct<A>; readonly Field: <const A extends Field.ConfigWithKeys<Variants[number]>>(config: A & ...) => Field<...>; ... 5 more ...; readonly extract: ...; }`
+/// - **TS Signature**: `make<Variants extends readonly string[], Default extends Variants[number]>(options: { readonly variants: Variants; readonly defaultVariant: Default; }): { readonly Struct: <const A extends Struct.Fields>(fields: A & Validate<A, Variants[number]>) => Struct<A>; readonly Field: <const A extends Field.ConfigWithKeys<Variants[number]>>(config: A & { readonly [K in Exclude<keyof A, Variants[number]>]: never; }) => Field<A>; readonly FieldOnly: <const Keys extends ReadonlyA…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L436
 pub fn variant_schema_make(

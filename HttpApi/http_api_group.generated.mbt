@@ -8,6 +8,6 @@
 /// - **TS Signature**: `isHttpApiGroup(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiGroup#isHttpApiGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiGroup.ts#L34
-pub fn group_is_http_api_group(u : @Schema.Unknown) -> Bool {
+pub fn[A] group_is_http_api_group(u : A) -> Bool {
   ffi_group_is_http_api_group(@ffi.js(u))
 }

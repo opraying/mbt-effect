@@ -52,7 +52,7 @@ pub fn[I, E, R : HasScope] layer_ref_make(
 /// helpers so callers do not need to access the `LayerRef` value directly.
 ///
 /// - **Upstream**: `effect/LayerRef.Service`
-/// - **TS Signature**: `Service<Self>(): <const Id extends string, I, E, R, X, const Deps extends ReadonlyArray<Layer.Layer<any, any, any>> = [], const Preload extends boolean = false, SE = never, SR = never>(id: Id, options: { readonly layer: Layer<I, E, R>; readonly dependencies?: Deps | undefined; readonly idleTimeToLive?: Input | undefined; readonly pr...`
+/// - **TS Signature**: `Service<Self>(): <const Id extends string, I, E, R, X, const Deps extends ReadonlyArray<Layer.Layer<any, any, any>> = [], const Preload extends boolean = false, SE = never, SR = never>(id: Id, options: { readonly layer: Layer<I, E, R>; readonly dependencies?: Deps | undefined; readonly idleTimeToLive?: Input | undefined; readonly prel…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerRef#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerRef.ts#L312
 pub fn layer_ref_service() -> LayerRefServiceOut {

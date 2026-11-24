@@ -214,3 +214,83 @@ pub fn[A, E, R, S : ReferenceTag] provide_reference(
 ) -> Effect[A, E, R] {
   effect.provide_reference(value)
 }
+
+///|
+/// A type that names an upstream Effect `Context.Reference` whose default value
+/// is owned by TypeScript/Effect rather than MoonBit.
+///
+/// Overrides use the plain `Context.Service` key for `reference_id()`, which
+/// interoperates directly with Effect's own `Context.Reference` key by string
+/// id without duplicating or diverging from Effect's default value.
+pub(open) trait UpstreamReference {
+  fn reference_id() -> String
+}
+
+///|
+/// Read the current fiber's override for an upstream `Context.Reference`,
+/// returning `Some(value)` if overridden in context or `None` when Effect's
+/// upstream default applies. Needs no environment proof.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` override reader in `opraying/effect/Effect`.
+pub fn[S : UpstreamReference, E, R] upstream_reference_override() -> Effect[
+  S?,
+  E,
+  R,
+] {
+  let key = @ffi.ffi_service_key_cached(S::reference_id())
+  @ffi.ffi_map(@ffi.ffi_effect_context(), fn(ctx) {
+    let opt = @ffi.ffi_context_get_option(ctx, key)
+    let res : S? = if @ffi.ffi_option_is_some(opt) {
+      let val = @ffi.ffi_option_value(opt)
+      if @ffi.ffi_is_nullish(val) {
+        None
+      } else {
+        Some(val.cast())
+      }
+    } else {
+      None
+    }
+    @ffi.js(res)
+  }).cast()
+}
+
+///|
+/// Locally override an upstream `Context.Reference` for `self` and any fibers
+/// it forks. Leaves the environment type `R` unchanged.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` override combinator in `opraying/effect/Effect`.
+pub fn[S : UpstreamReference, A, E, R] Effect::provide_upstream_reference(
+  self : Effect[A, E, R],
+  value : S,
+) -> Effect[A, E, R] {
+  @ffi.ffi_provide_service(
+    @ffi.js(self),
+    @ffi.ffi_service_key_cached(S::reference_id()),
+    @ffi.js(value),
+  ).cast()
+}
+
+///|
+/// Pipeline form of `Effect::provide_upstream_reference`.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` override combinator in `opraying/effect/Effect`.
+pub fn[S : UpstreamReference, A, E, R] provide_upstream_reference(
+  effect : Effect[A, E, R],
+  value : S,
+) -> Effect[A, E, R] {
+  effect.provide_upstream_reference(value)
+}
+
+///|
+/// A layer that overrides an upstream `Context.Reference` without adding a
+/// required service proof (`ROut` is `NoEnv`).
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` layer helper in `opraying/effect/Effect`.
+pub fn[S : UpstreamReference, E, RIn] Layer::upstream_reference(
+  value : S,
+) -> Layer[NoEnv, E, RIn] {
+  @ffi.ffi_layer_succeed(
+    @ffi.ffi_service_key_cached(S::reference_id()),
+    @ffi.js(value),
+  ).cast()
+}

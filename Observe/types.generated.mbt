@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Observe. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Observe. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -14,51 +14,6 @@ pub type Attributes
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type Context
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentLoggersForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type CurrentTraceLevelToLocaleUpperCaseLocales
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -98,16 +53,6 @@ pub type LogsData
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type MapIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type Metadata
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type Metric
 
 ///|
@@ -123,62 +68,7 @@ pub type MetricOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type MetricRegistryForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MetricRegistryGetOrInsertComputedCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type MetricsData
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelMatchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelMatchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelReplaceAllSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelReplaceSearchValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelSplitSeparator
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelToLocaleLowerCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MinimumTraceLevelToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type ObserveSet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -238,21 +128,6 @@ pub type Output2
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type ReadonlySetLike
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type RegExp
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type RegExpStringIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type Registration
 
 ///|
@@ -263,17 +138,7 @@ pub type Resource
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type SetIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type Snapshot
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type StringIterator
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.

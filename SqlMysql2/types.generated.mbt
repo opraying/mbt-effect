@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlMysql2. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlMysql2. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -28,7 +28,7 @@ pub type MigratorOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientAndClausesItem
+pub type MysqlClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -38,17 +38,12 @@ pub type MysqlClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
 pub type MysqlClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlMysql2`.
+#external
+pub type MysqlClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -58,12 +53,7 @@ pub type MysqlClientMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientOnDialectOrElseOptions
+pub type MysqlClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -78,17 +68,7 @@ pub type MysqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientOrClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientReactiveKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientReactiveMailboxKeys
+pub type MysqlClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -98,12 +78,12 @@ pub type MysqlClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientUpdateOmitItem
+pub type MysqlClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientUpdateValuesValue
+pub type MysqlClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -119,11 +99,6 @@ pub type MysqlMigratorMakeOut
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
 pub type MysqlMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -154,8 +129,3 @@ pub type RecordUpdateHelperSingle
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
 pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type TemplateStringsArray

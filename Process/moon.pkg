@@ -8,7 +8,6 @@ import {
   "opraying/effect/Stream",
   "opraying/effect/FileSystem",
   "moonbitlang/core/encoding/utf8",
-  "opraying/effect/Schema",
 }
 
 supported_targets = "js"

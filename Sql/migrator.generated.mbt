@@ -6,15 +6,26 @@
 /// `<id>_<name>.mjs`, or `<id>_<name>.mts` and sorting migrations by id.
 ///
 /// - **Upstream**: `effect/sql/Migrator.fromGlob`
-/// - **TS Signature**: `fromGlob(migrations: Record<string, () => Promise<any>>): Loader<never>`
+/// - **TS Signature**: `fromGlob(migrations: Record<string, () => Promise<any>>): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Migrator#fromGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Migrator.ts#L398
-pub fn[E, R] migrator_from_glob(
+pub fn[R] migrator_from_glob(
   migrations : Map[String, MigratorMigrationsVal],
-) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_migrator_from_glob(
-      @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_migrator_from_glob(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        ),
+        fn(_ev) {
+          let _ec : Array[ResolvedMigration] = {
+            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -25,15 +36,26 @@ pub fn[E, R] migrator_from_glob(
 /// `_<id>_<name>Mts` and sorting migrations by id.
 ///
 /// - **Upstream**: `effect/sql/Migrator.fromBabelGlob`
-/// - **TS Signature**: `fromBabelGlob(migrations: Record<string, any>): Loader<never>`
+/// - **TS Signature**: `fromBabelGlob(migrations: Record<string, any>): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Migrator#fromBabelGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Migrator.ts#L424
-pub fn[E, R] migrator_from_babel_glob(
+pub fn[R] migrator_from_babel_glob(
   migrations : Map[String, @Schema.Unknown],
-) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_migrator_from_babel_glob(
-      @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_migrator_from_babel_glob(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        ),
+        fn(_ev) {
+          let _ec : Array[ResolvedMigration] = {
+            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }

@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/reactivity/Atom")
-extern "js" fn ffi_is_atom(u : AtomU) -> Bool = "isAtom"
+extern "js" fn ffi_is_atom(u : @ffi.Js) -> Bool = "isAtom"
 
 ///|
 #module("effect/reactivity/Atom")
@@ -142,13 +142,11 @@ extern "js" fn ffi_search_param(name : String, options : @ffi.Js) -> Writable = 
 
 ///|
 #module("effect/reactivity/Atom")
-extern "js" fn ffi_atom_handle_to_stream(self_ : AtomHandle) -> AtomStream = "toStream"
+extern "js" fn ffi_atom_handle_to_stream(self_ : AtomHandle) -> @ffi.Js = "toStream"
 
 ///|
 #module("effect/reactivity/Atom")
-extern "js" fn ffi_atom_handle_to_stream_result(
-  self_ : AtomHandle,
-) -> AtomStream = "toStreamResult"
+extern "js" fn ffi_atom_handle_to_stream_result(self_ : AtomHandle) -> @ffi.Js = "toStreamResult"
 
 ///|
 #module("effect/reactivity/Atom")
@@ -224,11 +222,11 @@ extern "js" fn ffi_http_api_service() -> AtomHttpApiServiceOut = "Service"
 
 ///|
 #module("effect/reactivity/AtomRef")
-extern "js" fn ffi_ref_collection(items : FixedArray[@ffi.Js]) -> Collection = "collection"
+extern "js" fn ffi_ref_collection(items : @ffi.Js) -> Collection = "collection"
 
 ///|
 #module("effect/reactivity/AtomRegistry")
-extern "js" fn ffi_registry_is_atom_registry(u : AtomRegistryU) -> Bool = "isAtomRegistry"
+extern "js" fn ffi_registry_is_atom_registry(u : @ffi.Js) -> Bool = "isAtomRegistry"
 
 ///|
 extern "js" fn ffi_registry_layer_2() -> @ffi.Js =
@@ -239,24 +237,14 @@ extern "js" fn ffi_registry_layer_2() -> @ffi.Js =
 extern "js" fn ffi_registry_to_stream(
   self_ : Registry,
   atom : AtomHandle,
-) -> AtomStream = "toStream"
+) -> @ffi.Js = "toStream"
 
 ///|
 #module("effect/reactivity/AtomRegistry")
 extern "js" fn ffi_registry_to_stream_result(
   self_ : Registry,
   atom : AtomHandle,
-) -> AtomStream = "toStreamResult"
-
-///|
-extern "js" fn ffi_opts_atom_registry_options(
-  suspend_on_waiting : @ffi.Js,
-) -> @ffi.Js =
-  #| (suspendOnWaiting) => {
-  #|   const _o = {};
-  #|   if (suspendOnWaiting !== undefined) _o["suspendOnWaiting"] = suspendOnWaiting;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
+) -> @ffi.Js = "toStreamResult"
 
 ///|
 #module("effect/reactivity/AtomRegistry")
@@ -278,6 +266,16 @@ extern "js" fn ffi_registry_mount(
 extern "js" fn ffi_rpc_service() -> AtomRpcServiceOut = "Service"
 
 ///|
+extern "js" fn ffi_opts_hydration_options(
+  encode_initial_as : @ffi.Js,
+) -> @ffi.Js =
+  #| (encodeInitialAs) => {
+  #|   const _o = {};
+  #|   if (encodeInitialAs !== undefined) _o["encodeInitialAs"] = encodeInitialAs;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/reactivity/Hydration")
 extern "js" fn ffi_hydration_dehydrate(
   registry : Registry,
@@ -286,26 +284,26 @@ extern "js" fn ffi_hydration_dehydrate(
 
 ///|
 #module("effect/reactivity/Hydration")
-extern "js" fn ffi_hydration_to_values(state : FixedArray[@ffi.Js]) -> @ffi.Js = "toValues"
+extern "js" fn ffi_hydration_to_values(state : @ffi.Js) -> @ffi.Js = "toValues"
 
 ///|
 #module("effect/reactivity/Hydration")
 extern "js" fn ffi_hydration_hydrate(
   registry : Registry,
-  dehydrated_state : FixedArray[@ffi.Js],
+  dehydrated_state : @ffi.Js,
 ) -> Unit = "hydrate"
 
 ///|
 extern "js" fn ffi_svc_reactivity_invalidate_unsafe(
   self_ : Reactivity,
-  keys : ReactivityInvalidateUnsafeKeys,
+  keys : ReactivityKeys,
 ) -> @ffi.Js =
   #| (self_, keys) => self_.invalidateUnsafe(keys)
 
 ///|
 extern "js" fn ffi_svc_reactivity_register_unsafe(
   self_ : Reactivity,
-  keys : ReactivityRegisterUnsafeKeys,
+  keys : ReactivityKeys,
   handler : () -> @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, handler) => self_.registerUnsafe(keys, handler)
@@ -313,14 +311,14 @@ extern "js" fn ffi_svc_reactivity_register_unsafe(
 ///|
 extern "js" fn ffi_svc_reactivity_invalidate(
   self_ : Reactivity,
-  keys : ReactivityInvalidateKeys,
+  keys : ReactivityKeys,
 ) -> @ffi.Js =
   #| (self_, keys) => self_.invalidate(keys)
 
 ///|
 extern "js" fn ffi_svc_reactivity_mutation(
   self_ : Reactivity,
-  keys : ReactivityMutationKeys,
+  keys : ReactivityKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.mutation(keys, effect)
@@ -328,7 +326,7 @@ extern "js" fn ffi_svc_reactivity_mutation(
 ///|
 extern "js" fn ffi_svc_reactivity_query(
   self_ : Reactivity,
-  keys : ReactivityQueryKeys,
+  keys : ReactivityKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.query(keys, effect)
@@ -336,7 +334,7 @@ extern "js" fn ffi_svc_reactivity_query(
 ///|
 extern "js" fn ffi_svc_reactivity_stream(
   self_ : Reactivity,
-  keys : ReactivityStreamKeys,
+  keys : ReactivityKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.stream(keys, effect)
@@ -367,7 +365,7 @@ extern "js" fn ffi_reactivity_query(
 extern "js" fn ffi_reactivity_stream(
   effect : @ffi.Js,
   keys : ReactivityKeys,
-) -> AtomStream = "stream"
+) -> @ffi.Js = "stream"
 
 ///|
 #module("effect/reactivity/Reactivity")

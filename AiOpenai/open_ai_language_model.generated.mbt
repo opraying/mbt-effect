@@ -10,7 +10,7 @@
 /// model metadata and can be supplied directly to an Effect program.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.model`
-/// - **TS Signature**: `model(model: Model | (string & {}), config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; ... 23 more ...; readonly reasoningModel?: boolean | undefined; }, "model"> | undefined): Model<"openai", LanguageModel, OpenAiClient>`
+/// - **TS Signature**: `model(model: Model | (string & {}), config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; reado…): Layer<LanguageModel | ModelName | ProviderName, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L636
 pub fn[E, RIn] open_ai_language_model_model(
@@ -43,7 +43,7 @@ pub fn[E, RIn] open_ai_language_model_model(
 /// `config` option are merged with any `Config` service in the context, with
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.make`
-/// - **TS Signature**: `make(args_0?: { readonly model: Model | (string & {}); readonly config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; ... 24 more ...; readonly reasoningModel?: boolean | undefined; }, "model"> | undefined; }): Effect<LanguageModel, never, OpenAiClient>`
+/// - **TS Signature**: `make(args_0?: { readonly model: Model | (string & {}); readonly config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: nu…): Effect<LanguageModel, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L676
 pub fn[E, R] open_ai_language_model_make(
@@ -79,7 +79,7 @@ pub fn[E, R] open_ai_language_model_make(
 /// The `config` option supplies request defaults for the selected model. Scoped
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.layer`
-/// - **TS Signature**: `layer(options?: { readonly model: Model | (string & {}); readonly config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; ... 24 more ...; readonly reasoningModel?: boolean | undefined; }, "model"> | undefined; }): Layer<LanguageModel, never, OpenAiClient>`
+/// - **TS Signature**: `layer(options?: { readonly model: Model | (string & {}); readonly config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: nu…): Layer<LanguageModel, never, OpenAiClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L802
 pub fn[E, RIn] open_ai_language_model_layer(
@@ -110,7 +110,7 @@ pub fn[E, RIn] open_ai_language_model_layer(
 /// `withConfigOverride(effect, overrides)`. Overrides are merged with any
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.withConfigOverride`
-/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; ... 23 more ...; readonly reasoningModel?: boolean | undefined; }): Effect<A, E, Exclude<R, Config>>`
+/// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; readonly s…): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L830
 pub fn[A, E, R] open_ai_language_model_with_config_override(

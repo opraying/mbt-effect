@@ -54,30 +54,32 @@ pub fn[E, R : HasChatTest] chat_test() -> @Effect.Effect[ChatTest, E, R] {
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.click`
-/// - **TS Signature**: `click(messageId: string, id: string, options?: { readonly userId?: string | undefined; readonly option?: string | undefined; } | undefined): Effect<{ readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | ..., NoSuchElement, never>`
+/// - **TS Signature**: `click(messageId: string, id: string, options?: { readonly userId?: string | undefined; readonly option?: string | undefined; } | undefined): Effect<{ readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | { readonly _t…, NoSuchElement, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1352
-pub fn[E, R] ChatTest::click(
+pub fn[R] ChatTest::click(
   self : ChatTest,
   message_id : String,
   id : String,
   user_id? : String,
   option? : String,
-) -> @Effect.Effect[ChatTestClickResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_click(
-      self,
-      message_id,
-      id,
-      ffi_opts_chat_test_click_options(
-        match user_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match option {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[ChatTestClickResult, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_test_click(
+        self,
+        message_id,
+        id,
+        ffi_opts_chat_test_options(
+          match user_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match option {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -85,26 +87,29 @@ pub fn[E, R] ChatTest::click(
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.submit`
-/// - **TS Signature**: `submit(from: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | ... | ..., opened?: { readonly _tag: "OpenModal"; readonly modal: { readonly _tag: "Modal"; readonly id: string; readonly title: string; readonly submitLabel?: string | undefined; readonly metadata?: string | undefined; readonly elements: ...; }; }, values: Readonly<Record<string, string>>, options?: { readonly userId?: string | undefined; } | undefined): Effect<{ readonly _tag: "ModalSubmitted"; readonly id: string; readonly metadata?: string | undefined; readonly values: { readonly [x: string]: string; }; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId?: string | undefined; readonly userId: string; readonly raw: Json; }, nev...`
+/// - **TS Signature**: `submit(from?: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | { readonly _tag: "SelectChanged"; readonl…, opened?: { readonly _tag: "OpenModal"; readonly modal: { readonly _tag: "Modal"; readonly id: string; readonly title: string; readonly submitLabel?: string | undefined; readonly metadata?: string | undefined; readonly elements: readonly ({ readonly…, values: Readonly<Record<string, string>>, options?: { readonly userId?: string | undefined; } | undefined): Effect<{ readonly _tag: "ModalSubmitted"; readonly id: string; readonly metadata?: string | undefined; readonly values: { readonly [x: string]: string; }; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId?: …, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1355
 pub fn[E, R] ChatTest::submit(
   self : ChatTest,
-  from : ChatTestSubmitFrom,
-  opened? : ChatTestSubmitOpened,
-  values : ChatTestSubmitValues,
+  from? : ChatTestFrom,
+  opened? : ChatTestOpened,
+  values : ChatTestValues,
   user_id? : String,
 ) -> @Effect.Effect[ChatTestSubmitResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_submit(
       self,
-      from,
+      match from {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
       match opened {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       values,
-      ffi_opts_chat_test_submit_options(
+      ffi_opts_chat_test_options_2(
         match user_id {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -121,7 +126,7 @@ pub fn[E, R] ChatTest::submit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1358
 pub fn[E, R] ChatTest::command(
   self : ChatTest,
-  thread : ChatTestCommandThread,
+  thread : ChatTestThread,
   id : String,
   text? : String,
   user_id? : String,
@@ -131,7 +136,7 @@ pub fn[E, R] ChatTest::command(
       self,
       thread,
       id,
-      ffi_opts_chat_test_command_options(
+      ffi_opts_chat_test_options_3(
         match text {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -148,11 +153,12 @@ pub fn[E, R] ChatTest::command(
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.makeThread`
 /// - **TS Signature**: `makeThread(kind?: "channel" | "direct" | "thread" | undefined): Effect<{ readonly platform: string; readonly id: string; }, never, never>`
+/// - **Allowed `kind`**: `"channel"` | `"direct"` | `"thread"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::make_thread(
   self : ChatTest,
-  kind? : ChatTestMakeThreadKind,
+  kind? : String,
 ) -> @Effect.Effect[ChatTestMakeThreadResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_make_thread(
@@ -167,13 +173,13 @@ pub fn[E, R] ChatTest::make_thread(
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.userPosts`
-/// - **TS Signature**: `userPosts(thread: { readonly platform: string; readonly id: string; }, message?: { readonly text: string; readonly authorId?: string | undefined; readonly isBot?: boolean | undefined; readonly mentionsSelf?: boolean | undefined; readonly replyTo?: { readonly messageId: string; readonly authorId?: string | undefined; readonly isSelf?: boolean | undefined; } | undefined; readonly files?: ... | und...): Effect<{ readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ..., never, never>`
+/// - **TS Signature**: `userPosts(thread: { readonly platform: string; readonly id: string; }, message?: { readonly text: string; readonly authorId?: string | undefined; readonly isBot?: boolean | undefined; readonly mentionsSelf?: boolean | undefined; readonly replyTo?: { readonly messageId: string; readonly authorId?: string | undefined; re…): Effect<{ readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform: string;…, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::user_posts(
   self : ChatTest,
-  thread : ChatTestUserPostsThread,
-  message? : ChatTestUserPostsMessage,
+  thread : ChatTestThread,
+  message? : ChatTestMessage,
 ) -> @Effect.Effect[ChatTestUserPostsResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_user_posts(
@@ -189,25 +195,35 @@ pub fn[E, R] ChatTest::user_posts(
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.deliver`
-/// - **TS Signature**: `deliver(event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ...): Effect<void, NotAccepted, ChatHandler>`
+/// - **TS Signature**: `deliver(event?: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform: string;…): Effect<void, NotAccepted, ChatHandler>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
-pub fn[E, R] ChatTest::deliver(
+pub fn[R] ChatTest::deliver(
   self : ChatTest,
-  event : ChatTestDeliverEvent,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_test_deliver(self, event))
+  event? : ChatTestEvent,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_test_deliver(
+        self,
+        match event {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
 }
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.messages`
-/// - **TS Signature**: `messages(thread: { readonly platform: string; readonly id: string; }): Effect<readonly { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }[], never, never>`
+/// - **TS Signature**: `messages(thread: { readonly platform: string; readonly id: string; }): Effect<readonly { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonl…, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::messages(
   self : ChatTest,
-  thread : ChatTestMessagesThread,
-) -> @Effect.Effect[Array[ChatTestMessagesResultItem], E, R] {
+  thread : ChatTestThread,
+) -> @Effect.Effect[ChatTestMessagesResult, E, R] {
   @Effect.unsafe_from_js(ffi_svc_chat_test_messages(self, thread))
 }
 
@@ -220,7 +236,7 @@ pub fn[E, R] ChatTest::fail_next(
   self : ChatTest,
   op : String,
   reason : ChatErrorReason,
-  times? : Int32,
+  times? : Double,
   landed? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
@@ -228,7 +244,7 @@ pub fn[E, R] ChatTest::fail_next(
       self,
       op,
       reason,
-      ffi_opts_chat_test_fail_next_options(
+      ffi_opts_chat_test_options_4(
         match times {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -249,12 +265,12 @@ pub fn[E, R] ChatTest::fail_next(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::refuse_files(
   self : ChatTest,
-  times? : Int32,
+  times? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_refuse_files(
       self,
-      ffi_opts_chat_test_refuse_files_options(
+      ffi_opts_chat_test_options_5(
         match times {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -290,14 +306,22 @@ pub fn[E, R] ChatTest::close_stream(
 
 ///|
 /// - **Upstream**: `effect/chat/ChatTest.ChatTest.interact`
-/// - **TS Signature**: `interact(event: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | ...): Effect<{ readonly _tag: "Late"; } | ClickReply, never, Handler>`
+/// - **TS Signature**: `interact(event?: { readonly _tag: "SelectChanged"; readonly thread: { readonly platform: string; readonly id: string; }; readonly messageId: string; readonly userId: string; readonly raw: Json; readonly id: string; readonly value: string; } | { readonly _t…): Effect<{ readonly _tag: "Late"; } | ClickReply, never, Handler>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#ChatTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::interact(
   self : ChatTest,
-  event : ChatTestInteractEvent,
+  event? : ChatTestEvent,
 ) -> @Effect.Effect[ChatTestInteractResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_test_interact(self, event))
+  @Effect.unsafe_from_js(
+    ffi_svc_chat_test_interact(
+      self,
+      match event {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -315,36 +339,18 @@ pub fn[E, R] ChatTest::interact(
 /// - `measure` defaults to a count of code points, and the fake checks every
 ///
 /// - **Upstream**: `effect/chat/ChatTest.layer`
-/// - **TS Signature**: `layer(options?: { readonly platform?: string | undefined; readonly selfId?: string | undefined; readonly capabilities?: readonly ("buttons" | "commands" | "delete" | "download" | "edit" | "ephemeral" | "fetchMessage" | ... 10 more ... | "startThread")[] | undefined; readonly limits?: Partial<...> | undefined; readonly measure?: ......): Layer<Chat | ChatTest | Registry, never, never>`
+/// - **TS Signature**: `layer(options?: { readonly platform?: string | undefined; readonly selfId?: string | undefined; readonly capabilities?: readonly ("buttons" | "commands" | "delete" | "download" | "edit" | "ephemeral" | "fetchMessage" | "files" | "getThread" | "getUser" | …): Layer<Chat | ChatTest | Registry, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1024
 pub fn[E, RIn] test_layer(
-  platform? : String,
-  self_id? : String,
-  capabilities? : Array[String],
-  interaction_deadline? : @Effect.Duration,
+  options? : ChatTestOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_test_layer(
-      ffi_opts_chat_test_options(
-        match platform {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match self_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match capabilities {
-          Some(_ov) =>
-            @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
-          None => @ffi.ffi_undefined()
-        },
-        match interaction_deadline {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -359,7 +365,7 @@ pub fn[E, RIn] test_layer(
 /// `raw`, `author.name` and the optional attachment fields are left out.
 ///
 /// - **Upstream**: `effect/chat/ChatTest.sameMessage`
-/// - **TS Signature**: `sameMessage(a?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }, b?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }): boolean`
+/// - **TS Signature**: `sameMessage(a?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…, b?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#sameMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1104
 pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool {
@@ -390,20 +396,22 @@ pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool {
 /// - `replyTo.isSelf` is set exactly when `replyTo.authorId` is.
 ///
 /// - **Upstream**: `effect/chat/ChatTest.checkMessage`
-/// - **TS Signature**: `checkMessage(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }, options: { readonly platform: string; readonly parseMention: ParseMention; }): Effect<void, ConformanceFailure, never>`
+/// - **TS Signature**: `checkMessage(message?: { readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; readonly text: s…, options: { readonly platform: string; readonly parseMention: ParseMention; }): Effect<void, ConformanceFailure, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#checkMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1224
-pub fn[E, R] test_check_message(
+pub fn[R] test_check_message(
   message? : ChatTestMessage,
   options : ChatTestOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_test_check_message(
-      match message {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-      options,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_test_check_message(
+        match message {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        options,
+      ),
     ),
   )
 }
@@ -422,14 +430,24 @@ pub fn[E, R] test_check_message(
 /// - A reaction's `dedupeKey` differs between added and removed.
 ///
 /// - **Upstream**: `effect/chat/ChatTest.checkEvent`
-/// - **TS Signature**: `checkEvent(event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ..., options: { readonly platform: string; readonly parseMention: ParseMention; }): Effect<void, ConformanceFailure, never>`
+/// - **TS Signature**: `checkEvent(event?: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform: string;…, options: { readonly platform: string; readonly parseMention: ParseMention; }): Effect<void, ConformanceFailure, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#checkEvent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1246
-pub fn[E, R] test_check_event(
-  event : ChatTestEvent,
+pub fn[R] test_check_event(
+  event? : ChatTestEvent,
   options : ChatTestOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_test_check_event(event, options))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_test_check_event(
+        match event {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        options,
+      ),
+    ),
+  )
 }
 
 ///|
@@ -447,14 +465,24 @@ pub fn[E, R] test_check_event(
 /// - A `CommandInvoked` has a non-empty `id`.
 ///
 /// - **Upstream**: `effect/chat/ChatTest.checkInteraction`
-/// - **TS Signature**: `checkInteraction(interaction: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | ... | ... | ..., options: { readonly platform: string; }): Effect<void, ConformanceFailure, never>`
+/// - **TS Signature**: `checkInteraction(interaction?: { readonly _tag: "CommandInvoked"; readonly id: string; readonly text: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userId: string; readonly raw: Json; } | { readonly _tag: "SelectChanged"; readonl…, options: { readonly platform: string; }): Effect<void, ConformanceFailure, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#checkInteraction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1307
-pub fn[E, R] test_check_interaction(
-  interaction : ChatTestInteraction,
+pub fn[R] test_check_interaction(
+  interaction? : ChatTestInteraction,
   options : ChatTestOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_test_check_interaction(interaction, options))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_test_check_interaction(
+        match interaction {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        options,
+      ),
+    ),
+  )
 }
 
 ///|
@@ -472,7 +500,7 @@ pub fn[E, R] test_check_interaction(
 ///   the capability is listed, it calls the op and fails if the op fails with
 ///
 /// - **Upstream**: `effect/chat/ChatTest.conformance`
-/// - **TS Signature**: `conformance(options?: { readonly platform: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userPosts: (thread: { readonly platform: string; readonly id: string; }, text: string) => Effect<...>; readonly parseMention: ParseMention; readonly refuseFiles?: ... | undefined; readonly interactions?: Inter...): Readonly<Record<string, Effect<void, ConformanceFailure, Chat | Registry>>>`
+/// - **TS Signature**: `conformance(options?: { readonly platform: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userPosts: (thread: { readonly platform: string; readonly id: string; }, text: string) => Effect<{ readonly _tag: "MessageCreated";…): Readonly<Record<string, Effect<void, ConformanceFailure, Chat | Registry>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#conformance
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1812
 pub fn test_conformance(options? : ChatTestOptions) -> ChatTestConformanceOut {

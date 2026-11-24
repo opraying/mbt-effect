@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for SqlSqliteWasm. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for SqlSqliteWasm. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -8,17 +8,7 @@ pub type ArrayHelper
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type ArrayIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type Dequeue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type FlatArray
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -53,7 +43,7 @@ pub type ResolvedMigration
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientAndClausesItem
+pub type SqliteClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -63,17 +53,12 @@ pub type SqliteClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientCsvValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type SqliteClientJoinOut
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
+#external
+pub type SqliteClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -93,12 +78,7 @@ pub type SqliteClientMemoryConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientOnDialectOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientOnDialectOrElseOptions
+pub type SqliteClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -113,22 +93,17 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientOrClausesItem
+pub type SqliteClientOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientReactiveKeys
+pub type SqliteClientValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientReactiveMailboxKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientUpdateOmitItem
+pub type SqliteClientValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -153,11 +128,6 @@ pub type SqliteMigratorMigrationsVal
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteMigratorMigrationsValRet
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type SqliteMigratorRunResult
 
 ///|
@@ -168,74 +138,4 @@ pub type SqliteMigratorT0
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type TemplateStringsArray
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type Transferable
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFilterPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFindIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFindLastIndexPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFindLastPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFindPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesFlatMapCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesForEachCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesReduceCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesReduceRightCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesSomePredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type TransferablesToSortedCompareFn

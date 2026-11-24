@@ -15,26 +15,32 @@
 /// compaction options (see `EventLogServerEncrypted.makeCompactionConfig`).
 ///
 /// - **Upstream**: `effect/eventlog/SqlEventLogServerEncrypted.makeStorage`
-/// - **TS Signature**: `makeStorage(options?: { readonly entryTablePrefix?: string | undefined; readonly remoteIdTable?: string | undefined; readonly compaction?: CompactionOptions | undefined; } | undefined): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<...>; readonly write: ...; readonly entrySequences: ...; readonly changes: ...; readonly compaction?: ...`
+/// - **TS Signature**: `makeStorage(options?: { readonly entryTablePrefix?: string | undefined; readonly remoteIdTable?: string | undefined; readonly compaction?: CompactionOptions | undefined; } | undefined): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<Uint8Array<ArrayBuffer>, never,…, SqlError, Digest | Scope | SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#makeStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L82
-pub fn[E, R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
+pub fn[R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
   entry_table_prefix? : String,
   remote_id_table? : String,
-) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, E, R] {
+) -> @Effect.Effect[
+  SqlEventLogServerEncryptedMakeStorageResult,
+  @Effect.UpstreamError,
+  R,
+] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_sql_event_log_server_encrypted_make_storage(
-      ffi_opts_sql_event_log_server_encrypted_options(
-        match entry_table_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_id_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_sql_event_log_server_encrypted_make_storage(
+        ffi_opts_sql_event_log_server_encrypted_options(
+          match entry_table_prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_id_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -47,21 +53,23 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
 /// - **TS Signature**: `layerStorage(options?: { readonly entryTablePrefix?: string | undefined; readonly remoteIdTable?: string | undefined; readonly compaction?: CompactionOptions | undefined; } | undefined): Layer<Storage, SqlError, Digest | SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L1552
-pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage(
+pub fn[RIn] sql_event_log_server_encrypted_layer_storage(
   entry_table_prefix? : String,
   remote_id_table? : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_sql_event_log_server_encrypted_layer_storage(
-      ffi_opts_sql_event_log_server_encrypted_options_2(
-        match entry_table_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_id_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_sql_event_log_server_encrypted_layer_storage(
+        ffi_opts_sql_event_log_server_encrypted_options(
+          match entry_table_prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_id_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -75,21 +83,23 @@ pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage(
 /// - **TS Signature**: `layerStorageSubtle(options?: { readonly entryTablePrefix?: string | undefined; readonly remoteIdTable?: string | undefined; readonly compaction?: CompactionOptions | undefined; } | undefined): Layer<Storage, SqlError, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#layerStorageSubtle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L1570
-pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage_subtle(
+pub fn[RIn] sql_event_log_server_encrypted_layer_storage_subtle(
   entry_table_prefix? : String,
   remote_id_table? : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_sql_event_log_server_encrypted_layer_storage_subtle(
-      ffi_opts_sql_event_log_server_encrypted_options_3(
-        match entry_table_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_id_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_sql_event_log_server_encrypted_layer_storage_subtle(
+        ffi_opts_sql_event_log_server_encrypted_options(
+          match entry_table_prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_id_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )

@@ -77,7 +77,7 @@ test "Net: dns_name_server_from_string returns native Result[InetAddress, NetAdd
   let bad_res = @Net.dns_name_server_from_string("not-a-valid-ip")
   match bad_res {
     Ok(_) => abort("expected invalid IP error")
-    Err(e) => assert_true(@Effect.tag_of(e) is Some(_))
+    Err(e) => assert_eq(e.tag(), "NetAddressError")
   }
 }
 

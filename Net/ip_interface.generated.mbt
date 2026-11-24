@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isIpv4Interface(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#isIpv4Interface
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L120
-pub fn ip_interface_is_ipv4_interface(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_interface_is_ipv4_interface(u : A) -> Bool {
   ffi_ip_interface_is_ipv4_interface(@ffi.js(u))
 }
 
@@ -18,7 +18,7 @@ pub fn ip_interface_is_ipv4_interface(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpv6Interface(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#isIpv6Interface
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L130
-pub fn ip_interface_is_ipv6_interface(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_interface_is_ipv6_interface(u : A) -> Bool {
   ffi_ip_interface_is_ipv6_interface(@ffi.js(u))
 }
 
@@ -29,7 +29,7 @@ pub fn ip_interface_is_ipv6_interface(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isIpInterface(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#isIpInterface
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L140
-pub fn ip_interface_is_ip_interface(u : @Schema.Unknown) -> Bool {
+pub fn[A] ip_interface_is_ip_interface(u : A) -> Bool {
   ffi_ip_interface_is_ip_interface(@ffi.js(u))
 }
 
@@ -40,6 +40,7 @@ pub fn ip_interface_is_ip_interface(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `make<A extends IpAddress>(address: A, prefixLength: number): Result<IpInterface<A>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L172
+#warnings("-result_error_return")
 pub fn[A] ip_interface_make(
   address : A,
   prefix_length : Int32,
@@ -48,7 +49,12 @@ pub fn[A] ip_interface_make(
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -61,23 +67,32 @@ pub fn[A] ip_interface_make(
 ///
 /// - **Upstream**: `effect/net/IpInterface.ipv4FromString`
 /// - **TS Signature**: `ipv4FromString(input: string, options?: ParseOptions | undefined): Result<Ipv4Interface, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#ipv4FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L216
+#warnings("-result_error_return")
 pub fn ip_interface_ipv4_from_string(
   input : String,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[Ipv4Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv4_from_string(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -90,23 +105,32 @@ pub fn ip_interface_ipv4_from_string(
 ///
 /// - **Upstream**: `effect/net/IpInterface.ipv6FromString`
 /// - **TS Signature**: `ipv6FromString(input: string, options?: ParseOptions | undefined): Result<Ipv6Interface, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#ipv6FromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L238
+#warnings("-result_error_return")
 pub fn ip_interface_ipv6_from_string(
   input : String,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[Ipv6Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv6_from_string(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -120,23 +144,32 @@ pub fn ip_interface_ipv6_from_string(
 ///
 /// - **Upstream**: `effect/net/IpInterface.fromString`
 /// - **TS Signature**: `fromString(input: string, options?: ParseOptions | undefined): Result<IpInterface<IpAddress>, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#fromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L261
+#warnings("-result_error_return")
 pub fn ip_interface_from_string(
   input : String,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[IpInterface, NetAddressError] {
   let _jr0 = ffi_ip_interface_from_string(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -147,23 +180,32 @@ pub fn ip_interface_from_string(
 ///
 /// - **Upstream**: `effect/net/IpInterface.ipv4FromInput`
 /// - **TS Signature**: `ipv4FromInput(input: Ipv4InterfaceInput, options?: ParseOptions | undefined): Result<Ipv4Interface, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#ipv4FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L289
+#warnings("-result_error_return")
 pub fn ip_interface_ipv4_from_input(
   input : Ipv4InterfaceInput,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[Ipv4Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv4_from_input(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -174,23 +216,32 @@ pub fn ip_interface_ipv4_from_input(
 ///
 /// - **Upstream**: `effect/net/IpInterface.ipv6FromInput`
 /// - **TS Signature**: `ipv6FromInput(input: Ipv6InterfaceInput, options?: ParseOptions | undefined): Result<Ipv6Interface, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#ipv6FromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L307
+#warnings("-result_error_return")
 pub fn ip_interface_ipv6_from_input(
   input : Ipv6InterfaceInput,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[Ipv6Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv6_from_input(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -201,23 +252,32 @@ pub fn ip_interface_ipv6_from_input(
 ///
 /// - **Upstream**: `effect/net/IpInterface.fromInput`
 /// - **TS Signature**: `fromInput(input: IpInterfaceInput, options?: ParseOptions | undefined): Result<IpInterface<IpAddress>, NetAddressError>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L325
+#warnings("-result_error_return")
 pub fn ip_interface_from_input(
   input : IpInterfaceInput,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> Result[IpInterface, NetAddressError] {
   let _jr0 = ffi_ip_interface_from_input(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
-    Err(@ffi.ffi_result_err(_jr0).cast())
+    Err(
+      @Effect.decode_raw_error(
+        @ffi.ffi_result_err(_jr0).cast(),
+        NetAddressError::from_raw,
+      ),
+    )
   }
 }
 
@@ -226,18 +286,21 @@ pub fn ip_interface_from_input(
 ///
 /// - **Upstream**: `effect/net/IpInterface.fromInputUnsafe`
 /// - **TS Signature**: `fromInputUnsafe(input: IpInterfaceInput, options?: ParseOptions | undefined): IpInterface<IpAddress>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L341
 pub fn ip_interface_from_input_unsafe(
   input : IpInterfaceInput,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> IpInterface {
   ffi_ip_interface_from_input_unsafe(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -260,18 +323,21 @@ pub fn[A] ip_interface_make_unsafe(
 ///
 /// - **Upstream**: `effect/net/IpInterface.fromStringUnsafe`
 /// - **TS Signature**: `fromStringUnsafe(input: string, options?: ParseOptions | undefined): IpInterface<IpAddress>`
+/// - **Allowed `prefix`**: `"optional"` | `"required"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#fromStringUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L361
 pub fn ip_interface_from_string_unsafe(
   input : String,
-  options? : ParseOptions,
+  prefix? : String,
 ) -> IpInterface {
   ffi_ip_interface_from_string_unsafe(
     input,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ip_interface_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -282,6 +348,6 @@ pub fn ip_interface_from_string_unsafe(
 /// - **TS Signature**: `format(self: IpInterface<IpAddress>): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L371
-pub fn IpInterface::format(self_ : IpInterface) -> String {
-  ffi_ip_interface_format(self_)
+pub fn IpInterface::format(self : IpInterface) -> String {
+  ffi_ip_interface_format(self)
 }

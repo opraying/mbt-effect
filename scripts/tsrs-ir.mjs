@@ -13,11 +13,16 @@
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { dirname, join, relative, resolve, sep } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
-const IR_SCHEMA_VERSION = 3
+const IR_SCHEMA_VERSION = 5
 const CACHE_PATH = "_build/tsrs-ir.json"
+const OPTION_FIELDS_CAP = 12
+
+function typeToStr(checker, Sync, ty) {
+  return checker.typeToString(ty, undefined, Sync.TypeFormatFlags?.NoTruncation ?? 1)
+}
 
 const pkgMetaCache = new Map()
 
@@ -316,11 +321,56 @@ export function discoverUpstreamModules(repoRoot = process.cwd()) {
   return entries
 }
 
+function parseStaticDefaultExpr(rawExpr) {
+  if (!rawExpr) return { defaultKind: "complex" }
+  const expr = rawExpr.trim().replace(/\/\*[\s\S]*?\*\//g, "").trim()
+  if (expr === "constTrue" || expr === "() => true" || expr === "constant(true)") {
+    return { defaultKind: "boolean", defaultLiteral: true }
+  }
+  if (expr === "constFalse" || expr === "() => false" || expr === "constant(false)") {
+    return { defaultKind: "boolean", defaultLiteral: false }
+  }
+  const mStr = /^(?:\(\s*\)\s*=>\s*|constant\s*\(\s*)(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)?$/.exec(expr)
+  if (mStr) {
+    const raw = mStr[1] ?? mStr[2] ?? ""
+    try {
+      const unescaped = mStr[1] !== undefined ? JSON.parse(`"${raw}"`) : raw.replace(/\\'/g, "'").replace(/\\\\/g, "\\")
+      return { defaultKind: "string", defaultLiteral: unescaped }
+    } catch {
+      return { defaultKind: "string", defaultLiteral: raw }
+    }
+  }
+  const mNum = /^(?:\(\s*\)\s*=>\s*|constant\s*\(\s*)(-?\d+(?:\.\d+)?)\s*\)?$/.exec(expr)
+  if (mNum) {
+    const num = Number(mNum[1])
+    if (Number.isFinite(num)) return { defaultKind: "number", defaultLiteral: num }
+  }
+  if (/^(?:\(\s*\)\s*=>\s*\[\s*\]|constant\s*\(\s*\[\s*\]\s*\))$/.test(expr)) {
+    return { defaultKind: "empty_array", defaultLiteral: [] }
+  }
+  if (/^(?:\(\s*\)\s*=>\s*\(\s*\{\s*\}\s*\)|constant\s*\(\s*\{\s*\}\s*\))$/.test(expr)) {
+    return { defaultKind: "empty_record", defaultLiteral: {} }
+  }
+  return { defaultKind: "complex" }
+}
+
+function classifyRuntimeDefault(val) {
+  if (typeof val === "string") return { defaultKind: "string", defaultLiteral: val }
+  if (typeof val === "number" && Number.isFinite(val)) return { defaultKind: "number", defaultLiteral: val }
+  if (typeof val === "boolean") return { defaultKind: "boolean", defaultLiteral: val }
+  if (Array.isArray(val) && val.length === 0) return { defaultKind: "empty_array", defaultLiteral: [] }
+  if (val !== null && typeof val === "object" && Object.getPrototypeOf(val) === Object.prototype && Object.keys(val).length === 0) {
+    return { defaultKind: "empty_record", defaultLiteral: {} }
+  }
+  return { defaultKind: "complex" }
+}
+
 function scanJsMetadata(jsPath) {
   const runtimeExports = new Set()
   const serviceKeys = {}
+  const referenceDefaults = {}
   const constantLayers = new Set()
-  if (!existsSync(jsPath)) return { runtimeExports, serviceKeys, constantLayers }
+  if (!existsSync(jsPath)) return { runtimeExports, serviceKeys, referenceDefaults, constantLayers }
   const js = readFileSync(jsPath, "utf8")
 
   const strConsts = {}
@@ -344,12 +394,70 @@ function scanJsMetadata(jsPath) {
       runtimeExports.add(asMatch ? asMatch[2] : cleaned.split(/\s+/)[0])
     }
   }
-  for (const m of js.matchAll(/(?:const|let|var|export\s+(?:const|class))\s+(\w+)(?:\s+extends\s+[\w.]+)?\s*(?:=\s*(?:\/\*#__PURE__\*\/\s*)?(?:[\w.]+\.)?(?:Service|Reference)(?:\([^)]*\))*\(([^)]+)\)|\([^)]*\)\s*\(([^)]+)\))/g)) {
+  for (const m of js.matchAll(/(?:const|let|var|export\s+(?:const|class))\s+(\w+)(?:\s+extends\s+(?:\/\*#__PURE__\*\/\s*)?[\w.]+)?\s*(?:=\s*(?:\/\*#__PURE__\*\/\s*)?(?:[\w.]+\.)?(?:Service|Reference)(?:\([^)]*\))*\(([^,)]+)|\([^)]*\)\s*\(([^,)]+))/g)) {
     const val = resolveArg(m[2] ?? m[3] ?? "")
     if (val) serviceKeys[m[1]] = val
   }
+  // Extract static `defaultValue` expressions from `Reference(key, { ... defaultValue: <expr> })`
+  // using balanced brace/paren scanning so `() => ({})` and multiline options parse reliably.
+  const scanBalanced = (src, openIdx, openCh, closeCh) => {
+    let depth = 0
+    let inStr = null
+    for (let i = openIdx; i < src.length; i++) {
+      const ch = src[i]
+      if (inStr) {
+        if (ch === "\\") { i++; continue }
+        if (ch === inStr) inStr = null
+        continue
+      }
+      if (ch === "\"" || ch === "'" || ch === "`") { inStr = ch; continue }
+      if (ch === openCh) depth++
+      else if (ch === closeCh) {
+        depth--
+        if (depth === 0) return i
+      }
+    }
+    return -1
+  }
+  const refDeclRe = /(?:const|let|var|export\s+(?:const|class))\s+(\w+)[^;]{0,200}\bReference\s*\(/g
+  for (const m of js.matchAll(refDeclRe)) {
+    const name = m[1]
+    const openParen = m.index + m[0].length - 1
+    const closeParen = scanBalanced(js, openParen, "(", ")")
+    if (closeParen < 0) continue
+    const argsStr = js.slice(openParen + 1, closeParen)
+    const commaIdx = argsStr.indexOf(",")
+    if (commaIdx < 0) continue
+    const keyVal = resolveArg(argsStr.slice(0, commaIdx))
+    if (keyVal && !serviceKeys[name]) serviceKeys[name] = keyVal
+    const rest = argsStr.slice(commaIdx + 1)
+    const defKeyMatch = /\bdefaultValue\s*:\s*/.exec(rest)
+    if (!defKeyMatch) continue
+    let pos = defKeyMatch.index + defKeyMatch[0].length
+    let depth = 0
+    let inStr = null
+    let endPos = rest.length
+    for (let i = pos; i < rest.length; i++) {
+      const ch = rest[i]
+      if (inStr) {
+        if (ch === "\\") { i++; continue }
+        if (ch === inStr) inStr = null
+        continue
+      }
+      if (ch === "\"" || ch === "'" || ch === "`") { inStr = ch; continue }
+      if (ch === "(" || ch === "{" || ch === "[") depth++
+      else if (ch === ")" || ch === "}" || ch === "]") {
+        if (depth === 0) { endPos = i; break }
+        depth--
+      } else if (ch === "," && depth === 0) {
+        endPos = i
+        break
+      }
+    }
+    referenceDefaults[name] = parseStaticDefaultExpr(rest.slice(pos, endPos))
+  }
   const bareIds = []
-  for (const m of js.matchAll(/(?:Service|Reference)(?:\([^)]*\))*\(([^)]+)\)/g)) {
+  for (const m of js.matchAll(/(?:Service|Reference)(?:\([^)]*\))*\(([^,)]+)/g)) {
     const val = resolveArg(m[1])
     if (val) bareIds.push(val)
   }
@@ -358,7 +466,7 @@ function scanJsMetadata(jsPath) {
   for (const m of js.matchAll(/export\s+const\s+(layer\w*|Layer\w*)\s*=/g)) {
     constantLayers.add(m[1])
   }
-  return { runtimeExports, serviceKeys, constantLayers }
+  return { runtimeExports, serviceKeys, referenceDefaults, constantLayers }
 }
 
 function splitUnionTop(str) {
@@ -379,33 +487,281 @@ function splitUnionTop(str) {
   return parts
 }
 
-function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs) {
-  const tStr = checker.typeToString(ty)
+function getSymbolFilePath(sym) {
+  if (!sym) return undefined
+  const refFile = sym.reference?.file?.fileName
+  if (refFile) return refFile
+  const parentFile = sym.getParent?.()?.reference?.file?.fileName
+  if (parentFile) return parentFile
+  const decls = sym.declarations ?? (sym.valueDeclaration ? [sym.valueDeclaration] : [])
+  for (const d of decls) {
+    try {
+      const sf = typeof d.getSourceFile === "function" ? d.getSourceFile() : d.sourceFile ?? d.fileOwner
+      if (sf?.fileName) return sf.fileName
+    } catch {
+      // ignore
+    }
+  }
+  return undefined
+}
 
+function filePathToModuleSpec(filePath, repoRoot) {
+  if (!filePath) return undefined
+  const norm = filePath.split(sep).join("/")
+  const nmIdx = norm.lastIndexOf("/node_modules/")
+  let rel = nmIdx >= 0 ? norm.slice(nmIdx + "/node_modules/".length) : relative(repoRoot, filePath).split(sep).join("/")
+  if (rel.startsWith("node_modules/")) rel = rel.slice("node_modules/".length)
+  const mEffect = /^effect\/(?:dist|src)\/(.+?)(?:\.d)?\.tsx?$/.exec(rel)
+  if (mEffect) {
+    return mEffect[1] === "index" ? "effect" : `effect/${mEffect[1]}`
+  }
+  const mAt = /^(@effect\/[^/]+)\/(?:dist|src)\/(.+?)(?:\.d)?\.tsx?$/.exec(rel)
+  if (mAt) {
+    return mAt[2] === "index" ? mAt[1] : `${mAt[1]}/${mAt[2]}`
+  }
+  return undefined
+}
+
+function isTypeNullable(Sync, ty) {
+  if (!ty) return false
+  if (ty.flags & Sync.TypeFlags.Null) return true
+  if (ty.isUnionType?.()) {
+    return ty.getTypes().some((u) => Boolean(u.flags & Sync.TypeFlags.Null))
+  }
+  return false
+}
+
+function extractStringLiteralMembers(checker, Sync, ty) {
+  if (!ty || !ty.isUnionType?.()) return undefined
+  const members = ty.getTypes()
+  if (!members || members.length < 2) return undefined
+  const out = []
+  for (const u of members) {
+    if (!(u.flags & Sync.TypeFlags.StringLiteral)) return undefined
+    if (typeof u.value === "string") {
+      out.push(u.value)
+    } else {
+      const s = typeToStr(checker, Sync, u)
+      try {
+        const parsed = JSON.parse(s)
+        if (typeof parsed !== "string") return undefined
+        out.push(parsed)
+      } catch {
+        return undefined
+      }
+    }
+  }
+  return out
+}
+
+function inspectTypeMeta(checker, Sync, ty, repoRoot) {
+  if (!ty) {
+    return { nullable: false, isDurationInput: false, isDuration: false }
+  }
+  const nullable = isTypeNullable(Sync, ty)
+  const nn = checker.getNonNullableType?.(ty) ?? ty
+  const tyAlias = ty.getAliasSymbol?.() ?? ty.aliasSymbol
+  const nnAlias = nn.getAliasSymbol?.() ?? nn.aliasSymbol
+  const aliasSym = nnAlias ?? tyAlias
+  const tySym = ty.getSymbol?.() ?? ty.symbol
+  const nnSym = nn.getSymbol?.() ?? nn.symbol
+  const valSym = nnSym ?? tySym
+
+  const aliasName = aliasSym?.name && !aliasSym.name.startsWith("__") ? aliasSym.name : undefined
+  const aliasFile = aliasSym ? getSymbolFilePath(aliasSym) : undefined
+  const aliasMod = filePathToModuleSpec(aliasFile, repoRoot)
+
+  const valSymName = valSym?.name && !valSym.name.startsWith("__") ? valSym.name : undefined
+  const valSymFile = valSym ? getSymbolFilePath(valSym) : undefined
+  const valSymMod = filePathToModuleSpec(valSymFile, repoRoot)
+
+  const typeDeclName = aliasName ?? valSymName
+  const typeDeclModule = aliasMod ?? valSymMod
+
+  const isDurationInput = Boolean(aliasName === "Input" && aliasMod === "effect/Duration")
+  const isDuration = Boolean(
+    !isDurationInput &&
+      ((aliasName === "Duration" && aliasMod === "effect/Duration") ||
+        (valSymName === "Duration" && valSymMod === "effect/Duration")),
+  )
+
+  const stringLiteralMembers = extractStringLiteralMembers(checker, Sync, nn)
+
+  const meta = {
+    nullable,
+    isDurationInput,
+    isDuration,
+  }
+  if (aliasName) meta.typeAliasName = aliasName
+  if (aliasMod) meta.typeAliasModule = aliasMod
+  if (typeDeclName) meta.typeDeclName = typeDeclName
+  if (typeDeclModule) meta.typeDeclModule = typeDeclModule
+  if (stringLiteralMembers) meta.stringLiteralMembers = stringLiteralMembers
+  return meta
+}
+
+const BUILTIN_VALUE_SERVICE_NAMES = new Set([
+  "String",
+  "Number",
+  "Boolean",
+  "BigInt",
+  "Symbol",
+  "Array",
+  "ReadonlyArray",
+  "Map",
+  "ReadonlyMap",
+  "WeakMap",
+  "Set",
+  "ReadonlySet",
+  "WeakSet",
+  "Record",
+  "ReadonlyRecord",
+  "Date",
+  "RegExp",
+  "URL",
+  "Uint8Array",
+  "ArrayBuffer",
+  "DataView",
+  "Promise",
+  "Error",
+  "Function",
+  "Duration",
+  "Headers",
+  "Option",
+  "Result",
+  "Redacted",
+  "Chunk",
+  "HashMap",
+  "HashSet",
+])
+
+function isValueServiceType(checker, Sync, svcType) {
+  if (!svcType) return true
+  const flags = svcType.flags ?? 0
+  const PRIMITIVE_FLAGS =
+    Sync.TypeFlags.StringLike |
+    Sync.TypeFlags.NumberLike |
+    Sync.TypeFlags.BigIntLike |
+    Sync.TypeFlags.BooleanLike |
+    Sync.TypeFlags.ESSymbolLike |
+    Sync.TypeFlags.Void |
+    Sync.TypeFlags.Undefined |
+    Sync.TypeFlags.Null |
+    Sync.TypeFlags.Never
+
+  if ((flags & PRIMITIVE_FLAGS) !== 0) return true
+  if (svcType.isUnionType?.() || (flags & Sync.TypeFlags.Union) !== 0) return true
+  if (checker.isArrayType?.(svcType) || checker.isTupleType?.(svcType) || svcType.isTupleType?.()) return true
+
+  // Intersections containing a primitive (e.g. branded `string & Brand<...>`, `ByteSize = bigint & Brand<...>`)
+  // or a Record index signature without callable service methods (e.g. `ClickhouseSettings`).
+  if ((flags & Sync.TypeFlags.Intersection) !== 0) {
+    const members = svcType.getTypes?.() ?? []
+    if (members.some((m) => (m.flags & PRIMITIVE_FLAGS) !== 0 || m.isUnionType?.())) return true
+    if (
+      (svcType.getStringIndexType?.() || svcType.getNumberIndexType?.()) &&
+      checker.getSignaturesOfType(svcType, Sync.SignatureKind.Call).length === 0
+    ) {
+      const props = checker.getPropertiesOfType(svcType)
+      const hasMethod = props.some(
+        (p) => !p.name.startsWith("~") && checker.getSignaturesOfType(checker.getTypeOfSymbol(p), Sync.SignatureKind.Call).length > 0,
+      )
+      if (!hasMethod) return true
+    }
+  }
+
+  const sym = svcType.getSymbol?.() ?? svcType.symbol
+  const alias = svcType.getAliasSymbol?.() ?? svcType.aliasSymbol
+  if ((sym && BUILTIN_VALUE_SERVICE_NAMES.has(sym.name)) || (alias && BUILTIN_VALUE_SERVICE_NAMES.has(alias.name))) {
+    return true
+  }
+
+  const tStr = typeToStr(checker, Sync, svcType).trim()
+  if (/^(?:Readonly<)?(?:Record|ReadonlyRecord|Map|ReadonlyMap|Set|ReadonlySet|Array|ReadonlyArray)<|^(?:readonly\s+)?\[/.test(tStr)) {
+    return true
+  }
+
+  const props = checker.getPropertiesOfType(svcType)
+  const nonInternalProps = props.filter((p) => !p.name.startsWith("~"))
+
+  // Pure function type (callable with no domain properties; preserves callable service interfaces like SqlClient).
+  if (checker.getSignaturesOfType(svcType, Sync.SignatureKind.Call).length > 0 && nonInternalProps.length === 0) {
+    return true
+  }
+
+  // Record-like object with only an index signature (e.g. `{ readonly [k: string]: V }`).
+  if (nonInternalProps.length === 0 && (svcType.getStringIndexType?.() || svcType.getNumberIndexType?.())) {
+    return true
+  }
+
+  // Effect value types (Option/Result/Duration/Headers/Redacted/Chunk) stored directly in a Service/Reference.
+  if (
+    checker.getPropertyOfType(svcType, "~effect/Option") ||
+    checker.getPropertyOfType(svcType, "~effect/Result") ||
+    checker.getPropertyOfType(svcType, "~effect/Duration") ||
+    checker.getPropertyOfType(svcType, "~effect/http/Headers") ||
+    checker.getPropertyOfType(svcType, "~effect/Redacted")
+  ) {
+    return true
+  }
+
+  // Defense-in-depth guard: never enumerate JS String/Array/Number/Boolean prototype methods.
+  if (props.some((p) => p.name === "charCodeAt" || p.name === "toReversed" || p.name === "toFixed")) {
+    return true
+  }
+
+  return false
+}
+
+function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs, repoRoot) {
+  const tStr = typeToStr(checker, Sync, ty)
+
+  // B7: Check `~effect/Context/Reference` BEFORE `~effect/Context/Service` (Reference extends Service & Effect).
+  if (checker.getPropertyOfType(ty, "~effect/Context/Reference")) {
+    const idSym = checker.getPropertyOfType(ty, "Identifier")
+    const svcSym = checker.getPropertyOfType(ty, "Service")
+    const svcType = svcSym ? checker.getTypeOfSymbol(svcSym) : undefined
+    const isValueService = svcType ? isValueServiceType(checker, Sync, svcType) : true
+    const methods = svcType && !isValueService ? extractServiceMembers(checker, Sync, svcType, srcDocs, repoRoot) : []
+    const svcMeta = svcType ? inspectTypeMeta(checker, Sync, svcType, repoRoot) : undefined
+    return {
+      kind: "reference",
+      typeStr: tStr,
+      identifier: idSym ? typeToStr(checker, Sync, checker.getTypeOfSymbol(idSym)) : undefined,
+      serviceType: svcType ? typeToStr(checker, Sync, svcType) : undefined,
+      isValueService,
+      methods,
+      ...(svcMeta ? { serviceTypeMeta: svcMeta } : {}),
+    }
+  }
+  if (checker.getPropertyOfType(ty, "~effect/Context/Service")) {
+    const idSym = checker.getPropertyOfType(ty, "Identifier")
+    const svcSym = checker.getPropertyOfType(ty, "Service")
+    const svcType = svcSym ? checker.getTypeOfSymbol(svcSym) : undefined
+    const isValueService = svcType ? isValueServiceType(checker, Sync, svcType) : false
+    const methods = svcType && !isValueService ? extractServiceMembers(checker, Sync, svcType, srcDocs, repoRoot) : []
+    const svcMeta = svcType ? inspectTypeMeta(checker, Sync, svcType, repoRoot) : undefined
+    return {
+      kind: "service",
+      typeStr: tStr,
+      identifier: idSym ? typeToStr(checker, Sync, checker.getTypeOfSymbol(idSym)) : undefined,
+      serviceType: svcType ? typeToStr(checker, Sync, svcType) : undefined,
+      isValueService,
+      methods,
+      ...(svcMeta ? { serviceTypeMeta: svcMeta } : {}),
+    }
+  }
   if (checker.getPropertyOfType(ty, "~effect/Effect")) {
     const variance = checker.getPropertyOfType(ty, "~effect/Effect")
     const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
     const args = extractTypeArgsFallback(tStr, "Effect")
-    const channels = vt ? readEffectChannels(checker, Sync, vt) : undefined
-    if (checker.getPropertyOfType(ty, "~effect/Context/Service")) {
-      const idSym = checker.getPropertyOfType(ty, "Identifier")
-      const svcSym = checker.getPropertyOfType(ty, "Service")
-      const svcType = svcSym ? checker.getTypeOfSymbol(svcSym) : undefined
-      const methods = svcType ? extractServiceMembers(checker, Sync, svcType, srcDocs) : []
-      return {
-        kind: "service",
-        typeStr: tStr,
-        identifier: idSym ? checker.typeToString(checker.getTypeOfSymbol(idSym)) : undefined,
-        serviceType: svcType ? checker.typeToString(svcType) : undefined,
-        methods,
-      }
-    }
+    const channels = vt ? readEffectChannels(checker, Sync, vt, repoRoot) : undefined
     return { kind: "effect", typeStr: tStr, ...(channels ?? args ?? {}) }
   }
   if (checker.getPropertyOfType(ty, "~effect/Stream")) {
     const variance = checker.getPropertyOfType(ty, "~effect/Stream")
     const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
-    return { kind: "stream", typeStr: tStr, ...(vt ? readEffectChannels(checker, Sync, vt) : extractTypeArgsFallback(tStr, "Stream")) }
+    return { kind: "stream", typeStr: tStr, ...(vt ? readEffectChannels(checker, Sync, vt, repoRoot) : extractTypeArgsFallback(tStr, "Stream")) }
   }
   if (checker.getPropertyOfType(ty, "~effect/Sink")) {
     const mSink = /^Sink<([\s\S]+)>$/.exec(tStr)
@@ -436,27 +792,29 @@ function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs) {
       return {
         kind: "schema",
         typeStr: tStr,
-        decoded: checker.typeToString(checker.getTypeOfSymbol(typeProp)),
-        encoded: checker.typeToString(checker.getTypeOfSymbol(encProp)),
+        decoded: typeToStr(checker, Sync, checker.getTypeOfSymbol(typeProp)),
+        encoded: typeToStr(checker, Sync, checker.getTypeOfSymbol(encProp)),
       }
     }
   }
-  if (checker.getPropertyOfType(ty, "~effect/Context/Reference")) {
-    return { kind: "reference", typeStr: tStr }
-  }
   const sigs = checker.getSignaturesOfType(ty, Sync.SignatureKind.Call)
   if (sigs.length > 0) return { kind: "fn", typeStr: tStr }
-  if (Object.hasOwn(serviceKeys, tStr)) return { kind: "service", typeStr: tStr }
+  if (Object.hasOwn(serviceKeys, tStr)) return { kind: "service", typeStr: tStr, isValueService: false, methods: [] }
   return { kind: "value", typeStr: tStr }
 }
 
-function covariantProp(checker, Sync, ty, propName) {
+function covariantPropType(checker, Sync, ty, propName) {
   const sym = checker.getPropertyOfType(ty, propName)
   if (!sym) return undefined
   const pt = checker.getTypeOfSymbol(sym)
   const sigs = checker.getSignaturesOfType(pt, Sync.SignatureKind.Call)
   if (sigs.length === 0) return undefined
-  return checker.typeToString(checker.getReturnTypeOfSignature(sigs[0]))
+  return checker.getReturnTypeOfSignature(sigs[0])
+}
+
+function covariantProp(checker, Sync, ty, propName) {
+  const rt = covariantPropType(checker, Sync, ty, propName)
+  return rt ? typeToStr(checker, Sync, rt) : undefined
 }
 
 function contravariantProp(checker, Sync, ty, propName) {
@@ -467,15 +825,27 @@ function contravariantProp(checker, Sync, ty, propName) {
   if (sigs.length === 0) return undefined
   const params = sigs[0].getParameters()
   if (params.length === 0) return undefined
-  return checker.typeToString(checker.getTypeOfSymbol(params[0]))
+  return typeToStr(checker, Sync, checker.getTypeOfSymbol(params[0]))
 }
 
-function readEffectChannels(checker, Sync, vt) {
-  const a = covariantProp(checker, Sync, vt, "_A")
+function readEffectChannels(checker, Sync, vt, repoRoot) {
+  const aTy = covariantPropType(checker, Sync, vt, "_A")
+  const a = aTy ? typeToStr(checker, Sync, aTy) : undefined
   const e = covariantProp(checker, Sync, vt, "_E")
   const r = covariantProp(checker, Sync, vt, "_R")
   if (a === undefined && e === undefined && r === undefined) return undefined
-  return { a: a ?? "unknown", e: e ?? "never", r: r ?? "never" }
+  const aMeta = aTy ? inspectTypeMeta(checker, Sync, aTy, repoRoot) : undefined
+  return {
+    a: a ?? "unknown",
+    e: e ?? "never",
+    r: r ?? "never",
+    ...(aMeta?.nullable ? { aNullable: true } : {}),
+    ...(aMeta?.typeAliasName ? { aTypeAliasName: aMeta.typeAliasName } : {}),
+    ...(aMeta?.typeAliasModule ? { aTypeAliasModule: aMeta.typeAliasModule } : {}),
+    ...(aMeta?.typeDeclName ? { aTypeDeclName: aMeta.typeDeclName } : {}),
+    ...(aMeta?.typeDeclModule ? { aTypeDeclModule: aMeta.typeDeclModule } : {}),
+    ...(aMeta?.stringLiteralMembers ? { aStringLiteralMembers: aMeta.stringLiteralMembers } : {}),
+  }
 }
 
 function readLayerChannels(checker, Sync, vt) {
@@ -519,15 +889,35 @@ function collapseWs(s) {
   return String(s ?? "").replace(/\s+/g, " ").trim()
 }
 
-function formatTsSig(name, sigInfo) {
-  const tp = sigInfo.typeParams?.length ? `<${sigInfo.typeParams.join(", ")}>` : ""
-  const ps = (sigInfo.params ?? [])
-    .map((p) => `${p.isRest ? "..." : ""}${p.name}${p.optional && !p.isRest ? "?" : ""}: ${collapseWs(p.typeStr)}`)
-    .join(", ")
-  return `${name}${tp}(${ps}): ${collapseWs(sigInfo.returnType)}`
+function clipDocType(s, maxLen = 280) {
+  const c = collapseWs(s)
+  return c.length <= maxLen ? c : `${c.slice(0, maxLen - 1)}…`
 }
 
-function extractServiceMembers(checker, Sync, svcType, srcDocs) {
+function formatTsSig(name, sigInfo) {
+  const tp = sigInfo.typeParams?.length
+    ? `<${sigInfo.typeParams.map((t) => clipDocType(t, 200)).join(", ")}>`
+    : ""
+  const ps = (sigInfo.params ?? [])
+    .map((p) => `${p.isRest ? "..." : ""}${p.name}${p.optional && !p.isRest ? "?" : ""}: ${clipDocType(p.typeStr, 240)}`)
+    .join(", ")
+  const rs = sigInfo.returnShape
+  let retStr
+  if (rs?.kind === "effect") {
+    retStr = `Effect<${clipDocType(rs.a, 240)}, ${collapseWs(rs.e)}, ${collapseWs(rs.r)}>`
+  } else if (rs?.kind === "stream") {
+    retStr = `Stream<${clipDocType(rs.a, 240)}, ${collapseWs(rs.e)}, ${collapseWs(rs.r)}>`
+  } else if (rs?.kind === "sink") {
+    retStr = `Sink<${clipDocType(rs.a, 180)}, ${clipDocType(rs.in, 180)}, ${clipDocType(rs.l, 120)}, ${collapseWs(rs.e)}, ${collapseWs(rs.r)}>`
+  } else if (rs?.kind === "layer") {
+    retStr = `Layer<${clipDocType(rs.rOut, 240)}, ${collapseWs(rs.e)}, ${collapseWs(rs.rIn)}>`
+  } else {
+    retStr = clipDocType(sigInfo.returnType, 320)
+  }
+  return `${name}${tp}(${ps}): ${retStr}`
+}
+
+function extractServiceMembers(checker, Sync, svcType, srcDocs, repoRoot) {
   const out = []
   const props = checker.getPropertiesOfType(svcType)
   for (const p of props) {
@@ -537,11 +927,13 @@ function extractServiceMembers(checker, Sync, svcType, srcDocs) {
     const doc = formatDoc(p.getDocumentationComment(checker))
     const meta = srcDocs?.memberDocs?.get(p.name)
     if (sigs.length > 0) {
-      const sig = pickDataFirstSignature(checker, Sync, sigs)
-      const sigInfo = serializeSignature(checker, Sync, sig)
+      const picked = pickDataFirstSignature(checker, Sync, sigs)
+      const sigInfo = serializeSignature(checker, Sync, picked.sig, repoRoot)
       out.push({
         name: p.name,
         kind: "method",
+        overloadCount: picked.overloadCount,
+        dataFirstOverloadCount: picked.dataFirstOverloadCount,
         doc: meta?.doc || doc,
         docBody: meta?.docBody ?? [],
         since: meta?.since,
@@ -552,7 +944,8 @@ function extractServiceMembers(checker, Sync, svcType, srcDocs) {
         ...sigInfo,
       })
     } else {
-      const typeStr = checker.typeToString(pt)
+      const typeStr = typeToStr(checker, Sync, pt)
+      const propMeta = inspectTypeMeta(checker, Sync, pt, repoRoot)
       out.push({
         name: p.name,
         kind: "property",
@@ -562,9 +955,10 @@ function extractServiceMembers(checker, Sync, svcType, srcDocs) {
         category: meta?.category,
         stability: meta?.stability,
         sourceLine: meta?.sourceLine,
-        tsSig: `${p.name}: ${collapseWs(typeStr)}`,
+        tsSig: `${p.name}: ${clipDocType(typeStr, 280)}`,
         typeStr,
-        retShape: classifyTypeShape(checker, Sync, pt, {}),
+        ...propMeta,
+        retShape: classifyTypeShape(checker, Sync, pt, {}, undefined, repoRoot),
       })
     }
   }
@@ -572,77 +966,189 @@ function extractServiceMembers(checker, Sync, svcType, srcDocs) {
   return out
 }
 
+function isParamOptional(checker, Sync, p) {
+  if (Boolean(p.flags & Sync.SymbolFlags.Optional)) return true
+  const pt = checker.getTypeOfSymbol(p)
+  return Boolean(pt.flags & Sync.TypeFlags.Undefined) || (pt.isUnionType?.() && pt.getTypes().some((u) => Boolean(u.flags & Sync.TypeFlags.Undefined)))
+}
+
 function pickDataFirstSignature(checker, Sync, sigs) {
-  if (sigs.length === 1) return sigs[0]
-  // Prefer the first non-curried data-first overload (skipping Effect's leading data-last `(opt) => (self) => ...`).
-  for (const sg of sigs) {
-    const rt = checker.getReturnTypeOfSignature(sg)
-    if (checker.getSignaturesOfType(rt, Sync.SignatureKind.Call).length === 0) {
-      return sg
-    }
+  if (sigs.length === 1) {
+    const rt = checker.getReturnTypeOfSignature(sigs[0])
+    const isDataFirst = checker.getSignaturesOfType(rt, Sync.SignatureKind.Call).length === 0
+    return { sig: sigs[0], overloadCount: 1, dataFirstOverloadCount: isDataFirst ? 1 : 0 }
   }
-  return sigs.reduce((best, s) => (s.getParameters().length >= best.getParameters().length ? s : best), sigs[0])
+  // Collect all non-curried data-first overloads (skipping Effect's leading data-last `(opt) => (self) => ...`).
+  const dataFirst = sigs.filter((sg) => {
+    const rt = checker.getReturnTypeOfSignature(sg)
+    return checker.getSignaturesOfType(rt, Sync.SignatureKind.Call).length === 0
+  })
+
+  if (dataFirst.length > 0) {
+    const selfFirst = dataFirst.filter((sg) => sg.getParameters()[0]?.name === "self")
+    const pool = selfFirst.length > 0 ? selfFirst : dataFirst
+    let best = pool[0]
+    let bestParams = best.getParameters()
+    for (let i = 1; i < pool.length; i++) {
+      const cand = pool[i]
+      const candParams = cand.getParameters()
+      // Prefer a wider overload whose leading params match `best` and extra trailing params are all optional (e.g. options bag).
+      if (candParams.length > bestParams.length) {
+        const prefixMatches = bestParams.every((bp, idx) => candParams[idx].name === bp.name)
+        const extrasOptional = candParams.slice(bestParams.length).every((ep) => isParamOptional(checker, Sync, ep))
+        if (prefixMatches && extrasOptional) {
+          best = cand
+          bestParams = candParams
+        }
+      }
+    }
+    return { sig: best, overloadCount: sigs.length, dataFirstOverloadCount: dataFirst.length }
+  }
+
+  // All overloads return a callable function: prefer `self`-first if present, else most parameters.
+  const selfFirstAll = sigs.filter((sg) => sg.getParameters()[0]?.name === "self")
+  const fallbackPool = selfFirstAll.length > 0 ? selfFirstAll : sigs
+  const best = fallbackPool.reduce((b, s) => (s.getParameters().length >= b.getParameters().length ? s : b), fallbackPool[0])
+  return { sig: best, overloadCount: sigs.length, dataFirstOverloadCount: 0 }
 }
 
 const NON_OPTIONS_RE = /^(?:string|number|boolean|bigint|symbol|any|unknown|void|never|object|undefined|null|Date|RegExp|URL|Error|Promise|Uint8Array|Iterable|Array|ReadonlyArray|ReadonlyRecord|Record|Map|Set|Chunk|Effect|Stream|Layer|Sink|Schedule|Option|Result|Redacted|Schema|Duration|Context)\b/
 
-function serializeOptionFields(checker, Sync, optType) {
-  const nonUndef = splitUnionTop(checker.typeToString(optType)).filter((x) => x !== "undefined")
-  if (nonUndef.length !== 1) return undefined
-  const targetStr = nonUndef[0].trim()
-  if (!targetStr.startsWith("{")) {
-    if (targetStr.startsWith("\"") || targetStr.startsWith("(") || NON_OPTIONS_RE.test(targetStr)) return undefined
+function unwrapOuterParens(s) {
+  let out = s.trim()
+  while (out.startsWith("(") && out.endsWith(")")) {
+    let depth = 0
+    let wrapped = true
+    for (let i = 0; i < out.length - 1; i++) {
+      if (out[i] === "(") depth++
+      else if (out[i] === ")") depth--
+      if (depth === 0) {
+        wrapped = false
+        break
+      }
+    }
+    if (!wrapped) break
+    out = out.slice(1, -1).trim()
   }
-  const objTy = checker.getNonNullableType?.(optType) ?? optType
-  if (checker.getSignaturesOfType(objTy, Sync.SignatureKind.Call).length > 0) return undefined
-  const props = checker.getPropertiesOfType(objTy)
-  if (!props || props.length === 0 || props.length > 12) return undefined
-  if (props.some((pr) => pr.name.startsWith("~effect/") || pr.name === "toString" || pr.name === "then" || pr.name === "getTime")) {
-    return undefined
-  }
-  const fields = []
-  for (const pr of props) {
-    if (pr.name.startsWith("~")) continue
-    const optional = Boolean(pr.flags & Sync.SymbolFlags.Optional)
-    if (!optional) return undefined
-    const pt = checker.getTypeOfSymbol(pr)
-    const ptStr = checker.typeToString(pt)
-    if (ptStr.includes("=>")) continue
-    fields.push({ name: pr.name, optional, typeStr: ptStr })
-  }
-  return fields.length > 0 ? fields : undefined
+  return out
 }
 
-function serializeSignature(checker, Sync, sig) {
+function serializeOptionFields(checker, Sync, optType, repoRoot) {
+  // B9: allow `nonUndef.length >= 1` when stripping `undefined` / `null` (don't reject union option bags).
+  const nonUndef = splitUnionTop(typeToStr(checker, Sync, optType)).filter((x) => x !== "undefined" && x !== "null")
+  if (nonUndef.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
+  for (const part of nonUndef) {
+    const targetStr = unwrapOuterParens(part)
+    if (!targetStr.startsWith("{")) {
+      if (
+        targetStr.includes("=>") ||
+        targetStr.startsWith("\"") ||
+        targetStr.startsWith("'") ||
+        /^-?\d+(?:\.\d+)?$/.test(targetStr) ||
+        targetStr === "true" ||
+        targetStr === "false" ||
+        NON_OPTIONS_RE.test(targetStr)
+      ) {
+        return { optionFields: undefined, skippedLargeOptions: undefined }
+      }
+    }
+  }
+  const objTy = checker.getNonNullableType?.(optType) ?? optType
+  if (checker.isArrayType?.(objTy) || checker.isTupleType?.(objTy)) {
+    return { optionFields: undefined, skippedLargeOptions: undefined }
+  }
+  if (checker.getSignaturesOfType(objTy, Sync.SignatureKind.Call).length > 0) {
+    return { optionFields: undefined, skippedLargeOptions: undefined }
+  }
+  const props = checker.getPropertiesOfType(objTy)
+  if (!props || props.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
+  if (
+    props.some(
+      (pr) =>
+        pr.name.startsWith("~effect/") ||
+        pr.name === "toString" ||
+        pr.name === "then" ||
+        pr.name === "getTime" ||
+        pr.name === "charCodeAt" ||
+        pr.name === "toReversed" ||
+        pr.name === "toFixed",
+    )
+  ) {
+    return { optionFields: undefined, skippedLargeOptions: undefined }
+  }
+  const nonInternalProps = props.filter((pr) => !pr.name.startsWith("~"))
+  if (nonInternalProps.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
+  if (nonInternalProps.some((pr) => !Boolean(pr.flags & Sync.SymbolFlags.Optional))) {
+    return { optionFields: undefined, skippedLargeOptions: undefined }
+  }
+  if (nonInternalProps.length > OPTION_FIELDS_CAP) {
+    return {
+      optionFields: undefined,
+      skippedLargeOptions: {
+        propCount: nonInternalProps.length,
+        fieldNames: nonInternalProps.map((pr) => pr.name),
+      },
+    }
+  }
+  const fields = []
+  for (const pr of nonInternalProps) {
+    const pt = checker.getTypeOfSymbol(pr)
+    const ptStr = typeToStr(checker, Sync, pt)
+    if (ptStr.includes("=>")) continue
+    const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
+    fields.push({
+      name: pr.name,
+      optional: true,
+      typeStr: ptStr,
+      ...meta,
+    })
+  }
+  return { optionFields: fields.length > 0 ? fields : undefined, skippedLargeOptions: undefined }
+}
+
+function serializeSignature(checker, Sync, sig, repoRoot) {
   const tparams = (sig.getTypeParameters() ?? []).map((tp) => {
-    const name = checker.typeToString(tp)
+    const name = typeToStr(checker, Sync, tp)
     const c = checker.getConstraintOfTypeParameter(tp)
-    return c ? `${name} extends ${checker.typeToString(c)}` : name
+    return c ? `${name} extends ${typeToStr(checker, Sync, c)}` : name
   })
   const hasRest = typeof sig.hasRestParameter === "function" ? sig.hasRestParameter() : Boolean(sig.hasRestParameter)
   const params = sig.getParameters().map((p, idx) => {
     const pt = checker.getTypeOfSymbol(p)
-    const ptStr = checker.typeToString(pt)
+    const ptStr = typeToStr(checker, Sync, pt)
     const optional = Boolean(p.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(ptStr)
     const isRest = Boolean(hasRest && idx === sig.getParameters().length - 1)
+    const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
     let optionFields
+    let skippedLargeOptions
     if (optional && !isRest && !ptStr.includes("=>")) {
-      optionFields = serializeOptionFields(checker, Sync, pt)
+      const res = serializeOptionFields(checker, Sync, pt, repoRoot)
+      optionFields = res.optionFields
+      skippedLargeOptions = res.skippedLargeOptions
     }
     return {
       name: p.name,
       optional,
       isRest,
       typeStr: ptStr,
-      optionFields,
+      ...meta,
+      ...(optionFields ? { optionFields } : {}),
+      ...(skippedLargeOptions ? { skippedLargeOptions } : {}),
     }
   })
   const retTy = checker.getReturnTypeOfSignature(sig)
-  const retShape = classifyTypeShape(checker, Sync, retTy, {})
+  const retShape = classifyTypeShape(checker, Sync, retTy, {}, undefined, repoRoot)
+  const retMeta = inspectTypeMeta(checker, Sync, retTy, repoRoot)
   return {
     typeParams: tparams,
     params,
-    returnType: checker.typeToString(retTy),
+    returnType: typeToStr(checker, Sync, retTy),
+    returnNullable: retMeta.nullable,
+    ...(retMeta.typeAliasName ? { returnTypeAliasName: retMeta.typeAliasName } : {}),
+    ...(retMeta.typeAliasModule ? { returnTypeAliasModule: retMeta.typeAliasModule } : {}),
+    ...(retMeta.typeDeclName ? { returnTypeDeclName: retMeta.typeDeclName } : {}),
+    ...(retMeta.typeDeclModule ? { returnTypeDeclModule: retMeta.typeDeclModule } : {}),
+    ...(retMeta.stringLiteralMembers ? { returnStringLiteralMembers: retMeta.stringLiteralMembers } : {}),
     returnShape: retShape,
   }
 }
@@ -697,6 +1203,20 @@ export async function loadTsrsIR(opts = {}) {
     const proj = useTsrs ? snap.getConfiguredProject(tc) : snap.getProjects()[0]
     const chk = proj.checker
 
+    const effectRuntimeNsCache = new Map()
+    const loadEffectRuntimeNs = async (jsPath) => {
+      if (!jsPath || !existsSync(jsPath)) return undefined
+      if (effectRuntimeNsCache.has(jsPath)) return effectRuntimeNsCache.get(jsPath)
+      try {
+        const ns = await import(pathToFileURL(jsPath).href)
+        effectRuntimeNsCache.set(jsPath, ns)
+        return ns
+      } catch {
+        effectRuntimeNsCache.set(jsPath, undefined)
+        return undefined
+      }
+    }
+
     for (const mod of modules) {
       const sf = proj.program.getSourceFile(mod.dtsPath)
       if (!sf) continue
@@ -715,7 +1235,7 @@ export async function loadTsrsIR(opts = {}) {
         if (!hasValueFlag && !inJs) continue
 
         const ty = chk.getTypeOfSymbol(s)
-        const tStr = chk.typeToString(ty)
+        const tStr = typeToStr(chk, Sync, ty)
         if (tStr === "any" && !jsMeta.runtimeExports.has(name) && !(s.flags & Sync.SymbolFlags.Value)) continue
 
         exportedNames.push(name)
@@ -734,11 +1254,12 @@ export async function loadTsrsIR(opts = {}) {
 
         if (sigs.length > 0) {
           const picked = pickDataFirstSignature(chk, Sync, sigs)
-          const sigInfo = serializeSignature(chk, Sync, picked)
+          const sigInfo = serializeSignature(chk, Sync, picked.sig, repoRoot)
           exportsList.push({
             name,
             kind: "fn",
-            overloadCount: sigs.length,
+            overloadCount: picked.overloadCount,
+            dataFirstOverloadCount: picked.dataFirstOverloadCount,
             doc,
             docBody,
             since: srcMeta?.since,
@@ -752,17 +1273,53 @@ export async function loadTsrsIR(opts = {}) {
             ...sigInfo,
           })
         } else {
-          const shape = classifyTypeShape(chk, Sync, ty, jsMeta.serviceKeys, srcDocs)
+          const shape = classifyTypeShape(chk, Sync, ty, jsMeta.serviceKeys, srcDocs, repoRoot)
           const identId =
             typeof shape.identifier === "string" && /^"[^"]+"$/.test(shape.identifier)
               ? shape.identifier.slice(1, -1)
               : undefined
-          const serviceKey =
+          let serviceKey =
             jsMeta.serviceKeys[name] ??
             identId ??
-            (shape.kind === "service" && jsMeta.serviceKeys.__defaultIds?.length === 1
+            ((shape.kind === "service" || shape.kind === "reference") && jsMeta.serviceKeys.__defaultIds?.length === 1
               ? jsMeta.serviceKeys.__defaultIds[0]
               : undefined)
+
+          let refDefaultMeta
+          if (shape.kind === "reference") {
+            let runtimeRefObj
+            if (mod.pkgName === "effect") {
+              const ns = await loadEffectRuntimeNs(mod.jsPath)
+              runtimeRefObj = ns?.[name]
+            } else {
+              // If an `@effect/*` package re-exports a Reference defined in `effect/*` (via `export { ... }` or `export *`),
+              // safely inspect the `effect/*` target without ever importing `@effect/*` `.js`.
+              const targetSym = s.flags & Sync.SymbolFlags.Alias ? (chk.getAliasedSymbol?.(s) ?? s) : s
+              const targetFile = getSymbolFilePath(targetSym)
+              const targetSpec = filePathToModuleSpec(targetFile, repoRoot)
+              if (targetSpec && targetSpec.startsWith("effect/")) {
+                const effectJsPath = targetFile.replace(/\.d\.ts$/, ".js")
+                const ns = await loadEffectRuntimeNs(effectJsPath)
+                runtimeRefObj = ns?.[targetSym?.name ?? name]
+              }
+            }
+            if (runtimeRefObj && (typeof runtimeRefObj === "object" || typeof runtimeRefObj === "function")) {
+              if (typeof runtimeRefObj.key === "string") {
+                serviceKey = runtimeRefObj.key
+              }
+              if (typeof runtimeRefObj.defaultValue === "function") {
+                try {
+                  refDefaultMeta = classifyRuntimeDefault(runtimeRefObj.defaultValue())
+                } catch {
+                  refDefaultMeta = { defaultKind: "complex" }
+                }
+              }
+            }
+            if (!refDefaultMeta) {
+              refDefaultMeta = jsMeta.referenceDefaults[name] ?? { defaultKind: "complex" }
+            }
+          }
+
           exportsList.push({
             name,
             kind: shape.kind,
@@ -774,16 +1331,31 @@ export async function loadTsrsIR(opts = {}) {
             sourceLine,
             apiUrl,
             sourceUrl,
-            tsSig: `${name}: ${collapseWs(shape.typeStr)}`,
+            tsSig: `${name}: ${clipDocType(shape.typeStr, 320)}`,
             serviceKey,
             typeStr: shape.typeStr,
-            ...(shape.kind === "service"
-              ? { identifier: shape.identifier, serviceType: shape.serviceType, methods: shape.methods }
-              : shape.kind === "layer"
-                ? { rOut: shape.rOut, e: shape.e, rIn: shape.rIn, isConstant: jsMeta.constantLayers.has(name) || !sigs.length }
-                : shape.kind === "schema"
-                  ? { decoded: shape.decoded, encoded: shape.encoded }
-                  : {}),
+            ...(shape.kind === "reference"
+              ? {
+                  identifier: shape.identifier,
+                  serviceType: shape.serviceType,
+                  isValueService: shape.isValueService,
+                  methods: shape.methods,
+                  ...(shape.serviceTypeMeta ? { serviceTypeMeta: shape.serviceTypeMeta } : {}),
+                  ...(refDefaultMeta ?? { defaultKind: "complex" }),
+                }
+              : shape.kind === "service"
+                ? {
+                    identifier: shape.identifier,
+                    serviceType: shape.serviceType,
+                    isValueService: shape.isValueService,
+                    methods: shape.methods,
+                    ...(shape.serviceTypeMeta ? { serviceTypeMeta: shape.serviceTypeMeta } : {}),
+                  }
+                : shape.kind === "layer"
+                  ? { rOut: shape.rOut, e: shape.e, rIn: shape.rIn, isConstant: jsMeta.constantLayers.has(name) || !sigs.length }
+                  : shape.kind === "schema"
+                    ? { decoded: shape.decoded, encoded: shape.encoded }
+                    : {}),
           })
         }
       }
@@ -795,8 +1367,8 @@ export async function loadTsrsIR(opts = {}) {
       for (const s of expSyms) {
         if (s.flags & Sync.SymbolFlags.Interface || s.name === localName || s.name === "Service") {
           const dt = chk.getDeclaredTypeOfSymbol?.(s)
-          if (dt) {
-            const members = extractServiceMembers(chk, Sync, dt, srcDocs)
+          if (dt && !isValueServiceType(chk, Sync, dt)) {
+            const members = extractServiceMembers(chk, Sync, dt, srcDocs, repoRoot)
             if (members.length > 0) ifaceMembers[s.name] = members
           }
         }

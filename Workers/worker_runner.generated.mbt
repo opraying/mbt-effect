@@ -52,8 +52,10 @@ pub fn[E, R : HasWorkerRunnerPlatform] worker_runner_platform() -> @Effect.Effec
 /// - **TS Signature**: `start<O, I>(): Effect<WorkerRunner<O, I>, WorkerError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/WorkerRunner#WorkerRunnerPlatform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/WorkerRunner.ts#L59
-pub fn[E, R] WorkerRunnerPlatform::start(
+pub fn[R] WorkerRunnerPlatform::start(
   self : WorkerRunnerPlatform,
-) -> @Effect.Effect[WorkerRunner, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_worker_runner_platform_start(self))
+) -> @Effect.Effect[WorkerRunner, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_worker_runner_platform_start(self)),
+  )
 }

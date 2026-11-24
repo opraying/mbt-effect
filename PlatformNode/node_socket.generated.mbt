@@ -37,7 +37,8 @@ pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[
 pub fn[E, RIn] socket_layer_web_socket(
   url : NodeSocketUrl,
   open_timeout? : @Effect.Duration,
-  high_water_mark? : Int32,
+  protocols? : ArrayView[String],
+  high_water_mark? : Double,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_socket_layer_web_socket_load(
@@ -45,6 +46,10 @@ pub fn[E, RIn] socket_layer_web_socket(
       ffi_opts_node_socket_options(
         match open_timeout {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match protocols {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
           None => @ffi.ffi_undefined()
         },
         match high_water_mark {
@@ -109,7 +114,10 @@ pub fn[E, R : HasNetSocket] net_socket() -> @Effect.Effect[NetSocket, E, R] {
 pub fn NetSocket::event_names(
   self : NetSocket,
 ) -> Array[NetSocketEventNamesOutItem] {
-  ffi_svc_net_socket_event_names(self).cast()
+  let _ja0 : FixedArray[NetSocketEventNamesOutItem] = ffi_svc_net_socket_event_names(
+    self,
+  ).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -132,7 +140,7 @@ pub fn NetSocket::get_max_listeners(self : NetSocket) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::set_max_listeners(
   self : NetSocket,
-  n : Int32,
+  n : Double,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_set_max_listeners(self, n).cast()
 }
@@ -158,16 +166,18 @@ pub fn NetSocket::destroy_soon(self : NetSocket) -> Unit {
 pub fn NetSocket::write(
   self : NetSocket,
   buffer : String,
-  cb? : NetSocketWriteCb,
+  cb? : NetSocketCb,
 ) -> Bool {
-  ffi_svc_net_socket_write(
-    self,
-    buffer,
-    match cb {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  @ffi.ffi_to_bool(
+    ffi_svc_net_socket_write(
+      self,
+      buffer,
+      match cb {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -180,7 +190,7 @@ pub fn NetSocket::write(
 pub fn NetSocket::connect(
   self : NetSocket,
   options : SocketConnectOpts,
-  connection_listener? : NetSocketConnectConnectionListener,
+  connection_listener? : NetSocketConnectionListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_connect(
     self,
@@ -197,11 +207,12 @@ pub fn NetSocket::connect(
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.setEncoding`
 /// - **TS Signature**: `setEncoding(encoding?: BufferEncoding | undefined): Socket`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::set_encoding(
   self : NetSocket,
-  encoding? : BufferEncoding,
+  encoding? : String,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_set_encoding(
     self,
@@ -254,8 +265,8 @@ pub fn NetSocket::resume_(self : NetSocket) -> @Socket.Socket {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::set_timeout(
   self : NetSocket,
-  timeout : Int32,
-  callback? : NetSocketSetTimeoutCallback,
+  timeout : Double,
+  callback? : NetSocketCallback,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_set_timeout(
     self,
@@ -321,7 +332,7 @@ pub fn NetSocket::get_type_of_service(self : NetSocket) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::set_type_of_service(
   self : NetSocket,
-  tos : Int32,
+  tos : Double,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_set_type_of_service(self, tos).cast()
 }
@@ -368,7 +379,7 @@ pub fn NetSocket::ref_(self : NetSocket) -> @Socket.Socket {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::end(
   self : NetSocket,
-  callback? : NetSocketEndCallback,
+  callback? : NetSocketCallback,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_end(
     self,
@@ -389,7 +400,7 @@ pub fn NetSocket::end(
 pub fn[T] NetSocket::add_listener(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketAddListenerListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_add_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -404,7 +415,7 @@ pub fn[T] NetSocket::add_listener(
 pub fn[T] NetSocket::listener_count(
   self : NetSocket,
   event_name : T,
-  listener? : NetSocketListenerCountListener,
+  listener? : NetSocketListener,
 ) -> Double {
   ffi_svc_net_socket_listener_count(
     self,
@@ -440,7 +451,7 @@ pub fn[T] NetSocket::listeners(
 pub fn[T] NetSocket::off(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketOffListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_off(self, @ffi.js(event_name), listener).cast()
 }
@@ -455,7 +466,7 @@ pub fn[T] NetSocket::off(
 pub fn[T] NetSocket::on(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketOnListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_on(self, @ffi.js(event_name), listener).cast()
 }
@@ -470,7 +481,7 @@ pub fn[T] NetSocket::on(
 pub fn[T] NetSocket::once(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketOnceListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_once(self, @ffi.js(event_name), listener).cast()
 }
@@ -485,7 +496,7 @@ pub fn[T] NetSocket::once(
 pub fn[T] NetSocket::prepend_listener(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketPrependListenerListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_prepend_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -500,7 +511,7 @@ pub fn[T] NetSocket::prepend_listener(
 pub fn[T] NetSocket::prepend_once_listener(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketPrependOnceListenerListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_prepend_once_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -549,7 +560,7 @@ pub fn[T] NetSocket::remove_all_listeners(
 pub fn[T] NetSocket::remove_listener(
   self : NetSocket,
   event_name : T,
-  listener : NetSocketRemoveListenerListener,
+  listener : NetSocketListener,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_remove_listener(self, @ffi.js(event_name), listener).cast()
 }
@@ -559,7 +570,7 @@ pub fn[T] NetSocket::remove_listener(
 /// - **TS Signature**: `_read(size: number): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn NetSocket::read(self : NetSocket, size : Int32) -> Unit {
+pub fn NetSocket::read(self : NetSocket, size : Double) -> Unit {
   ignore(ffi_svc_net_socket_read(self, size))
 }
 
@@ -571,7 +582,7 @@ pub fn NetSocket::read(self : NetSocket, size : Int32) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::is_paused(self : NetSocket) -> Bool {
-  ffi_svc_net_socket_is_paused(self).cast()
+  @ffi.ffi_to_bool(ffi_svc_net_socket_is_paused(self))
 }
 
 ///|
@@ -599,12 +610,13 @@ pub fn NetSocket::unpipe(
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.unshift`
 /// - **TS Signature**: `unshift(chunk: any, encoding?: BufferEncoding | undefined): void`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::unshift(
   self : NetSocket,
   chunk : @Schema.Unknown,
-  encoding? : BufferEncoding,
+  encoding? : String,
 ) -> Unit {
   ignore(
     ffi_svc_net_socket_unshift(
@@ -635,21 +647,24 @@ pub fn NetSocket::wrap(
 ///|
 /// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.push`
 /// - **TS Signature**: `push(chunk: any, encoding?: BufferEncoding | undefined): boolean`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::push(
   self : NetSocket,
   chunk : @Schema.Unknown,
-  encoding? : BufferEncoding,
+  encoding? : String,
 ) -> Bool {
-  ffi_svc_net_socket_push(
-    self,
-    @ffi.js(chunk),
-    match encoding {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  @ffi.ffi_to_bool(
+    ffi_svc_net_socket_push(
+      self,
+      @ffi.js(chunk),
+      match encoding {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -661,7 +676,7 @@ pub fn[T] NetSocket::pipe(self : NetSocket, destination : T, end? : Bool) -> T {
   ffi_svc_net_socket_pipe(
     self,
     @ffi.js(destination),
-    ffi_opts_net_socket_pipe_options(
+    ffi_opts_net_socket_options(
       match end {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -674,12 +689,12 @@ pub fn[T] NetSocket::pipe(self : NetSocket, destination : T, end? : Bool) -> T {
 /// ```js
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.compose`
-/// - **TS Signature**: `compose(stream: TransformStream<any, any> | NodeJS.WritableStream | WritableStream<...> | ((source: any) => void), options?: Abortable | undefined): Duplex`
+/// - **TS Signature**: `compose(stream: TransformStream<any, any> | NodeJS.WritableStream | import("node:stream/web").WritableStream<any> | ((source: any) => void), options?: Abortable | undefined): Duplex`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::compose(
   self : NetSocket,
-  stream : NetSocketComposeStream,
+  stream : NetSocketStream,
   options? : Abortable,
 ) -> Duplex {
   ffi_svc_net_socket_compose(
@@ -705,7 +720,7 @@ pub fn NetSocket::iterator(
 ) -> AsyncIterator {
   ffi_svc_net_socket_iterator(
     self,
-    ffi_opts_net_socket_iterator_options(
+    ffi_opts_net_socket_options_2(
       match destroy_on_return {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -723,9 +738,9 @@ pub fn NetSocket::iterator(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::map(
   self : NetSocket,
-  fn_? : NetSocketMapFn,
-  concurrency? : Int32,
-  high_water_mark? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
+  high_water_mark? : Double,
 ) -> Readable {
   ffi_svc_net_socket_map(
     self,
@@ -733,7 +748,7 @@ pub fn NetSocket::map(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_map_options(
+    ffi_opts_net_socket_options_3(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -755,9 +770,9 @@ pub fn NetSocket::map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::filter(
   self : NetSocket,
-  fn_? : NetSocketFilterFn,
-  concurrency? : Int32,
-  high_water_mark? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
+  high_water_mark? : Double,
 ) -> Readable {
   ffi_svc_net_socket_filter(
     self,
@@ -765,7 +780,7 @@ pub fn NetSocket::filter(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_filter_options(
+    ffi_opts_net_socket_options_3(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -787,8 +802,8 @@ pub fn NetSocket::filter(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::for_each(
   self : NetSocket,
-  fn_? : NetSocketForEachFn,
-  concurrency? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
 ) -> NetSocketForEachOut {
   ffi_svc_net_socket_for_each(
     self,
@@ -796,7 +811,7 @@ pub fn NetSocket::for_each(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_for_each_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -834,8 +849,8 @@ pub fn NetSocket::to_array(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::some(
   self : NetSocket,
-  fn_? : NetSocketSomeFn,
-  concurrency? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
 ) -> NetSocketSomeOut {
   ffi_svc_net_socket_some(
     self,
@@ -843,7 +858,7 @@ pub fn NetSocket::some(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_some_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -861,8 +876,8 @@ pub fn NetSocket::some(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::find(
   self : NetSocket,
-  fn_? : NetSocketFindFn,
-  concurrency? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
 ) -> NetSocketFindOut {
   ffi_svc_net_socket_find(
     self,
@@ -870,7 +885,7 @@ pub fn NetSocket::find(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_find_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -888,8 +903,8 @@ pub fn NetSocket::find(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::every(
   self : NetSocket,
-  fn_? : NetSocketEveryFn,
-  concurrency? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
 ) -> NetSocketEveryOut {
   ffi_svc_net_socket_every(
     self,
@@ -897,7 +912,7 @@ pub fn NetSocket::every(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_every_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -915,8 +930,8 @@ pub fn NetSocket::every(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::flat_map(
   self : NetSocket,
-  fn_? : NetSocketFlatMapFn,
-  concurrency? : Int32,
+  fn_? : NetSocketFn,
+  concurrency? : Double,
 ) -> Readable {
   ffi_svc_net_socket_flat_map(
     self,
@@ -924,7 +939,7 @@ pub fn NetSocket::flat_map(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    ffi_opts_net_socket_flat_map_options(
+    ffi_opts_net_socket_options_4(
       match concurrency {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -942,7 +957,7 @@ pub fn NetSocket::flat_map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::drop(
   self : NetSocket,
-  limit : Int32,
+  limit : Double,
   options? : Abortable,
 ) -> Readable {
   ffi_svc_net_socket_drop(
@@ -964,7 +979,7 @@ pub fn NetSocket::drop(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::take(
   self : NetSocket,
-  limit : Int32,
+  limit : Double,
   options? : Abortable,
 ) -> Readable {
   ffi_svc_net_socket_take(
@@ -986,7 +1001,7 @@ pub fn NetSocket::take(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::reduce(
   self : NetSocket,
-  fn_? : NetSocketReduceFn,
+  fn_? : NetSocketFn,
 ) -> NetSocketReduceOut {
   ffi_svc_net_socket_reduce(
     self,
@@ -1004,13 +1019,16 @@ pub fn NetSocket::reduce(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::destroy(
   self : NetSocket,
-  error : NetSocketDestroyError,
-  callback? : NetSocketDestroyCallback,
+  error : PlatformNodeError?,
+  callback? : NetSocketCallback,
 ) -> Unit {
   ignore(
     ffi_svc_net_socket_destroy(
       self,
-      error,
+      match error {
+        Some(_ov0) => @ffi.js(_ov0)
+        None => @ffi.ffi_null()
+      },
       match callback {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1020,40 +1038,40 @@ pub fn NetSocket::destroy(
 }
 
 ///|
-/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@asyncIterator@281474976787107`
-/// - **TS Signature**: `__@asyncIterator@281474976787107(): AsyncIterator<any, undefined, any>`
+/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@asyncIterator@281474976722267`
+/// - **TS Signature**: `__@asyncIterator@281474976722267(): AsyncIterator<any, undefined, any>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn NetSocket::async_iterator_281474976787107(
+pub fn NetSocket::async_iterator_281474976722267(
   self : NetSocket,
 ) -> AsyncIterator {
-  ffi_svc_net_socket_async_iterator_281474976787107(self).cast()
+  ffi_svc_net_socket_async_iterator_281474976722267(self).cast()
 }
 
 ///|
 /// When the `--experimental-stream-iter` flag is enabled, `Readable` streams
 ///
-/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@toAsyncStreamable@281474979392991`
-/// - **TS Signature**: `__@toAsyncStreamable@281474979392991(): ByteReadableStream`
+/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@toAsyncStreamable@281474983739364`
+/// - **TS Signature**: `__@toAsyncStreamable@281474983739364(): ByteReadableStream`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn NetSocket::to_async_streamable_281474979392991(
+pub fn NetSocket::to_async_streamable_281474983739364(
   self : NetSocket,
 ) -> ByteReadableStream {
-  ffi_svc_net_socket_to_async_streamable_281474979392991(self).cast()
+  ffi_svc_net_socket_to_async_streamable_281474983739364(self).cast()
 }
 
 ///|
 /// Calls `readable.destroy()` with an `AbortError` and returns
 ///
-/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@asyncDispose@281474976727472`
-/// - **TS Signature**: `__@asyncDispose@281474976727472(): Promise<void>`
+/// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.__@asyncDispose@281474976734850`
+/// - **TS Signature**: `__@asyncDispose@281474976734850(): Promise<void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn NetSocket::async_dispose_281474976727472(
+pub fn NetSocket::async_dispose_281474976734850(
   self : NetSocket,
-) -> NetSocketAsyncDispose281474976727472Out {
-  ffi_svc_net_socket_async_dispose_281474976727472(self).cast()
+) -> NetSocketAsyncDispose281474976734850Out {
+  ffi_svc_net_socket_async_dispose_281474976734850(self).cast()
 }
 
 ///|
@@ -1063,7 +1081,7 @@ pub fn NetSocket::async_dispose_281474976727472(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::final_(
   self : NetSocket,
-  callback? : NetSocketFinalCallback,
+  callback? : NetSocketCallback,
 ) -> Unit {
   ignore(
     ffi_svc_net_socket_final_(
@@ -1081,11 +1099,12 @@ pub fn NetSocket::final_(
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.NetSocket.setDefaultEncoding`
 /// - **TS Signature**: `setDefaultEncoding(encoding: BufferEncoding): Socket`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#NetSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn NetSocket::set_default_encoding(
   self : NetSocket,
-  encoding : BufferEncoding,
+  encoding : String,
 ) -> @Socket.Socket {
   ffi_svc_net_socket_set_default_encoding(self, encoding).cast()
 }
@@ -1145,7 +1164,7 @@ pub fn[E, R] socket_make_net(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#fromDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn[T, E, R] socket_from_duplex(
-  open_ : @Effect.Effect[Duplex, SocketError, T],
+  open_ : @Effect.Effect[Duplex, @Socket.SocketError, T],
   open_timeout? : @Effect.Duration,
   chunk_size? : Int32,
   tls_server? : Bool,
@@ -1185,7 +1204,7 @@ pub fn[T, E, R] socket_from_duplex(
 /// Creates a `Channel` over a TCP socket, reading arrays of `Uint8Array`
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.makeNetChannel`
-/// - **TS Signature**: `makeNetChannel<IE>(options?: NetConnectOpts & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, ..., IE, unknown, never>`
+/// - **TS Signature**: `makeNetChannel<IE>(options?: NetConnectOpts & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#makeNetChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn[E, R] socket_make_net_channel(
@@ -1210,17 +1229,20 @@ pub fn[E, R] socket_make_net_channel(
 /// - **TS Signature**: `layerNet(options?: NetConnectOpts & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Layer<Socket, SocketError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#layerNet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn[E, RIn] socket_layer_net(
+pub fn[RIn] socket_layer_net(
   options? : NodeSocketOptions,
-) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_layer_net_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_socket_layer_net_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    @Socket.SocketError::from_raw,
+  )
 }
 
 ///|
@@ -1252,7 +1274,7 @@ pub fn[E, R] socket_make_tls(
 /// Creates a `Channel` over a TLS socket, reading arrays of `Uint8Array`
 ///
 /// - **Upstream**: `@effect/platform-node/NodeSocket.makeTlsChannel`
-/// - **TS Signature**: `makeTlsChannel<IE>(options?: ConnectionOptions & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, ..., IE, unknown, never>`
+/// - **TS Signature**: `makeTlsChannel<IE>(options?: ConnectionOptions & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#makeTlsChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
 pub fn[E, R] socket_make_tls_channel(
@@ -1277,15 +1299,18 @@ pub fn[E, R] socket_make_tls_channel(
 /// - **TS Signature**: `layerTls(options?: ConnectionOptions & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Layer<Socket, SocketError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocket#layerTls
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocket.ts
-pub fn[E, RIn] socket_layer_tls(
+pub fn[RIn] socket_layer_tls(
   options? : NodeSocketOptions,
-) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_layer_tls_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_socket_layer_tls_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    @Socket.SocketError::from_raw,
+  )
 }

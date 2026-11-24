@@ -52,35 +52,49 @@ pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[
 /// - **TS Signature**: `import(data: Uint8Array<ArrayBufferLike>): Effect<void, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L73
-pub fn[E, R] SqliteClient::import_(
+pub fn[R] SqliteClient::import_(
   self : SqliteClient,
   data : Bytes,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_import_(self, data))
+) -> @Effect.Effect[Unit, @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_sqlite_client_import_(self, data)),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
 /// Create unsafe SQL query
 ///
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.SqliteClient.unsafe`
-/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Statement<A>`
+/// - **TS Signature**: `unsafe<A extends object>(sql: string, params?: readonly unknown[] | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
-pub fn[E, R] SqliteClient::unsafe_(
+pub fn[R] SqliteClient::unsafe_(
   self : SqliteClient,
   sql : String,
-  params? : Array[@Schema.Unknown],
-) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_sqlite_client_unsafe_(
-      self,
-      sql,
-      match params {
-        Some(_pv) =>
-          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
-        None => @ffi.ffi_undefined()
-      },
+  params? : ArrayView[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_sqlite_client_unsafe_(
+          self,
+          sql,
+          match params {
+            Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : Array[@Schema.Unknown] = {
+            let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -100,12 +114,9 @@ pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::in_(
   self : SqliteClient,
-  value : Array[@Schema.Unknown],
+  value : ArrayView[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_sqlite_client_in_(
-    self,
-    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
 ///|
@@ -115,7 +126,7 @@ pub fn SqliteClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::insert(
   self : SqliteClient,
-  value : SqliteClientInsertValue,
+  value : SqliteClientValue,
 ) -> RecordInsertHelper {
   ffi_svc_sqlite_client_insert(self, value).cast()
 }
@@ -130,14 +141,13 @@ pub fn SqliteClient::insert(
 pub fn[A] SqliteClient::update(
   self : SqliteClient,
   value : A,
-  omit? : Array[SqliteClientUpdateOmitItem],
+  omit? : ArrayView[SqliteClientOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_sqlite_client_update(
     self,
     @ffi.js(value),
     match omit {
-      Some(_pv) =>
-        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+      Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -152,12 +162,9 @@ pub fn[A] SqliteClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::and_(
   self : SqliteClient,
-  clauses : Array[SqliteClientAndClausesItem],
+  clauses : ArrayView[SqliteClientClausesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_and_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -169,12 +176,9 @@ pub fn SqliteClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::or_(
   self : SqliteClient,
-  clauses : Array[SqliteClientOrClausesItem],
+  clauses : ArrayView[SqliteClientClausesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_or_(
-    self,
-    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
 ///|
@@ -186,12 +190,9 @@ pub fn SqliteClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::csv(
   self : SqliteClient,
-  values : Array[SqliteClientCsvValuesItem],
+  values : ArrayView[SqliteClientValuesItem],
 ) -> Fragment {
-  ffi_svc_sqlite_client_csv(
-    self,
-    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
-  ).cast()
+  ffi_svc_sqlite_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
 ///|
@@ -226,19 +227,19 @@ pub fn SqliteClient::join(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::on_dialect(
   self : SqliteClient,
-  options : SqliteClientOnDialectOptions,
+  options : SqliteClientOptions,
 ) -> SqliteClientOnDialectOut {
   ffi_svc_sqlite_client_on_dialect(self, options).cast()
 }
 
 ///|
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.SqliteClient.onDialectOrElse`
-/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: ... | undefined; }): A | B | C | D | E | F`
+/// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn SqliteClient::on_dialect_or_else(
   self : SqliteClient,
-  options? : SqliteClientOnDialectOrElseOptions,
+  options? : SqliteClientOptions,
 ) -> SqliteClientOnDialectOrElseOut {
   ffi_svc_sqlite_client_on_dialect_or_else(
     self,
@@ -267,14 +268,20 @@ pub fn SqliteClient::without_transforms(
 ///
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.SqliteClient.withTransaction`
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
+/// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
-pub fn[A, E, R] SqliteClient::with_transaction(
+pub fn[A, E : Error, R] SqliteClient::with_transaction(
   self : SqliteClient,
   self_ : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_sqlite_client_with_transaction(self, @ffi.js(self_)),
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_sqlite_client_with_transaction(self, @ffi.js(self_)),
+    ),
+    _gen_try_decode_union_965f2c2a,
   )
 }
 
@@ -303,7 +310,7 @@ pub fn[E, R] SqliteClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn[A, E, R] SqliteClient::reactive(
   self : SqliteClient,
-  keys : SqliteClientReactiveKeys,
+  keys : SqliteClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
@@ -320,7 +327,7 @@ pub fn[A, E, R] SqliteClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
   self : SqliteClient,
-  keys : SqliteClientReactiveMailboxKeys,
+  keys : SqliteClientKeys,
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
@@ -337,18 +344,21 @@ pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
 /// - **TS Signature**: `makeMemory(options: SqliteClientMemoryConfig): Effect<SqliteClient & SqlClient, SqlError, Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#makeMemory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L145
-pub fn[E, R : @Effect.HasScope] sqlite_client_make_memory(
+pub fn[R : @Effect.HasScope] sqlite_client_make_memory(
   options : SqliteClientMemoryConfig,
-) -> @Effect.Effect[SqliteClientMakeMemoryResult, E, R] {
+) -> @Effect.Effect[SqliteClientMakeMemoryResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_sqlite_client_make_memory_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_sqlite_client_make_memory_run(@ffi.js(options))
+        }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -359,16 +369,19 @@ pub fn[E, R : @Effect.HasScope] sqlite_client_make_memory(
 /// - **TS Signature**: `make(options: SqliteClientConfig): Effect<SqliteClient & SqlClient, SqlError, Reactivity | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L310
-pub fn[E, R : @Effect.HasScope] sqlite_client_make(
+pub fn[R : @Effect.HasScope] sqlite_client_make(
   options : SqliteClientConfig,
-) -> @Effect.Effect[SqliteClientMakeResult, E, R] {
+) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }
 
@@ -383,478 +396,33 @@ pub fn[E, R : @Effect.HasScope] sqlite_client_make(
 pub type Transferables
 
 ///|
-pub impl @Effect.ServiceTag for Transferables with fn service_id() {
-  "@effect/sql-sqlite-wasm/SqliteClient"
+pub impl @Effect.UpstreamReference for Transferables with fn reference_id() {
+  "@effect/sql-sqlite-wasm/currentTransferables"
 }
 
 ///|
-pub extend Transferables with @Effect.ServiceTag::{service_id}
+pub extend Transferables with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasTransferables {
-  fn transferables_cap(Self) -> @Effect.Provided[Transferables]
-}
-
-///|
-pub impl HasTransferables for @Effect.Provided[Transferables] with fn transferables_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `Transferables` from the Effect environment.
+/// Read the override of `Transferables` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables`
 /// - **TS Signature**: `Transferables: Reference<readonly Transferable[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn[E, R : HasTransferables] transferables() -> @Effect.Effect[
-  Transferables,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[Transferables] = HasTransferables::transferables_cap
-  ignore(_cap)
-  @Effect.service(HasTransferables::transferables_cap)
+pub fn[E, R] transferables_override() -> @Effect.Effect[Transferables?, E, R] {
+  @Effect.upstream_reference_override()
 }
 
 ///|
-/// Returns a string representation of an array.
+/// Locally override `@effect/sql-sqlite-wasm/SqliteClient.Transferables` for `eff`.
 ///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::to_string(self : Transferables) -> String {
-  ffi_svc_transferables_to_string(self).cast()
-}
-
-///|
-/// Returns a string representation of an array. The elements are converted to string using their toLocaleString methods.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.toLocaleString`
-/// - **TS Signature**: `toLocaleString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::to_locale_string(self : Transferables) -> String {
-  ffi_svc_transferables_to_locale_string(self).cast()
-}
-
-///|
-/// Adds all the elements of an array separated by the specified separator string.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.join`
-/// - **TS Signature**: `join(separator?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::join(self : Transferables, separator? : String) -> String {
-  ffi_svc_transferables_join(
-    self,
-    match separator {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a section of an array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): Transferable[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::slice(
-  self : Transferables,
-  start? : Int32,
-  end? : Int32,
-) -> Array[Transferable] {
-  ffi_svc_transferables_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the first occurrence of a value in an array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.indexOf`
-/// - **TS Signature**: `indexOf(searchElement: Transferable, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::index_of(
-  self : Transferables,
-  search_element : Transferable,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_transferables_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the index of the last occurrence of a specified value in an array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchElement: Transferable, fromIndex?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::last_index_of(
-  self : Transferables,
-  search_element : Transferable,
-  from_index? : Int32,
-) -> Double {
-  ffi_svc_transferables_last_index_of(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether all the members of an array satisfy the specified test.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.every`
-/// - **TS Signature**: `every<S extends Transferable>(predicate: (value: Transferable, index: number, array: readonly Transferable[]) => value is S, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::every(
-  self : Transferables,
-  predicate : TransferablesEveryPredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_transferables_every(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Determines whether the specified callback function returns true for any element of an array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.some`
-/// - **TS Signature**: `some(predicate: (value: Transferable, index: number, array: readonly Transferable[]) => unknown, thisArg: any): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::some(
-  self : Transferables,
-  predicate : TransferablesSomePredicate,
-  this_arg : @Schema.Unknown,
-) -> Bool {
-  ffi_svc_transferables_some(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Performs the specified action for each element in an array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.forEach`
-/// - **TS Signature**: `forEach(callbackfn: (value: Transferable, index: number, array: readonly Transferable[]) => void, thisArg: any): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::for_each(
-  self : Transferables,
-  callbackfn : TransferablesForEachCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Unit {
-  ignore(ffi_svc_transferables_for_each(self, callbackfn, @ffi.js(this_arg)))
-}
-
-///|
-/// Calls a defined callback function on each element of an array, and returns an array that contains the results.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.map`
-/// - **TS Signature**: `map<U>(callbackfn: (value: Transferable, index: number, array: readonly Transferable[]) => U, thisArg: any): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::map(
-  self : Transferables,
-  callbackfn : TransferablesMapCallbackfn,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_transferables_map(self, callbackfn, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the elements of an array that meet the condition specified in a callback function.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.filter`
-/// - **TS Signature**: `filter<S extends Transferable>(predicate: (value: Transferable, index: number, array: readonly Transferable[]) => value is S, thisArg: any): S[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::filter(
-  self : Transferables,
-  predicate : TransferablesFilterPredicate,
-  this_arg : @Schema.Unknown,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_transferables_filter(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.reduce`
-/// - **TS Signature**: `reduce(callbackfn: (previousValue: Transferable, currentValue: Transferable, currentIndex: number, array: readonly Transferable[]) => Transferable): Transferable`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::reduce(
-  self : Transferables,
-  callbackfn : TransferablesReduceCallbackfn,
-) -> Transferable {
-  ffi_svc_transferables_reduce(self, callbackfn).cast()
-}
-
-///|
-/// Calls the specified callback function for all the elements in an array, in descending order. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.reduceRight`
-/// - **TS Signature**: `reduceRight(callbackfn: (previousValue: Transferable, currentValue: Transferable, currentIndex: number, array: readonly Transferable[]) => Transferable): Transferable`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::reduce_right(
-  self : Transferables,
-  callbackfn : TransferablesReduceRightCallbackfn,
-) -> Transferable {
-  ffi_svc_transferables_reduce_right(self, callbackfn).cast()
-}
-
-///|
-/// Returns the value of the first element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.find`
-/// - **TS Signature**: `find<S extends Transferable>(predicate: (value: Transferable, index: number, obj: readonly Transferable[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::find(
-  self : Transferables,
-  predicate : TransferablesFindPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_transferables_find(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the first element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.findIndex`
-/// - **TS Signature**: `findIndex(predicate: (value: Transferable, index: number, obj: readonly Transferable[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::find_index(
-  self : Transferables,
-  predicate : TransferablesFindIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_transferables_find_index(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Iterator of values in the array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): ArrayIterator<Transferable>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::iterator_281474976710661(
-  self : Transferables,
-) -> ArrayIterator {
-  ffi_svc_transferables_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Returns an iterable of key, value pairs for every entry in the array
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.entries`
-/// - **TS Signature**: `entries(): ArrayIterator<[number, Transferable]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::entries(self : Transferables) -> ArrayIterator {
-  ffi_svc_transferables_entries(self).cast()
-}
-
-///|
-/// Returns an iterable of keys in the array
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.keys`
-/// - **TS Signature**: `keys(): ArrayIterator<number>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::keys(self : Transferables) -> ArrayIterator {
-  ffi_svc_transferables_keys(self).cast()
-}
-
-///|
-/// Returns an iterable of values in the array
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.values`
-/// - **TS Signature**: `values(): ArrayIterator<Transferable>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::values(self : Transferables) -> ArrayIterator {
-  ffi_svc_transferables_values(self).cast()
-}
-
-///|
-/// Determines whether an array includes a certain element, returning true or false as appropriate.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.includes`
-/// - **TS Signature**: `includes(searchElement: Transferable, fromIndex?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::includes(
-  self : Transferables,
-  search_element : Transferable,
-  from_index? : Int32,
-) -> Bool {
-  ffi_svc_transferables_includes(
-    self,
-    search_element,
-    match from_index {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Calls a defined callback function on each element of an array. Then, flattens the result into
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.flatMap`
-/// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: Transferable, index: number, array: Transferable[]) => U | readonly U[], thisArg?: This | undefined): U[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn[T] Transferables::flat_map(
-  self : Transferables,
-  callback : TransferablesFlatMapCallback,
-  this_arg? : T,
-) -> Array[@Schema.Unknown] {
-  ffi_svc_transferables_flat_map(
-    self,
-    callback,
-    match this_arg {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a new array with all sub-array elements concatenated into it recursively up to the
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.flat`
-/// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn[T] Transferables::flat(
-  self : Transferables,
-  depth? : T,
-) -> Array[FlatArray] {
-  ffi_svc_transferables_flat(
-    self,
-    match depth {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the item located at the specified index.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.at`
-/// - **TS Signature**: `at(index: number): Transferable | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::at(self : Transferables, index : Int32) -> Transferable? {
-  ffi_svc_transferables_at(self, index).cast()
-}
-
-///|
-/// Returns the value of the last element in the array where predicate is true, and undefined
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.findLast`
-/// - **TS Signature**: `findLast<S extends Transferable>(predicate: (value: Transferable, index: number, array: readonly Transferable[]) => value is S, thisArg: any): S | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::find_last(
-  self : Transferables,
-  predicate : TransferablesFindLastPredicate,
-  this_arg : @Schema.Unknown,
-) -> @Schema.Unknown? {
-  ffi_svc_transferables_find_last(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Returns the index of the last element in the array where predicate is true, and -1
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.findLastIndex`
-/// - **TS Signature**: `findLastIndex(predicate: (value: Transferable, index: number, array: readonly Transferable[]) => unknown, thisArg: any): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::find_last_index(
-  self : Transferables,
-  predicate : TransferablesFindLastIndexPredicate,
-  this_arg : @Schema.Unknown,
-) -> Double {
-  ffi_svc_transferables_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
-}
-
-///|
-/// Copies the array and returns the copied array with all of its elements reversed.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.toReversed`
-/// - **TS Signature**: `toReversed(): Transferable[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::to_reversed(self : Transferables) -> Array[Transferable] {
-  ffi_svc_transferables_to_reversed(self).cast()
-}
-
-///|
-/// Copies and sorts the array.
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.toSorted`
-/// - **TS Signature**: `toSorted(compareFn?: ((a: Transferable, b: Transferable) => number) | undefined): Transferable[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::to_sorted(
-  self : Transferables,
-  compare_fn? : TransferablesToSortedCompareFn,
-) -> Array[Transferable] {
-  ffi_svc_transferables_to_sorted(
-    self,
-    match compare_fn {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Copies an array, then overwrites the value at the provided index with the
-///
-/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.Transferables.with`
-/// - **TS Signature**: `with(index: number, value: Transferable): Transferable[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#Transferables
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L495
-pub fn Transferables::with_(
-  self : Transferables,
-  index : Int32,
-  value : Transferable,
-) -> Array[Transferable] {
-  ffi_svc_transferables_with_(self, index, value).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Transferables::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Transferables,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -865,12 +433,12 @@ pub fn Transferables::with_(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#withTransferables
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L507
 pub fn[E, R] sqlite_client_with_transferables(
-  transferables : Array[Transferable],
+  transferables : ArrayView[Transferable],
 ) -> @Effect.Effect[SqliteClientWithTransferablesOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_sqlite_client_with_transferables_run(
-        FixedArray::from_array(transferables.map(fn(x) { @ffi.js(x) })),
+        @ffi.js(FixedArray::from_array(transferables)),
       )
     }),
   )
@@ -880,20 +448,24 @@ pub fn[E, R] sqlite_client_with_transferables(
 /// Builds a layer from an Effect `Config` value, providing both the in-memory SQLite WASM `SqliteClient` service and the generic `SqlClient` service.
 ///
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.layerMemoryConfig`
-/// - **TS Signature**: `layerMemoryConfig(config?: Config<SqliteClientMemoryConfig> | { readonly installReactivityHooks?: Config<boolean | undefined> | undefined; readonly spanAttributes?: Config<...> | ... 1 more ... | undefined; readonly transformResultNames?: Config<...> | undefined; readonly transformQueryNames?: Config<...> | undefined; }): Layer<SqlClient | SqliteClient, ConfigError | SqlError, never>`
+/// - **TS Signature**: `layerMemoryConfig(config?: Config<SqliteClientMemoryConfig> | { readonly installReactivityHooks?: Config<boolean | undefined> | undefined; readonly spanAttributes?: Config<Record<string, unknown> | undefined> | { readonly [x: string]: Config<unknown>; } | undefined;…): Layer<SqlClient | SqliteClient, ConfigError | SqlError, never>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#layerMemoryConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L518
-pub fn[E, RIn] sqlite_client_layer_memory_config(
+pub fn[RIn] sqlite_client_layer_memory_config(
   config? : SqliteClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_sqlite_client_layer_memory_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_sqlite_client_layer_memory_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }
 
 ///|
@@ -906,9 +478,12 @@ pub fn[E, RIn] sqlite_client_layer_memory_config(
 pub fn[RIn] sqlite_client_layer_memory(
   config : SqliteClientMemoryConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_sqlite_client_layer_memory_load(@ffi.js(config))
-  })
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_sqlite_client_layer_memory_load(@ffi.js(config))
+    }),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
@@ -921,27 +496,34 @@ pub fn[RIn] sqlite_client_layer_memory(
 pub fn[RIn] sqlite_client_layer(
   config : SqliteClientConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_sqlite_client_layer_load(@ffi.js(config))
-  })
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_sqlite_client_layer_load(@ffi.js(config))
+    }),
+    @Sql.SqlError::from_raw,
+  )
 }
 
 ///|
 /// Builds a layer from an Effect `Config` value, providing both the worker-backed SQLite WASM `SqliteClient` service and the generic `SqlClient` service.
 ///
 /// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.layerConfig`
-/// - **TS Signature**: `layerConfig(config?: Config<SqliteClientConfig> | { readonly worker: Config<Effect<MessagePort | SharedWorker | Worker, never, Scope>>; readonly installReactivityHooks?: Config<...> | undefined; readonly spanAttributes?: Config<...> | ... 1 more ... | undefined; readonly transformResultNames?: Config<...> | undefined; readonly transform...): Layer<SqlClient | SqliteClient, ConfigError | SqlError, never>`
+/// - **TS Signature**: `layerConfig(config?: Config<SqliteClientConfig> | { readonly worker: Config<Effect<MessagePort | SharedWorker | Worker, never, Scope>>; readonly installReactivityHooks?: Config<boolean | undefined> | undefined; readonly spanAttributes?: Config<Record<string, u…): Layer<SqlClient | SqliteClient, ConfigError | SqlError, never>`
+/// - **Error Union**: `ConfigError | SqlError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L573
-pub fn[E, RIn] sqlite_client_layer_config(
+pub fn[RIn] sqlite_client_layer_config(
   config? : SqliteClientConfig,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_sqlite_client_layer_config_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_sqlite_client_layer_config_load(
+        match config {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+    _gen_try_decode_union_1fa1cd19,
+  )
 }

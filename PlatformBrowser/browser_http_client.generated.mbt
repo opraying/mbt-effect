@@ -12,812 +12,49 @@
 /// - **TS Signature**: `CurrentXHRResponseType: Reference<XHRResponseType>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-#external
-pub type CurrentXHRResponseType
+pub(all) struct CurrentXHRResponseType(String)
 
 ///|
-pub impl @Effect.ServiceTag for CurrentXHRResponseType with fn service_id() {
-  "@effect/platform-browser/BrowserHttpClient/XMLHttpRequest"
+pub impl @Effect.UpstreamReference for CurrentXHRResponseType with fn reference_id() {
+  "@effect/platform-browser/BrowserHttpClient/CurrentXHRResponseType"
 }
 
 ///|
-pub extend CurrentXHRResponseType with @Effect.ServiceTag::{service_id}
+pub extend CurrentXHRResponseType with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentXHRResponseType {
-  fn current_xhr_response_type_cap(Self) -> @Effect.Provided[
-    CurrentXHRResponseType,
-  ]
+/// Generated upstream default value for `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn CurrentXHRResponseType::default_value() -> CurrentXHRResponseType {
+  CurrentXHRResponseType("text")
 }
 
 ///|
-pub impl HasCurrentXHRResponseType for @Effect.Provided[CurrentXHRResponseType] with fn current_xhr_response_type_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentXHRResponseType` from the Effect environment.
+/// Read `CurrentXHRResponseType` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType`
 /// - **TS Signature**: `CurrentXHRResponseType: Reference<XHRResponseType>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn[E, R : HasCurrentXHRResponseType] current_xhr_response_type() -> @Effect.Effect[
+pub fn[E, R] current_xhr_response_type() -> @Effect.Effect[
   CurrentXHRResponseType,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[CurrentXHRResponseType] = HasCurrentXHRResponseType::current_xhr_response_type_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentXHRResponseType::current_xhr_response_type_cap)
+  let _ov : @Effect.Effect[CurrentXHRResponseType?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(CurrentXHRResponseType::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType` for `eff`.
 ///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_string(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::char_at(
-  self : CurrentXHRResponseType,
-  pos : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::char_code_at(
-  self : CurrentXHRResponseType,
-  index : Int32,
-) -> Double {
-  ffi_svc_current_xhr_response_type_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::index_of(
-  self : CurrentXHRResponseType,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_xhr_response_type_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::last_index_of(
-  self : CurrentXHRResponseType,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_xhr_response_type_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::locale_compare(
-  self : CurrentXHRResponseType,
-  that : String,
-) -> Double {
-  ffi_svc_current_xhr_response_type_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::match_(
-  self : CurrentXHRResponseType,
-  regexp : CurrentXHRResponseTypeMatchRegexp,
-) -> CurrentXHRResponseTypeMatchOut {
-  ffi_svc_current_xhr_response_type_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::replace(
-  self : CurrentXHRResponseType,
-  search_value : CurrentXHRResponseTypeReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::search(
-  self : CurrentXHRResponseType,
-  regexp : CurrentXHRResponseTypeSearchRegexp,
-) -> Double {
-  ffi_svc_current_xhr_response_type_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::slice(
-  self : CurrentXHRResponseType,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::split(
-  self : CurrentXHRResponseType,
-  separator : CurrentXHRResponseTypeSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_current_xhr_response_type_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::substring(
-  self : CurrentXHRResponseType,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_lower_case(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_locale_lower_case(
-  self : CurrentXHRResponseType,
-  locales? : CurrentXHRResponseTypeToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_upper_case(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_locale_upper_case(
-  self : CurrentXHRResponseType,
-  locales? : CurrentXHRResponseTypeToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::trim(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::substr(
-  self : CurrentXHRResponseType,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::value_of(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::code_point_at(
-  self : CurrentXHRResponseType,
-  pos : Int32,
-) -> Double {
-  ffi_svc_current_xhr_response_type_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::includes(
-  self : CurrentXHRResponseType,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_xhr_response_type_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::ends_with(
-  self : CurrentXHRResponseType,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_current_xhr_response_type_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::normalize(
-  self : CurrentXHRResponseType,
-  form : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::repeat(
-  self : CurrentXHRResponseType,
-  count : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::starts_with(
-  self : CurrentXHRResponseType,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_xhr_response_type_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::anchor(
-  self : CurrentXHRResponseType,
-  name : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::big(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::blink(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::bold(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::fixed(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::fontcolor(
-  self : CurrentXHRResponseType,
-  color : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::fontsize(
-  self : CurrentXHRResponseType,
-  size : Int32,
-) -> String {
-  ffi_svc_current_xhr_response_type_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::italics(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::link(
-  self : CurrentXHRResponseType,
-  url : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::small(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::strike(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::sub(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::sup(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::iterator_281474976710661(
-  self : CurrentXHRResponseType,
-) -> StringIterator {
-  ffi_svc_current_xhr_response_type_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::pad_start(
-  self : CurrentXHRResponseType,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::pad_end(
-  self : CurrentXHRResponseType,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::trim_end(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::trim_start(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::trim_left(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::trim_right(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::match_all(
-  self : CurrentXHRResponseType,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_current_xhr_response_type_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::replace_all(
-  self : CurrentXHRResponseType,
-  search_value : CurrentXHRResponseTypeReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_xhr_response_type_replace_all(
-    self, search_value, replace_value,
-  ).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::at(
-  self : CurrentXHRResponseType,
-  index : Int32,
-) -> String? {
-  ffi_svc_current_xhr_response_type_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::is_well_formed(
-  self : CurrentXHRResponseType,
-) -> Bool {
-  ffi_svc_current_xhr_response_type_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.CurrentXHRResponseType.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
-pub fn CurrentXHRResponseType::to_well_formed(
-  self : CurrentXHRResponseType,
-) -> String {
-  ffi_svc_current_xhr_response_type_to_well_formed(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentXHRResponseType::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentXHRResponseType,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -906,41 +143,40 @@ pub fn[E, RIn] http_client_layer_xml_http_request() -> @Effect.Layer[
 /// Context reference for the `fetch` implementation used by the fetch-based HTTP client.
 ///
 /// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.Fetch`
-/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<...>; }>`
+/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#Fetch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts
 #external
 pub type Fetch
 
 ///|
-pub impl @Effect.ServiceTag for Fetch with fn service_id() {
-  "@effect/platform-browser/BrowserHttpClient/XMLHttpRequest"
+pub impl @Effect.UpstreamReference for Fetch with fn reference_id() {
+  "effect/http/FetchHttpClient/Fetch"
 }
 
 ///|
-pub extend Fetch with @Effect.ServiceTag::{service_id}
+pub extend Fetch with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasFetch {
-  fn fetch_cap(Self) -> @Effect.Provided[Fetch]
-}
-
-///|
-pub impl HasFetch for @Effect.Provided[Fetch] with fn fetch_cap(self) {
-  self
-}
-
-///|
-/// Retrieve `Fetch` from the Effect environment.
+/// Read the override of `Fetch` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `@effect/platform-browser/BrowserHttpClient.Fetch`
-/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<...>; }>`
+/// - **TS Signature**: `Fetch: Reference<{ (input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#Fetch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts
-pub fn[E, R : HasFetch] fetch() -> @Effect.Effect[Fetch, E, R] {
-  let _cap : (R) -> @Effect.Provided[Fetch] = HasFetch::fetch_cap
-  ignore(_cap)
-  @Effect.service(HasFetch::fetch_cap)
+pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R] {
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `@effect/platform-browser/BrowserHttpClient.Fetch` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] Fetch::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : Fetch,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -970,7 +206,7 @@ pub type RequestInit
 
 ///|
 pub impl @Effect.ServiceTag for RequestInit with fn service_id() {
-  "@effect/platform-browser/BrowserHttpClient/XMLHttpRequest"
+  "@effect/platform-browser/BrowserHttpClient/RequestInit"
 }
 
 ///|

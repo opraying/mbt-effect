@@ -15,7 +15,7 @@
 ///   caps `openDuration`.
 ///
 /// - **Upstream**: `effect/persistence/CircuitBreaker.make`
-/// - **TS Signature**: `make(options?: { readonly tripPolicy: TripPolicy; readonly openDuration: Schedule<unknown, number, never, never> | Input; readonly maxOpenDuration?: Input | undefined; readonly onStoreError?: "allow" | ... 1 more ... | undefined; }): Effect<CircuitBreaker, never, CircuitBreakerStore | Scope>`
+/// - **TS Signature**: `make(options?: { readonly tripPolicy: TripPolicy; readonly openDuration: Schedule<unknown, number, never, never> | Input; readonly maxOpenDuration?: Input | undefined; readonly onStoreError?: "allow" | "fail" | undefined; }): Effect<CircuitBreaker, never, CircuitBreakerStore | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L494
 pub fn[E, R : @Effect.HasScope] circuit_breaker_make(
@@ -109,18 +109,21 @@ pub fn[E, RIn] circuit_breaker_layer_store_redis(
 /// Takes the same options as `layerStoreRedis`.
 ///
 /// - **Upstream**: `effect/persistence/CircuitBreaker.layerStoreRedisConfig`
-/// - **TS Signature**: `layerStoreRedisConfig(options?: Config<{ readonly prefix?: string | undefined; readonly probeLease?: Input | undefined; readonly idleTimeToLive?: Input | undefined; }> | { readonly prefix?: Config<string | undefined> | undefined; readonly probeLease?: Config<...> | undefined; readonly idleTimeToLive?: Config<...> | undefined; }): Layer<CircuitBreakerStore, ConfigError, Redis>`
+/// - **TS Signature**: `layerStoreRedisConfig(options?: Config<{ readonly prefix?: string | undefined; readonly probeLease?: Input | undefined; readonly idleTimeToLive?: Input | undefined; }> | { readonly prefix?: Config<string | undefined> | undefined; readonly probeLease?: Config<Input | unde…): Layer<CircuitBreakerStore, ConfigError, Redis>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#layerStoreRedisConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L1345
-pub fn[E, RIn] circuit_breaker_layer_store_redis_config(
+pub fn[RIn] circuit_breaker_layer_store_redis_config(
   options? : CircuitBreakerOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_circuit_breaker_layer_store_redis_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_circuit_breaker_layer_store_redis_config(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Config.ConfigError::from_raw,
   )
 }

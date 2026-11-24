@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Persistence. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Persistence. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -63,7 +63,7 @@ pub type PersistedQueue
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type PersistedQueueFactoryMakeOptions
+pub type PersistedQueueFactoryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -83,17 +83,7 @@ pub type PersistedQueueOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type PersistedQueueStoreCleanupOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type PersistedQueueStoreOfferOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type PersistedQueueStoreTakeOptions
+pub type PersistedQueueStoreOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -118,22 +108,7 @@ pub type RateLimiterOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type RateLimiterStoreFixedWindowOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type RateLimiterStoreFixedWindowResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type RateLimiterStoreTokenBucketOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type RateLimiterStoreTokenBucketResult
+pub type RateLimiterStoreOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.

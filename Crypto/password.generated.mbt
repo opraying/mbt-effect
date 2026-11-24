@@ -18,10 +18,13 @@
 /// - **TS Signature**: `decode(phc: string): Effect<PasswordHash, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L115
-pub fn[E, R] password_decode(
+pub fn[R] password_decode(
   phc : String,
-) -> @Effect.Effect[PasswordHash, E, R] {
-  @Effect.unsafe_from_js(ffi_password_decode(phc))
+) -> @Effect.Effect[PasswordHash, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_password_decode(phc)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -87,11 +90,14 @@ pub fn[E, R : HasPassword] password() -> @Effect.Effect[Password, E, R] {
 /// - **TS Signature**: `hash(password: string | Redacted<string>): Effect<string, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#Password
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L59
-pub fn[E, R] Password::hash(
+pub fn[R] Password::hash(
   self : Password,
   password : @Providers.Redacted[String],
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_password_hash(self, @ffi.js(password)))
+) -> @Effect.Effect[String, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_password_hash(self, @ffi.js(password))),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -101,12 +107,17 @@ pub fn[E, R] Password::hash(
 /// - **TS Signature**: `verify(password: string | Redacted<string>, hash: string): Effect<boolean, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#Password
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L184
-pub fn[E, R] Password::verify(
+pub fn[R] Password::verify(
   self : Password,
   password : @Providers.Redacted[String],
   hash : String,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_password_verify(self, @ffi.js(password), hash))
+) -> @Effect.Effect[Bool, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_password_verify(self, @ffi.js(password), hash),
+    ),
+    CryptoError::from_raw,
+  )
 }
 
 ///|
@@ -116,11 +127,14 @@ pub fn[E, R] Password::verify(
 /// - **TS Signature**: `needsRehash(hash: string): Effect<boolean, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#Password
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L184
-pub fn[E, R] Password::needs_rehash(
+pub fn[R] Password::needs_rehash(
   self : Password,
   hash : String,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_password_needs_rehash(self, hash))
+) -> @Effect.Effect[Bool, CryptoError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_password_needs_rehash(self, hash)),
+    CryptoError::from_raw,
+  )
 }
 
 ///|

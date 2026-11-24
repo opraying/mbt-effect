@@ -21,7 +21,7 @@ pub fn middleware_is_security(u : AnyService) -> Bool {
 /// client errors, or a matching client middleware requirement.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiMiddleware.Service`
-/// - **TS Signature**: `Service<Self, Config extends { requires?: any; provides?: any; clientError?: any; }>(): <const Id extends string, const Error extends ErrorConstraint = never, const Security extends Record<string, HttpApiSecurity.HttpApiSecurity> = never, RequiredForClient extends boolean = false>(id: Id, options?: { readonly error?: Error | undefined; readonly security?: Security | undefined; readonly requiredForClien...`
+/// - **TS Signature**: `Service<Self, Config extends { requires?: any; provides?: any; clientError?: any; }>(): <const Id extends string, const Error extends ErrorConstraint = never, const Security extends Record<string, HttpApiSecurity.HttpApiSecurity> = never, RequiredForClient extends boolean = false>(id: Id, options?: { readonly error?: Error | undefined; readonly security?: Security | undefined; readonly requiredForClient?…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L344
 pub fn middleware_service() -> HttpApiMiddlewareServiceOut {
@@ -38,7 +38,7 @@ pub fn middleware_service() -> HttpApiMiddlewareServiceOut {
 /// error schema.
 ///
 /// - **Upstream**: `effect/http-api/HttpApiMiddleware.layerSchemaErrorTransform`
-/// - **TS Signature**: `layerSchemaErrorTransform<Id, E extends ErrorConstraint, Requires>(service: Service<Id, HttpApiMiddleware<never, E, Requires>>, transform: (error: HttpApiSchemaError, context: { readonly endpoint: Top; readonly group: Top; }) => Effect<HttpServerResponse, HttpApiSchemaError | ErrorSchemaFromConstraint<...>["Type"], Requires | Provided>): Layer<Id, never, never>`
+/// - **TS Signature**: `layerSchemaErrorTransform<Id, E extends ErrorConstraint, Requires>(service: Service<Id, HttpApiMiddleware<never, E, Requires>>, transform: (error: HttpApiSchemaError, context: { readonly endpoint: Top; readonly group: Top; }) => Effect<HttpServerResponse, HttpApiSchemaError | ErrorSchemaFromConstraint<E>["Type"], Requires | Provided>): Layer<Id, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#layerSchemaErrorTransform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L493
 pub fn[E, RIn] middleware_layer_schema_error_transform(
@@ -134,26 +134,5 @@ pub fn[E, RIn] middleware_layer_problem_details(
         },
       ),
     ),
-  )
-}
-
-///|
-/// Provides a client-side middleware implementation for a middleware that is required by generated clients.
-///
-/// **Details**
-///
-/// The layer captures the surrounding services and makes the middleware available
-/// through the `ForClient` service marker used by HTTP API clients.
-///
-/// - **Upstream**: `effect/http-api/HttpApiMiddleware.layerClient`
-/// - **TS Signature**: `layerClient<Id extends AnyId, S, R, EX, RX>(tag: Key<Id, S>, service: Effect<HttpApiMiddlewareClient<Error<Id>, Id["~effect/http-api/HttpApiMiddleware"]["clientError"], R>, EX, RX> | HttpApiMiddlewareClient<...>): Layer<ForClient<Id>, EX, R | Exclude<RX, Scope>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#layerClient
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L622
-pub fn[W, E, RIn] middleware_layer_client(
-  tag : Key,
-  service : @Effect.Effect[HttpApiMiddlewareClient, W, HttpApiMiddlewareService],
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_middleware_layer_client(tag, @ffi.js(service)),
   )
 }

@@ -22,14 +22,14 @@ extern "js" fn ffi_shared_memory_schema(constructor_ : @ffi.Js) -> Declare = "sc
 ///|
 extern "js" fn ffi_svc_collector_add_all(
   self_ : Collector,
-  arg : FixedArray[@ffi.Js],
+  arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, _) => self_.addAll(_)
 
 ///|
 extern "js" fn ffi_svc_collector_add_all_unsafe(
   self_ : Collector,
-  arg : FixedArray[@ffi.Js],
+  arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, _) => self_.addAllUnsafe(_)
 
@@ -47,9 +47,7 @@ extern "js" fn ffi_transferable_make_collector_unsafe() -> TransferableMakeColle
 
 ///|
 #module("effect/workers/Transferable")
-extern "js" fn ffi_transferable_add_all(
-  tranferables : FixedArray[@ffi.Js],
-) -> @ffi.Js = "addAll"
+extern "js" fn ffi_transferable_add_all(tranferables : @ffi.Js) -> @ffi.Js = "addAll"
 
 ///|
 #module("effect/workers/Transferable")
@@ -65,7 +63,7 @@ extern "js" fn ffi_transferable_schema(
 ///|
 extern "js" fn ffi_svc_worker_platform_spawn(
   self_ : WorkerPlatform,
-  id : Int32,
+  id : Double,
 ) -> @ffi.Js =
   #| (self_, id) => self_.spawn(id)
 

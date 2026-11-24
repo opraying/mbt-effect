@@ -13,7 +13,7 @@
 /// serverless instance is suspended.
 ///
 /// - **Upstream**: `effect/observability/Otlp.layer`
-/// - **TS Signature**: `layer(options?: { readonly baseUrl: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 10 more ...; readonly shutdownTimeout?: Input | undefined; }): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layer(options?: { readonly baseUrl: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input |…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/Otlp#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/Otlp.ts#L42
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer(
@@ -42,32 +42,20 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_layer(
 /// `flush` is a no-op.
 ///
 /// - **Upstream**: `effect/observability/Otlp.layerFromConfig`
-/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly tracerContext?: ... | undefined; readonly loggerExcludeLogSpans?: boolean | undefin...): Layer<Flusher, never, HttpClient | OtlpSerialization>`
+/// - **TS Signature**: `layerFromConfig(options?: { readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input | undefined; readonly trace…): Layer<Flusher, never, HttpClient | OtlpSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/Otlp#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/Otlp.ts#L115
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_from_config(
-  headers? : @Effect.Duration,
-  logger_exclude_log_spans? : Bool,
-  logger_merge_with_existing? : Bool,
+  options? : OtlpOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_otlp_layer_from_config(
-      ffi_opts_otlp_options(
-        match headers {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match logger_exclude_log_spans {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match logger_merge_with_existing {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -77,7 +65,7 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_from_config(
 /// serialization.
 ///
 /// - **Upstream**: `effect/observability/Otlp.layerProtobuf`
-/// - **TS Signature**: `layerProtobuf(options?: { readonly baseUrl: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; ... 10 more ...; readonly shutdownTimeout?: Input | undefined; }): Layer<Flusher, never, HttpClient>`
+/// - **TS Signature**: `layerProtobuf(options?: { readonly baseUrl: string; readonly resource?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; } | undefined; readonly headers?: Input |…): Layer<Flusher, never, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/Otlp#layerProtobuf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/Otlp.ts#L187
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(

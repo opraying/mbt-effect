@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Socket. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Socket. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
@@ -33,11 +33,6 @@ pub type DatagramSocketOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type DatagramSocketU
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
 pub type SocketOptions
 
 ///|
@@ -53,22 +48,7 @@ pub type SocketToChannelWithOut
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type SocketU
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
 pub type SocketUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
-pub type T
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
-pub type WebSocketAddEventListenerListener
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
@@ -78,4 +58,4 @@ pub type WebSocketEvent
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type WebSocketRemoveEventListenerListener
+pub type WebSocketListener

@@ -12,7 +12,7 @@ pub fn[E, R] stream_from_readable_stream(
   options? : BunStreamOptions,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
+    @ffi.ffi_stream_unwrap(
       @ffi.ffi_promise(fn() {
         ffi_stream_from_readable_stream_run(
           match options {
@@ -21,7 +21,6 @@ pub fn[E, R] stream_from_readable_stream(
           },
         )
       }),
-      fn(s) { s },
     ),
   )
 }
@@ -37,7 +36,7 @@ pub fn[E, R] stream_from_readable(
   options? : BunStreamOptions,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
+    @ffi.ffi_stream_unwrap(
       @ffi.ffi_promise(fn() {
         ffi_stream_from_readable_run(
           match options {
@@ -46,7 +45,6 @@ pub fn[E, R] stream_from_readable(
           },
         )
       }),
-      fn(s) { s },
     ),
   )
 }
@@ -77,7 +75,7 @@ pub fn[E, R] stream_from_readable_channel(
 /// Creates a `Channel` over a Node `Duplex`, writing upstream chunks with
 ///
 /// - **Upstream**: `@effect/platform-bun/BunStream.fromDuplex`
-/// - **TS Signature**: `fromDuplex<IE, I, O, E>(options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Channel<readonly [O, ...O[]], E | IE, void, readonly [I, ...I[]], IE, unknown, never>`
+/// - **TS Signature**: `fromDuplex<IE, I, O, E>(options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: Bu…): Channel<readonly [O, ...O[]], E | IE, void, readonly [I, ...I[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunStream#fromDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunStream.ts
 pub fn[E, R] stream_from_duplex(
@@ -99,7 +97,7 @@ pub fn[E, R] stream_from_duplex(
 /// Pipes an Effect `Stream` through a Node `Duplex`, writing the stream's
 ///
 /// - **Upstream**: `@effect/platform-bun/BunStream.pipeThroughDuplex`
-/// - **TS Signature**: `pipeThroughDuplex<R, E, A, B, E2>(self: Stream<A, E, R>, options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E2) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Stream<B, E | E2, R>`
+/// - **TS Signature**: `pipeThroughDuplex<R, E, A, B, E2>(self: Stream<A, E, R>, options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E2) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: B…): Stream<B, E | E2, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunStream#pipeThroughDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunStream.ts
 pub fn[A, E, R] stream_pipe_through_duplex(
@@ -107,7 +105,7 @@ pub fn[A, E, R] stream_pipe_through_duplex(
   options? : BunStreamOptions,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
+    @ffi.ffi_stream_unwrap(
       @ffi.ffi_promise(fn() {
         ffi_stream_pipe_through_duplex_run(
           @ffi.js(self_),
@@ -117,7 +115,6 @@ pub fn[A, E, R] stream_pipe_through_duplex(
           },
         )
       }),
-      fn(s) { s },
     ),
   )
 }
@@ -127,18 +124,23 @@ pub fn[A, E, R] stream_pipe_through_duplex(
 ///
 /// - **Upstream**: `@effect/platform-bun/BunStream.pipeThroughSimple`
 /// - **TS Signature**: `pipeThroughSimple<R, E>(self: Stream<string | Uint8Array<ArrayBufferLike>, E, R>, duplex: LazyArg<Duplex>): Stream<Uint8Array<ArrayBufferLike>, E | UnknownError, R>`
+/// - **Error Union**: `E | UnknownError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunStream#pipeThroughSimple
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunStream.ts
-pub fn[E, R] stream_pipe_through_simple(
+pub fn[E : Error, R] stream_pipe_through_simple(
   self_ : @Stream.Stream[String, E, R],
   duplex : LazyArg,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
   @Stream.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_pipe_through_simple_run(@ffi.js(self_), @ffi.js(duplex))
-      }),
-      fn(s) { s },
+    @ffi.ffi_stream_map_error(
+      @ffi.ffi_stream_unwrap(
+        @ffi.ffi_promise(fn() {
+          ffi_stream_pipe_through_simple_run(@ffi.js(self_), @ffi.js(duplex))
+        }),
+      ),
+      _gen_try_decode_union_none_js,
     ),
   )
 }

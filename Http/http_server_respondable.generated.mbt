@@ -7,7 +7,7 @@
 /// - **TS Signature**: `isRespondable(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#isRespondable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L52
-pub fn server_respondable_is_respondable(u : @Schema.Unknown) -> Bool {
+pub fn[A] server_respondable_is_respondable(u : A) -> Bool {
   ffi_server_respondable_is_respondable(@ffi.js(u))
 }
 
@@ -24,9 +24,9 @@ pub fn server_respondable_is_respondable(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#toResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L69
 pub fn[E, R] Respondable::to_response(
-  self_ : Respondable,
+  self : Respondable,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
-  @Effect.unsafe_from_js(ffi_respondable_to_response(self_))
+  @Effect.unsafe_from_js(ffi_respondable_to_response(self))
 }
 
 ///|

@@ -83,7 +83,16 @@ pub fn[E, R] undici_get_set_cookies(
   headers : Headers,
 ) -> @Effect.Effect[Array[Cookie], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_undici_get_set_cookies_run(@ffi.js(headers)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_undici_get_set_cookies_run(@ffi.js(headers)) }),
+      fn(_ev) {
+        let _ec : Array[Cookie] = {
+          let _ja0 : FixedArray[Cookie] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -110,9 +119,22 @@ pub fn[E, R] undici_set_cookie(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_parse_cookie(
   cookie : String,
-) -> @Effect.Effect[UndiciParseCookieOut, E, R] {
+) -> @Effect.Effect[Cookie?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_undici_parse_cookie_run(@ffi.js(cookie)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_undici_parse_cookie_run(@ffi.js(cookie)) }),
+      fn(_ev) {
+        let _ec : Cookie? = {
+          let _jo0 = _ev
+          if @ffi.ffi_is_nullish(_jo0) {
+            None
+          } else {
+            Some(_jo0.cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -177,9 +199,14 @@ pub fn[E, R] undici_serialize_a_mime_type(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_build_connector(
   port? : Int32,
-  timeout? : Int32,
+  timeout? : Double,
   allow_h2? : Bool,
   prefer_h2? : Bool,
+  max_cached_sessions? : Double,
+  socket_path? : String,
+  keep_alive? : Bool,
+  keep_alive_initial_delay? : Double,
+  type_of_service? : Double,
 ) -> @Effect.Effect[Connector, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -201,6 +228,26 @@ pub fn[E, R] undici_build_connector(
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match max_cached_sessions {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match socket_path {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_alive {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_alive_initial_delay {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match type_of_service {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
         ),
       )
     }),
@@ -213,7 +260,7 @@ pub fn[E, R] undici_build_connector(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#request
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_request(
-  url : UndiciUrl,
+  url : String,
   options? : UndiciOptions,
 ) -> @Effect.Effect[UndiciRequestOut, E, R] {
   @Effect.unsafe_from_js(
@@ -235,7 +282,7 @@ pub fn[E, R] undici_request(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_stream(
-  url : UndiciUrl,
+  url : String,
   options? : UndiciOptions,
   factory : StreamFactory,
 ) -> @Effect.Effect[UndiciStreamOut, E, R] {
@@ -259,7 +306,7 @@ pub fn[E, R] undici_stream(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#pipeline
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_pipeline(
-  url : UndiciUrl,
+  url : String,
   options? : UndiciOptions,
   handler : PipelineHandler,
 ) -> @Effect.Effect[Duplex, E, R] {
@@ -283,17 +330,24 @@ pub fn[E, R] undici_pipeline(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#connect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_connect(
-  url : UndiciUrl,
-  options? : UndiciOptions,
+  url : String,
+  dispatcher? : Dispatcher,
+  response_headers? : String,
 ) -> @Effect.Effect[UndiciConnectOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_undici_connect_run(
         @ffi.js(url),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_undici_options_2(
+          match dispatcher {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match response_headers {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -305,17 +359,34 @@ pub fn[E, R] undici_connect(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#upgrade
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_upgrade(
-  url : UndiciUrl,
-  options? : UndiciOptions,
+  url : String,
+  dispatcher? : Dispatcher,
+  method_? : String,
+  protocol? : String,
+  response_headers? : String,
 ) -> @Effect.Effect[UndiciUpgradeOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_undici_upgrade_run(
         @ffi.js(url),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_undici_options_3(
+          match dispatcher {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match method_ {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match protocol {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match response_headers {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -353,7 +424,7 @@ pub fn[E, R] undici_get_global_dispatcher() -> @Effect.Effect[Dispatcher, E, R] 
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#setGlobalOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_set_global_origin(
-  origin? : UndiciOrigin,
+  origin? : String,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -374,7 +445,20 @@ pub fn[E, R] undici_set_global_origin(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_get_global_origin() -> @Effect.Effect[String?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_undici_get_global_origin_run() }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_undici_get_global_origin_run() }),
+      fn(_ev) {
+        let _ec : String? = {
+          let _jo0 = _ev
+          if @ffi.ffi_is_nullish(_jo0) {
+            None
+          } else {
+            Some(@ffi.ffi_url_to_string(_jo0))
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 

@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Config. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Config. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
@@ -18,27 +18,12 @@ pub type ConfigHandle
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type ConfigPath
-
-///|
-/// - **Extension**: Generated opaque handle for `Config`.
-#external
 pub type ConfigProviderF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
 pub type ConfigProviderGet
-
-///|
-/// - **Extension**: Generated opaque handle for `Config`.
-#external
-pub type ConfigProviderGetRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Config`.
-#external
-pub type LogLevel
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.

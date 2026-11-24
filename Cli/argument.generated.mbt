@@ -29,7 +29,7 @@ pub fn argument_file(name : String, must_exist? : Bool) -> CliArgument {
 pub fn argument_directory(name : String, must_exist? : Bool) -> CliArgument {
   ffi_argument_directory(
     name,
-    ffi_opts_argument_options_2(
+    ffi_opts_argument_options(
       match must_exist {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -76,12 +76,21 @@ pub fn argument_literals(name : String, choices : Choices) -> CliArgument {
 ///
 /// - **Upstream**: `effect/cli/Argument.Path`
 /// - **TS Signature**: `Path(name: string, options?: { pathType?: "directory" | "either" | "file" | undefined; mustExist?: boolean | undefined; } | undefined): Argument<string>`
+/// - **Allowed `path_type`**: `"directory"` | `"either"` | `"file"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Path
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L198
-pub fn argument_path(name : String, must_exist? : Bool) -> CliArgument {
+pub fn argument_path(
+  name : String,
+  path_type? : String,
+  must_exist? : Bool,
+) -> CliArgument {
   ffi_argument_path(
     name,
-    ffi_opts_argument_options_3(
+    ffi_opts_argument_options_2(
+      match path_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match must_exist {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -123,18 +132,18 @@ pub fn argument_file_text(name : String) -> CliArgument {
 ///
 /// - **Upstream**: `effect/cli/Argument.FileParse`
 /// - **TS Signature**: `FileParse(name: string, options?: FileParseOptions | undefined): Argument<unknown>`
+/// - **Allowed `format`**: `"ini"` | `"json"` | `"toml"` | `"yaml"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#FileParse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L261
-pub fn argument_file_parse(
-  name : String,
-  options? : FileParseOptions,
-) -> CliArgument {
+pub fn argument_file_parse(name : String, format? : String) -> CliArgument {
   ffi_argument_file_parse(
     name,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_argument_options_3(
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -143,20 +152,23 @@ pub fn argument_file_parse(
 ///
 /// - **Upstream**: `effect/cli/Argument.FileSchema`
 /// - **TS Signature**: `FileSchema<A>(name: string, schema: ConstraintDecoder<A, Environment>, options?: { readonly format?: "ini" | "json" | "toml" | "yaml" | undefined; readonly errorFormatter?: Formatter<string> | undefined; } | undefined): Argument<A>`
+/// - **Allowed `format`**: `"ini"` | `"json"` | `"toml"` | `"yaml"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#FileSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L288
 pub fn argument_file_schema(
   name : String,
   schema : ConstraintDecoder,
-  options? : ArgumentOptions,
+  format? : String,
 ) -> CliArgument {
   ffi_argument_file_schema(
     name,
     schema,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_argument_options_3(
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -168,10 +180,10 @@ pub fn argument_file_schema(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withFallbackConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L468
 pub fn CliArgument::with_fallback_config(
-  self_ : CliArgument,
+  self : CliArgument,
   config : CliConfig,
 ) -> CliArgument {
-  ffi_cli_argument_with_fallback_config(self_, config)
+  ffi_cli_argument_with_fallback_config(self, @ffi.js(config))
 }
 
 ///|
@@ -187,10 +199,10 @@ pub fn CliArgument::with_fallback_config(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withFallbackPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L534
 pub fn CliArgument::with_fallback_prompt(
-  self_ : CliArgument,
+  self : CliArgument,
   prompt : FallbackPrompt,
 ) -> CliArgument {
-  ffi_cli_argument_with_fallback_prompt(self_, prompt)
+  ffi_cli_argument_with_fallback_prompt(self, prompt)
 }
 
 ///|
@@ -200,11 +212,11 @@ pub fn CliArgument::with_fallback_prompt(
 /// - **TS Signature**: `map<A, B>(self: Argument<A>, f: (a: A) => B): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L695
-pub fn[A] CliArgument::map(
-  self_ : CliArgument,
-  f : (A) -> @Schema.Unknown,
+pub fn CliArgument::map(
+  self : CliArgument,
+  f : (@Schema.Unknown) -> @Schema.Unknown,
 ) -> CliArgument {
-  ffi_cli_argument_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
+  ffi_cli_argument_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -214,11 +226,15 @@ pub fn[A] CliArgument::map(
 /// - **TS Signature**: `mapEffect<A, B>(self: Argument<A>, f: (a: A) => Effect<B, CliError, Environment>): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L787
-pub fn[A] CliArgument::map_effect(
-  self_ : CliArgument,
-  f : (A) -> @Effect.Effect[@Schema.Unknown, CliError, Environment],
+pub fn CliArgument::map_effect(
+  self : CliArgument,
+  f : (@Schema.Unknown) -> @Effect.Effect[
+    @Schema.Unknown,
+    CliError,
+    Environment,
+  ],
 ) -> CliArgument {
-  ffi_cli_argument_map_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
+  ffi_cli_argument_map_effect(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -228,12 +244,12 @@ pub fn[A] CliArgument::map_effect(
 /// - **TS Signature**: `mapTryCatch<A, B>(self: Argument<A>, f: (a: A) => B, onError: (error: unknown) => string): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#mapTryCatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L946
-pub fn[A] CliArgument::map_try_catch(
-  self_ : CliArgument,
-  f : (A) -> @Schema.Unknown,
+pub fn CliArgument::map_try_catch(
+  self : CliArgument,
+  f : (@Schema.Unknown) -> @Schema.Unknown,
   on_error : (@Schema.Unknown) -> String,
 ) -> CliArgument {
-  ffi_cli_argument_map_try_catch(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(
+  ffi_cli_argument_map_try_catch(self, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(
     _fx,
   ) {
     @ffi.js(on_error(_fx.cast()))
@@ -247,8 +263,8 @@ pub fn[A] CliArgument::map_try_catch(
 /// - **TS Signature**: `atLeast<A>(self: Argument<A>, min: number): Argument<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#atLeast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1063
-pub fn CliArgument::at_least(self_ : CliArgument, min : Int32) -> CliArgument {
-  ffi_cli_argument_at_least(self_, min)
+pub fn CliArgument::at_least(self : CliArgument, min : Int32) -> CliArgument {
+  ffi_cli_argument_at_least(self, min)
 }
 
 ///|
@@ -258,8 +274,8 @@ pub fn CliArgument::at_least(self_ : CliArgument, min : Int32) -> CliArgument {
 /// - **TS Signature**: `atMost<A>(self: Argument<A>, max: number): Argument<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#atMost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1116
-pub fn CliArgument::at_most(self_ : CliArgument, max : Int32) -> CliArgument {
-  ffi_cli_argument_at_most(self_, max)
+pub fn CliArgument::at_most(self : CliArgument, max : Int32) -> CliArgument {
+  ffi_cli_argument_at_most(self, max)
 }
 
 ///|
@@ -270,11 +286,11 @@ pub fn CliArgument::at_most(self_ : CliArgument, max : Int32) -> CliArgument {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1169
 pub fn CliArgument::between(
-  self_ : CliArgument,
+  self : CliArgument,
   min : Int32,
   max : Int32,
 ) -> CliArgument {
-  ffi_cli_argument_between(self_, min, max)
+  ffi_cli_argument_between(self, min, max)
 }
 
 ///|
@@ -285,10 +301,10 @@ pub fn CliArgument::between(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1225
 pub fn CliArgument::with_schema(
-  self_ : CliArgument,
+  self : CliArgument,
   schema : ConstraintCodec,
 ) -> CliArgument {
-  ffi_cli_argument_with_schema(self_, schema)
+  ffi_cli_argument_with_schema(self, schema)
 }
 
 ///|
@@ -318,10 +334,10 @@ pub fn argument_choice_with_value(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withMetavar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1328
 pub fn CliArgument::with_metavar(
-  self_ : CliArgument,
+  self : CliArgument,
   metavar : String,
 ) -> CliArgument {
-  ffi_cli_argument_with_metavar(self_, metavar)
+  ffi_cli_argument_with_metavar(self, metavar)
 }
 
 ///|
@@ -331,12 +347,12 @@ pub fn CliArgument::with_metavar(
 /// - **TS Signature**: `filter<A>(self: Argument<A>, predicate: (a: A) => boolean, onFalse: (a: A) => string): Argument<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1408
-pub fn[A] CliArgument::filter(
-  self_ : CliArgument,
-  predicate : (A) -> Bool,
-  on_false : (A) -> String,
+pub fn CliArgument::filter(
+  self : CliArgument,
+  predicate : (@Schema.Unknown) -> Bool,
+  on_false : (@Schema.Unknown) -> String,
 ) -> CliArgument {
-  ffi_cli_argument_filter(self_, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
+  ffi_cli_argument_filter(self, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
     @ffi.js(on_false(_fx.cast()))
   })
 }
@@ -349,13 +365,13 @@ pub fn[A] CliArgument::filter(
 /// - **TS Signature**: `filterMap<A, B>(self: Argument<A>, f: (a: A) => Option<B>, onNone: (a: A) => string): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1482
-pub fn[A] CliArgument::filter_map(
-  self_ : CliArgument,
-  f : (A) -> @Schema.Unknown?,
-  on_none : (A) -> String,
+pub fn CliArgument::filter_map(
+  self : CliArgument,
+  f : (@Schema.Unknown) -> @Schema.Unknown?,
+  on_none : (@Schema.Unknown) -> String,
 ) -> CliArgument {
   ffi_cli_argument_filter_map(
-    self_,
+    self,
     fn(_fx) {
       match f(_fx.cast()) {
         Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
@@ -373,8 +389,8 @@ pub fn[A] CliArgument::filter_map(
 /// - **TS Signature**: `orElse<A, B>(self: Argument<A>, that: LazyArg<Argument<B>>): Argument<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#orElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1555
-pub fn CliArgument::or_else(self_ : CliArgument, that : LazyArg) -> CliArgument {
-  ffi_cli_argument_or_else(self_, that)
+pub fn CliArgument::or_else(self : CliArgument, that : LazyArg) -> CliArgument {
+  ffi_cli_argument_or_else(self, that)
 }
 
 ///|
@@ -385,10 +401,10 @@ pub fn CliArgument::or_else(self_ : CliArgument, that : LazyArg) -> CliArgument 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#orElseResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1615
 pub fn CliArgument::or_else_result(
-  self_ : CliArgument,
+  self : CliArgument,
   that : LazyArg,
 ) -> CliArgument {
-  ffi_cli_argument_or_else_result(self_, that)
+  ffi_cli_argument_or_else_result(self, that)
 }
 
 ///|
@@ -405,9 +421,9 @@ pub fn CliArgument::or_else_result(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1683
 pub fn CliArgument::annotate(
-  self_ : CliArgument,
+  self : CliArgument,
   key : Key,
   value : NoInfer,
 ) -> CliArgument {
-  ffi_cli_argument_annotate(self_, key, value)
+  ffi_cli_argument_annotate(self, key, value)
 }

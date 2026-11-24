@@ -1,0 +1,26 @@
+// Phase 9 comprehensive runtime & Effect v4 `ai-docs` idiom verification suite.
+// Excluded from SDK tarball (`pack-sdk.sh --exclude '/tests/'`) and library parity surface.
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Async",
+  "opraying/effect/Data",
+  "opraying/effect/FileSystem",
+  "opraying/effect/PlatformNode",
+  "opraying/effect/Process",
+  "opraying/effect/Http",
+  "opraying/effect/Net",
+  "opraying/effect/State",
+  "opraying/effect/Stream",
+  "opraying/effect/Schedule",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/SqlPg",
+  "opraying/effect/Cluster",
+  "opraying/effect/Ai",
+  "opraying/effect/Protobuf",
+} for "test"

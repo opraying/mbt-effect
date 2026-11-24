@@ -60,14 +60,24 @@ pub fn[E, R : HasChatHandler] chat_handler() -> @Effect.Effect[
 
 ///|
 /// - **Upstream**: `effect/chat/ChatHandler.ChatHandler.handle`
-/// - **TS Signature**: `handle(event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ...): Effect<void, NotAccepted, never>`
+/// - **TS Signature**: `handle(event?: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform: string;…): Effect<void, NotAccepted, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatHandler#ChatHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatHandler.ts#L61
-pub fn[E, R] ChatHandler::handle(
+pub fn[R] ChatHandler::handle(
   self : ChatHandler,
-  event : ChatHandlerHandleEvent,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_handler_handle(self, event))
+  event? : ChatHandlerEvent,
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_handler_handle(
+        self,
+        match event {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
 }
 
 ///|
@@ -81,16 +91,19 @@ pub fn[E, R] ChatHandler::handle(
 /// - Every event runs in a `ChatHandler.handle` span and its own `Scope`.
 ///
 /// - **Upstream**: `effect/chat/ChatHandler.layer`
-/// - **TS Signature**: `layer<R>(handle: (event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; ... 7 more ...; readonly raw: Json; }; readonly raw: Json; } | ... | ... | ...) => Effect<...>, options?: { readonly deliverSelf?: boolean | undefined; } | undefined): Layer<ChatHandler, never, Exclude<R, Scope>>`
+/// - **TS Signature**: `layer<R>(handle?: (event: { readonly _tag: "MessageCreated"; readonly thread: { readonly platform: string; readonly id: string; }; readonly kind: "channel" | "direct" | "thread"; readonly message: { readonly id: string; readonly thread: { readonly platform:…, options?: { readonly deliverSelf?: boolean | undefined; } | undefined): Layer<ChatHandler, never, Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatHandler#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatHandler.ts#L79
 pub fn[E, RIn] handler_layer(
-  handle : ChatHandlerHandle,
+  handle? : ChatHandlerHandle,
   deliver_self? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_handler_layer(
-      handle,
+      match handle {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
       ffi_opts_chat_handler_options(
         match deliver_self {
           Some(_ov) => @ffi.js(_ov)

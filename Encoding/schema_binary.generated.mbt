@@ -29,18 +29,62 @@ pub fn[S] schema_binary_to_codec(schema : S, fingerprint? : Bool) -> ToCodec {
 ///
 /// - **Upstream**: `effect/encoding/SchemaBinary.parser`
 /// - **TS Signature**: `parser<S extends Constraint>(schema: S, options?: (ParseOptions & Options & StreamOptions & { readonly maxFrameSize?: number | undefined; }) | undefined): Parser<S["Type"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#parser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L343
 pub fn[S] schema_binary_parser(
   schema : S,
-  options? : SchemaBinaryOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+  fingerprint? : Bool,
+  dictionary? : Bool,
+  max_frame_size? : Double,
 ) -> Parser {
   ffi_schema_binary_parser(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_binary_options_2(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fingerprint {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match dictionary {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_frame_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -57,18 +101,57 @@ pub fn[S] schema_binary_parser(
 ///
 /// - **Upstream**: `effect/encoding/SchemaBinary.encoder`
 /// - **TS Signature**: `encoder<S extends Constraint>(schema: S, options?: (ParseOptions & Options & StreamOptions) | undefined): Encoder`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#encoder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L413
 pub fn[S] schema_binary_encoder(
   schema : S,
-  options? : SchemaBinaryOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+  fingerprint? : Bool,
+  dictionary? : Bool,
 ) -> Encoder {
   ffi_schema_binary_encoder(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_binary_options_3(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fingerprint {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match dictionary {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -87,18 +170,57 @@ pub fn[S] schema_binary_encoder(
 ///
 /// - **Upstream**: `effect/encoding/SchemaBinary.encode`
 /// - **TS Signature**: `encode<S extends Constraint>(schema: S, options?: (ParseOptions & Options & { readonly maxFrameSize?: number | undefined; }) | undefined): <IE = never, Done = unknown>() => Channel<readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], IE | SchemaError, Done, readonly [S["Type"], ...S["Type"][]], IE, Done, S["EncodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L679
 pub fn[S] schema_binary_encode(
   schema : S,
-  options? : SchemaBinaryOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+  fingerprint? : Bool,
+  max_frame_size? : Double,
 ) -> SchemaBinaryEncodeOut {
   ffi_schema_binary_encode(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_binary_options_4(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fingerprint {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_frame_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -116,18 +238,57 @@ pub fn[S] schema_binary_encode(
 ///
 /// - **Upstream**: `effect/encoding/SchemaBinary.decode`
 /// - **TS Signature**: `decode<S extends Constraint>(schema: S, options?: (ParseOptions & Options & { readonly maxFrameSize?: number | undefined; }) | undefined): <IE = never, Done = unknown>() => Channel<readonly [S["Type"], ...S["Type"][]], IE | SchemaError, Done, readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], IE, Done, S["DecodingServices"]>`
+/// - **Allowed `errors`**: `"all"` | `"first"`
+/// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L737
 pub fn[S] schema_binary_decode(
   schema : S,
-  options? : SchemaBinaryOptions,
+  errors? : String,
+  on_excess_property? : String,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+  fingerprint? : Bool,
+  max_frame_size? : Double,
 ) -> SchemaBinaryDecodeOut {
   ffi_schema_binary_decode(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_binary_options_4(
+      match errors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_excess_property {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match concurrency {
+        Some(_ov) =>
+          match _ov {
+            @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+            @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+            @Effect.Concurrency::Inherit => @ffi.js("inherit")
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fingerprint {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_frame_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -141,7 +302,7 @@ pub fn[S] schema_binary_decode(
 /// frames; bytes received from it are decoded with `outputSchema`.
 ///
 /// - **Upstream**: `effect/encoding/SchemaBinary.duplex`
-/// - **TS Signature**: `duplex<Out extends Constraint, In extends Constraint, OutErr, OutDone, InErr, InDone, R>(self: Channel<readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], OutErr, OutDone, readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<...>[]], InErr | SchemaError, InDone, R>, options?: ParseOptions & Options & { readonly inputSchema: In; readonly outputSchema: Out; readonly maxFrameSize?: number | undefined; }): Channel<readonly [Out["Type"], ...Out["Type"][]], OutErr | SchemaError, OutDone, readonly [In["Type"], ...In["Type"][]], InErr, InDone, R | ... 1 more ... | Out["DecodingServices"]>`
+/// - **TS Signature**: `duplex<Out extends Constraint, In extends Constraint, OutErr, OutDone, InErr, InDone, R>(self: Channel<readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], OutErr, OutDone, readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], InErr | SchemaError, InDone, R>, options?: ParseOptions & Options & { readonly inputSchema: In; readonly outputSchema: Out; readonly maxFrameSize?: number | undefined; }): Channel<readonly [Out["Type"], ...Out["Type"][]], OutErr | SchemaError, OutDone, readonly [In["Type"], ...In["Type"][]], InErr, InDone, R | In["EncodingServices"] | Out["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#duplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L846
 pub fn schema_binary_duplex(

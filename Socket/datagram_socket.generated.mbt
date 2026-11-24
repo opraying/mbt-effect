@@ -65,8 +65,8 @@ pub fn datagram_socket_make(options : DatagramSocketOptions) -> DatagramSocket {
 /// - **TS Signature**: `isDatagramSocketError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/DatagramSocket#isDatagramSocketError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/DatagramSocket.ts#L449
-pub fn datagram_socket_is_datagram_socket_error(u : DatagramSocketU) -> Bool {
-  ffi_datagram_socket_is_datagram_socket_error(u)
+pub fn[A] datagram_socket_is_datagram_socket_error(u : A) -> Bool {
+  ffi_datagram_socket_is_datagram_socket_error(@ffi.js(u))
 }
 
 ///|

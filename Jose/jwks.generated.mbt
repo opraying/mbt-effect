@@ -46,37 +46,54 @@ pub fn[E, R : HasJwks] jwks() -> @Effect.Effect[Jwks, E, R] {
 /// - **TS Signature**: `resolve(selection: Selection): Effect<PublicKey, JoseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwks#Jwks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwks.ts#L99
-pub fn[E, R] Jwks::resolve(
+pub fn[R] Jwks::resolve(
   self : Jwks,
   selection : Selection,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_jwks_resolve(self, selection))
+) -> @Effect.Effect[PublicKey, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_jwks_resolve(self, selection)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
 /// Builds a `Jwks` service for a fixed key set.
 ///
 /// - **Upstream**: `effect/jose/Jwks.makeLocal`
-/// - **TS Signature**: `makeLocal(keySet: { readonly keys: readonly ({ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; ... 6 more ...; readonly e: string; } | ... | ... | ...)[]; }): Effect<{ readonly resolve: (selection: Selection) => Effect<PublicKey, JoseError, never>; }, never, never>`
+/// - **TS Signature**: `makeLocal(keySet?: { readonly keys: readonly ({ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; readonly kid?…): Effect<{ readonly resolve: (selection: Selection) => Effect<PublicKey, JoseError, never>; }, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwks#makeLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwks.ts#L180
 pub fn[E, R] jwks_make_local(
-  key_set : JwksKeySet,
+  key_set? : JwksKeySet,
 ) -> @Effect.Effect[JwksMakeLocalResult, E, R] {
-  @Effect.unsafe_from_js(ffi_jwks_make_local(key_set))
+  @Effect.unsafe_from_js(
+    ffi_jwks_make_local(
+      match key_set {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Layer that provides `Jwks` for a fixed key set.
 ///
 /// - **Upstream**: `effect/jose/Jwks.layerLocal`
-/// - **TS Signature**: `layerLocal(keySet: { readonly keys: readonly ({ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; ... 6 more ...; readonly e: string; } | ... | ... | ...)[]; }): Layer<Jwks, never, never>`
+/// - **TS Signature**: `layerLocal(keySet?: { readonly keys: readonly ({ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; readonly kid?…): Layer<Jwks, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwks#layerLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwks.ts#L196
 pub fn[E, RIn] jwks_layer_local(
-  key_set : JwksKeySet,
+  key_set? : JwksKeySet,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_jwks_layer_local(key_set))
+  @Effect.unsafe_layer_from_js(
+    ffi_jwks_layer_local(
+      match key_set {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -97,14 +114,17 @@ pub fn[E, RIn] jwks_layer_local(
 /// - **TS Signature**: `makeRemote(options: RemoteOptions): Effect<{ readonly resolve: (selection: Selection) => Effect<PublicKey, JoseError, never>; }, JoseError, HttpClient | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwks#makeRemote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwks.ts#L308
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(
+pub fn[R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(
   options : RemoteOptions,
-) -> @Effect.Effect[JwksMakeRemoteResult, E, R] {
+) -> @Effect.Effect[JwksMakeRemoteResult, JoseError, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_jwks_make_remote(options))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwks_make_remote(options)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -115,10 +135,13 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(
 /// - **TS Signature**: `layerRemote(options: RemoteOptions): Layer<Jwks, JoseError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwks#layerRemote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwks.ts#L435
-pub fn[E, RIn : @Http.HasHttpClient] jwks_layer_remote(
+pub fn[RIn : @Http.HasHttpClient] jwks_layer_remote(
   options : RemoteOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.NoEnv, JoseError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_layer_from_js(ffi_jwks_layer_remote(options))
+  @Effect.Layer::decode_error_raw(
+    @Effect.unsafe_layer_from_js(ffi_jwks_layer_remote(options)),
+    JoseError::from_raw,
+  )
 }

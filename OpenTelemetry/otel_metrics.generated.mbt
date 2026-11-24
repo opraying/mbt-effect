@@ -16,10 +16,11 @@
 ///
 /// - **Upstream**: `@effect/opentelemetry/OtelMetrics.makeProducer`
 /// - **TS Signature**: `makeProducer(temporality?: TemporalityPreference | undefined): Effect<MetricProducer, never, Resource>`
+/// - **Allowed `temporality`**: `"cumulative"` | `"delta"`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelMetrics#makeProducer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelMetrics.ts#L61
 pub fn[E, R] otel_metrics_make_producer(
-  temporality? : TemporalityPreference,
+  temporality? : String,
 ) -> @Effect.Effect[MetricProducer, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
@@ -51,20 +52,29 @@ pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_otel_metrics_register_producer_run(
-          @ffi.js(self_),
-          fn() { @ffi.js(metric_reader()) },
-          ffi_opts_otel_metrics_options(
-            match shutdown_timeout {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-          ),
-        )
-      }),
-      fn(eff) { eff },
+    @ffi.ffi_map(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() {
+          ffi_otel_metrics_register_producer_run(
+            @ffi.js(self_),
+            fn() { @ffi.js(metric_reader()) },
+            ffi_opts_node_sdk_config(
+              match shutdown_timeout {
+                Some(_ov) => @ffi.js(_ov)
+                None => @ffi.ffi_undefined()
+              },
+            ),
+          )
+        }),
+        fn(eff) { eff },
+      ),
+      fn(_ev) {
+        let _ec : Array[@Schema.Unknown] = {
+          let _ja0 : FixedArray[@Schema.Unknown] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -74,17 +84,23 @@ pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(
 ///
 /// - **Upstream**: `@effect/opentelemetry/OtelMetrics.layer`
 /// - **TS Signature**: `layer(evaluate: LazyArg<any>, options?: { readonly shutdownTimeout?: Input | undefined; readonly temporality?: TemporalityPreference | undefined; } | undefined): Layer<never, never, Resource>`
+/// - **Allowed `temporality`**: `"cumulative"` | `"delta"`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelMetrics#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelMetrics.ts#L154
 pub fn[E, RIn] otel_metrics_layer(
   evaluate : () -> @Schema.Unknown,
   shutdown_timeout? : @Effect.Duration,
+  temporality? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_otel_metrics_layer_load(
       fn() { @ffi.js(evaluate()) },
-      ffi_opts_otel_metrics_options_2(
+      ffi_opts_otel_metrics_options(
         match shutdown_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match temporality {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },

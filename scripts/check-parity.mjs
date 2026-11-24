@@ -833,7 +833,8 @@ const totalNativeMembers = moduleReports.reduce((s, r) => s + r.nativeMbt.length
 const totalUnboundMembers = moduleReports.reduce((s, r) => s + r.unbound.length, 0)
 const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMembers
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
-const MIN_BOUND_RATCHET = 3800
+// Phase 9 Round 2 (#8) removed 42 uncallable fallback-E/R signatures + 5 `selfOrOptions` overloads (3,786 clean bound members).
+const MIN_BOUND_RATCHET = 3750
 
 const provenanceCounts = {
   "upstream-generated": 0,
@@ -860,11 +861,29 @@ function detectTsReturnChannel(exp) {
   if (!exp) return "unknown"
   if (exp.kind === "layer" || exp.returnShape?.kind === "layer") return "layer"
   if (exp.kind === "service") return "service"
+  if (exp.kind === "reference") return "reference"
   if (exp.returnShape?.kind === "effect") return "effect"
   if (exp.returnShape?.kind === "stream") return "stream"
   if (exp.returnShape?.kind === "sink") return "sink"
   const rt = (exp.returnType ?? "").trim()
-  if (/^(?:Option\.)?Option</.test(rt)) return "option"
+  if (/^(?:Option\.)?Option</.test(rt) || exp.returnNullable) return "option"
+  // Check top-level union for `| undefined` or `| null` (not nested inside object/function types)
+  const topUnionParts = (() => {
+    const out = []
+    let depth = 0
+    let cur = ""
+    for (const ch of rt) {
+      if ("(<[{".includes(ch)) depth++
+      else if (")>]}".includes(ch)) depth--
+      if (ch === "|" && depth === 0) {
+        out.push(cur.trim())
+        cur = ""
+      } else cur += ch
+    }
+    if (cur.trim()) out.push(cur.trim())
+    return out
+  })()
+  if (topUnionParts.length > 1 && (topUnionParts.includes("undefined") || topUnionParts.includes("null"))) return "option"
   if (/^(?:Result\.)?Result</.test(rt)) return "result"
   if (rt.startsWith("Layer<")) return "layer"
   if (rt.startsWith("Effect<")) return "effect"
@@ -923,9 +942,9 @@ for (const p of pkgs) {
       const exp = prov.resolvedTarget.exp
       const tsChan = detectTsReturnChannel(exp)
       const mbtChan = detectMbtReturnChannel(fnSig.retText, fnSig.isMethod)
-      if (tsChan !== "unknown" && tsChan !== "service") {
+      if (tsChan !== "unknown" && tsChan !== "service" && tsChan !== "reference") {
         sigAudit.compared++
-        const isAtLiftedSync = atPkgNamesSet.has(p) && tsChan === "sync" && mbtChan === "effect"
+        const isAtLiftedSync = atPkgNamesSet.has(p) && (tsChan === "sync" || tsChan === "option") && mbtChan === "effect"
         if (
           tsChan === mbtChan ||
           isAtLiftedSync ||

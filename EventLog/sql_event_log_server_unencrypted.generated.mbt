@@ -14,31 +14,37 @@
 /// **Gotchas**
 ///
 /// - **Upstream**: `effect/eventlog/SqlEventLogServerUnencrypted.makeStorage`
-/// - **TS Signature**: `makeStorage(_options?: StorageOptions | undefined): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<...>; readonly entriesAfter: ...; readonly write: ...; readonly changes: ...; readonly withTransaction...`
+/// - **TS Signature**: `makeStorage(_options?: StorageOptions | undefined): Effect<{ readonly getId: Effect<RemoteId, never, never>; readonly firstSequence?: number | undefined; readonly getOrCreateSessionAuthBinding: (publicKey: string, signingPublicKey: Uint8Array<ArrayBuffer>) => Effect<Uint8Array<ArrayBuffer>, never,…, SqlError, Scope | SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerUnencrypted#makeStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerUnencrypted.ts#L57
-pub fn[E, R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
+pub fn[R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
   entry_table_prefix? : String,
   remote_id_table? : String,
   insert_batch_size? : Int32,
-) -> @Effect.Effect[SqlEventLogServerUnencryptedMakeStorageResult, E, R] {
+) -> @Effect.Effect[
+  SqlEventLogServerUnencryptedMakeStorageResult,
+  @Effect.UpstreamError,
+  R,
+] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_sql_event_log_server_unencrypted_make_storage(
-      ffi_opts_sql_event_log_server_unencrypted_options(
-        match entry_table_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_id_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match insert_batch_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_sql_event_log_server_unencrypted_make_storage(
+        ffi_opts_sql_event_log_server_unencrypted_options(
+          match entry_table_prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_id_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match insert_batch_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -51,26 +57,28 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
 /// - **TS Signature**: `layerStorage(options?: StorageOptions | undefined): Layer<Storage, SqlError, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerUnencrypted#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerUnencrypted.ts#L581
-pub fn[E, RIn] sql_event_log_server_unencrypted_layer_storage(
+pub fn[RIn] sql_event_log_server_unencrypted_layer_storage(
   entry_table_prefix? : String,
   remote_id_table? : String,
   insert_batch_size? : Int32,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_sql_event_log_server_unencrypted_layer_storage(
-      ffi_opts_sql_event_log_server_unencrypted_options_2(
-        match entry_table_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match remote_id_table {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match insert_batch_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
+  @Effect.Layer::decode_upstream(
+    @Effect.unsafe_layer_from_js(
+      ffi_sql_event_log_server_unencrypted_layer_storage(
+        ffi_opts_sql_event_log_server_unencrypted_options(
+          match entry_table_prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match remote_id_table {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match insert_batch_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )

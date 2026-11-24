@@ -12,6 +12,12 @@ echo "==> 0. npm side (effect, typescript, rolldown)"
 echo "==> 1. generated files are up to date (gen-mbt, gen-schema)"
 ./scripts/effect-build.sh generated --check
 
+echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"
+./scripts/effect-build.sh extern-abi
+
+echo "==> 1c. UpstreamReference default drift check (scripts/check-ref-defaults.mjs)"
+./scripts/effect-build.sh ref-defaults
+
 echo "==> 2. whole-module 0-warning check (one moon process)"
 ./scripts/effect-build.sh check
 

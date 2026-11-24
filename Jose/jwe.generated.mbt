@@ -7,24 +7,59 @@
 /// - **TS Signature**: `encrypt<H extends object & { readonly [P in keyof H]: Json | undefined; }>(plaintext: Uint8Array<ArrayBufferLike>, key: SecretKey<"dir">, header?: (Header & H) | undefined): Effect<Redacted<string>, JoseError, Aead | SecureRandom>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwe#encrypt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwe.ts#L127
-pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt(
+pub fn[R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt(
   plaintext : Bytes,
   key : SecretKey,
-  header? : JweHeader,
-) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
+  alg? : Unit,
+  enc? : Unit,
+  crit? : Unit,
+  zip? : Unit,
+  kid? : String,
+  typ? : String,
+  cty? : String,
+) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R] {
   let _cap_aead : (R) -> @Effect.Provided[@Crypto.Aead] = @Crypto.HasAead::aead_cap
   ignore(_cap_aead)
   let _cap_secure_random : (R) -> @Effect.Provided[@Crypto.SecureRandom] = @Crypto.HasSecureRandom::secure_random_cap
   ignore(_cap_secure_random)
-  @Effect.unsafe_from_js(
-    ffi_jwe_encrypt(
-      plaintext,
-      key,
-      match header {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwe_encrypt(
+        plaintext,
+        key,
+        ffi_opts_jwe_header(
+          match alg {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match enc {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match crit {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match zip {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match kid {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match typ {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match cty {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -43,22 +78,26 @@ pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt(
 /// The resolver receives an unauthenticated header and must use it only for
 ///
 /// - **Upstream**: `effect/jose/Jwe.decrypt`
-/// - **TS Signature**: `decrypt<E, R>(token: string | Redacted<string>, key?: SecretKey<"dir"> | ((header: { readonly [x: string]: Json; readonly alg: "dir"; readonly enc: "A256GCM"; readonly kid?: string | undefined; readonly typ?: string | undefined; readonly cty?: string | undefined; }) => Effect<...>)): Effect<Decrypted, E | JoseError, R | Aead>`
+/// - **TS Signature**: `decrypt<E, R>(token: string | Redacted<string>, key?: SecretKey<"dir"> | ((header: { readonly [x: string]: Json; readonly alg: "dir"; readonly enc: "A256GCM"; readonly kid?: string | undefined; readonly typ?: string | undefined; readonly cty?: string | undefined; }) => Effect<SecretKey<"dir">…): Effect<Decrypted, E | JoseError, R | Aead>`
+/// - **Error Union**: `E | JoseError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwe#decrypt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwe.ts#L167
-pub fn[E, R : @Crypto.HasAead] jwe_decrypt(
+pub fn[R : @Crypto.HasAead] jwe_decrypt(
   token : @Providers.Redacted[String],
   key? : JweKey,
-) -> @Effect.Effect[Decrypted, E, R] {
+) -> @Effect.Effect[Decrypted, Error, R] {
   let _cap_aead : (R) -> @Effect.Provided[@Crypto.Aead] = @Crypto.HasAead::aead_cap
   ignore(_cap_aead)
-  @Effect.unsafe_from_js(
-    ffi_jwe_decrypt(
-      @ffi.js(token),
-      match key {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwe_decrypt(
+        @ffi.js(token),
+        match key {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_925cca6c,
   )
 }

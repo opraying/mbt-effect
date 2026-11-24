@@ -54,20 +54,24 @@ pub fn[E, R : HasOpenAiClientGenerated] open_ai_client_generated() -> @Effect.Ef
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAssistants`
 /// - **TS Signature**: `listAssistants<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListAssistantsResponse, Config>, HttpClientError | OpenAiClientError<"ListAssistants429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_assistants(
+pub fn[R] OpenAiClientGenerated::list_assistants(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAssistantsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_assistants(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_assistants(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -75,21 +79,25 @@ pub fn[E, R] OpenAiClientGenerated::list_assistants(
 /// Create an assistant with a model and instructions.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAssistant`
-/// - **TS Signature**: `createAssistant<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly name?: string | null | undefined; readonly description?: string | null | undefined; readonly instructions?: string | null | undefined; ... 6 more ...; readonly response_format?: "auto" | ... 4 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<AssistantObject, Config>, HttpClientError | OpenAiClientError<"CreateAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `createAssistant<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly name?: string | null | undefined; readonly description?: string | null | undefined; readonly instructions?: string | null | undefined; readonly reasoning_effort?: "high" | "low" | "max…): Effect<WithOptionalResponse<AssistantObject, Config>, HttpClientError | OpenAiClientError<"CreateAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_assistant(
+pub fn[R] OpenAiClientGenerated::create_assistant(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAssistantOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_assistant(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_assistant(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -98,15 +106,21 @@ pub fn[E, R] OpenAiClientGenerated::create_assistant(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getAssistant`
 /// - **TS Signature**: `getAssistant<Config extends OperationConfig | undefined>(assistantId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssistantObject, Config>, HttpClientError | OpenAiClientError<"GetAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_assistant(
+pub fn[R] OpenAiClientGenerated::get_assistant(
   self : OpenAiClientGenerated,
   assistant_id : String,
-  options : OpenAiClientGeneratedGetAssistantOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_assistant(self, assistant_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_assistant(
+        self, assistant_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -114,23 +128,27 @@ pub fn[E, R] OpenAiClientGenerated::get_assistant(
 /// Modifies an assistant.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyAssistant`
-/// - **TS Signature**: `modifyAssistant<Config extends OperationConfig | undefined>(assistantId: string, options?: { readonly payload: { readonly model?: string | undefined; readonly reasoning_effort?: "high" | "low" | "max" | "medium" | "minimal" | "none" | "xhigh" | null | undefined; readonly name?: string | null | undefined; ... 7 more ...; readonly response_format?: "auto" | ... 4 more ... | undefined; }; readonly config: Co...): Effect<WithOptionalResponse<AssistantObject, Config>, HttpClientError | OpenAiClientError<"ModifyAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `modifyAssistant<Config extends OperationConfig | undefined>(assistantId: string, options?: { readonly payload: { readonly model?: string | undefined; readonly reasoning_effort?: "high" | "low" | "max" | "medium" | "minimal" | "none" | "xhigh" | null | undefined; readonly name?: string | null | undefined; readonly description?: s…): Effect<WithOptionalResponse<AssistantObject, Config>, HttpClientError | OpenAiClientError<"ModifyAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_assistant(
+pub fn[R] OpenAiClientGenerated::modify_assistant(
   self : OpenAiClientGenerated,
   assistant_id : String,
-  options? : OpenAiClientGeneratedModifyAssistantOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_assistant(
-      self,
-      assistant_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_assistant(
+        self,
+        assistant_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -139,17 +157,21 @@ pub fn[E, R] OpenAiClientGenerated::modify_assistant(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteAssistant`
 /// - **TS Signature**: `deleteAssistant<Config extends OperationConfig | undefined>(assistantId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteAssistantResponse, Config>, HttpClientError | OpenAiClientError<"DeleteAssistant429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_assistant(
+pub fn[R] OpenAiClientGenerated::delete_assistant(
   self : OpenAiClientGenerated,
   assistant_id : String,
-  options : OpenAiClientGeneratedDeleteAssistantOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_assistant(
-      self, assistant_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_assistant(
+        self, assistant_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -157,21 +179,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_assistant(
 /// Generates audio from the input text.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createSpeech`
-/// - **TS Signature**: `createSpeech<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | ... 4 more ... | undefined; readonly speed?: number | undefined; readonly stream_format?: "audio" | ... 1 mo...): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"CreateSpeech400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createSpeech<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | "mp3" | "opus" | "pcm" | "wav"…): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"CreateSpeech400", ErrorResponse> | OpenAiClientError<"CreateSpeech401", ErrorResponse> | OpenAiClientError<"CreateSpeech429", ErrorResponse> | OpenAiClientError<"CreateSpeech500", ErrorResponse> | OpenAiClientError<"CreateSpeech503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_speech(
+pub fn[R] OpenAiClientGenerated::create_speech(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateSpeechOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_speech(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_speech(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -179,20 +205,24 @@ pub fn[E, R] OpenAiClientGenerated::create_speech(
 /// Generates audio from the input text.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createSpeechSse`
-/// - **TS Signature**: `createSpeechSse(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | ... 4 more ... | undefined; readonly speed?: number | undefined; readonly stream_format?: "audio" | ... 1 mo...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateSpeechResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createSpeechSse(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | "mp3" | "opus" | "pcm" | "wav"…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateSpeechResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_speech_sse(
+pub fn[R] OpenAiClientGenerated::create_speech_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateSpeechSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateSpeechSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateSpeechSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_speech_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_speech_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -201,20 +231,23 @@ pub fn[E, R] OpenAiClientGenerated::create_speech_sse(
 /// Generates audio from the input text.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createSpeechStream`
-/// - **TS Signature**: `createSpeechStream(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | ... 4 more ... | undefined; readonly speed?: number | undefined; readonly stream_format?: "audio" | ... 1 mo...): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
+/// - **TS Signature**: `createSpeechStream(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | "mp3" | "opus" | "pcm" | "wav"…): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_speech_stream(
+pub fn[R] OpenAiClientGenerated::create_speech_stream(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateSpeechStreamOptions,
-) -> @Stream.Stream[Bytes, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_speech_stream(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_speech_stream(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -223,21 +256,25 @@ pub fn[E, R] OpenAiClientGenerated::create_speech_stream(
 /// Transcribes audio into the input language.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createTranscription`
-/// - **TS Signature**: `createTranscription<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly language?: string | undefined; readonly languages?: readonly string[] | undefined; readonly keywords?: readonly string[] | undefined; ... 8 more ...; readonly known_speaker_references?: ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateTranscription200, Config>, HttpClientError | OpenAiClientError<"CreateTranscription400", ErrorResponse> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createTranscription<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly language?: string | undefined; readonly languages?: readonly string[] | undefined; readonly keywords?: readonly string[] | undefined; readonly prompt?: string | un…): Effect<WithOptionalResponse<CreateTranscription200, Config>, HttpClientError | OpenAiClientError<"CreateTranscription400", ErrorResponse> | OpenAiClientError<"CreateTranscription401", ErrorResponse> | OpenAiClientError<"CreateTranscription413", ErrorResponse> | OpenAiClientError<"CreateTranscription429", ErrorResponse> | OpenAiClientError<"CreateTranscription500", ErrorResponse> | OpenAiClientError<"CreateTranscription502", ErrorResponse> | OpenAiClientError<"CreateTranscription503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_transcription(
+pub fn[R] OpenAiClientGenerated::create_transcription(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateTranscriptionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_transcription(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_transcription(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -245,20 +282,24 @@ pub fn[E, R] OpenAiClientGenerated::create_transcription(
 /// Transcribes audio into the input language.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createTranscriptionSse`
-/// - **TS Signature**: `createTranscriptionSse(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly language?: string | undefined; readonly languages?: readonly string[] | undefined; readonly keywords?: readonly string[] | undefined; ... 8 more ...; readonly known_speaker_references?: ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateTranscriptionResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createTranscriptionSse(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly language?: string | undefined; readonly languages?: readonly string[] | undefined; readonly keywords?: readonly string[] | undefined; readonly prompt?: string | un…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateTranscriptionResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_transcription_sse(
+pub fn[R] OpenAiClientGenerated::create_transcription_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateTranscriptionSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateTranscriptionSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateTranscriptionSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_transcription_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_transcription_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -267,21 +308,25 @@ pub fn[E, R] OpenAiClientGenerated::create_transcription_sse(
 /// Translates audio into English.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createTranslation`
-/// - **TS Signature**: `createTranslation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly prompt?: string | undefined; readonly response_format?: "json" | "srt" | "text" | "verbose_json" | "vtt" | undefined; readonly temperature?: number | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateTranslation200, Config>, HttpClientError | OpenAiClientError<"CreateTranslation400", ErrorResponse> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createTranslation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly prompt?: string | undefined; readonly response_format?: "json" | "srt" | "text" | "verbose_json" | "vtt" | undefined; readonly temperature?: number | undefined; };…): Effect<WithOptionalResponse<CreateTranslation200, Config>, HttpClientError | OpenAiClientError<"CreateTranslation400", ErrorResponse> | OpenAiClientError<"CreateTranslation401", ErrorResponse> | OpenAiClientError<"CreateTranslation413", ErrorResponse> | OpenAiClientError<"CreateTranslation429", ErrorResponse> | OpenAiClientError<"CreateTranslation500", ErrorResponse> | OpenAiClientError<"CreateTranslation502", ErrorResponse> | OpenAiClientError<"CreateTranslation503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_translation(
+pub fn[R] OpenAiClientGenerated::create_translation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateTranslationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_translation(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_translation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -289,21 +334,25 @@ pub fn[E, R] OpenAiClientGenerated::create_translation(
 /// Returns a list of voice consent recordings.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listVoiceConsents`
-/// - **TS Signature**: `listVoiceConsents<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentListResource, Config>, HttpClientError | OpenAiClientError<"ListVoiceConsents400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listVoiceConsents<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentListResource, Config>, HttpClientError | OpenAiClientError<"ListVoiceConsents400", ErrorResponse> | OpenAiClientError<"ListVoiceConsents404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_voice_consents(
+pub fn[R] OpenAiClientGenerated::list_voice_consents(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListVoiceConsentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_voice_consents(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_voice_consents(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -311,15 +360,19 @@ pub fn[E, R] OpenAiClientGenerated::list_voice_consents(
 /// Upload a voice consent recording.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVoiceConsent`
-/// - **TS Signature**: `createVoiceConsent<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; readonly recording: Blob; readonly language: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"CreateVoiceConsent400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createVoiceConsent<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; readonly recording: Blob; readonly language: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"CreateVoiceConsent400", ErrorResponse> | OpenAiClientError<"CreateVoiceConsent404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_voice_consent(
+pub fn[R] OpenAiClientGenerated::create_voice_consent(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateVoiceConsentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_voice_consent(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_voice_consent(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -327,18 +380,22 @@ pub fn[E, R] OpenAiClientGenerated::create_voice_consent(
 /// Retrieves a voice consent recording.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getVoiceConsent`
-/// - **TS Signature**: `getVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"GetVoiceConsent400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"GetVoiceConsent400", ErrorResponse> | OpenAiClientError<"GetVoiceConsent404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_voice_consent(
+pub fn[R] OpenAiClientGenerated::get_voice_consent(
   self : OpenAiClientGenerated,
   consent_id : String,
-  options : OpenAiClientGeneratedGetVoiceConsentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_voice_consent(
-      self, consent_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_voice_consent(
+        self, consent_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -346,18 +403,22 @@ pub fn[E, R] OpenAiClientGenerated::get_voice_consent(
 /// Updates a voice consent recording (metadata only).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateVoiceConsent`
-/// - **TS Signature**: `updateVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"UpdateVoiceConsent400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentResource, Config>, HttpClientError | OpenAiClientError<"UpdateVoiceConsent400", ErrorResponse> | OpenAiClientError<"UpdateVoiceConsent404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_voice_consent(
+pub fn[R] OpenAiClientGenerated::update_voice_consent(
   self : OpenAiClientGenerated,
   consent_id : String,
-  options : OpenAiClientGeneratedUpdateVoiceConsentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_voice_consent(
-      self, consent_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_voice_consent(
+        self, consent_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -365,18 +426,22 @@ pub fn[E, R] OpenAiClientGenerated::update_voice_consent(
 /// Deletes a voice consent recording.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteVoiceConsent`
-/// - **TS Signature**: `deleteVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteVoiceConsent400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteVoiceConsent<Config extends OperationConfig | undefined>(consentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VoiceConsentDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteVoiceConsent400", ErrorResponse> | OpenAiClientError<"DeleteVoiceConsent404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_voice_consent(
+pub fn[R] OpenAiClientGenerated::delete_voice_consent(
   self : OpenAiClientGenerated,
   consent_id : String,
-  options : OpenAiClientGeneratedDeleteVoiceConsentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_voice_consent(
-      self, consent_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_voice_consent(
+        self, consent_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -384,21 +449,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_voice_consent(
 /// Create a custom voice you can use for audio output (for example, in Text-to-Speech and the Realtime API). This requires an audio sample and a previously uploaded consent recording.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVoice`
-/// - **TS Signature**: `createVoice<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly type?: "audio_sample" | undefined; readonly name: string; readonly audio_sample: Blob; readonly consent: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceResource, Config>, HttpClientError | OpenAiClientError<"CreateVoice400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createVoice<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly type?: "audio_sample" | undefined; readonly name: string; readonly audio_sample: Blob; readonly consent: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VoiceResource, Config>, HttpClientError | OpenAiClientError<"CreateVoice400", ErrorResponse> | OpenAiClientError<"CreateVoice404", ErrorResponse> | OpenAiClientError<"CreateVoice500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_voice(
+pub fn[R] OpenAiClientGenerated::create_voice(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateVoiceOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_voice(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_voice(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -406,21 +475,25 @@ pub fn[E, R] OpenAiClientGenerated::create_voice(
 /// List your organization's batches.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listBatches`
-/// - **TS Signature**: `listBatches<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListBatchesResponse, Config>, HttpClientError | OpenAiClientError<"ListBatches400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listBatches<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListBatchesResponse, Config>, HttpClientError | OpenAiClientError<"ListBatches400", ErrorResponse> | OpenAiClientError<"ListBatches404", ErrorResponse> | OpenAiClientError<"ListBatches429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_batches(
+pub fn[R] OpenAiClientGenerated::list_batches(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListBatchesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_batches(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_batches(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -428,15 +501,25 @@ pub fn[E, R] OpenAiClientGenerated::list_batches(
 /// Creates and executes a batch from an uploaded file of requests
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createBatch`
-/// - **TS Signature**: `createBatch<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly input_file_id: string; readonly endpoint: "/v1/chat/completions" | "/v1/completions" | "/v1/embeddings" | "/v1/images/edits" | "/v1/images/generations" | "/v1/moderations" | "/v1/responses" | "/v1/videos"; readonly completion_window: "24h"; readonly metadata?: ... | ... 1 more ... | un...): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"CreateBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createBatch<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly input_file_id: string; readonly endpoint: "/v1/chat/completions" | "/v1/completions" | "/v1/embeddings" | "/v1/images/edits" | "/v1/images/generations" | "/v1/moderations" | "/v1/responses" | "/v1/videos"; re…): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"CreateBatch400", ErrorResponse> | OpenAiClientError<"CreateBatch429", ErrorResponse> | OpenAiClientError<"CreateBatch500", ErrorResponse> | OpenAiClientError<"CreateBatch503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_batch(
+pub fn[R] OpenAiClientGenerated::create_batch(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_batch(self, options),
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_batch(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -444,16 +527,20 @@ pub fn[E, R] OpenAiClientGenerated::create_batch(
 /// Retrieves a batch.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveBatch`
-/// - **TS Signature**: `retrieveBatch<Config extends OperationConfig | undefined>(batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"RetrieveBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveBatch<Config extends OperationConfig | undefined>(batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"RetrieveBatch400", ErrorResponse> | OpenAiClientError<"RetrieveBatch404", ErrorResponse> | OpenAiClientError<"RetrieveBatch429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_batch(
+pub fn[R] OpenAiClientGenerated::retrieve_batch(
   self : OpenAiClientGenerated,
   batch_id : String,
-  options : OpenAiClientGeneratedRetrieveBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_batch(self, batch_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_batch(self, batch_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -461,16 +548,20 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_batch(
 /// Cancels an in-progress batch. The batch will be in status `cancelling` for up to 10 minutes, before changing to `cancelled`, where it will have partial results (if any) available in the output file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelBatch`
-/// - **TS Signature**: `cancelBatch<Config extends OperationConfig | undefined>(batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"CancelBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `cancelBatch<Config extends OperationConfig | undefined>(batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Batch, Config>, HttpClientError | OpenAiClientError<"CancelBatch400", ErrorResponse> | OpenAiClientError<"CancelBatch404", ErrorResponse> | OpenAiClientError<"CancelBatch409", ErrorResponse> | OpenAiClientError<"CancelBatch429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_batch(
+pub fn[R] OpenAiClientGenerated::cancel_batch(
   self : OpenAiClientGenerated,
   batch_id : String,
-  options : OpenAiClientGeneratedCancelBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_batch(self, batch_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_batch(self, batch_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -478,21 +569,25 @@ pub fn[E, R] OpenAiClientGenerated::cancel_batch(
 /// List stored Chat Completions. Only Chat Completions that have been stored
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listChatCompletions`
-/// - **TS Signature**: `listChatCompletions<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly model?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | ... 1 more ... | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ChatCompletionList, Config>, HttpClientError | OpenAiClientError<"ListChatCompletions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listChatCompletions<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly model?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" …): Effect<WithOptionalResponse<ChatCompletionList, Config>, HttpClientError | OpenAiClientError<"ListChatCompletions400", ErrorResponse> | OpenAiClientError<"ListChatCompletions429", ErrorResponse> | OpenAiClientError<"ListChatCompletions500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_chat_completions(
+pub fn[R] OpenAiClientGenerated::list_chat_completions(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListChatCompletionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_chat_completions(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_chat_completions(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -500,21 +595,25 @@ pub fn[E, R] OpenAiClientGenerated::list_chat_completions(
 /// **Starting a new project?** We recommend trying [Responses](https://developers.openai.com/api/reference/resources/responses)
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createChatCompletion`
-/// - **TS Signature**: `createChatCompletion<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 32 more ...; readonly functions?: ... | undefined; }; readonly config...): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"CreateChatCompletion400", ErrorResponse> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createChatCompletion<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | null | undefined; reado…): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"CreateChatCompletion400", ErrorResponse> | OpenAiClientError<"CreateChatCompletion401", ErrorResponse> | OpenAiClientError<"CreateChatCompletion404", ErrorResponse> | OpenAiClientError<"CreateChatCompletion429", ErrorResponse> | OpenAiClientError<"CreateChatCompletion500", ErrorResponse> | OpenAiClientError<"CreateChatCompletion503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_chat_completion(
+pub fn[R] OpenAiClientGenerated::create_chat_completion(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateChatCompletionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_chat_completion(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_chat_completion(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -522,20 +621,24 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_completion(
 /// **Starting a new project?** We recommend trying [Responses](https://developers.openai.com/api/reference/resources/responses)
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createChatCompletionSse`
-/// - **TS Signature**: `createChatCompletionSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 32 more ...; readonly functions?: ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateChatCompletionStreamResponse; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createChatCompletionSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | null | undefined; reado…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateChatCompletionStreamResponse; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_chat_completion_sse(
+pub fn[R] OpenAiClientGenerated::create_chat_completion_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateChatCompletionSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateChatCompletionSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateChatCompletionSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_chat_completion_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_chat_completion_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -544,18 +647,22 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_completion_sse(
 /// Get a stored chat completion. Only Chat Completions that have been created
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getChatCompletion`
-/// - **TS Signature**: `getChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"GetChatCompletion404", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"GetChatCompletion404", ErrorResponse> | OpenAiClientError<"GetChatCompletion429", ErrorResponse> | OpenAiClientError<"GetChatCompletion500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_chat_completion(
+pub fn[R] OpenAiClientGenerated::get_chat_completion(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options : OpenAiClientGeneratedGetChatCompletionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_chat_completion(
-      self, completion_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_chat_completion(
+        self, completion_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -563,18 +670,22 @@ pub fn[E, R] OpenAiClientGenerated::get_chat_completion(
 /// Modify a stored chat completion. Only Chat Completions that have been
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateChatCompletion`
-/// - **TS Signature**: `updateChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly payload: { readonly metadata: { readonly [x: string]: string; } | null; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"UpdateChatCompletion400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly payload: { readonly metadata: { readonly [x: string]: string; } | null; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateChatCompletionResponse, Config>, HttpClientError | OpenAiClientError<"UpdateChatCompletion400", ErrorResponse> | OpenAiClientError<"UpdateChatCompletion404", ErrorResponse> | OpenAiClientError<"UpdateChatCompletion429", ErrorResponse> | OpenAiClientError<"UpdateChatCompletion500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_chat_completion(
+pub fn[R] OpenAiClientGenerated::update_chat_completion(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options : OpenAiClientGeneratedUpdateChatCompletionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_chat_completion(
-      self, completion_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_chat_completion(
+        self, completion_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -582,18 +693,22 @@ pub fn[E, R] OpenAiClientGenerated::update_chat_completion(
 /// Delete a stored chat completion. Only Chat Completions that have been
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteChatCompletion`
-/// - **TS Signature**: `deleteChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ChatCompletionDeleted, Config>, HttpClientError | OpenAiClientError<"DeleteChatCompletion404", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteChatCompletion<Config extends OperationConfig | undefined>(completionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ChatCompletionDeleted, Config>, HttpClientError | OpenAiClientError<"DeleteChatCompletion404", ErrorResponse> | OpenAiClientError<"DeleteChatCompletion429", ErrorResponse> | OpenAiClientError<"DeleteChatCompletion500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_chat_completion(
+pub fn[R] OpenAiClientGenerated::delete_chat_completion(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options : OpenAiClientGeneratedDeleteChatCompletionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_chat_completion(
-      self, completion_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_chat_completion(
+        self, completion_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -601,23 +716,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_chat_completion(
 /// Get the messages in a stored chat completion. Only Chat Completions that
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getChatCompletionMessages`
-/// - **TS Signature**: `getChatCompletionMessages<Config extends OperationConfig | undefined>(completionId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ChatCompletionMessageList, Config>, HttpClientError | OpenAiClientError<"GetChatCompletionMessages400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getChatCompletionMessages<Config extends OperationConfig | undefined>(completionId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ChatCompletionMessageList, Config>, HttpClientError | OpenAiClientError<"GetChatCompletionMessages400", ErrorResponse> | OpenAiClientError<"GetChatCompletionMessages404", ErrorResponse> | OpenAiClientError<"GetChatCompletionMessages429", ErrorResponse> | OpenAiClientError<"GetChatCompletionMessages500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_chat_completion_messages(
+pub fn[R] OpenAiClientGenerated::get_chat_completion_messages(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options? : OpenAiClientGeneratedGetChatCompletionMessagesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_chat_completion_messages(
-      self,
-      completion_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_chat_completion_messages(
+        self,
+        completion_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -625,21 +744,25 @@ pub fn[E, R] OpenAiClientGenerated::get_chat_completion_messages(
 /// Creates a completion for the provided prompt and parameters.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createCompletion`
-/// - **TS Signature**: `createCompletion<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly prompt: string | readonly string[] | readonly number[] | readonly (readonly number[])[] | null; readonly best_of?: number | null | undefined; readonly echo?: boolean | null | undefined; ... 13 more ...; readonly user?: string | undefined; }; readonly config: Con...): Effect<WithOptionalResponse<CreateCompletionResponse, Config>, HttpClientError | OpenAiClientError<"CreateCompletion400", ErrorResponse> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createCompletion<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly prompt: string | readonly string[] | readonly number[] | readonly (readonly number[])[] | null; readonly best_of?: number | null | undefined; readonly echo?: boolean | null | undefined…): Effect<WithOptionalResponse<CreateCompletionResponse, Config>, HttpClientError | OpenAiClientError<"CreateCompletion400", ErrorResponse> | OpenAiClientError<"CreateCompletion401", ErrorResponse> | OpenAiClientError<"CreateCompletion404", ErrorResponse> | OpenAiClientError<"CreateCompletion429", ErrorResponse> | OpenAiClientError<"CreateCompletion500", ErrorResponse> | OpenAiClientError<"CreateCompletion503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_completion(
+pub fn[R] OpenAiClientGenerated::create_completion(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateCompletionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_completion(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_completion(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -647,21 +770,25 @@ pub fn[E, R] OpenAiClientGenerated::create_completion(
 /// List Containers
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListContainers`
-/// - **TS Signature**: `ListContainers<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly name?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ContainerListResource, Config>, HttpClientError | OpenAiClientError<"ListContainers404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListContainers<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly name?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ContainerListResource, Config>, HttpClientError | OpenAiClientError<"ListContainers404", ErrorResponse> | OpenAiClientError<"ListContainers429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_containers(
+pub fn[R] OpenAiClientGenerated::list_containers(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListContainersOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_containers(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_containers(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -669,21 +796,25 @@ pub fn[E, R] OpenAiClientGenerated::list_containers(
 /// Create Container
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateContainer`
-/// - **TS Signature**: `CreateContainer<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly file_ids?: readonly string[] | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly minutes: number; } | undefined; readonly skills?: ... | undefined; readonly memory_limit?: "16g" | ... 3 more ... | undefined; readonly network_policy...): Effect<WithOptionalResponse<ContainerResource, Config>, HttpClientError | OpenAiClientError<"CreateContainer400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateContainer<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly file_ids?: readonly string[] | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly minutes: number; } | undefined; readonly skills?: readonly ({ readonly t…): Effect<WithOptionalResponse<ContainerResource, Config>, HttpClientError | OpenAiClientError<"CreateContainer400", ErrorResponse> | OpenAiClientError<"CreateContainer429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_container(
+pub fn[R] OpenAiClientGenerated::create_container(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateContainerOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_container(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_container(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -691,18 +822,22 @@ pub fn[E, R] OpenAiClientGenerated::create_container(
 /// Retrieve Container
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RetrieveContainer`
-/// - **TS Signature**: `RetrieveContainer<Config extends OperationConfig | undefined>(containerId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ContainerResource, Config>, HttpClientError | OpenAiClientError<"RetrieveContainer404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RetrieveContainer<Config extends OperationConfig | undefined>(containerId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ContainerResource, Config>, HttpClientError | OpenAiClientError<"RetrieveContainer404", ErrorResponse> | OpenAiClientError<"RetrieveContainer429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_container(
+pub fn[R] OpenAiClientGenerated::retrieve_container(
   self : OpenAiClientGenerated,
   container_id : String,
-  options : OpenAiClientGeneratedRetrieveContainerOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_container(
-      self, container_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_container(
+        self, container_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -710,18 +845,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container(
 /// Delete Container
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteContainer`
-/// - **TS Signature**: `DeleteContainer<Config extends OperationConfig | undefined>(containerId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteContainer200, Config>, HttpClientError | OpenAiClientError<"DeleteContainer404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteContainer<Config extends OperationConfig | undefined>(containerId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteContainer200, Config>, HttpClientError | OpenAiClientError<"DeleteContainer404", ErrorResponse> | OpenAiClientError<"DeleteContainer429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_container(
+pub fn[R] OpenAiClientGenerated::delete_container(
   self : OpenAiClientGenerated,
   container_id : String,
-  options : OpenAiClientGeneratedDeleteContainerOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_container(
-      self, container_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_container(
+        self, container_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -729,23 +868,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_container(
 /// List Container files
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListContainerFiles`
-/// - **TS Signature**: `ListContainerFiles<Config extends OperationConfig | undefined>(containerId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileListResource, Config>, HttpClientError | OpenAiClientError<"ListContainerFiles404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListContainerFiles<Config extends OperationConfig | undefined>(containerId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileListResource, Config>, HttpClientError | OpenAiClientError<"ListContainerFiles404", ErrorResponse> | OpenAiClientError<"ListContainerFiles429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_container_files(
+pub fn[R] OpenAiClientGenerated::list_container_files(
   self : OpenAiClientGenerated,
   container_id : String,
-  options? : OpenAiClientGeneratedListContainerFilesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_container_files(
-      self,
-      container_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_container_files(
+        self,
+        container_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -753,23 +896,27 @@ pub fn[E, R] OpenAiClientGenerated::list_container_files(
 /// Create a Container File
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateContainerFile`
-/// - **TS Signature**: `CreateContainerFile<Config extends OperationConfig | undefined>(containerId: string, options?: { readonly payload: { readonly file_id?: string | undefined; readonly file?: Blob | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileResource, Config>, HttpClientError | OpenAiClientError<"CreateContainerFile400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateContainerFile<Config extends OperationConfig | undefined>(containerId: string, options?: { readonly payload: { readonly file_id?: string | undefined; readonly file?: Blob | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileResource, Config>, HttpClientError | OpenAiClientError<"CreateContainerFile400", ErrorResponse> | OpenAiClientError<"CreateContainerFile404", ErrorResponse> | OpenAiClientError<"CreateContainerFile429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_container_file(
+pub fn[R] OpenAiClientGenerated::create_container_file(
   self : OpenAiClientGenerated,
   container_id : String,
-  options? : OpenAiClientGeneratedCreateContainerFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_container_file(
-      self,
-      container_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_container_file(
+        self,
+        container_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -777,19 +924,23 @@ pub fn[E, R] OpenAiClientGenerated::create_container_file(
 /// Retrieve Container File
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RetrieveContainerFile`
-/// - **TS Signature**: `RetrieveContainerFile<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileResource, Config>, HttpClientError | OpenAiClientError<"RetrieveContainerFile404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RetrieveContainerFile<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ContainerFileResource, Config>, HttpClientError | OpenAiClientError<"RetrieveContainerFile404", ErrorResponse> | OpenAiClientError<"RetrieveContainerFile429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_container_file(
+pub fn[R] OpenAiClientGenerated::retrieve_container_file(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedRetrieveContainerFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_container_file(
-      self, container_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_container_file(
+        self, container_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -797,19 +948,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file(
 /// Delete Container File
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteContainerFile`
-/// - **TS Signature**: `DeleteContainerFile<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteContainerFile200, Config>, HttpClientError | OpenAiClientError<"DeleteContainerFile404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteContainerFile<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteContainerFile200, Config>, HttpClientError | OpenAiClientError<"DeleteContainerFile404", ErrorResponse> | OpenAiClientError<"DeleteContainerFile429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_container_file(
+pub fn[R] OpenAiClientGenerated::delete_container_file(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedDeleteContainerFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_container_file(
-      self, container_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_container_file(
+        self, container_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -817,19 +972,23 @@ pub fn[E, R] OpenAiClientGenerated::delete_container_file(
 /// Retrieve Container File Content
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RetrieveContainerFileContent`
-/// - **TS Signature**: `RetrieveContainerFileContent<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveContainerFileContent404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RetrieveContainerFileContent<Config extends OperationConfig | undefined>(containerId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveContainerFileContent404", ErrorResponse> | OpenAiClientError<"RetrieveContainerFileContent429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content(
+pub fn[R] OpenAiClientGenerated::retrieve_container_file_content(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedRetrieveContainerFileContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_container_file_content(
-      self, container_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_container_file_content(
+        self, container_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -840,14 +999,17 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content(
 /// - **TS Signature**: `RetrieveContainerFileContentStream(containerId: string, fileId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content_stream(
+pub fn[R] OpenAiClientGenerated::retrieve_container_file_content_stream(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_container_file_content_stream(
-      self, container_id, file_id,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_retrieve_container_file_content_stream(
+        self, container_id, file_id,
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -856,23 +1018,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content_stream(
 /// List all items for a conversation with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listConversationItems`
-/// - **TS Signature**: `listConversationItems<Config extends OperationConfig | undefined>(conversationId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | ... 6 more ... | "web_search_call.results")[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ConversationItemList, Config>, HttpClientError | OpenAiClientError<"ListConversationItems400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listConversationItems<Config extends OperationConfig | undefined>(conversationId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_…): Effect<WithOptionalResponse<ConversationItemList, Config>, HttpClientError | OpenAiClientError<"ListConversationItems400", ErrorResponse> | OpenAiClientError<"ListConversationItems404", ErrorResponse> | OpenAiClientError<"ListConversationItems429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_conversation_items(
+pub fn[R] OpenAiClientGenerated::list_conversation_items(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options? : OpenAiClientGeneratedListConversationItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_conversation_items(
-      self,
-      conversation_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_conversation_items(
+        self,
+        conversation_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -880,18 +1046,27 @@ pub fn[E, R] OpenAiClientGenerated::list_conversation_items(
 /// Create items in a conversation with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createConversationItems`
-/// - **TS Signature**: `createConversationItems<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encrypted_content" | "web_search_call.action.sources" | "web_search_call.results")[...): Effect<WithOptionalResponse<ConversationItemList, Config>, HttpClientError | OpenAiClientError<"CreateConversationItems400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createConversationItems<Config extends OperationConfig | undefined>(conversationId: string, options?: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encry…): Effect<WithOptionalResponse<ConversationItemList, Config>, HttpClientError | OpenAiClientError<"CreateConversationItems400", ErrorResponse> | OpenAiClientError<"CreateConversationItems404", ErrorResponse> | OpenAiClientError<"CreateConversationItems429", ErrorResponse> | OpenAiClientError<"CreateConversationItems500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_conversation_items(
+pub fn[R] OpenAiClientGenerated::create_conversation_items(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedCreateConversationItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_conversation_items(
-      self, conversation_id, options,
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_conversation_items(
+        self,
+        conversation_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -899,19 +1074,29 @@ pub fn[E, R] OpenAiClientGenerated::create_conversation_items(
 /// Get a single item from a conversation with the given IDs.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getConversationItem`
-/// - **TS Signature**: `getConversationItem<Config extends OperationConfig | undefined>(conversationId: string, itemId: string, options: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encrypted_content" | "web_search_call.action.sources" | "web_search_call.results")[...): Effect<WithOptionalResponse<ConversationItem, Config>, HttpClientError | OpenAiClientError<"GetConversationItem404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getConversationItem<Config extends OperationConfig | undefined>(conversationId: string, itemId: string, options?: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encry…): Effect<WithOptionalResponse<ConversationItem, Config>, HttpClientError | OpenAiClientError<"GetConversationItem404", ErrorResponse> | OpenAiClientError<"GetConversationItem429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_conversation_item(
+pub fn[R] OpenAiClientGenerated::get_conversation_item(
   self : OpenAiClientGenerated,
   conversation_id : String,
   item_id : String,
-  options : OpenAiClientGeneratedGetConversationItemOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_conversation_item(
-      self, conversation_id, item_id, options,
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_conversation_item(
+        self,
+        conversation_id,
+        item_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -919,19 +1104,23 @@ pub fn[E, R] OpenAiClientGenerated::get_conversation_item(
 /// Delete an item from a conversation with the given IDs.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteConversationItem`
-/// - **TS Signature**: `deleteConversationItem<Config extends OperationConfig | undefined>(conversationId: string, itemId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"DeleteConversationItem400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteConversationItem<Config extends OperationConfig | undefined>(conversationId: string, itemId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"DeleteConversationItem400", ErrorResponse> | OpenAiClientError<"DeleteConversationItem404", ErrorResponse> | OpenAiClientError<"DeleteConversationItem429", ErrorResponse> | OpenAiClientError<"DeleteConversationItem500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_conversation_item(
+pub fn[R] OpenAiClientGenerated::delete_conversation_item(
   self : OpenAiClientGenerated,
   conversation_id : String,
   item_id : String,
-  options : OpenAiClientGeneratedDeleteConversationItemOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_conversation_item(
-      self, conversation_id, item_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_conversation_item(
+        self, conversation_id, item_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -939,21 +1128,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_conversation_item(
 /// Creates an embedding vector representing the input text.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createEmbedding`
-/// - **TS Signature**: `createEmbedding<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly input: string | readonly string[] | readonly number[] | readonly (readonly number[])[]; readonly model: string; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateEmbeddingResponse, Config>, HttpClientError | OpenAiClientError<"CreateEmbedding400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createEmbedding<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly input: string | readonly string[] | readonly number[] | readonly (readonly number[])[]; readonly model: string; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefi…): Effect<WithOptionalResponse<CreateEmbeddingResponse, Config>, HttpClientError | OpenAiClientError<"CreateEmbedding400", ErrorResponse> | OpenAiClientError<"CreateEmbedding401", ErrorResponse> | OpenAiClientError<"CreateEmbedding429", ErrorResponse> | OpenAiClientError<"CreateEmbedding500", ErrorResponse> | OpenAiClientError<"CreateEmbedding503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_embedding(
+pub fn[R] OpenAiClientGenerated::create_embedding(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateEmbeddingOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_embedding(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_embedding(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -961,21 +1154,25 @@ pub fn[E, R] OpenAiClientGenerated::create_embedding(
 /// List evaluations for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listEvals`
-/// - **TS Signature**: `listEvals<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly order_by?: "created_at" | "updated_at" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EvalList, Config>, HttpClientError | OpenAiClientError<"ListEvals429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `listEvals<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly order_by?: "created_at" | "updated_at" | undefined; } | undefined; readonly config: Confi…): Effect<WithOptionalResponse<EvalList, Config>, HttpClientError | OpenAiClientError<"ListEvals429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_evals(
+pub fn[R] OpenAiClientGenerated::list_evals(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListEvalsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_evals(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_evals(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -983,21 +1180,25 @@ pub fn[E, R] OpenAiClientGenerated::list_evals(
 /// Create the structure of an evaluation that can be used to test a model's performance.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createEval`
-/// - **TS Signature**: `createEval<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly data_source_config: { readonly type: "custom"; readonly item_schema: ...; readonly include_sample_schema?: boolean | undefined; } | ... | ...; readonly testing_criteria: ...; }...): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"CreateEval400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createEval<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly data_source_config: { readonly type: "custom"; readonly item_schema: { readonly [x: string]: Json;…): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"CreateEval400", ErrorResponse> | OpenAiClientError<"CreateEval429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_eval(
+pub fn[R] OpenAiClientGenerated::create_eval(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateEvalOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_eval(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_eval(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1005,16 +1206,20 @@ pub fn[E, R] OpenAiClientGenerated::create_eval(
 /// Get an evaluation by ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getEval`
-/// - **TS Signature**: `getEval<Config extends OperationConfig | undefined>(evalId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"GetEval404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getEval<Config extends OperationConfig | undefined>(evalId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"GetEval404", ErrorResponse> | OpenAiClientError<"GetEval429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_eval(
+pub fn[R] OpenAiClientGenerated::get_eval(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options : OpenAiClientGeneratedGetEvalOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval(self, eval_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_eval(self, eval_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1022,23 +1227,27 @@ pub fn[E, R] OpenAiClientGenerated::get_eval(
 /// Update certain properties of an evaluation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateEval`
-/// - **TS Signature**: `updateEval<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"UpdateEval400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateEval<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Eval, Config>, HttpClientError | OpenAiClientError<"UpdateEval400", ErrorResponse> | OpenAiClientError<"UpdateEval404", ErrorResponse> | OpenAiClientError<"UpdateEval429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_eval(
+pub fn[R] OpenAiClientGenerated::update_eval(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options? : OpenAiClientGeneratedUpdateEvalOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_eval(
-      self,
-      eval_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_eval(
+        self,
+        eval_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1046,16 +1255,20 @@ pub fn[E, R] OpenAiClientGenerated::update_eval(
 /// Delete an evaluation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteEval`
-/// - **TS Signature**: `deleteEval<Config extends OperationConfig | undefined>(evalId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteEval200, Config>, HttpClientError | OpenAiClientError<"DeleteEval400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteEval<Config extends OperationConfig | undefined>(evalId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteEval200, Config>, HttpClientError | OpenAiClientError<"DeleteEval400", ErrorResponse> | OpenAiClientError<"DeleteEval404", ErrorResponse> | OpenAiClientError<"DeleteEval429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_eval(
+pub fn[R] OpenAiClientGenerated::delete_eval(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options : OpenAiClientGeneratedDeleteEvalOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_eval(self, eval_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_eval(self, eval_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1063,23 +1276,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_eval(
 /// Get a list of runs for an evaluation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getEvalRuns`
-/// - **TS Signature**: `getEvalRuns<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly status?: "canceled" | "completed" | "failed" | "in_progress" | "queued" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EvalRunList, Config>, HttpClientError | OpenAiClientError<"GetEvalRuns400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getEvalRuns<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly status?: "canceled" | "completed" | "failed" | "in_progress" | "queued" | undefined; } | …): Effect<WithOptionalResponse<EvalRunList, Config>, HttpClientError | OpenAiClientError<"GetEvalRuns400", ErrorResponse> | OpenAiClientError<"GetEvalRuns404", ErrorResponse> | OpenAiClientError<"GetEvalRuns429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_eval_runs(
+pub fn[R] OpenAiClientGenerated::get_eval_runs(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options? : OpenAiClientGeneratedGetEvalRunsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval_runs(
-      self,
-      eval_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_eval_runs(
+        self,
+        eval_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1087,23 +1304,27 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_runs(
 /// Kicks off a new run for a given evaluation, specifying the data source, and what model configuration to use to test. The datasource will be validated against the schema specified in the config of the evaluation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createEvalRun`
-/// - **TS Signature**: `createEvalRun<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly data_source: { readonly type: "jsonl"; readonly source: { readonly type: "file_content"; readonly content: ...; } | ...; } | ... | ...; }; readonly config: Config; }): Effect<WithOptionalResponse<EvalRun, Config>, HttpClientError | OpenAiClientError<"CreateEvalRun400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createEvalRun<Config extends OperationConfig | undefined>(evalId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly data_source: { readonly type: "jsonl"; readonly source: { readonly type: "file_content"; readonly …): Effect<WithOptionalResponse<EvalRun, Config>, HttpClientError | OpenAiClientError<"CreateEvalRun400", ErrorResponse> | OpenAiClientError<"CreateEvalRun404", ErrorResponse> | OpenAiClientError<"CreateEvalRun429", ErrorResponse> | OpenAiClientError<"CreateEvalRun500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_eval_run(
+pub fn[R] OpenAiClientGenerated::create_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options? : OpenAiClientGeneratedCreateEvalRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_eval_run(
-      self,
-      eval_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_eval_run(
+        self,
+        eval_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1111,19 +1332,23 @@ pub fn[E, R] OpenAiClientGenerated::create_eval_run(
 /// Get an evaluation run by ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getEvalRun`
-/// - **TS Signature**: `getEvalRun<Config extends OperationConfig | undefined>(evalId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EvalRun, Config>, HttpClientError | OpenAiClientError<"GetEvalRun400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getEvalRun<Config extends OperationConfig | undefined>(evalId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EvalRun, Config>, HttpClientError | OpenAiClientError<"GetEvalRun400", ErrorResponse> | OpenAiClientError<"GetEvalRun404", ErrorResponse> | OpenAiClientError<"GetEvalRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_eval_run(
+pub fn[R] OpenAiClientGenerated::get_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedGetEvalRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval_run(
-      self, eval_id, run_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_eval_run(
+        self, eval_id, run_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1131,19 +1356,23 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run(
 /// Delete an eval run.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteEvalRun`
-/// - **TS Signature**: `deleteEvalRun<Config extends OperationConfig | undefined>(evalId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteEvalRun200, Config>, HttpClientError | OpenAiClientError<"DeleteEvalRun400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteEvalRun<Config extends OperationConfig | undefined>(evalId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteEvalRun200, Config>, HttpClientError | OpenAiClientError<"DeleteEvalRun400", ErrorResponse> | OpenAiClientError<"DeleteEvalRun404", ErrorResponse> | OpenAiClientError<"DeleteEvalRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_eval_run(
+pub fn[R] OpenAiClientGenerated::delete_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedDeleteEvalRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_eval_run(
-      self, eval_id, run_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_eval_run(
+        self, eval_id, run_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1152,18 +1381,22 @@ pub fn[E, R] OpenAiClientGenerated::delete_eval_run(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelEvalRun`
 /// - **TS Signature**: `cancelEvalRun<Config extends OperationConfig | undefined>(evalId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EvalRun, Config>, HttpClientError | OpenAiClientError<"CancelEvalRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_eval_run(
+pub fn[R] OpenAiClientGenerated::cancel_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedCancelEvalRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_eval_run(
-      self, eval_id, run_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_eval_run(
+        self, eval_id, run_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1171,25 +1404,29 @@ pub fn[E, R] OpenAiClientGenerated::cancel_eval_run(
 /// Get a list of output items for an evaluation run.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getEvalRunOutputItems`
-/// - **TS Signature**: `getEvalRunOutputItems<Config extends OperationConfig | undefined>(evalId: string, runId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly status?: "fail" | "pass" | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EvalRunOutputItemList, Config>, HttpClientError | OpenAiClientError<"GetEvalRunOutputItems400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getEvalRunOutputItems<Config extends OperationConfig | undefined>(evalId: string, runId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly status?: "fail" | "pass" | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EvalRunOutputItemList, Config>, HttpClientError | OpenAiClientError<"GetEvalRunOutputItems400", ErrorResponse> | OpenAiClientError<"GetEvalRunOutputItems404", ErrorResponse> | OpenAiClientError<"GetEvalRunOutputItems429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_items(
+pub fn[R] OpenAiClientGenerated::get_eval_run_output_items(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options? : OpenAiClientGeneratedGetEvalRunOutputItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval_run_output_items(
-      self,
-      eval_id,
-      run_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_eval_run_output_items(
+        self,
+        eval_id,
+        run_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1197,20 +1434,24 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_items(
 /// Get an evaluation run output item by ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getEvalRunOutputItem`
-/// - **TS Signature**: `getEvalRunOutputItem<Config extends OperationConfig | undefined>(evalId: string, runId: string, outputItemId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EvalRunOutputItem, Config>, HttpClientError | OpenAiClientError<"GetEvalRunOutputItem400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getEvalRunOutputItem<Config extends OperationConfig | undefined>(evalId: string, runId: string, outputItemId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EvalRunOutputItem, Config>, HttpClientError | OpenAiClientError<"GetEvalRunOutputItem400", ErrorResponse> | OpenAiClientError<"GetEvalRunOutputItem404", ErrorResponse> | OpenAiClientError<"GetEvalRunOutputItem429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_item(
+pub fn[R] OpenAiClientGenerated::get_eval_run_output_item(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
   output_item_id : String,
-  options : OpenAiClientGeneratedGetEvalRunOutputItemOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval_run_output_item(
-      self, eval_id, run_id, output_item_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_eval_run_output_item(
+        self, eval_id, run_id, output_item_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1218,21 +1459,25 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_item(
 /// Returns a list of files.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listFiles`
-/// - **TS Signature**: `listFiles<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly purpose?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListFiles400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listFiles<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly purpose?: string | undefined; readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListFiles400", ErrorResponse> | OpenAiClientError<"ListFiles404", ErrorResponse> | OpenAiClientError<"ListFiles429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_files(
+pub fn[R] OpenAiClientGenerated::list_files(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListFilesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_files(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_files(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1240,21 +1485,25 @@ pub fn[E, R] OpenAiClientGenerated::list_files(
 /// Upload a file that can be used across various endpoints. Individual files
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createFile`
-/// - **TS Signature**: `createFile<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly purpose: "assistants" | "batch" | "evals" | "fine-tune" | "user_data" | "vision"; readonly expires_after?: { readonly anchor: "created_at"; readonly seconds: number; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<OpenAIFile, Config>, HttpClientError | OpenAiClientError<"CreateFile400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createFile<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file: Blob; readonly purpose: "assistants" | "batch" | "evals" | "fine-tune" | "user_data" | "vision"; readonly expires_after?: { readonly anchor: "created_at"; readonly seconds: number; } | undefined; }; rea…): Effect<WithOptionalResponse<OpenAIFile, Config>, HttpClientError | OpenAiClientError<"CreateFile400", ErrorResponse> | OpenAiClientError<"CreateFile429", ErrorResponse> | OpenAiClientError<"CreateFile500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_file(
+pub fn[R] OpenAiClientGenerated::create_file(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_file(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_file(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1262,16 +1511,20 @@ pub fn[E, R] OpenAiClientGenerated::create_file(
 /// Returns information about a specific file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveFile`
-/// - **TS Signature**: `retrieveFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OpenAIFile, Config>, HttpClientError | OpenAiClientError<"RetrieveFile404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OpenAIFile, Config>, HttpClientError | OpenAiClientError<"RetrieveFile404", ErrorResponse> | OpenAiClientError<"RetrieveFile429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_file(
+pub fn[R] OpenAiClientGenerated::retrieve_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedRetrieveFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_file(self, file_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_file(self, file_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1279,16 +1532,20 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_file(
 /// Delete a file and remove it from all vector stores.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteFile`
-/// - **TS Signature**: `deleteFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteFileResponse, Config>, HttpClientError | OpenAiClientError<"DeleteFile404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteFileResponse, Config>, HttpClientError | OpenAiClientError<"DeleteFile404", ErrorResponse> | OpenAiClientError<"DeleteFile429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_file(
+pub fn[R] OpenAiClientGenerated::delete_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedDeleteFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_file(self, file_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_file(self, file_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1296,16 +1553,20 @@ pub fn[E, R] OpenAiClientGenerated::delete_file(
 /// Returns a response containing the contents of the specified file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.downloadFile`
-/// - **TS Signature**: `downloadFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"DownloadFile400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `downloadFile<Config extends OperationConfig | undefined>(fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"DownloadFile400", ErrorResponse> | OpenAiClientError<"DownloadFile404", ErrorResponse> | OpenAiClientError<"DownloadFile429", ErrorResponse> | OpenAiClientError<"DownloadFile500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::download_file(
+pub fn[R] OpenAiClientGenerated::download_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedDownloadFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_download_file(self, file_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_download_file(self, file_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1316,12 +1577,15 @@ pub fn[E, R] OpenAiClientGenerated::download_file(
 /// - **TS Signature**: `downloadFileStream(fileId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::download_file_stream(
+pub fn[R] OpenAiClientGenerated::download_file_stream(
   self : OpenAiClientGenerated,
   file_id : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_download_file_stream(self, file_id),
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_download_file_stream(self, file_id),
+      _gen_decode_err_http_client_error,
+    ),
   )
 }
 
@@ -1329,21 +1593,25 @@ pub fn[E, R] OpenAiClientGenerated::download_file_stream(
 /// Run a grader.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.runGrader`
-/// - **TS Signature**: `runGrader<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly grader: { readonly type: "string_check"; readonly name: string; readonly input: string; readonly reference: string; readonly operation: "eq" | "ilike" | "like" | "ne"; } | ... | ... | ... | ...; readonly item?: ... | undefined; readonly model_sample: string; }; readonly config: Config; }): Effect<WithOptionalResponse<RunGraderResponse, Config>, HttpClientError | OpenAiClientError<"RunGrader400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `runGrader<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly grader: { readonly type: "string_check"; readonly name: string; readonly input: string; readonly reference: string; readonly operation: "eq" | "ilike" | "like" | "ne"; } | { readonly type: "text_similarity"; …): Effect<WithOptionalResponse<RunGraderResponse, Config>, HttpClientError | OpenAiClientError<"RunGrader400", ErrorResponse> | OpenAiClientError<"RunGrader429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::run_grader(
+pub fn[R] OpenAiClientGenerated::run_grader(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedRunGraderOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_run_grader(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_run_grader(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1351,15 +1619,25 @@ pub fn[E, R] OpenAiClientGenerated::run_grader(
 /// Validate a grader.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.validateGrader`
-/// - **TS Signature**: `validateGrader<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly grader: { readonly type: "string_check"; readonly name: string; readonly input: string; readonly reference: string; readonly operation: "eq" | "ilike" | "like" | "ne"; } | ... | ... | ... | ...; }; readonly config: Config; }): Effect<WithOptionalResponse<ValidateGraderResponse, Config>, HttpClientError | OpenAiClientError<"ValidateGrader400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `validateGrader<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly grader: { readonly type: "string_check"; readonly name: string; readonly input: string; readonly reference: string; readonly operation: "eq" | "ilike" | "like" | "ne"; } | { readonly type: "text_similarity"; …): Effect<WithOptionalResponse<ValidateGraderResponse, Config>, HttpClientError | OpenAiClientError<"ValidateGrader400", ErrorResponse> | OpenAiClientError<"ValidateGrader429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::validate_grader(
+pub fn[R] OpenAiClientGenerated::validate_grader(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedValidateGraderOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_validate_grader(self, options),
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_validate_grader(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1367,23 +1645,27 @@ pub fn[E, R] OpenAiClientGenerated::validate_grader(
 /// **NOTE:** This endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listFineTuningCheckpointPermissions`
-/// - **TS Signature**: `listFineTuningCheckpointPermissions<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, options?: { readonly params?: { readonly project_id?: string | undefined; readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "ascending" | "descending" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listFineTuningCheckpointPermissions<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, options?: { readonly params?: { readonly project_id?: string | undefined; readonly after?: string | undefined; readonly limit?: number | undefined; readonly order?: "ascending" | "descending" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<"ListFineTuningCheckpointPermissions400", ErrorResponse> | OpenAiClientError<"ListFineTuningCheckpointPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(
   self : OpenAiClientGenerated,
   fine_tuned_model_checkpoint : String,
-  options? : OpenAiClientGeneratedListFineTuningCheckpointPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_fine_tuning_checkpoint_permissions(
-      self,
-      fine_tuned_model_checkpoint,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_fine_tuning_checkpoint_permissions(
+        self,
+        fine_tuned_model_checkpoint,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1391,18 +1673,22 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(
 /// **NOTE:** Calling this endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createFineTuningCheckpointPermission`
-/// - **TS Signature**: `createFineTuningCheckpointPermission<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, options: { readonly payload: { readonly project_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createFineTuningCheckpointPermission<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, options: { readonly payload: { readonly project_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<"CreateFineTuningCheckpointPermission400", ErrorResponse> | OpenAiClientError<"CreateFineTuningCheckpointPermission404", ErrorResponse> | OpenAiClientError<"CreateFineTuningCheckpointPermission429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(
+pub fn[R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(
   self : OpenAiClientGenerated,
   fine_tuned_model_checkpoint : String,
-  options : OpenAiClientGeneratedCreateFineTuningCheckpointPermissionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_fine_tuning_checkpoint_permission(
-      self, fine_tuned_model_checkpoint, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_fine_tuning_checkpoint_permission(
+        self, fine_tuned_model_checkpoint, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1410,19 +1696,23 @@ pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(
 /// **NOTE:** This endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteFineTuningCheckpointPermission`
-/// - **TS Signature**: `deleteFineTuningCheckpointPermission<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, permissionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteFineTuningCheckpointPermission<Config extends OperationConfig | undefined>(fineTunedModelCheckpoint: string, permissionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteFineTuningCheckpointPermissionResponse, Config>, HttpClientError | OpenAiClientError<"DeleteFineTuningCheckpointPermission400", ErrorResponse> | OpenAiClientError<"DeleteFineTuningCheckpointPermission404", ErrorResponse> | OpenAiClientError<"DeleteFineTuningCheckpointPermission429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
+pub fn[R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
   self : OpenAiClientGenerated,
   fine_tuned_model_checkpoint : String,
   permission_id : String,
-  options : OpenAiClientGeneratedDeleteFineTuningCheckpointPermissionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_fine_tuning_checkpoint_permission(
-      self, fine_tuned_model_checkpoint, permission_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_fine_tuning_checkpoint_permission(
+        self, fine_tuned_model_checkpoint, permission_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1430,21 +1720,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
 /// List your organization's fine-tuning jobs
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listPaginatedFineTuningJobs`
-/// - **TS Signature**: `listPaginatedFineTuningJobs<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListPaginatedFineTuningJobsResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listPaginatedFineTuningJobs<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListPaginatedFineTuningJobsResponse, Config>, HttpClientError | OpenAiClientError<"ListPaginatedFineTuningJobs400", ErrorResponse> | OpenAiClientError<"ListPaginatedFineTuningJobs429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(
+pub fn[R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListPaginatedFineTuningJobsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_paginated_fine_tuning_jobs(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_paginated_fine_tuning_jobs(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1452,21 +1746,25 @@ pub fn[E, R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(
 /// Creates a fine-tuning job which begins the process of creating a new model from a given dataset.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createFineTuningJob`
-/// - **TS Signature**: `createFineTuningJob<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly training_file: string; readonly hyperparameters?: { readonly batch_size?: number | "auto" | undefined; readonly learning_rate_multiplier?: number | "auto" | undefined; readonly n_epochs?: number | ... 1 more ... | undefined; } | undefined; ... 5 more ...; readon...): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"CreateFineTuningJob400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createFineTuningJob<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly training_file: string; readonly hyperparameters?: { readonly batch_size?: number | "auto" | undefined; readonly learning_rate_multiplier?: number | "auto" | undefined; readonly n_epoch…): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"CreateFineTuningJob400", ErrorResponse> | OpenAiClientError<"CreateFineTuningJob429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_job(
+pub fn[R] OpenAiClientGenerated::create_fine_tuning_job(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateFineTuningJobOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_fine_tuning_job(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_fine_tuning_job(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1474,18 +1772,22 @@ pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_job(
 /// Get info about a fine-tuning job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveFineTuningJob`
-/// - **TS Signature**: `retrieveFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"RetrieveFineTuningJob404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"RetrieveFineTuningJob404", ErrorResponse> | OpenAiClientError<"RetrieveFineTuningJob429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_fine_tuning_job(
+pub fn[R] OpenAiClientGenerated::retrieve_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedRetrieveFineTuningJobOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_fine_tuning_job(
-      self, fine_tuning_job_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_fine_tuning_job(
+        self, fine_tuning_job_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1493,18 +1795,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_fine_tuning_job(
 /// Immediately cancel a fine-tune job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelFineTuningJob`
-/// - **TS Signature**: `cancelFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"CancelFineTuningJob400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `cancelFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"CancelFineTuningJob400", ErrorResponse> | OpenAiClientError<"CancelFineTuningJob404", ErrorResponse> | OpenAiClientError<"CancelFineTuningJob429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_fine_tuning_job(
+pub fn[R] OpenAiClientGenerated::cancel_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedCancelFineTuningJobOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_fine_tuning_job(
-      self, fine_tuning_job_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_fine_tuning_job(
+        self, fine_tuning_job_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1512,23 +1818,27 @@ pub fn[E, R] OpenAiClientGenerated::cancel_fine_tuning_job(
 /// List checkpoints for a fine-tuning job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listFineTuningJobCheckpoints`
-/// - **TS Signature**: `listFineTuningJobCheckpoints<Config extends OperationConfig | undefined>(fineTuningJobId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningJobCheckpointsResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listFineTuningJobCheckpoints<Config extends OperationConfig | undefined>(fineTuningJobId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningJobCheckpointsResponse, Config>, HttpClientError | OpenAiClientError<"ListFineTuningJobCheckpoints400", ErrorResponse> | OpenAiClientError<"ListFineTuningJobCheckpoints404", ErrorResponse> | OpenAiClientError<"ListFineTuningJobCheckpoints429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options? : OpenAiClientGeneratedListFineTuningJobCheckpointsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_fine_tuning_job_checkpoints(
-      self,
-      fine_tuning_job_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_fine_tuning_job_checkpoints(
+        self,
+        fine_tuning_job_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1536,23 +1846,27 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(
 /// Get status updates for a fine-tuning job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listFineTuningEvents`
-/// - **TS Signature**: `listFineTuningEvents<Config extends OperationConfig | undefined>(fineTuningJobId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningJobEventsResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listFineTuningEvents<Config extends OperationConfig | undefined>(fineTuningJobId: string, options?: { readonly params?: { readonly after?: string | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListFineTuningJobEventsResponse, Config>, HttpClientError | OpenAiClientError<"ListFineTuningEvents400", ErrorResponse> | OpenAiClientError<"ListFineTuningEvents404", ErrorResponse> | OpenAiClientError<"ListFineTuningEvents429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_events(
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_events(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options? : OpenAiClientGeneratedListFineTuningEventsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_fine_tuning_events(
-      self,
-      fine_tuning_job_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_fine_tuning_events(
+        self,
+        fine_tuning_job_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1560,18 +1874,22 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_events(
 /// Pause a fine-tune job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.pauseFineTuningJob`
-/// - **TS Signature**: `pauseFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"PauseFineTuningJob400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `pauseFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"PauseFineTuningJob400", ErrorResponse> | OpenAiClientError<"PauseFineTuningJob404", ErrorResponse> | OpenAiClientError<"PauseFineTuningJob429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::pause_fine_tuning_job(
+pub fn[R] OpenAiClientGenerated::pause_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedPauseFineTuningJobOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_pause_fine_tuning_job(
-      self, fine_tuning_job_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_pause_fine_tuning_job(
+        self, fine_tuning_job_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1579,18 +1897,22 @@ pub fn[E, R] OpenAiClientGenerated::pause_fine_tuning_job(
 /// Resume a fine-tune job.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.resumeFineTuningJob`
-/// - **TS Signature**: `resumeFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"ResumeFineTuningJob400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `resumeFineTuningJob<Config extends OperationConfig | undefined>(fineTuningJobId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<FineTuningJob, Config>, HttpClientError | OpenAiClientError<"ResumeFineTuningJob400", ErrorResponse> | OpenAiClientError<"ResumeFineTuningJob404", ErrorResponse> | OpenAiClientError<"ResumeFineTuningJob429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::resume_fine_tuning_job(
+pub fn[R] OpenAiClientGenerated::resume_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedResumeFineTuningJobOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_resume_fine_tuning_job(
-      self, fine_tuning_job_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_resume_fine_tuning_job(
+        self, fine_tuning_job_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1598,21 +1920,25 @@ pub fn[E, R] OpenAiClientGenerated::resume_fine_tuning_job(
 /// Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createImageEdit`
-/// - **TS Signature**: `createImageEdit<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly image: Blob | readonly Blob[]; readonly prompt: string; readonly mask?: Blob | undefined; readonly background?: "auto" | "opaque" | "transparent" | null | undefined; ... 10 more ...; readonly quality?: "auto" | ... 7 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImageEdit400", ErrorResponse> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createImageEdit<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly image: Blob | readonly Blob[]; readonly prompt: string; readonly mask?: Blob | undefined; readonly background?: "auto" | "opaque" | "transparent" | null | undefined; readonly model: string; readonly n?: numbe…): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImageEdit400", ErrorResponse> | OpenAiClientError<"CreateImageEdit403", ErrorResponse> | OpenAiClientError<"CreateImageEdit410", ErrorResponse> | OpenAiClientError<"CreateImageEdit429", ErrorResponse> | OpenAiClientError<"CreateImageEdit500", ErrorResponse> | OpenAiClientError<"CreateImageEdit503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_image_edit(
+pub fn[R] OpenAiClientGenerated::create_image_edit(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateImageEditOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_image_edit(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_image_edit(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1620,20 +1946,24 @@ pub fn[E, R] OpenAiClientGenerated::create_image_edit(
 /// Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createImageEditSse`
-/// - **TS Signature**: `createImageEditSse(options?: { readonly payload: { readonly image: Blob | readonly Blob[]; readonly prompt: string; readonly mask?: Blob | undefined; readonly background?: "auto" | "opaque" | "transparent" | null | undefined; ... 10 more ...; readonly quality?: "auto" | ... 7 more ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageEditStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createImageEditSse(options?: { readonly payload: { readonly image: Blob | readonly Blob[]; readonly prompt: string; readonly mask?: Blob | undefined; readonly background?: "auto" | "opaque" | "transparent" | null | undefined; readonly model: string; readonly n?: numbe…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageEditStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_image_edit_sse(
+pub fn[R] OpenAiClientGenerated::create_image_edit_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateImageEditSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateImageEditSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateImageEditSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_image_edit_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_image_edit_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -1642,21 +1972,25 @@ pub fn[E, R] OpenAiClientGenerated::create_image_edit_sse(
 /// Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createImage`
-/// - **TS Signature**: `createImage<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly prompt: string; readonly model: string; readonly n?: number | null | undefined; readonly quality?: "auto" | "hd" | "high" | "low" | "max" | "medium" | "standard" | "xhigh" | null | undefined; ... 9 more ...; readonly user?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImage400", ErrorResponse> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createImage<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly prompt: string; readonly model: string; readonly n?: number | null | undefined; readonly quality?: "auto" | "hd" | "high" | "low" | "max" | "medium" | "standard" | "xhigh" | null | undefined; readonly respons…): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImage400", ErrorResponse> | OpenAiClientError<"CreateImage403", ErrorResponse> | OpenAiClientError<"CreateImage410", ErrorResponse> | OpenAiClientError<"CreateImage429", ErrorResponse> | OpenAiClientError<"CreateImage500", ErrorResponse> | OpenAiClientError<"CreateImage503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_image(
+pub fn[R] OpenAiClientGenerated::create_image(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateImageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_image(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_image(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1664,20 +1998,24 @@ pub fn[E, R] OpenAiClientGenerated::create_image(
 /// Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createImageSse`
-/// - **TS Signature**: `createImageSse(options?: { readonly payload: { readonly prompt: string; readonly model: string; readonly n?: number | null | undefined; readonly quality?: "auto" | "hd" | "high" | "low" | "max" | "medium" | "standard" | "xhigh" | null | undefined; ... 9 more ...; readonly user?: string | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageGenStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createImageSse(options?: { readonly payload: { readonly prompt: string; readonly model: string; readonly n?: number | null | undefined; readonly quality?: "auto" | "hd" | "high" | "low" | "max" | "medium" | "standard" | "xhigh" | null | undefined; readonly respons…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageGenStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_image_sse(
+pub fn[R] OpenAiClientGenerated::create_image_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateImageSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateImageSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateImageSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_image_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_image_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -1686,21 +2024,25 @@ pub fn[E, R] OpenAiClientGenerated::create_image_sse(
 /// This endpoint is retired and no longer available. Use the image edits endpoint with a GPT Image model and a prompt to create a variation of an image. The request and response schemas below describe the legacy contract.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createImageVariation`
-/// - **TS Signature**: `createImageVariation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly image: Blob; readonly model?: string | null | undefined; readonly n?: number | null | undefined; readonly response_format?: "b64_json" | "url" | null | undefined; readonly size?: "1024x1024" | ... 3 more ... | undefined; readonly user?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImageVariation400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createImageVariation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly image: Blob; readonly model?: string | null | undefined; readonly n?: number | null | undefined; readonly response_format?: "b64_json" | "url" | null | undefined; readonly size?: "1024x1024" | "256x256" | "51…): Effect<WithOptionalResponse<ImagesResponse, Config>, HttpClientError | OpenAiClientError<"CreateImageVariation400", ErrorResponse> | OpenAiClientError<"CreateImageVariation403", ErrorResponse> | OpenAiClientError<"CreateImageVariation410", ErrorResponse> | OpenAiClientError<"CreateImageVariation429", ErrorResponse> | OpenAiClientError<"CreateImageVariation500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_image_variation(
+pub fn[R] OpenAiClientGenerated::create_image_variation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateImageVariationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_image_variation(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_image_variation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1708,15 +2050,19 @@ pub fn[E, R] OpenAiClientGenerated::create_image_variation(
 /// Create a Live WebRTC session or place an outbound SIP call. Start with the
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createLive`
-/// - **TS Signature**: `createLive<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly session: LiveMediaSessionCreateParams; readonly transport: { readonly type: "webrtc"; readonly sdp: string; } | { readonly type: "sip"; readonly destination: string; readonly trunk: ...; }; }; readonly config: Config; }): Effect<WithOptionalResponse<LiveSessionCreateResponse, Config>, HttpClientError | OpenAiClientError<"CreateLive400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createLive<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly session: LiveMediaSessionCreateParams; readonly transport: { readonly type: "webrtc"; readonly sdp: string; } | { readonly type: "sip"; readonly destination: string; readonly trunk: { readonly provider_url: s…): Effect<WithOptionalResponse<LiveSessionCreateResponse, Config>, HttpClientError | OpenAiClientError<"CreateLive400", ErrorResponse> | OpenAiClientError<"CreateLive413", ErrorResponse> | OpenAiClientError<"CreateLive429", ErrorResponse> | OpenAiClientError<"CreateLive503", ErrorResponse> | OpenAiClientError<"CreateLive504", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_live(
+pub fn[R] OpenAiClientGenerated::create_live(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateLiveOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_live(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_live(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1724,18 +2070,22 @@ pub fn[E, R] OpenAiClientGenerated::create_live(
 /// Accept an incoming SIP call. Supply session with type live, the model, and startup configuration. Before accepting calls, follow the [Live prompting guide](https://developers.openai.com/api/docs/guides/live-prompting) to write frontend conversation instructions and a separate backend prompt. SIP media format is negotiated; omit audio.format.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.acceptLiveSession`
-/// - **TS Signature**: `acceptLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly session: LiveCallAcceptSession; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"AcceptLiveSession400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `acceptLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly session: LiveCallAcceptSession; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"AcceptLiveSession400", ErrorResponse> | OpenAiClientError<"AcceptLiveSession404", ErrorResponse> | OpenAiClientError<"AcceptLiveSession409", ErrorResponse> | OpenAiClientError<"AcceptLiveSession429", ErrorResponse> | OpenAiClientError<"AcceptLiveSession503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::accept_live_session(
+pub fn[R] OpenAiClientGenerated::accept_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedAcceptLiveSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_accept_live_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_accept_live_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1743,23 +2093,27 @@ pub fn[E, R] OpenAiClientGenerated::accept_live_session(
 /// Fork a stored Live session onto a new WebRTC connection.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.forkLiveSession`
-/// - **TS Signature**: `forkLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly payload: { readonly session?: LiveMediaSessionForkParams | undefined; readonly transport: LiveWebRTCTransport; }; readonly config: Config; }): Effect<WithOptionalResponse<LiveCreateResponse, Config>, HttpClientError | OpenAiClientError<"ForkLiveSession400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `forkLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly payload: { readonly session?: LiveMediaSessionForkParams | undefined; readonly transport: LiveWebRTCTransport; }; readonly config: Config; }): Effect<WithOptionalResponse<LiveCreateResponse, Config>, HttpClientError | OpenAiClientError<"ForkLiveSession400", ErrorResponse> | OpenAiClientError<"ForkLiveSession413", ErrorResponse> | OpenAiClientError<"ForkLiveSession429", ErrorResponse> | OpenAiClientError<"ForkLiveSession503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::fork_live_session(
+pub fn[R] OpenAiClientGenerated::fork_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedForkLiveSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_fork_live_session(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_fork_live_session(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1768,17 +2122,21 @@ pub fn[E, R] OpenAiClientGenerated::fork_live_session(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.hangupLiveSession`
 /// - **TS Signature**: `hangupLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"HangupLiveSession404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::hangup_live_session(
+pub fn[R] OpenAiClientGenerated::hangup_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedHangupLiveSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_hangup_live_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_hangup_live_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1786,18 +2144,22 @@ pub fn[E, R] OpenAiClientGenerated::hangup_live_session(
 /// Transfer a SIP call to another destination. Supply a nonblank target_uri for the SIP Refer-To header.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.referLiveSession`
-/// - **TS Signature**: `referLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly target_uri: string; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"ReferLiveSession400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `referLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly target_uri: string; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"ReferLiveSession400", ErrorResponse> | OpenAiClientError<"ReferLiveSession404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::refer_live_session(
+pub fn[R] OpenAiClientGenerated::refer_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedReferLiveSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_refer_live_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_refer_live_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1805,18 +2167,22 @@ pub fn[E, R] OpenAiClientGenerated::refer_live_session(
 /// Reject an incoming SIP call. Send a required SIP rejection status_code between 300 and 699.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.rejectLiveSession`
-/// - **TS Signature**: `rejectLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly status_code: number; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"RejectLiveSession400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `rejectLiveSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly payload: { readonly status_code: number; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"RejectLiveSession400", ErrorResponse> | OpenAiClientError<"RejectLiveSession404", ErrorResponse> | OpenAiClientError<"RejectLiveSession409", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::reject_live_session(
+pub fn[R] OpenAiClientGenerated::reject_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedRejectLiveSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_reject_live_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_reject_live_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1825,14 +2191,18 @@ pub fn[E, R] OpenAiClientGenerated::reject_live_session(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listModels`
 /// - **TS Signature**: `listModels<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<ListModelsResponse, Config>, HttpClientError | OpenAiClientError<"ListModels403", PermissionErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_models(
+pub fn[R] OpenAiClientGenerated::list_models(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedListModelsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_models(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_models(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1840,16 +2210,20 @@ pub fn[E, R] OpenAiClientGenerated::list_models(
 /// Retrieves a model instance, providing basic information about the model such as the owner and permissioning.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveModel`
-/// - **TS Signature**: `retrieveModel<Config extends OperationConfig | undefined>(model: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Model, Config>, HttpClientError | OpenAiClientError<"RetrieveModel403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveModel<Config extends OperationConfig | undefined>(model: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Model, Config>, HttpClientError | OpenAiClientError<"RetrieveModel403", PermissionErrorResponse> | OpenAiClientError<"RetrieveModel404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_model(
+pub fn[R] OpenAiClientGenerated::retrieve_model(
   self : OpenAiClientGenerated,
   model : String,
-  options : OpenAiClientGeneratedRetrieveModelOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_model(self, model, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_model(self, model, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1857,16 +2231,20 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_model(
 /// Delete a fine-tuned model. You must have the Owner role in your organization to delete a model.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteModel`
-/// - **TS Signature**: `deleteModel<Config extends OperationConfig | undefined>(model: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteModelResponse, Config>, HttpClientError | OpenAiClientError<"DeleteModel403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteModel<Config extends OperationConfig | undefined>(model: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteModelResponse, Config>, HttpClientError | OpenAiClientError<"DeleteModel403", PermissionErrorResponse> | OpenAiClientError<"DeleteModel404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_model(
+pub fn[R] OpenAiClientGenerated::delete_model(
   self : OpenAiClientGenerated,
   model : String,
-  options : OpenAiClientGeneratedDeleteModelOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_model(self, model, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_model(self, model, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1874,21 +2252,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_model(
 /// Classifies if text and/or image inputs are potentially harmful. Learn
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createModeration`
-/// - **TS Signature**: `createModeration<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly input: string | readonly string[] | readonly ({ readonly type: "image_url"; readonly image_url: { readonly url: string; }; } | { readonly type: "text"; readonly text: string; })[]; readonly model?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<CreateModerationResponse, Config>, HttpClientError | OpenAiClientError<"CreateModeration400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createModeration<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly input: string | readonly string[] | readonly ({ readonly type: "image_url"; readonly image_url: { readonly url: string; }; } | { readonly type: "text"; readonly text: string; })[]; readonly model?: string | u…): Effect<WithOptionalResponse<CreateModerationResponse, Config>, HttpClientError | OpenAiClientError<"CreateModeration400", ErrorResponse> | OpenAiClientError<"CreateModeration403", ErrorResponse> | OpenAiClientError<"CreateModeration429", ErrorResponse> | OpenAiClientError<"CreateModeration500", ErrorResponse> | OpenAiClientError<"CreateModeration503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_moderation(
+pub fn[R] OpenAiClientGenerated::create_moderation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateModerationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_moderation(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_moderation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1896,21 +2278,25 @@ pub fn[E, R] OpenAiClientGenerated::create_moderation(
 /// List organization API keys
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.adminApiKeysList`
-/// - **TS Signature**: `adminApiKeysList<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ApiKeyList, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysList400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `adminApiKeysList<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly after?: string | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ApiKeyList, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysList400", ErrorResponse> | OpenAiClientError<"AdminApiKeysList403", PermissionErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::admin_api_keys_list(
+pub fn[R] OpenAiClientGenerated::admin_api_keys_list(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedAdminApiKeysListOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_admin_api_keys_list(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_admin_api_keys_list(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1918,21 +2304,25 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_list(
 /// Create an organization admin API key
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.adminApiKeysCreate`
-/// - **TS Signature**: `adminApiKeysCreate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly expires_in_seconds?: number | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKeyCreateResponse, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysCreate400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `adminApiKeysCreate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly expires_in_seconds?: number | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKeyCreateResponse, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysCreate400", ErrorResponse> | OpenAiClientError<"AdminApiKeysCreate403", PermissionErrorResponse> | OpenAiClientError<"AdminApiKeysCreate404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::admin_api_keys_create(
+pub fn[R] OpenAiClientGenerated::admin_api_keys_create(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedAdminApiKeysCreateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_admin_api_keys_create(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_admin_api_keys_create(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1940,16 +2330,20 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_create(
 /// Retrieve a single organization API key
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.adminApiKeysGet`
-/// - **TS Signature**: `adminApiKeysGet<Config extends OperationConfig | undefined>(keyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKey, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysGet403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `adminApiKeysGet<Config extends OperationConfig | undefined>(keyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKey, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysGet403", PermissionErrorResponse> | OpenAiClientError<"AdminApiKeysGet404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::admin_api_keys_get(
+pub fn[R] OpenAiClientGenerated::admin_api_keys_get(
   self : OpenAiClientGenerated,
   key_id : String,
-  options : OpenAiClientGeneratedAdminApiKeysGetOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_admin_api_keys_get(self, key_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_admin_api_keys_get(self, key_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1957,18 +2351,22 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_get(
 /// Delete an organization admin API key
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.adminApiKeysDelete`
-/// - **TS Signature**: `adminApiKeysDelete<Config extends OperationConfig | undefined>(keyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKeysDelete200, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysDelete403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `adminApiKeysDelete<Config extends OperationConfig | undefined>(keyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AdminApiKeysDelete200, Config>, HttpClientError | OpenAiClientError<"AdminApiKeysDelete403", PermissionErrorResponse> | OpenAiClientError<"AdminApiKeysDelete404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::admin_api_keys_delete(
+pub fn[R] OpenAiClientGenerated::admin_api_keys_delete(
   self : OpenAiClientGenerated,
   key_id : String,
-  options : OpenAiClientGeneratedAdminApiKeysDeleteOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_admin_api_keys_delete(
-      self, key_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_admin_api_keys_delete(
+        self, key_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1976,21 +2374,25 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_delete(
 /// List user actions and configuration changes within this organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAuditLogs`
-/// - **TS Signature**: `listAuditLogs<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "effective_at[gt]"?: number | undefined; readonly "effective_at[gte]"?: number | undefined; readonly "effective_at[lt]"?: number | undefined; readonly "effective_at[lte]"?: number | undefined; ... 8 more ...; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListAuditLogsResponse, Config>, HttpClientError | OpenAiClientError<"ListAuditLogs400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listAuditLogs<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "effective_at[gt]"?: number | undefined; readonly "effective_at[gte]"?: number | undefined; readonly "effective_at[lt]"?: number | undefined; readonly "effective_at[lte]"?: number | undefined; readonly "proje…): Effect<WithOptionalResponse<ListAuditLogsResponse, Config>, HttpClientError | OpenAiClientError<"ListAuditLogs400", ErrorResponse> | OpenAiClientError<"ListAuditLogs404", ErrorResponse> | OpenAiClientError<"ListAuditLogs429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_audit_logs(
+pub fn[R] OpenAiClientGenerated::list_audit_logs(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAuditLogsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_audit_logs(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_audit_logs(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -1998,21 +2400,25 @@ pub fn[E, R] OpenAiClientGenerated::list_audit_logs(
 /// List uploaded certificates for this organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listOrganizationCertificates`
-/// - **TS Signature**: `listOrganizationCertificates<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListCertificatesResponse, Config>, HttpClientError | OpenAiClientError<"ListOrganizationCertificates400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listOrganizationCertificates<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListCertificatesResponse, Config>, HttpClientError | OpenAiClientError<"ListOrganizationCertificates400", ErrorResponse> | OpenAiClientError<"ListOrganizationCertificates403", PermissionErrorResponse> | OpenAiClientError<"ListOrganizationCertificates429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_organization_certificates(
+pub fn[R] OpenAiClientGenerated::list_organization_certificates(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListOrganizationCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_organization_certificates(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_organization_certificates(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2020,21 +2426,25 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_certificates(
 /// Upload a certificate to the organization. This does **not** automatically activate the certificate.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.uploadCertificate`
-/// - **TS Signature**: `uploadCertificate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly certificate: string; }; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"UploadCertificate400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `uploadCertificate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly certificate: string; }; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"UploadCertificate400", ErrorResponse> | OpenAiClientError<"UploadCertificate403", PermissionErrorResponse> | OpenAiClientError<"UploadCertificate429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::upload_certificate(
+pub fn[R] OpenAiClientGenerated::upload_certificate(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUploadCertificateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_upload_certificate(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_upload_certificate(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2042,17 +2452,21 @@ pub fn[E, R] OpenAiClientGenerated::upload_certificate(
 /// Activate certificates at the organization level.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.activateOrganizationCertificates`
-/// - **TS Signature**: `activateOrganizationCertificates<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationCertificateActivationResponse, Config>, HttpClientError | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `activateOrganizationCertificates<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationCertificateActivationResponse, Config>, HttpClientError | OpenAiClientError<"ActivateOrganizationCertificates400", ErrorResponse> | OpenAiClientError<"ActivateOrganizationCertificates403", PermissionErrorResponse> | OpenAiClientError<"ActivateOrganizationCertificates404", ErrorResponse> | OpenAiClientError<"ActivateOrganizationCertificates429", ErrorResponse> | OpenAiClientError<"ActivateOrganizationCertificates500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::activate_organization_certificates(
+pub fn[R] OpenAiClientGenerated::activate_organization_certificates(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedActivateOrganizationCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_activate_organization_certificates(
-      self, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_activate_organization_certificates(
+        self, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2060,17 +2474,21 @@ pub fn[E, R] OpenAiClientGenerated::activate_organization_certificates(
 /// Deactivate certificates at the organization level.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deactivateOrganizationCertificates`
-/// - **TS Signature**: `deactivateOrganizationCertificates<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationCertificateDeactivationResponse, Config>, HttpClientError | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `deactivateOrganizationCertificates<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationCertificateDeactivationResponse, Config>, HttpClientError | OpenAiClientError<"DeactivateOrganizationCertificates400", ErrorResponse> | OpenAiClientError<"DeactivateOrganizationCertificates403", PermissionErrorResponse> | OpenAiClientError<"DeactivateOrganizationCertificates404", ErrorResponse> | OpenAiClientError<"DeactivateOrganizationCertificates429", ErrorResponse> | OpenAiClientError<"DeactivateOrganizationCertificates500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::deactivate_organization_certificates(
+pub fn[R] OpenAiClientGenerated::deactivate_organization_certificates(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedDeactivateOrganizationCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deactivate_organization_certificates(
-      self, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_deactivate_organization_certificates(
+        self, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2078,23 +2496,27 @@ pub fn[E, R] OpenAiClientGenerated::deactivate_organization_certificates(
 /// Get a certificate that has been uploaded to the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getCertificate`
-/// - **TS Signature**: `getCertificate<Config extends OperationConfig | undefined>(certificateId: string, options?: { readonly params?: { readonly include?: readonly "content"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"GetCertificate400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getCertificate<Config extends OperationConfig | undefined>(certificateId: string, options?: { readonly params?: { readonly include?: readonly "content"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"GetCertificate400", ErrorResponse> | OpenAiClientError<"GetCertificate403", PermissionErrorResponse> | OpenAiClientError<"GetCertificate404", ErrorResponse> | OpenAiClientError<"GetCertificate429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_certificate(
+pub fn[R] OpenAiClientGenerated::get_certificate(
   self : OpenAiClientGenerated,
   certificate_id : String,
-  options? : OpenAiClientGeneratedGetCertificateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_certificate(
-      self,
-      certificate_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_certificate(
+        self,
+        certificate_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2102,23 +2524,27 @@ pub fn[E, R] OpenAiClientGenerated::get_certificate(
 /// Modify a certificate. Note that only the name can be modified.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyCertificate`
-/// - **TS Signature**: `modifyCertificate<Config extends OperationConfig | undefined>(certificateId: string, options?: { readonly payload: { readonly name?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"ModifyCertificate400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `modifyCertificate<Config extends OperationConfig | undefined>(certificateId: string, options?: { readonly payload: { readonly name?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Certificate, Config>, HttpClientError | OpenAiClientError<"ModifyCertificate400", ErrorResponse> | OpenAiClientError<"ModifyCertificate403", PermissionErrorResponse> | OpenAiClientError<"ModifyCertificate404", ErrorResponse> | OpenAiClientError<"ModifyCertificate429", ErrorResponse> | OpenAiClientError<"ModifyCertificate500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_certificate(
+pub fn[R] OpenAiClientGenerated::modify_certificate(
   self : OpenAiClientGenerated,
   certificate_id : String,
-  options? : OpenAiClientGeneratedModifyCertificateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_certificate(
-      self,
-      certificate_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_certificate(
+        self,
+        certificate_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2126,18 +2552,22 @@ pub fn[E, R] OpenAiClientGenerated::modify_certificate(
 /// Delete a certificate from the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteCertificate`
-/// - **TS Signature**: `deleteCertificate<Config extends OperationConfig | undefined>(certificateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteCertificateResponse, Config>, HttpClientError | OpenAiClientError<"DeleteCertificate400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteCertificate<Config extends OperationConfig | undefined>(certificateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteCertificateResponse, Config>, HttpClientError | OpenAiClientError<"DeleteCertificate400", ErrorResponse> | OpenAiClientError<"DeleteCertificate403", PermissionErrorResponse> | OpenAiClientError<"DeleteCertificate404", ErrorResponse> | OpenAiClientError<"DeleteCertificate429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_certificate(
+pub fn[R] OpenAiClientGenerated::delete_certificate(
   self : OpenAiClientGenerated,
   certificate_id : String,
-  options : OpenAiClientGeneratedDeleteCertificateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_certificate(
-      self, certificate_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_certificate(
+        self, certificate_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2145,21 +2575,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_certificate(
 /// Get costs details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageCosts`
-/// - **TS Signature**: `usageCosts<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | undefined; readonly project_ids?: readonly string[] | undefined; readonly api_key_ids?: ... | undefined; readonly line_items?: ... | undefined; readonly group_by?: ... | undefined; readonly limit?...): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCosts400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageCosts<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | undefined; readonly project_ids?: readonly string[] | undefined; readonly api_key_ids?: readonly string[] | undefined;…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCosts400", ErrorResponse> | OpenAiClientError<"UsageCosts403", PermissionErrorResponse> | OpenAiClientError<"UsageCosts429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_costs(
+pub fn[R] OpenAiClientGenerated::usage_costs(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageCostsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_costs(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_costs(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2167,17 +2601,21 @@ pub fn[E, R] OpenAiClientGenerated::usage_costs(
 /// Retrieves organization data retention controls.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveOrganizationDataRetention`
-/// - **TS Signature**: `retrieveOrganizationDataRetention<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationDataRetention, Config>, HttpClientError | OpenAiClientError<"RetrieveOrganizationDataRetention403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveOrganizationDataRetention<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationDataRetention, Config>, HttpClientError | OpenAiClientError<"RetrieveOrganizationDataRetention403", PermissionErrorResponse> | OpenAiClientError<"RetrieveOrganizationDataRetention404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_organization_data_retention(
+pub fn[R] OpenAiClientGenerated::retrieve_organization_data_retention(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedRetrieveOrganizationDataRetentionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_organization_data_retention(
-      self, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_organization_data_retention(
+        self, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2185,17 +2623,21 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_organization_data_retention(
 /// Updates organization data retention controls.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateOrganizationDataRetention`
-/// - **TS Signature**: `updateOrganizationDataRetention<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly retention_type: "enhanced_modified_abuse_monitoring" | "enhanced_zero_data_retention" | "modified_abuse_monitoring" | "zero_data_retention"; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationDataRetention, Config>, HttpClientError | OpenAiClientError<"UpdateOrganizationDataRetention400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateOrganizationDataRetention<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly retention_type: "enhanced_modified_abuse_monitoring" | "enhanced_zero_data_retention" | "modified_abuse_monitoring" | "zero_data_retention"; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationDataRetention, Config>, HttpClientError | OpenAiClientError<"UpdateOrganizationDataRetention400", ErrorResponse> | OpenAiClientError<"UpdateOrganizationDataRetention403", PermissionErrorResponse> | OpenAiClientError<"UpdateOrganizationDataRetention404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_organization_data_retention(
+pub fn[R] OpenAiClientGenerated::update_organization_data_retention(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedUpdateOrganizationDataRetentionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_organization_data_retention(
-      self, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_organization_data_retention(
+        self, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2203,21 +2645,25 @@ pub fn[E, R] OpenAiClientGenerated::update_organization_data_retention(
 /// Lists all groups in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listGroups`
-/// - **TS Signature**: `listGroups<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<GroupListResource, Config>, HttpClientError | OpenAiClientError<"ListGroups400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listGroups<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<GroupListResource, Config>, HttpClientError | OpenAiClientError<"ListGroups400", ErrorResponse> | OpenAiClientError<"ListGroups403", PermissionErrorResponse> | OpenAiClientError<"ListGroups404", ErrorResponse> | OpenAiClientError<"ListGroups429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_groups(
+pub fn[R] OpenAiClientGenerated::list_groups(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListGroupsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_groups(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_groups(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2225,15 +2671,19 @@ pub fn[E, R] OpenAiClientGenerated::list_groups(
 /// Creates a new group in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createGroup`
-/// - **TS Signature**: `createGroup<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupResponse, Config>, HttpClientError | OpenAiClientError<"CreateGroup400", ErrorResponse> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createGroup<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupResponse, Config>, HttpClientError | OpenAiClientError<"CreateGroup400", ErrorResponse> | OpenAiClientError<"CreateGroup403", PermissionErrorResponse> | OpenAiClientError<"CreateGroup404", ErrorResponse> | OpenAiClientError<"CreateGroup422", ErrorResponse> | OpenAiClientError<"CreateGroup429", ErrorResponse> | OpenAiClientError<"CreateGroup500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_group(
+pub fn[R] OpenAiClientGenerated::create_group(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_group(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_group(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2241,16 +2691,20 @@ pub fn[E, R] OpenAiClientGenerated::create_group(
 /// Retrieves a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveGroup`
-/// - **TS Signature**: `retrieveGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupResponse, Config>, HttpClientError | OpenAiClientError<"RetrieveGroup400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupResponse, Config>, HttpClientError | OpenAiClientError<"RetrieveGroup400", ErrorResponse> | OpenAiClientError<"RetrieveGroup403", PermissionErrorResponse> | OpenAiClientError<"RetrieveGroup404", ErrorResponse> | OpenAiClientError<"RetrieveGroup429", ErrorResponse> | OpenAiClientError<"RetrieveGroup500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_group(
+pub fn[R] OpenAiClientGenerated::retrieve_group(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedRetrieveGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_group(self, group_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_group(self, group_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2258,16 +2712,20 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group(
 /// Updates a group's information.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateGroup`
-/// - **TS Signature**: `updateGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupResourceWithSuccess, Config>, HttpClientError | OpenAiClientError<"UpdateGroup400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupResourceWithSuccess, Config>, HttpClientError | OpenAiClientError<"UpdateGroup400", ErrorResponse> | OpenAiClientError<"UpdateGroup403", PermissionErrorResponse> | OpenAiClientError<"UpdateGroup404", ErrorResponse> | OpenAiClientError<"UpdateGroup429", ErrorResponse> | OpenAiClientError<"UpdateGroup500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_group(
+pub fn[R] OpenAiClientGenerated::update_group(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedUpdateGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_group(self, group_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_group(self, group_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2275,16 +2733,20 @@ pub fn[E, R] OpenAiClientGenerated::update_group(
 /// Deletes a group from the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteGroup`
-/// - **TS Signature**: `deleteGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteGroup400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteGroup<Config extends OperationConfig | undefined>(groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteGroup400", ErrorResponse> | OpenAiClientError<"DeleteGroup403", PermissionErrorResponse> | OpenAiClientError<"DeleteGroup404", ErrorResponse> | OpenAiClientError<"DeleteGroup429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_group(
+pub fn[R] OpenAiClientGenerated::delete_group(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedDeleteGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_group(self, group_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_group(self, group_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2292,23 +2754,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_group(
 /// Lists the organization roles assigned to a group within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listGroupRoleAssignments`
-/// - **TS Signature**: `listGroupRoleAssignments<Config extends OperationConfig | undefined>(groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListGroupRoleAssignments400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listGroupRoleAssignments<Config extends OperationConfig | undefined>(groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListGroupRoleAssignments400", ErrorResponse> | OpenAiClientError<"ListGroupRoleAssignments403", PermissionErrorResponse> | OpenAiClientError<"ListGroupRoleAssignments404", ErrorResponse> | OpenAiClientError<"ListGroupRoleAssignments429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_group_role_assignments(
+pub fn[R] OpenAiClientGenerated::list_group_role_assignments(
   self : OpenAiClientGenerated,
   group_id : String,
-  options? : OpenAiClientGeneratedListGroupRoleAssignmentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_group_role_assignments(
-      self,
-      group_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_group_role_assignments(
+        self,
+        group_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2316,16 +2782,22 @@ pub fn[E, R] OpenAiClientGenerated::list_group_role_assignments(
 /// Assigns an organization role to a group within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.assignGroupRole`
-/// - **TS Signature**: `assignGroupRole<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `assignGroupRole<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignGroupRole400", ErrorResponse> | OpenAiClientError<"AssignGroupRole403", PermissionErrorResponse> | OpenAiClientError<"AssignGroupRole404", ErrorResponse> | OpenAiClientError<"AssignGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::assign_group_role(
+pub fn[R] OpenAiClientGenerated::assign_group_role(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedAssignGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_group_role(self, group_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_assign_group_role(
+        self, group_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2333,19 +2805,23 @@ pub fn[E, R] OpenAiClientGenerated::assign_group_role(
 /// Retrieves an organization role assigned to a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveGroupRole`
-/// - **TS Signature**: `retrieveGroupRole<Config extends OperationConfig | undefined>(groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveGroupRole<Config extends OperationConfig | undefined>(groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveGroupRole400", ErrorResponse> | OpenAiClientError<"RetrieveGroupRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveGroupRole404", ErrorResponse> | OpenAiClientError<"RetrieveGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_group_role(
+pub fn[R] OpenAiClientGenerated::retrieve_group_role(
   self : OpenAiClientGenerated,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_group_role(
-      self, group_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_group_role(
+        self, group_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2353,19 +2829,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group_role(
 /// Unassigns an organization role from a group within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.unassignGroupRole`
-/// - **TS Signature**: `unassignGroupRole<Config extends OperationConfig | undefined>(groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `unassignGroupRole<Config extends OperationConfig | undefined>(groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignGroupRole400", ErrorResponse> | OpenAiClientError<"UnassignGroupRole403", PermissionErrorResponse> | OpenAiClientError<"UnassignGroupRole404", ErrorResponse> | OpenAiClientError<"UnassignGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::unassign_group_role(
+pub fn[R] OpenAiClientGenerated::unassign_group_role(
   self : OpenAiClientGenerated,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedUnassignGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_unassign_group_role(
-      self, group_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_unassign_group_role(
+        self, group_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2373,23 +2853,27 @@ pub fn[E, R] OpenAiClientGenerated::unassign_group_role(
 /// Lists the users assigned to a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listGroupUsers`
-/// - **TS Signature**: `listGroupUsers<Config extends OperationConfig | undefined>(groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<UserListResource, Config>, HttpClientError | OpenAiClientError<"ListGroupUsers400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `listGroupUsers<Config extends OperationConfig | undefined>(groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<UserListResource, Config>, HttpClientError | OpenAiClientError<"ListGroupUsers400", ErrorResponse> | OpenAiClientError<"ListGroupUsers403", PermissionErrorResponse> | OpenAiClientError<"ListGroupUsers404", ErrorResponse> | OpenAiClientError<"ListGroupUsers429", ErrorResponse> | OpenAiClientError<"ListGroupUsers502", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_group_users(
+pub fn[R] OpenAiClientGenerated::list_group_users(
   self : OpenAiClientGenerated,
   group_id : String,
-  options? : OpenAiClientGeneratedListGroupUsersOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_group_users(
-      self,
-      group_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_group_users(
+        self,
+        group_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2397,16 +2881,20 @@ pub fn[E, R] OpenAiClientGenerated::list_group_users(
 /// Adds a user to a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.addGroupUser`
-/// - **TS Signature**: `addGroupUser<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly user_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupUserAssignment, Config>, HttpClientError | OpenAiClientError<"AddGroupUser400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `addGroupUser<Config extends OperationConfig | undefined>(groupId: string, options: { readonly payload: { readonly user_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupUserAssignment, Config>, HttpClientError | OpenAiClientError<"AddGroupUser400", ErrorResponse> | OpenAiClientError<"AddGroupUser403", PermissionErrorResponse> | OpenAiClientError<"AddGroupUser404", ErrorResponse> | OpenAiClientError<"AddGroupUser409", ErrorResponse> | OpenAiClientError<"AddGroupUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::add_group_user(
+pub fn[R] OpenAiClientGenerated::add_group_user(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedAddGroupUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_add_group_user(self, group_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_add_group_user(self, group_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2414,19 +2902,23 @@ pub fn[E, R] OpenAiClientGenerated::add_group_user(
 /// Retrieves a user in a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveGroupUser`
-/// - **TS Signature**: `retrieveGroupUser<Config extends OperationConfig | undefined>(groupId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupMemberUser, Config>, HttpClientError | OpenAiClientError<"RetrieveGroupUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveGroupUser<Config extends OperationConfig | undefined>(groupId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupMemberUser, Config>, HttpClientError | OpenAiClientError<"RetrieveGroupUser400", ErrorResponse> | OpenAiClientError<"RetrieveGroupUser403", PermissionErrorResponse> | OpenAiClientError<"RetrieveGroupUser404", ErrorResponse> | OpenAiClientError<"RetrieveGroupUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_group_user(
+pub fn[R] OpenAiClientGenerated::retrieve_group_user(
   self : OpenAiClientGenerated,
   group_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedRetrieveGroupUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_group_user(
-      self, group_id, user_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_group_user(
+        self, group_id, user_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2434,19 +2926,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group_user(
 /// Removes a user from a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.removeGroupUser`
-/// - **TS Signature**: `removeGroupUser<Config extends OperationConfig | undefined>(groupId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupUserDeletedResource, Config>, HttpClientError | OpenAiClientError<"RemoveGroupUser400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `removeGroupUser<Config extends OperationConfig | undefined>(groupId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<GroupUserDeletedResource, Config>, HttpClientError | OpenAiClientError<"RemoveGroupUser400", ErrorResponse> | OpenAiClientError<"RemoveGroupUser403", PermissionErrorResponse> | OpenAiClientError<"RemoveGroupUser404", ErrorResponse> | OpenAiClientError<"RemoveGroupUser409", ErrorResponse> | OpenAiClientError<"RemoveGroupUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::remove_group_user(
+pub fn[R] OpenAiClientGenerated::remove_group_user(
   self : OpenAiClientGenerated,
   group_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedRemoveGroupUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_remove_group_user(
-      self, group_id, user_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_remove_group_user(
+        self, group_id, user_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2454,21 +2950,25 @@ pub fn[E, R] OpenAiClientGenerated::remove_group_user(
 /// Returns a list of invites in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listInvites`
-/// - **TS Signature**: `listInvites<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<InviteListResponse, Config>, HttpClientError | OpenAiClientError<"ListInvites400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listInvites<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<InviteListResponse, Config>, HttpClientError | OpenAiClientError<"ListInvites400", ErrorResponse> | OpenAiClientError<"ListInvites403", PermissionErrorResponse> | OpenAiClientError<"ListInvites404", ErrorResponse> | OpenAiClientError<"ListInvites429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_invites(
+pub fn[R] OpenAiClientGenerated::list_invites(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListInvitesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_invites(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_invites(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2476,21 +2976,25 @@ pub fn[E, R] OpenAiClientGenerated::list_invites(
 /// Create an invite for a user to the organization. The invite must be accepted by the user before they have access to the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.inviteUser`
-/// - **TS Signature**: `inviteUser<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly email: string; readonly role: "owner" | "reader"; readonly projects?: readonly { readonly id: string; readonly role: "member" | "owner"; }[] | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Invite, Config>, HttpClientError | OpenAiClientError<"InviteUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `inviteUser<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly email: string; readonly role: "owner" | "reader"; readonly projects?: readonly { readonly id: string; readonly role: "member" | "owner"; }[] | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Invite, Config>, HttpClientError | OpenAiClientError<"InviteUser400", ErrorResponse> | OpenAiClientError<"InviteUser403", PermissionErrorResponse> | OpenAiClientError<"InviteUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::invite_user(
+pub fn[R] OpenAiClientGenerated::invite_user(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedInviteUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_invite_user(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_invite_user(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2498,16 +3002,20 @@ pub fn[E, R] OpenAiClientGenerated::invite_user(
 /// Retrieves an invite.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveInvite`
-/// - **TS Signature**: `retrieveInvite<Config extends OperationConfig | undefined>(inviteId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Invite, Config>, HttpClientError | OpenAiClientError<"RetrieveInvite400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveInvite<Config extends OperationConfig | undefined>(inviteId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Invite, Config>, HttpClientError | OpenAiClientError<"RetrieveInvite400", ErrorResponse> | OpenAiClientError<"RetrieveInvite403", PermissionErrorResponse> | OpenAiClientError<"RetrieveInvite404", ErrorResponse> | OpenAiClientError<"RetrieveInvite429", ErrorResponse> | OpenAiClientError<"RetrieveInvite500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_invite(
+pub fn[R] OpenAiClientGenerated::retrieve_invite(
   self : OpenAiClientGenerated,
   invite_id : String,
-  options : OpenAiClientGeneratedRetrieveInviteOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_invite(self, invite_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_invite(self, invite_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2515,16 +3023,20 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_invite(
 /// Delete an invite. If the invite has already been accepted, it cannot be deleted.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteInvite`
-/// - **TS Signature**: `deleteInvite<Config extends OperationConfig | undefined>(inviteId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<InviteDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteInvite400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteInvite<Config extends OperationConfig | undefined>(inviteId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<InviteDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteInvite400", ErrorResponse> | OpenAiClientError<"DeleteInvite403", PermissionErrorResponse> | OpenAiClientError<"DeleteInvite404", ErrorResponse> | OpenAiClientError<"DeleteInvite429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_invite(
+pub fn[R] OpenAiClientGenerated::delete_invite(
   self : OpenAiClientGenerated,
   invite_id : String,
-  options : OpenAiClientGeneratedDeleteInviteOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_invite(self, invite_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_invite(self, invite_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2532,21 +3044,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_invite(
 /// Returns a list of projects.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjects`
-/// - **TS Signature**: `listProjects<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly include_archived?: boolean | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjects400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjects<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly include_archived?: boolean | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjects400", ErrorResponse> | OpenAiClientError<"ListProjects403", PermissionErrorResponse> | OpenAiClientError<"ListProjects404", ErrorResponse> | OpenAiClientError<"ListProjects429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_projects(
+pub fn[R] OpenAiClientGenerated::list_projects(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListProjectsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_projects(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_projects(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2554,21 +3070,25 @@ pub fn[E, R] OpenAiClientGenerated::list_projects(
 /// Create a new project in the organization. Projects can be created and archived, but cannot be deleted.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createProject`
-/// - **TS Signature**: `createProject<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly geography?: string | null | undefined; readonly residency?: "AE_STORAGE" | "AE_STORAGE_PROCESSING" | "AU_STORAGE" | "CA_STORAGE" | "EU_STORAGE_PROCESSING" | ... 8 more ... | undefined; readonly external_key_id?: string | ... 1 more ... | undefined; }; readonly co...): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"CreateProject400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createProject<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name: string; readonly geography?: string | null | undefined; readonly residency?: "AE_STORAGE" | "AE_STORAGE_PROCESSING" | "AU_STORAGE" | "CA_STORAGE" | "EU_STORAGE_PROCESSING" | "GB_STORAGE" | "GLOBAL" | "I…): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"CreateProject400", ErrorResponse> | OpenAiClientError<"CreateProject403", PermissionErrorResponse> | OpenAiClientError<"CreateProject429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_project(
+pub fn[R] OpenAiClientGenerated::create_project(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateProjectOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_project(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_project(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2576,16 +3096,22 @@ pub fn[E, R] OpenAiClientGenerated::create_project(
 /// Retrieves a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProject`
-/// - **TS Signature**: `retrieveProject<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"RetrieveProject403", PermissionErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProject<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"RetrieveProject403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProject404", ErrorResponse> | OpenAiClientError<"RetrieveProject429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project(
+pub fn[R] OpenAiClientGenerated::retrieve_project(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project(self, project_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project(
+        self, project_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2593,23 +3119,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project(
 /// Modifies a project in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyProject`
-/// - **TS Signature**: `modifyProject<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly external_key_id?: string | null | undefined; readonly geography?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"ModifyProject400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `modifyProject<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly external_key_id?: string | null | undefined; readonly geography?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"ModifyProject400", ErrorResponse> | OpenAiClientError<"ModifyProject403", PermissionErrorResponse> | OpenAiClientError<"ModifyProject404", ErrorResponse> | OpenAiClientError<"ModifyProject429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_project(
+pub fn[R] OpenAiClientGenerated::modify_project(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedModifyProjectOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_project(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_project(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2617,23 +3147,27 @@ pub fn[E, R] OpenAiClientGenerated::modify_project(
 /// Returns a list of API keys in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectApiKeys`
-/// - **TS Signature**: `listProjectApiKeys<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly owner_project_access?: "active" | "any" | "inactive" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKeyListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectApiKeys400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectApiKeys<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly owner_project_access?: "active" | "any" | "inactive" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKeyListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectApiKeys400", ErrorResponse> | OpenAiClientError<"ListProjectApiKeys403", PermissionErrorResponse> | OpenAiClientError<"ListProjectApiKeys404", ErrorResponse> | OpenAiClientError<"ListProjectApiKeys429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_api_keys(
+pub fn[R] OpenAiClientGenerated::list_project_api_keys(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectApiKeysOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_api_keys(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_api_keys(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2641,19 +3175,23 @@ pub fn[E, R] OpenAiClientGenerated::list_project_api_keys(
 /// Retrieves an API key in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectApiKey`
-/// - **TS Signature**: `retrieveProjectApiKey<Config extends OperationConfig | undefined>(projectId: string, apiKeyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKey, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectApiKey400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectApiKey<Config extends OperationConfig | undefined>(projectId: string, apiKeyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKey, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectApiKey400", ErrorResponse> | OpenAiClientError<"RetrieveProjectApiKey403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectApiKey404", ErrorResponse> | OpenAiClientError<"RetrieveProjectApiKey429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_api_key(
+pub fn[R] OpenAiClientGenerated::retrieve_project_api_key(
   self : OpenAiClientGenerated,
   project_id : String,
   api_key_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectApiKeyOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_api_key(
-      self, project_id, api_key_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_api_key(
+        self, project_id, api_key_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2661,19 +3199,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_api_key(
 /// Deletes an API key from the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectApiKey`
-/// - **TS Signature**: `deleteProjectApiKey<Config extends OperationConfig | undefined>(projectId: string, apiKeyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKeyDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectApiKey400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectApiKey<Config extends OperationConfig | undefined>(projectId: string, apiKeyId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectApiKeyDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectApiKey400", ErrorResponse> | OpenAiClientError<"DeleteProjectApiKey403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectApiKey404", ErrorResponse> | OpenAiClientError<"DeleteProjectApiKey429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_api_key(
+pub fn[R] OpenAiClientGenerated::delete_project_api_key(
   self : OpenAiClientGenerated,
   project_id : String,
   api_key_id : String,
-  options : OpenAiClientGeneratedDeleteProjectApiKeyOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_api_key(
-      self, project_id, api_key_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_api_key(
+        self, project_id, api_key_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2681,16 +3223,22 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_api_key(
 /// Archives a project in the organization. Archived projects cannot be used or updated.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.archiveProject`
-/// - **TS Signature**: `archiveProject<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"ArchiveProject400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `archiveProject<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Project, Config>, HttpClientError | OpenAiClientError<"ArchiveProject400", ErrorResponse> | OpenAiClientError<"ArchiveProject403", PermissionErrorResponse> | OpenAiClientError<"ArchiveProject404", ErrorResponse> | OpenAiClientError<"ArchiveProject429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::archive_project(
+pub fn[R] OpenAiClientGenerated::archive_project(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedArchiveProjectOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_archive_project(self, project_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_archive_project(
+        self, project_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2698,23 +3246,27 @@ pub fn[E, R] OpenAiClientGenerated::archive_project(
 /// List certificates for this project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectCertificates`
-/// - **TS Signature**: `listProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListProjectCertificatesResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListProjectCertificatesResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectCertificates400", ErrorResponse> | OpenAiClientError<"ListProjectCertificates403", PermissionErrorResponse> | OpenAiClientError<"ListProjectCertificates429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_certificates(
+pub fn[R] OpenAiClientGenerated::list_project_certificates(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_certificates(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_certificates(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2722,18 +3274,22 @@ pub fn[E, R] OpenAiClientGenerated::list_project_certificates(
 /// Activate certificates at the project level.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.activateProjectCertificates`
-/// - **TS Signature**: `activateProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationProjectCertificateActivationResponse, Config>, HttpClientError | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `activateProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationProjectCertificateActivationResponse, Config>, HttpClientError | OpenAiClientError<"ActivateProjectCertificates400", ErrorResponse> | OpenAiClientError<"ActivateProjectCertificates403", PermissionErrorResponse> | OpenAiClientError<"ActivateProjectCertificates404", ErrorResponse> | OpenAiClientError<"ActivateProjectCertificates429", ErrorResponse> | OpenAiClientError<"ActivateProjectCertificates500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::activate_project_certificates(
+pub fn[R] OpenAiClientGenerated::activate_project_certificates(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedActivateProjectCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_activate_project_certificates(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_activate_project_certificates(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2741,18 +3297,22 @@ pub fn[E, R] OpenAiClientGenerated::activate_project_certificates(
 /// Deactivate certificates at the project level. You can atomically and
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deactivateProjectCertificates`
-/// - **TS Signature**: `deactivateProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationProjectCertificateDeactivationResponse, Config>, HttpClientError | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `deactivateProjectCertificates<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly certificate_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationProjectCertificateDeactivationResponse, Config>, HttpClientError | OpenAiClientError<"DeactivateProjectCertificates400", ErrorResponse> | OpenAiClientError<"DeactivateProjectCertificates403", PermissionErrorResponse> | OpenAiClientError<"DeactivateProjectCertificates404", ErrorResponse> | OpenAiClientError<"DeactivateProjectCertificates429", ErrorResponse> | OpenAiClientError<"DeactivateProjectCertificates500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::deactivate_project_certificates(
+pub fn[R] OpenAiClientGenerated::deactivate_project_certificates(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedDeactivateProjectCertificatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deactivate_project_certificates(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_deactivate_project_certificates(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2760,18 +3320,22 @@ pub fn[E, R] OpenAiClientGenerated::deactivate_project_certificates(
 /// Retrieves project data retention controls.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectDataRetention`
-/// - **TS Signature**: `retrieveProjectDataRetention<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectDataRetention, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectDataRetention400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectDataRetention<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectDataRetention, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectDataRetention400", ErrorResponse> | OpenAiClientError<"RetrieveProjectDataRetention403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectDataRetention404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_data_retention(
+pub fn[R] OpenAiClientGenerated::retrieve_project_data_retention(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectDataRetentionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_data_retention(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_data_retention(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2779,18 +3343,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_data_retention(
 /// Updates project data retention controls.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectDataRetention`
-/// - **TS Signature**: `updateProjectDataRetention<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly retention_type: "enhanced_modified_abuse_monitoring" | "enhanced_zero_data_retention" | "modified_abuse_monitoring" | "none" | "organization_default" | "zero_data_retention"; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectDataRetention, Config>, HttpClientError | OpenAiClientError<"UpdateProjectDataRetention400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectDataRetention<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly retention_type: "enhanced_modified_abuse_monitoring" | "enhanced_zero_data_retention" | "modified_abuse_monitoring" | "none" | "organization_default" | "zero_data_retention"; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectDataRetention, Config>, HttpClientError | OpenAiClientError<"UpdateProjectDataRetention400", ErrorResponse> | OpenAiClientError<"UpdateProjectDataRetention403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectDataRetention404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_data_retention(
+pub fn[R] OpenAiClientGenerated::update_project_data_retention(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedUpdateProjectDataRetentionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_data_retention(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_data_retention(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2798,23 +3366,27 @@ pub fn[E, R] OpenAiClientGenerated::update_project_data_retention(
 /// Lists the groups that have access to a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectGroups`
-/// - **TS Signature**: `listProjectGroups<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroupListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectGroups400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectGroups<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroupListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectGroups400", ErrorResponse> | OpenAiClientError<"ListProjectGroups403", PermissionErrorResponse> | OpenAiClientError<"ListProjectGroups404", ErrorResponse> | OpenAiClientError<"ListProjectGroups429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_groups(
+pub fn[R] OpenAiClientGenerated::list_project_groups(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectGroupsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_groups(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_groups(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2822,18 +3394,22 @@ pub fn[E, R] OpenAiClientGenerated::list_project_groups(
 /// Grants a group access to a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.addProjectGroup`
-/// - **TS Signature**: `addProjectGroup<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly group_id: string; readonly role: string; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroup, Config>, HttpClientError | OpenAiClientError<"AddProjectGroup400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `addProjectGroup<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly group_id: string; readonly role: string; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroup, Config>, HttpClientError | OpenAiClientError<"AddProjectGroup400", ErrorResponse> | OpenAiClientError<"AddProjectGroup403", PermissionErrorResponse> | OpenAiClientError<"AddProjectGroup404", ErrorResponse> | OpenAiClientError<"AddProjectGroup429", ErrorResponse> | OpenAiClientError<"AddProjectGroup500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::add_project_group(
+pub fn[R] OpenAiClientGenerated::add_project_group(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedAddProjectGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_add_project_group(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_add_project_group(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2841,25 +3417,29 @@ pub fn[E, R] OpenAiClientGenerated::add_project_group(
 /// Retrieves a project's group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectGroup`
-/// - **TS Signature**: `retrieveProjectGroup<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options?: { readonly params?: { readonly group_type?: "group" | "tenant_group" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroup, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectGroup400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectGroup<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options?: { readonly params?: { readonly group_type?: "group" | "tenant_group" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroup, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectGroup400", ErrorResponse> | OpenAiClientError<"RetrieveProjectGroup403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectGroup404", ErrorResponse> | OpenAiClientError<"RetrieveProjectGroup429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_group(
+pub fn[R] OpenAiClientGenerated::retrieve_project_group(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
-  options? : OpenAiClientGeneratedRetrieveProjectGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_group(
-      self,
-      project_id,
-      group_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_group(
+        self,
+        project_id,
+        group_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2867,19 +3447,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_group(
 /// Revokes a group's access to a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.removeProjectGroup`
-/// - **TS Signature**: `removeProjectGroup<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroupDeletedResource, Config>, HttpClientError | OpenAiClientError<"RemoveProjectGroup400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `removeProjectGroup<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectGroupDeletedResource, Config>, HttpClientError | OpenAiClientError<"RemoveProjectGroup400", ErrorResponse> | OpenAiClientError<"RemoveProjectGroup403", PermissionErrorResponse> | OpenAiClientError<"RemoveProjectGroup404", ErrorResponse> | OpenAiClientError<"RemoveProjectGroup429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::remove_project_group(
+pub fn[R] OpenAiClientGenerated::remove_project_group(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
-  options : OpenAiClientGeneratedRemoveProjectGroupOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_remove_project_group(
-      self, project_id, group_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_remove_project_group(
+        self, project_id, group_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2887,18 +3471,22 @@ pub fn[E, R] OpenAiClientGenerated::remove_project_group(
 /// Returns hosted tool permissions for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectHostedToolPermissions`
-/// - **TS Signature**: `retrieveProjectHostedToolPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectHostedToolPermissions, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectHostedToolPermissions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectHostedToolPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectHostedToolPermissions, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectHostedToolPermissions400", ErrorResponse> | OpenAiClientError<"RetrieveProjectHostedToolPermissions403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectHostedToolPermissions404", ErrorResponse> | OpenAiClientError<"RetrieveProjectHostedToolPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
+pub fn[R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectHostedToolPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_hosted_tool_permissions(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_hosted_tool_permissions(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2906,23 +3494,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
 /// Updates hosted tool permissions for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectHostedToolPermissions`
-/// - **TS Signature**: `updateProjectHostedToolPermissions<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly file_search?: { readonly enabled: boolean; } | null | undefined; readonly web_search?: { readonly enabled: boolean; } | null | undefined; readonly image_generation?: { readonly enabled: boolean; } | null | undefined; readonly mcp?: ... | ... 1 more ... | undefined; readonly code_interp...): Effect<WithOptionalResponse<ProjectHostedToolPermissions, Config>, HttpClientError | OpenAiClientError<"UpdateProjectHostedToolPermissions400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateProjectHostedToolPermissions<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly file_search?: { readonly enabled: boolean; } | null | undefined; readonly web_search?: { readonly enabled: boolean; } | null | undefined; readonly image_generation?: { readonly enabled: boolean; } | null | un…): Effect<WithOptionalResponse<ProjectHostedToolPermissions, Config>, HttpClientError | OpenAiClientError<"UpdateProjectHostedToolPermissions400", ErrorResponse> | OpenAiClientError<"UpdateProjectHostedToolPermissions403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectHostedToolPermissions404", ErrorResponse> | OpenAiClientError<"UpdateProjectHostedToolPermissions409", ErrorResponse> | OpenAiClientError<"UpdateProjectHostedToolPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
+pub fn[R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedUpdateProjectHostedToolPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_hosted_tool_permissions(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_hosted_tool_permissions(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2930,18 +3522,22 @@ pub fn[E, R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
 /// Returns model permissions for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectModelPermissions`
-/// - **TS Signature**: `retrieveProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissions, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectModelPermissions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissions, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectModelPermissions400", ErrorResponse> | OpenAiClientError<"RetrieveProjectModelPermissions403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectModelPermissions404", ErrorResponse> | OpenAiClientError<"RetrieveProjectModelPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_model_permissions(
+pub fn[R] OpenAiClientGenerated::retrieve_project_model_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectModelPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_model_permissions(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_model_permissions(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2949,18 +3545,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_model_permissions(
 /// Updates model permissions for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectModelPermissions`
-/// - **TS Signature**: `updateProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly mode: "allow_list" | "deny_list"; readonly model_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissions, Config>, HttpClientError | OpenAiClientError<"UpdateProjectModelPermissions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly mode: "allow_list" | "deny_list"; readonly model_ids: readonly string[]; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissions, Config>, HttpClientError | OpenAiClientError<"UpdateProjectModelPermissions400", ErrorResponse> | OpenAiClientError<"UpdateProjectModelPermissions403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectModelPermissions404", ErrorResponse> | OpenAiClientError<"UpdateProjectModelPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_model_permissions(
+pub fn[R] OpenAiClientGenerated::update_project_model_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedUpdateProjectModelPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_model_permissions(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_model_permissions(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2968,18 +3568,22 @@ pub fn[E, R] OpenAiClientGenerated::update_project_model_permissions(
 /// Deletes model permissions for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectModelPermissions`
-/// - **TS Signature**: `deleteProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissionsDeleteResponse, Config>, HttpClientError | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectModelPermissions<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectModelPermissionsDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectModelPermissions400", ErrorResponse> | OpenAiClientError<"DeleteProjectModelPermissions403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectModelPermissions404", ErrorResponse> | OpenAiClientError<"DeleteProjectModelPermissions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_model_permissions(
+pub fn[R] OpenAiClientGenerated::delete_project_model_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedDeleteProjectModelPermissionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_model_permissions(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_model_permissions(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -2987,23 +3591,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_model_permissions(
 /// Returns the rate limits per model for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectRateLimits`
-/// - **TS Signature**: `listProjectRateLimits<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectRateLimitListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectRateLimits400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectRateLimits<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectRateLimitListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectRateLimits400", ErrorResponse> | OpenAiClientError<"ListProjectRateLimits403", PermissionErrorResponse> | OpenAiClientError<"ListProjectRateLimits404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_rate_limits(
+pub fn[R] OpenAiClientGenerated::list_project_rate_limits(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectRateLimitsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_rate_limits(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_rate_limits(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3011,25 +3619,29 @@ pub fn[E, R] OpenAiClientGenerated::list_project_rate_limits(
 /// Updates a project rate limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectRateLimits`
-/// - **TS Signature**: `updateProjectRateLimits<Config extends OperationConfig | undefined>(projectId: string, rateLimitId: string, options?: { readonly payload: { readonly max_requests_per_1_minute?: number | undefined; readonly max_tokens_per_1_minute?: number | undefined; readonly max_images_per_1_minute?: number | undefined; readonly max_audio_megabytes_per_1_minute?: number | undefined; readonly max_requests_per_1_day?: number | undefined; readonly b...): Effect<WithOptionalResponse<ProjectRateLimit, Config>, HttpClientError | OpenAiClientError<"UpdateProjectRateLimits400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectRateLimits<Config extends OperationConfig | undefined>(projectId: string, rateLimitId: string, options?: { readonly payload: { readonly max_requests_per_1_minute?: number | undefined; readonly max_tokens_per_1_minute?: number | undefined; readonly max_images_per_1_minute?: number | undefined; readonly max_audio_megabytes_per_1_minute?: number…): Effect<WithOptionalResponse<ProjectRateLimit, Config>, HttpClientError | OpenAiClientError<"UpdateProjectRateLimits400", ErrorResponse> | OpenAiClientError<"UpdateProjectRateLimits403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectRateLimits404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_rate_limits(
+pub fn[R] OpenAiClientGenerated::update_project_rate_limits(
   self : OpenAiClientGenerated,
   project_id : String,
   rate_limit_id : String,
-  options? : OpenAiClientGeneratedUpdateProjectRateLimitsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_rate_limits(
-      self,
-      project_id,
-      rate_limit_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_rate_limits(
+        self,
+        project_id,
+        rate_limit_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3037,23 +3649,27 @@ pub fn[E, R] OpenAiClientGenerated::update_project_rate_limits(
 /// Returns a list of service accounts in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectServiceAccounts`
-/// - **TS Signature**: `listProjectServiceAccounts<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountListResponse, Config>, HttpClientError | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `listProjectServiceAccounts<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectServiceAccounts400", ErrorResponse> | OpenAiClientError<"ListProjectServiceAccounts403", PermissionErrorResponse> | OpenAiClientError<"ListProjectServiceAccounts404", ErrorResponse> | OpenAiClientError<"ListProjectServiceAccounts429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_service_accounts(
+pub fn[R] OpenAiClientGenerated::list_project_service_accounts(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectServiceAccountsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_service_accounts(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_service_accounts(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3061,23 +3677,27 @@ pub fn[E, R] OpenAiClientGenerated::list_project_service_accounts(
 /// Creates a new service account in the project. By default, this also returns an unredacted API key for the service account.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createProjectServiceAccount`
-/// - **TS Signature**: `createProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly name: string; readonly create_service_account_only?: boolean | null | undefined; readonly expires_in_seconds?: number | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountCreateResponse, Config>, HttpClientError | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly name: string; readonly create_service_account_only?: boolean | null | undefined; readonly expires_in_seconds?: number | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountCreateResponse, Config>, HttpClientError | OpenAiClientError<"CreateProjectServiceAccount400", ErrorResponse> | OpenAiClientError<"CreateProjectServiceAccount403", PermissionErrorResponse> | OpenAiClientError<"CreateProjectServiceAccount404", ErrorResponse> | OpenAiClientError<"CreateProjectServiceAccount429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_project_service_account(
+pub fn[R] OpenAiClientGenerated::create_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedCreateProjectServiceAccountOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_project_service_account(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_project_service_account(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3085,19 +3705,23 @@ pub fn[E, R] OpenAiClientGenerated::create_project_service_account(
 /// Retrieves a service account in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectServiceAccount`
-/// - **TS Signature**: `retrieveProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccount, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectServiceAccount400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccount, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectServiceAccount400", ErrorResponse> | OpenAiClientError<"RetrieveProjectServiceAccount403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectServiceAccount404", ErrorResponse> | OpenAiClientError<"RetrieveProjectServiceAccount429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_service_account(
+pub fn[R] OpenAiClientGenerated::retrieve_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectServiceAccountOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_service_account(
-      self, project_id, service_account_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_service_account(
+        self, project_id, service_account_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3105,25 +3729,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_service_account(
 /// Updates a service account in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectServiceAccount`
-/// - **TS Signature**: `updateProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly role?: "member" | "owner" | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccount, Config>, HttpClientError | OpenAiClientError<"UpdateProjectServiceAccount400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly role?: "member" | "owner" | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccount, Config>, HttpClientError | OpenAiClientError<"UpdateProjectServiceAccount400", ErrorResponse> | OpenAiClientError<"UpdateProjectServiceAccount403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectServiceAccount404", ErrorResponse> | OpenAiClientError<"UpdateProjectServiceAccount429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_service_account(
+pub fn[R] OpenAiClientGenerated::update_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options? : OpenAiClientGeneratedUpdateProjectServiceAccountOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_service_account(
-      self,
-      project_id,
-      service_account_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_service_account(
+        self,
+        project_id,
+        service_account_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3131,19 +3759,23 @@ pub fn[E, R] OpenAiClientGenerated::update_project_service_account(
 /// Deletes a service account from the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectServiceAccount`
-/// - **TS Signature**: `deleteProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountDeleteResponse, Config>, HttpClientError | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectServiceAccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectServiceAccountDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectServiceAccount400", ErrorResponse> | OpenAiClientError<"DeleteProjectServiceAccount403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectServiceAccount404", ErrorResponse> | OpenAiClientError<"DeleteProjectServiceAccount429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_service_account(
+pub fn[R] OpenAiClientGenerated::delete_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options : OpenAiClientGeneratedDeleteProjectServiceAccountOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_service_account(
-      self, project_id, service_account_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_service_account(
+        self, project_id, service_account_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3151,23 +3783,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_service_account(
 /// Lists project spend alerts.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectSpendAlerts`
-/// - **TS Signature**: `listProjectSpendAlerts<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlertListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectSpendAlerts400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectSpendAlerts<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlertListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectSpendAlerts400", ErrorResponse> | OpenAiClientError<"ListProjectSpendAlerts403", PermissionErrorResponse> | OpenAiClientError<"ListProjectSpendAlerts404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_spend_alerts(
+pub fn[R] OpenAiClientGenerated::list_project_spend_alerts(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectSpendAlertsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_spend_alerts(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_spend_alerts(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3175,23 +3811,27 @@ pub fn[E, R] OpenAiClientGenerated::list_project_spend_alerts(
 /// Creates a project spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createProjectSpendAlert`
-/// - **TS Signature**: `createProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: string | ... 1 more ... | undefined; }; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"CreateProjectSpendAlert400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: strin…): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"CreateProjectSpendAlert400", ErrorResponse> | OpenAiClientError<"CreateProjectSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"CreateProjectSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_project_spend_alert(
+pub fn[R] OpenAiClientGenerated::create_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedCreateProjectSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_project_spend_alert(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_project_spend_alert(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3199,19 +3839,23 @@ pub fn[E, R] OpenAiClientGenerated::create_project_spend_alert(
 /// Retrieves a project spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectSpendAlert`
-/// - **TS Signature**: `retrieveProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectSpendAlert400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectSpendAlert400", ErrorResponse> | OpenAiClientError<"RetrieveProjectSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_spend_alert(
+pub fn[R] OpenAiClientGenerated::retrieve_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
   alert_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_spend_alert(
-      self, project_id, alert_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_spend_alert(
+        self, project_id, alert_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3219,25 +3863,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_spend_alert(
 /// Updates a project spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectSpendAlert`
-/// - **TS Signature**: `updateProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: string | ... 1 more ... | undefined; }; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"UpdateProjectSpendAlert400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: strin…): Effect<WithOptionalResponse<ProjectSpendAlert, Config>, HttpClientError | OpenAiClientError<"UpdateProjectSpendAlert400", ErrorResponse> | OpenAiClientError<"UpdateProjectSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_spend_alert(
+pub fn[R] OpenAiClientGenerated::update_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
   alert_id : String,
-  options? : OpenAiClientGeneratedUpdateProjectSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_spend_alert(
-      self,
-      project_id,
-      alert_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_spend_alert(
+        self,
+        project_id,
+        alert_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3245,19 +3893,23 @@ pub fn[E, R] OpenAiClientGenerated::update_project_spend_alert(
 /// Deletes a project spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectSpendAlert`
-/// - **TS Signature**: `deleteProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlertDeletedResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectSpendAlert<Config extends OperationConfig | undefined>(projectId: string, alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendAlertDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteProjectSpendAlert400", ErrorResponse> | OpenAiClientError<"DeleteProjectSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_spend_alert(
+pub fn[R] OpenAiClientGenerated::delete_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
   alert_id : String,
-  options : OpenAiClientGeneratedDeleteProjectSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_spend_alert(
-      self, project_id, alert_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_spend_alert(
+        self, project_id, alert_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3265,23 +3917,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_spend_alert(
 /// Returns a list of users in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectUsers`
-/// - **TS Signature**: `listProjectUsers<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUserListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectUsers400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectUsers<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUserListResponse, Config>, HttpClientError | OpenAiClientError<"ListProjectUsers400", ErrorResponse> | OpenAiClientError<"ListProjectUsers403", PermissionErrorResponse> | OpenAiClientError<"ListProjectUsers404", ErrorResponse> | OpenAiClientError<"ListProjectUsers429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_users(
+pub fn[R] OpenAiClientGenerated::list_project_users(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectUsersOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_users(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_users(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3289,23 +3945,27 @@ pub fn[E, R] OpenAiClientGenerated::list_project_users(
 /// Adds a user to the project. Users must already be members of the organization to be added to a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createProjectUser`
-/// - **TS Signature**: `createProjectUser<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly user_id?: string | null | undefined; readonly email?: string | null | undefined; readonly role: string; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"CreateProjectUser400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createProjectUser<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly user_id?: string | null | undefined; readonly email?: string | null | undefined; readonly role: string; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"CreateProjectUser400", ErrorResponse> | OpenAiClientError<"CreateProjectUser403", PermissionErrorResponse> | OpenAiClientError<"CreateProjectUser404", ErrorResponse> | OpenAiClientError<"CreateProjectUser409", ErrorResponse> | OpenAiClientError<"CreateProjectUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_project_user(
+pub fn[R] OpenAiClientGenerated::create_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedCreateProjectUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_project_user(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_project_user(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3313,19 +3973,23 @@ pub fn[E, R] OpenAiClientGenerated::create_project_user(
 /// Retrieves a user in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectUser`
-/// - **TS Signature**: `retrieveProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectUser400", ErrorResponse> | OpenAiClientError<"RetrieveProjectUser403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectUser404", ErrorResponse> | OpenAiClientError<"RetrieveProjectUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_user(
+pub fn[R] OpenAiClientGenerated::retrieve_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_user(
-      self, project_id, user_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_user(
+        self, project_id, user_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3333,25 +3997,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_user(
 /// Modifies a user's role in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyProjectUser`
-/// - **TS Signature**: `modifyProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options?: { readonly payload: { readonly role?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"ModifyProjectUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `modifyProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options?: { readonly payload: { readonly role?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectUser, Config>, HttpClientError | OpenAiClientError<"ModifyProjectUser400", ErrorResponse> | OpenAiClientError<"ModifyProjectUser403", PermissionErrorResponse> | OpenAiClientError<"ModifyProjectUser404", ErrorResponse> | OpenAiClientError<"ModifyProjectUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_project_user(
+pub fn[R] OpenAiClientGenerated::modify_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options? : OpenAiClientGeneratedModifyProjectUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_project_user(
-      self,
-      project_id,
-      user_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_project_user(
+        self,
+        project_id,
+        user_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3359,19 +4027,23 @@ pub fn[E, R] OpenAiClientGenerated::modify_project_user(
 /// Deletes a user from the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectUser`
-/// - **TS Signature**: `deleteProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectUserDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectUser<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectUserDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteProjectUser400", ErrorResponse> | OpenAiClientError<"DeleteProjectUser403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectUser404", ErrorResponse> | OpenAiClientError<"DeleteProjectUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_user(
+pub fn[R] OpenAiClientGenerated::delete_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedDeleteProjectUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_user(
-      self, project_id, user_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_user(
+        self, project_id, user_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3379,21 +4051,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_user(
 /// Lists the roles configured for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listRoles`
-/// - **TS Signature**: `listRoles<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<PublicRoleListResource, Config>, HttpClientError | OpenAiClientError<"ListRoles400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listRoles<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<PublicRoleListResource, Config>, HttpClientError | OpenAiClientError<"ListRoles400", ErrorResponse> | OpenAiClientError<"ListRoles403", PermissionErrorResponse> | OpenAiClientError<"ListRoles404", ErrorResponse> | OpenAiClientError<"ListRoles429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_roles(
+pub fn[R] OpenAiClientGenerated::list_roles(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListRolesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_roles(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_roles(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3401,21 +4077,25 @@ pub fn[E, R] OpenAiClientGenerated::list_roles(
 /// Creates a custom role for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRole`
-/// - **TS Signature**: `createRole<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly role_name: string; readonly permissions: readonly string[]; readonly description?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"CreateRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createRole<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly role_name: string; readonly permissions: readonly string[]; readonly description?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"CreateRole400", ErrorResponse> | OpenAiClientError<"CreateRole403", PermissionErrorResponse> | OpenAiClientError<"CreateRole404", ErrorResponse> | OpenAiClientError<"CreateRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_role(
+pub fn[R] OpenAiClientGenerated::create_role(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_role(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_role(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3423,16 +4103,20 @@ pub fn[E, R] OpenAiClientGenerated::create_role(
 /// Retrieves an organization role.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveRole`
-/// - **TS Signature**: `retrieveRole<Config extends OperationConfig | undefined>(roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"RetrieveRole403", PermissionErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveRole<Config extends OperationConfig | undefined>(roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"RetrieveRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveRole404", ErrorResponse> | OpenAiClientError<"RetrieveRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_role(
+pub fn[R] OpenAiClientGenerated::retrieve_role(
   self : OpenAiClientGenerated,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_role(self, role_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_role(self, role_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3440,23 +4124,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_role(
 /// Updates an existing organization role.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateRole`
-/// - **TS Signature**: `updateRole<Config extends OperationConfig | undefined>(roleId: string, options?: { readonly payload: { readonly permissions?: readonly string[] | null | undefined; readonly description?: string | null | undefined; readonly role_name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"UpdateRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateRole<Config extends OperationConfig | undefined>(roleId: string, options?: { readonly payload: { readonly permissions?: readonly string[] | null | undefined; readonly description?: string | null | undefined; readonly role_name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"UpdateRole400", ErrorResponse> | OpenAiClientError<"UpdateRole403", PermissionErrorResponse> | OpenAiClientError<"UpdateRole404", ErrorResponse> | OpenAiClientError<"UpdateRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_role(
+pub fn[R] OpenAiClientGenerated::update_role(
   self : OpenAiClientGenerated,
   role_id : String,
-  options? : OpenAiClientGeneratedUpdateRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_role(
-      self,
-      role_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_role(
+        self,
+        role_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3464,16 +4152,20 @@ pub fn[E, R] OpenAiClientGenerated::update_role(
 /// Deletes a custom role from the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteRole`
-/// - **TS Signature**: `deleteRole<Config extends OperationConfig | undefined>(roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RoleDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteRole<Config extends OperationConfig | undefined>(roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RoleDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteRole400", ErrorResponse> | OpenAiClientError<"DeleteRole403", PermissionErrorResponse> | OpenAiClientError<"DeleteRole404", ErrorResponse> | OpenAiClientError<"DeleteRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_role(
+pub fn[R] OpenAiClientGenerated::delete_role(
   self : OpenAiClientGenerated,
   role_id : String,
-  options : OpenAiClientGeneratedDeleteRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_role(self, role_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_role(self, role_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3481,21 +4173,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_role(
 /// Lists organization spend alerts.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listOrganizationSpendAlerts`
-/// - **TS Signature**: `listOrganizationSpendAlerts<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlertListResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listOrganizationSpendAlerts<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlertListResource, Config>, HttpClientError | OpenAiClientError<"ListOrganizationSpendAlerts400", ErrorResponse> | OpenAiClientError<"ListOrganizationSpendAlerts403", PermissionErrorResponse> | OpenAiClientError<"ListOrganizationSpendAlerts404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_organization_spend_alerts(
+pub fn[R] OpenAiClientGenerated::list_organization_spend_alerts(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListOrganizationSpendAlertsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_organization_spend_alerts(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_organization_spend_alerts(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3503,21 +4199,25 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_spend_alerts(
 /// Creates an organization spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createOrganizationSpendAlert`
-/// - **TS Signature**: `createOrganizationSpendAlert<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: string | ... 1 more ... | undefined; }; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"CreateOrganizationSpendAlert400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createOrganizationSpendAlert<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: strin…): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"CreateOrganizationSpendAlert400", ErrorResponse> | OpenAiClientError<"CreateOrganizationSpendAlert403", PermissionErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_organization_spend_alert(
+pub fn[R] OpenAiClientGenerated::create_organization_spend_alert(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateOrganizationSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_organization_spend_alert(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_organization_spend_alert(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3525,18 +4225,22 @@ pub fn[E, R] OpenAiClientGenerated::create_organization_spend_alert(
 /// Retrieves an organization spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveOrganizationSpendAlert`
-/// - **TS Signature**: `retrieveOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"RetrieveOrganizationSpendAlert403", PermissionErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"RetrieveOrganizationSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"RetrieveOrganizationSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_organization_spend_alert(
+pub fn[R] OpenAiClientGenerated::retrieve_organization_spend_alert(
   self : OpenAiClientGenerated,
   alert_id : String,
-  options : OpenAiClientGeneratedRetrieveOrganizationSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_organization_spend_alert(
-      self, alert_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_organization_spend_alert(
+        self, alert_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3544,23 +4248,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_organization_spend_alert(
 /// Updates an organization spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateOrganizationSpendAlert`
-/// - **TS Signature**: `updateOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: string | ... 1 more ... | undefined; }; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"UpdateOrganizationSpendAlert400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options?: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; readonly notification_channel: { readonly type: "email"; readonly recipients: readonly string[]; readonly subject_prefix?: strin…): Effect<WithOptionalResponse<OrganizationSpendAlert, Config>, HttpClientError | OpenAiClientError<"UpdateOrganizationSpendAlert400", ErrorResponse> | OpenAiClientError<"UpdateOrganizationSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"UpdateOrganizationSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_organization_spend_alert(
+pub fn[R] OpenAiClientGenerated::update_organization_spend_alert(
   self : OpenAiClientGenerated,
   alert_id : String,
-  options? : OpenAiClientGeneratedUpdateOrganizationSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_organization_spend_alert(
-      self,
-      alert_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_organization_spend_alert(
+        self,
+        alert_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3568,18 +4276,22 @@ pub fn[E, R] OpenAiClientGenerated::update_organization_spend_alert(
 /// Deletes an organization spend alert.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteOrganizationSpendAlert`
-/// - **TS Signature**: `deleteOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlertDeletedResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteOrganizationSpendAlert<Config extends OperationConfig | undefined>(alertId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendAlertDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteOrganizationSpendAlert403", PermissionErrorResponse> | OpenAiClientError<"DeleteOrganizationSpendAlert404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_organization_spend_alert(
+pub fn[R] OpenAiClientGenerated::delete_organization_spend_alert(
   self : OpenAiClientGenerated,
   alert_id : String,
-  options : OpenAiClientGeneratedDeleteOrganizationSpendAlertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_organization_spend_alert(
-      self, alert_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_organization_spend_alert(
+        self, alert_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3587,21 +4299,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_organization_spend_alert(
 /// Get audio speeches usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageAudioSpeeches`
-/// - **TS Signature**: `usageAudioSpeeches<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 5 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageAudioSpeeches400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageAudioSpeeches<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageAudioSpeeches400", ErrorResponse> | OpenAiClientError<"UsageAudioSpeeches403", PermissionErrorResponse> | OpenAiClientError<"UsageAudioSpeeches429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_audio_speeches(
+pub fn[R] OpenAiClientGenerated::usage_audio_speeches(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageAudioSpeechesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_audio_speeches(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_audio_speeches(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3609,21 +4325,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_speeches(
 /// Get audio transcriptions usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageAudioTranscriptions`
-/// - **TS Signature**: `usageAudioTranscriptions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 5 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageAudioTranscriptions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageAudioTranscriptions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageAudioTranscriptions400", ErrorResponse> | OpenAiClientError<"UsageAudioTranscriptions403", PermissionErrorResponse> | OpenAiClientError<"UsageAudioTranscriptions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_audio_transcriptions(
+pub fn[R] OpenAiClientGenerated::usage_audio_transcriptions(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageAudioTranscriptionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_audio_transcriptions(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_audio_transcriptions(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3631,21 +4351,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_transcriptions(
 /// Get code interpreter sessions usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageCodeInterpreterSessions`
-/// - **TS Signature**: `usageCodeInterpreterSessions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly group_by?: ... | undefined; readonly limit?: number | undefined; readonly page?: string | undefined; }; read...): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCodeInterpreterSessions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageCodeInterpreterSessions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly group_by?: readonly "project_i…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCodeInterpreterSessions400", ErrorResponse> | OpenAiClientError<"UsageCodeInterpreterSessions403", PermissionErrorResponse> | OpenAiClientError<"UsageCodeInterpreterSessions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_code_interpreter_sessions(
+pub fn[R] OpenAiClientGenerated::usage_code_interpreter_sessions(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageCodeInterpreterSessionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_code_interpreter_sessions(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_code_interpreter_sessions(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3653,21 +4377,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_code_interpreter_sessions(
 /// Get completions usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageCompletions`
-/// - **TS Signature**: `usageCompletions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 6 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCompletions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageCompletions<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageCompletions400", ErrorResponse> | OpenAiClientError<"UsageCompletions403", PermissionErrorResponse> | OpenAiClientError<"UsageCompletions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_completions(
+pub fn[R] OpenAiClientGenerated::usage_completions(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageCompletionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_completions(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_completions(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3675,21 +4403,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_completions(
 /// Get embeddings usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageEmbeddings`
-/// - **TS Signature**: `usageEmbeddings<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 5 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageEmbeddings400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageEmbeddings<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageEmbeddings400", ErrorResponse> | OpenAiClientError<"UsageEmbeddings403", PermissionErrorResponse> | OpenAiClientError<"UsageEmbeddings429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_embeddings(
+pub fn[R] OpenAiClientGenerated::usage_embeddings(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageEmbeddingsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_embeddings(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_embeddings(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3697,21 +4429,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_embeddings(
 /// Get file search calls usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageFileSearchCalls`
-/// - **TS Signature**: `usageFileSearchCalls<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 5 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageFileSearchCalls400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageFileSearchCalls<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageFileSearchCalls400", ErrorResponse> | OpenAiClientError<"UsageFileSearchCalls403", PermissionErrorResponse> | OpenAiClientError<"UsageFileSearchCalls429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_file_search_calls(
+pub fn[R] OpenAiClientGenerated::usage_file_search_calls(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageFileSearchCallsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_file_search_calls(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_file_search_calls(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3719,21 +4455,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_file_search_calls(
 /// Get images usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageImages`
-/// - **TS Signature**: `usageImages<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly sources?: readonly ("image.edit" | "image.generation" | "image.variation")[] | undefined; ... 7 more ...; readonly page?: string | undefined; }; readonly config: ...): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageImages400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageImages<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly sources?: readonly ("image.edit" | "image.generation" | "image.variation")[] | undef…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageImages400", ErrorResponse> | OpenAiClientError<"UsageImages403", PermissionErrorResponse> | OpenAiClientError<"UsageImages429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_images(
+pub fn[R] OpenAiClientGenerated::usage_images(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageImagesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_images(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_images(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3741,21 +4481,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_images(
 /// Get moderations usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageModerations`
-/// - **TS Signature**: `usageModerations<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 5 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageModerations400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageModerations<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageModerations400", ErrorResponse> | OpenAiClientError<"UsageModerations403", PermissionErrorResponse> | OpenAiClientError<"UsageModerations429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_moderations(
+pub fn[R] OpenAiClientGenerated::usage_moderations(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageModerationsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_moderations(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_moderations(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3763,21 +4507,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_moderations(
 /// Get vector stores usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageVectorStores`
-/// - **TS Signature**: `usageVectorStores<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly group_by?: ... | undefined; readonly limit?: number | undefined; readonly page?: string | undefined; }; read...): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageVectorStores400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageVectorStores<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly group_by?: readonly "project_i…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageVectorStores400", ErrorResponse> | OpenAiClientError<"UsageVectorStores403", PermissionErrorResponse> | OpenAiClientError<"UsageVectorStores429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_vector_stores(
+pub fn[R] OpenAiClientGenerated::usage_vector_stores(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageVectorStoresOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_vector_stores(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_vector_stores(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3785,21 +4533,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_vector_stores(
 /// Get web search calls usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.usageWebSearchCalls`
-/// - **TS Signature**: `usageWebSearchCalls<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; ... 6 more ...; readonly page?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageWebSearchCalls400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `usageWebSearchCalls<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | undefined; readonly project_ids?: readonly string[] | undefined; readonly user_ids?: readonly string[] |…): Effect<WithOptionalResponse<UsageResponse, Config>, HttpClientError | OpenAiClientError<"UsageWebSearchCalls400", ErrorResponse> | OpenAiClientError<"UsageWebSearchCalls403", PermissionErrorResponse> | OpenAiClientError<"UsageWebSearchCalls429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::usage_web_search_calls(
+pub fn[R] OpenAiClientGenerated::usage_web_search_calls(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedUsageWebSearchCallsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_usage_web_search_calls(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_usage_web_search_calls(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3807,21 +4559,25 @@ pub fn[E, R] OpenAiClientGenerated::usage_web_search_calls(
 /// Lists all of the users in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listUsers`
-/// - **TS Signature**: `listUsers<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly emails?: readonly string[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<UserListResponse, Config>, HttpClientError | OpenAiClientError<"ListUsers400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listUsers<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly emails?: readonly string[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<UserListResponse, Config>, HttpClientError | OpenAiClientError<"ListUsers400", ErrorResponse> | OpenAiClientError<"ListUsers403", PermissionErrorResponse> | OpenAiClientError<"ListUsers429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_users(
+pub fn[R] OpenAiClientGenerated::list_users(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListUsersOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_users(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_users(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3829,16 +4585,20 @@ pub fn[E, R] OpenAiClientGenerated::list_users(
 /// Retrieves a user by their identifier.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveUser`
-/// - **TS Signature**: `retrieveUser<Config extends OperationConfig | undefined>(userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<User, Config>, HttpClientError | OpenAiClientError<"RetrieveUser403", PermissionErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveUser<Config extends OperationConfig | undefined>(userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<User, Config>, HttpClientError | OpenAiClientError<"RetrieveUser403", PermissionErrorResponse> | OpenAiClientError<"RetrieveUser404", ErrorResponse> | OpenAiClientError<"RetrieveUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_user(
+pub fn[R] OpenAiClientGenerated::retrieve_user(
   self : OpenAiClientGenerated,
   user_id : String,
-  options : OpenAiClientGeneratedRetrieveUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_user(self, user_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_user(self, user_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3846,23 +4606,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_user(
 /// Modifies a user's role in the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyUser`
-/// - **TS Signature**: `modifyUser<Config extends OperationConfig | undefined>(userId: string, options?: { readonly payload: { readonly role?: string | null | undefined; readonly role_id?: string | null | undefined; readonly technical_level?: string | null | undefined; readonly developer_persona?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<User, Config>, HttpClientError | OpenAiClientError<"ModifyUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `modifyUser<Config extends OperationConfig | undefined>(userId: string, options?: { readonly payload: { readonly role?: string | null | undefined; readonly role_id?: string | null | undefined; readonly technical_level?: string | null | undefined; readonly developer_persona?: string | null | undefined; }; readonly config…): Effect<WithOptionalResponse<User, Config>, HttpClientError | OpenAiClientError<"ModifyUser400", ErrorResponse> | OpenAiClientError<"ModifyUser403", PermissionErrorResponse> | OpenAiClientError<"ModifyUser404", ErrorResponse> | OpenAiClientError<"ModifyUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_user(
+pub fn[R] OpenAiClientGenerated::modify_user(
   self : OpenAiClientGenerated,
   user_id : String,
-  options? : OpenAiClientGeneratedModifyUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_user(
-      self,
-      user_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_user(
+        self,
+        user_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3870,16 +4634,20 @@ pub fn[E, R] OpenAiClientGenerated::modify_user(
 /// Deletes a user from the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteUser`
-/// - **TS Signature**: `deleteUser<Config extends OperationConfig | undefined>(userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<UserDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteUser400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteUser<Config extends OperationConfig | undefined>(userId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<UserDeleteResponse, Config>, HttpClientError | OpenAiClientError<"DeleteUser400", ErrorResponse> | OpenAiClientError<"DeleteUser403", PermissionErrorResponse> | OpenAiClientError<"DeleteUser404", ErrorResponse> | OpenAiClientError<"DeleteUser429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_user(
+pub fn[R] OpenAiClientGenerated::delete_user(
   self : OpenAiClientGenerated,
   user_id : String,
-  options : OpenAiClientGeneratedDeleteUserOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_user(self, user_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_user(self, user_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3887,23 +4655,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_user(
 /// Lists the organization roles assigned to a user within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listUserRoleAssignments`
-/// - **TS Signature**: `listUserRoleAssignments<Config extends OperationConfig | undefined>(userId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListUserRoleAssignments400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listUserRoleAssignments<Config extends OperationConfig | undefined>(userId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListUserRoleAssignments400", ErrorResponse> | OpenAiClientError<"ListUserRoleAssignments403", PermissionErrorResponse> | OpenAiClientError<"ListUserRoleAssignments404", ErrorResponse> | OpenAiClientError<"ListUserRoleAssignments429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_user_role_assignments(
+pub fn[R] OpenAiClientGenerated::list_user_role_assignments(
   self : OpenAiClientGenerated,
   user_id : String,
-  options? : OpenAiClientGeneratedListUserRoleAssignmentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_user_role_assignments(
-      self,
-      user_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_user_role_assignments(
+        self,
+        user_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3911,16 +4683,20 @@ pub fn[E, R] OpenAiClientGenerated::list_user_role_assignments(
 /// Assigns an organization role to a user within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.assignUserRole`
-/// - **TS Signature**: `assignUserRole<Config extends OperationConfig | undefined>(userId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<UserRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `assignUserRole<Config extends OperationConfig | undefined>(userId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<UserRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignUserRole400", ErrorResponse> | OpenAiClientError<"AssignUserRole403", PermissionErrorResponse> | OpenAiClientError<"AssignUserRole404", ErrorResponse> | OpenAiClientError<"AssignUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::assign_user_role(
+pub fn[R] OpenAiClientGenerated::assign_user_role(
   self : OpenAiClientGenerated,
   user_id : String,
-  options : OpenAiClientGeneratedAssignUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_user_role(self, user_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_assign_user_role(self, user_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3928,19 +4704,23 @@ pub fn[E, R] OpenAiClientGenerated::assign_user_role(
 /// Retrieves an organization role assigned to a user.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveUserRole`
-/// - **TS Signature**: `retrieveUserRole<Config extends OperationConfig | undefined>(userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveUserRole<Config extends OperationConfig | undefined>(userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveUserRole400", ErrorResponse> | OpenAiClientError<"RetrieveUserRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveUserRole404", ErrorResponse> | OpenAiClientError<"RetrieveUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_user_role(
+pub fn[R] OpenAiClientGenerated::retrieve_user_role(
   self : OpenAiClientGenerated,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_user_role(
-      self, user_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_user_role(
+        self, user_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3948,19 +4728,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_user_role(
 /// Unassigns an organization role from a user within the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.unassignUserRole`
-/// - **TS Signature**: `unassignUserRole<Config extends OperationConfig | undefined>(userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `unassignUserRole<Config extends OperationConfig | undefined>(userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignUserRole400", ErrorResponse> | OpenAiClientError<"UnassignUserRole403", PermissionErrorResponse> | OpenAiClientError<"UnassignUserRole404", ErrorResponse> | OpenAiClientError<"UnassignUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::unassign_user_role(
+pub fn[R] OpenAiClientGenerated::unassign_user_role(
   self : OpenAiClientGenerated,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedUnassignUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_unassign_user_role(
-      self, user_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_unassign_user_role(
+        self, user_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3968,25 +4752,29 @@ pub fn[E, R] OpenAiClientGenerated::unassign_user_role(
 /// Lists the project roles assigned to a group within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectGroupRoleAssignments`
-/// - **TS Signature**: `listProjectGroupRoleAssignments<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectGroupRoleAssignments400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectGroupRoleAssignments<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectGroupRoleAssignments400", ErrorResponse> | OpenAiClientError<"ListProjectGroupRoleAssignments403", PermissionErrorResponse> | OpenAiClientError<"ListProjectGroupRoleAssignments404", ErrorResponse> | OpenAiClientError<"ListProjectGroupRoleAssignments429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_group_role_assignments(
+pub fn[R] OpenAiClientGenerated::list_project_group_role_assignments(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
-  options? : OpenAiClientGeneratedListProjectGroupRoleAssignmentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_group_role_assignments(
-      self,
-      project_id,
-      group_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_group_role_assignments(
+        self,
+        project_id,
+        group_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -3994,19 +4782,23 @@ pub fn[E, R] OpenAiClientGenerated::list_project_group_role_assignments(
 /// Assigns a project role to a group within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.assignProjectGroupRole`
-/// - **TS Signature**: `assignProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignProjectGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `assignProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<GroupRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignProjectGroupRole400", ErrorResponse> | OpenAiClientError<"AssignProjectGroupRole403", PermissionErrorResponse> | OpenAiClientError<"AssignProjectGroupRole404", ErrorResponse> | OpenAiClientError<"AssignProjectGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::assign_project_group_role(
+pub fn[R] OpenAiClientGenerated::assign_project_group_role(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
-  options : OpenAiClientGeneratedAssignProjectGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_project_group_role(
-      self, project_id, group_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_assign_project_group_role(
+        self, project_id, group_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4014,20 +4806,24 @@ pub fn[E, R] OpenAiClientGenerated::assign_project_group_role(
 /// Retrieves a project role assigned to a group.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectGroupRole`
-/// - **TS Signature**: `retrieveProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectGroupRole400", ErrorResponse> | OpenAiClientError<"RetrieveProjectGroupRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectGroupRole404", ErrorResponse> | OpenAiClientError<"RetrieveProjectGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_group_role(
+pub fn[R] OpenAiClientGenerated::retrieve_project_group_role(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_group_role(
-      self, project_id, group_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_group_role(
+        self, project_id, group_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4035,20 +4831,24 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_group_role(
 /// Unassigns a project role from a group within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.unassignProjectGroupRole`
-/// - **TS Signature**: `unassignProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignProjectGroupRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `unassignProjectGroupRole<Config extends OperationConfig | undefined>(projectId: string, groupId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignProjectGroupRole400", ErrorResponse> | OpenAiClientError<"UnassignProjectGroupRole403", PermissionErrorResponse> | OpenAiClientError<"UnassignProjectGroupRole404", ErrorResponse> | OpenAiClientError<"UnassignProjectGroupRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::unassign_project_group_role(
+pub fn[R] OpenAiClientGenerated::unassign_project_group_role(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedUnassignProjectGroupRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_unassign_project_group_role(
-      self, project_id, group_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_unassign_project_group_role(
+        self, project_id, group_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4056,23 +4856,27 @@ pub fn[E, R] OpenAiClientGenerated::unassign_project_group_role(
 /// Lists the roles configured for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectRoles`
-/// - **TS Signature**: `listProjectRoles<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<PublicRoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectRoles400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectRoles<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<PublicRoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectRoles400", ErrorResponse> | OpenAiClientError<"ListProjectRoles403", PermissionErrorResponse> | OpenAiClientError<"ListProjectRoles404", ErrorResponse> | OpenAiClientError<"ListProjectRoles429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_roles(
+pub fn[R] OpenAiClientGenerated::list_project_roles(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedListProjectRolesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_roles(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_roles(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4080,23 +4884,27 @@ pub fn[E, R] OpenAiClientGenerated::list_project_roles(
 /// Creates a custom role for a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createProjectRole`
-/// - **TS Signature**: `createProjectRole<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly role_name: string; readonly permissions: readonly string[]; readonly description?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"CreateProjectRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createProjectRole<Config extends OperationConfig | undefined>(projectId: string, options?: { readonly payload: { readonly role_name: string; readonly permissions: readonly string[]; readonly description?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"CreateProjectRole400", ErrorResponse> | OpenAiClientError<"CreateProjectRole403", PermissionErrorResponse> | OpenAiClientError<"CreateProjectRole404", ErrorResponse> | OpenAiClientError<"CreateProjectRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_project_role(
+pub fn[R] OpenAiClientGenerated::create_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
-  options? : OpenAiClientGeneratedCreateProjectRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_project_role(
-      self,
-      project_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_project_role(
+        self,
+        project_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4104,19 +4912,23 @@ pub fn[E, R] OpenAiClientGenerated::create_project_role(
 /// Retrieves a project role.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectRole`
-/// - **TS Signature**: `retrieveProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectRole403", PermissionErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectRole404", ErrorResponse> | OpenAiClientError<"RetrieveProjectRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_role(
+pub fn[R] OpenAiClientGenerated::retrieve_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_role(
-      self, project_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_role(
+        self, project_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4124,25 +4936,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_role(
 /// Updates an existing project role.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateProjectRole`
-/// - **TS Signature**: `updateProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options?: { readonly payload: { readonly permissions?: readonly string[] | null | undefined; readonly description?: string | null | undefined; readonly role_name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"UpdateProjectRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options?: { readonly payload: { readonly permissions?: readonly string[] | null | undefined; readonly description?: string | null | undefined; readonly role_name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Role, Config>, HttpClientError | OpenAiClientError<"UpdateProjectRole400", ErrorResponse> | OpenAiClientError<"UpdateProjectRole403", PermissionErrorResponse> | OpenAiClientError<"UpdateProjectRole404", ErrorResponse> | OpenAiClientError<"UpdateProjectRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_project_role(
+pub fn[R] OpenAiClientGenerated::update_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
   role_id : String,
-  options? : OpenAiClientGeneratedUpdateProjectRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_project_role(
-      self,
-      project_id,
-      role_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_project_role(
+        self,
+        project_id,
+        role_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4150,19 +4966,23 @@ pub fn[E, R] OpenAiClientGenerated::update_project_role(
 /// Deletes a custom role from a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteProjectRole`
-/// - **TS Signature**: `deleteProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RoleDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteProjectRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteProjectRole<Config extends OperationConfig | undefined>(projectId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RoleDeletedResource, Config>, HttpClientError | OpenAiClientError<"DeleteProjectRole400", ErrorResponse> | OpenAiClientError<"DeleteProjectRole403", PermissionErrorResponse> | OpenAiClientError<"DeleteProjectRole404", ErrorResponse> | OpenAiClientError<"DeleteProjectRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_project_role(
+pub fn[R] OpenAiClientGenerated::delete_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedDeleteProjectRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_project_role(
-      self, project_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_project_role(
+        self, project_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4170,25 +4990,29 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_role(
 /// Lists the project roles assigned to a user within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listProjectUserRoleAssignments`
-/// - **TS Signature**: `listProjectUserRoleAssignments<Config extends OperationConfig | undefined>(projectId: string, userId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectUserRoleAssignments400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listProjectUserRoleAssignments<Config extends OperationConfig | undefined>(projectId: string, userId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | undefined; readonly order?: "asc" | "desc" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RoleListResource, Config>, HttpClientError | OpenAiClientError<"ListProjectUserRoleAssignments400", ErrorResponse> | OpenAiClientError<"ListProjectUserRoleAssignments403", PermissionErrorResponse> | OpenAiClientError<"ListProjectUserRoleAssignments404", ErrorResponse> | OpenAiClientError<"ListProjectUserRoleAssignments429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_project_user_role_assignments(
+pub fn[R] OpenAiClientGenerated::list_project_user_role_assignments(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options? : OpenAiClientGeneratedListProjectUserRoleAssignmentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_project_user_role_assignments(
-      self,
-      project_id,
-      user_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_project_user_role_assignments(
+        self,
+        project_id,
+        user_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4196,19 +5020,23 @@ pub fn[E, R] OpenAiClientGenerated::list_project_user_role_assignments(
 /// Assigns a project role to a user within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.assignProjectUserRole`
-/// - **TS Signature**: `assignProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<UserRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignProjectUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `assignProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, options: { readonly payload: { readonly role_id: string; }; readonly config: Config; }): Effect<WithOptionalResponse<UserRoleAssignment, Config>, HttpClientError | OpenAiClientError<"AssignProjectUserRole400", ErrorResponse> | OpenAiClientError<"AssignProjectUserRole403", PermissionErrorResponse> | OpenAiClientError<"AssignProjectUserRole404", ErrorResponse> | OpenAiClientError<"AssignProjectUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::assign_project_user_role(
+pub fn[R] OpenAiClientGenerated::assign_project_user_role(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedAssignProjectUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_project_user_role(
-      self, project_id, user_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_assign_project_user_role(
+        self, project_id, user_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4216,20 +5044,24 @@ pub fn[E, R] OpenAiClientGenerated::assign_project_user_role(
 /// Retrieves a project role assigned to a user.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveProjectUserRole`
-/// - **TS Signature**: `retrieveProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AssignedRoleDetails, Config>, HttpClientError | OpenAiClientError<"RetrieveProjectUserRole400", ErrorResponse> | OpenAiClientError<"RetrieveProjectUserRole403", PermissionErrorResponse> | OpenAiClientError<"RetrieveProjectUserRole404", ErrorResponse> | OpenAiClientError<"RetrieveProjectUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_project_user_role(
+pub fn[R] OpenAiClientGenerated::retrieve_project_user_role(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedRetrieveProjectUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project_user_role(
-      self, project_id, user_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_project_user_role(
+        self, project_id, user_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4237,20 +5069,24 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_user_role(
 /// Unassigns a project role from a user within a project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.unassignProjectUserRole`
-/// - **TS Signature**: `unassignProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignProjectUserRole400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `unassignProjectUserRole<Config extends OperationConfig | undefined>(projectId: string, userId: string, roleId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedRoleAssignmentResource, Config>, HttpClientError | OpenAiClientError<"UnassignProjectUserRole400", ErrorResponse> | OpenAiClientError<"UnassignProjectUserRole403", PermissionErrorResponse> | OpenAiClientError<"UnassignProjectUserRole404", ErrorResponse> | OpenAiClientError<"UnassignProjectUserRole429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::unassign_project_user_role(
+pub fn[R] OpenAiClientGenerated::unassign_project_user_role(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedUnassignProjectUserRoleOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_unassign_project_user_role(
-      self, project_id, user_id, role_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_unassign_project_user_role(
+        self, project_id, user_id, role_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4259,20 +5095,24 @@ pub fn[E, R] OpenAiClientGenerated::unassign_project_user_role(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRealtimeCall`
 /// - **TS Signature**: `createRealtimeCall<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly sdp: string; readonly session?: RealtimeSessionCreateRequestGA | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_realtime_call(
+pub fn[R] OpenAiClientGenerated::create_realtime_call(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRealtimeCallOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_realtime_call(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_realtime_call(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4280,23 +5120,27 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_call(
 /// Accept an incoming SIP call and configure the realtime session that will
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.acceptRealtimeCall`
-/// - **TS Signature**: `acceptRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options?: { readonly payload: { readonly type: "realtime"; readonly output_modalities?: readonly ("audio" | "text")[] | undefined; readonly model?: string | undefined; readonly instructions?: string | undefined; ... 9 more ...; readonly prompt?: ... | ... 1 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"AcceptRealtimeCall404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `acceptRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options?: { readonly payload: { readonly type: "realtime"; readonly output_modalities?: readonly ("audio" | "text")[] | undefined; readonly model?: string | undefined; readonly instructions?: string | undefined; readonly audio?: { readonly input?: {…): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"AcceptRealtimeCall404", ErrorResponse> | OpenAiClientError<"AcceptRealtimeCall409", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::accept_realtime_call(
+pub fn[R] OpenAiClientGenerated::accept_realtime_call(
   self : OpenAiClientGenerated,
   call_id : String,
-  options? : OpenAiClientGeneratedAcceptRealtimeCallOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_accept_realtime_call(
-      self,
-      call_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_accept_realtime_call(
+        self,
+        call_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4305,17 +5149,21 @@ pub fn[E, R] OpenAiClientGenerated::accept_realtime_call(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.hangupRealtimeCall`
 /// - **TS Signature**: `hangupRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"HangupRealtimeCall404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::hangup_realtime_call(
+pub fn[R] OpenAiClientGenerated::hangup_realtime_call(
   self : OpenAiClientGenerated,
   call_id : String,
-  options : OpenAiClientGeneratedHangupRealtimeCallOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_hangup_realtime_call(
-      self, call_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_hangup_realtime_call(
+        self, call_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4324,15 +5172,21 @@ pub fn[E, R] OpenAiClientGenerated::hangup_realtime_call(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.referRealtimeCall`
 /// - **TS Signature**: `referRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options: { readonly payload: { readonly target_uri: string; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"ReferRealtimeCall404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::refer_realtime_call(
+pub fn[R] OpenAiClientGenerated::refer_realtime_call(
   self : OpenAiClientGenerated,
   call_id : String,
-  options : OpenAiClientGeneratedReferRealtimeCallOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_refer_realtime_call(self, call_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_refer_realtime_call(
+        self, call_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4340,23 +5194,27 @@ pub fn[E, R] OpenAiClientGenerated::refer_realtime_call(
 /// Decline an incoming SIP call by returning a SIP status code to the caller.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.rejectRealtimeCall`
-/// - **TS Signature**: `rejectRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options?: { readonly payload: { readonly status_code?: number | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"RejectRealtimeCall404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `rejectRealtimeCall<Config extends OperationConfig | undefined>(callId: string, options?: { readonly payload: { readonly status_code?: number | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"RejectRealtimeCall404", ErrorResponse> | OpenAiClientError<"RejectRealtimeCall409", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::reject_realtime_call(
+pub fn[R] OpenAiClientGenerated::reject_realtime_call(
   self : OpenAiClientGenerated,
   call_id : String,
-  options? : OpenAiClientGeneratedRejectRealtimeCallOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_reject_realtime_call(
-      self,
-      call_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_reject_realtime_call(
+        self,
+        call_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4364,21 +5222,25 @@ pub fn[E, R] OpenAiClientGenerated::reject_realtime_call(
 /// Create a Realtime client secret with an associated session configuration.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRealtimeClientSecret`
-/// - **TS Signature**: `createRealtimeClientSecret<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly expires_after?: { readonly anchor?: "created_at" | undefined; readonly seconds?: number | undefined; } | undefined; readonly session?: { readonly type: "realtime"; readonly output_modalities?: ... | undefined; ... 11 more ...; readonly prompt?: ... | ... 1 more ... | undefined; } | ......): Effect<WithOptionalResponse<RealtimeCreateClientSecretResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createRealtimeClientSecret<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly expires_after?: { readonly anchor?: "created_at" | undefined; readonly seconds?: number | undefined; } | undefined; readonly session?: { readonly type: "realtime"; readonly output_modalities?: readonly ("audi…): Effect<WithOptionalResponse<RealtimeCreateClientSecretResponse, Config>, HttpClientError | OpenAiClientError<"CreateRealtimeClientSecret400", ErrorResponse> | OpenAiClientError<"CreateRealtimeClientSecret404", ErrorResponse> | OpenAiClientError<"CreateRealtimeClientSecret500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_realtime_client_secret(
+pub fn[R] OpenAiClientGenerated::create_realtime_client_secret(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRealtimeClientSecretOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_realtime_client_secret(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_realtime_client_secret(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4386,21 +5248,25 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_client_secret(
 /// Create an ephemeral API token for use in client-side applications with the
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRealtimeSession`
-/// - **TS Signature**: `createRealtimeSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly client_secret: { readonly value: string; readonly expires_at: number; }; readonly modalities?: readonly ("audio" | "text")[] | undefined; readonly instructions?: string | undefined; ... 12 more ...; readonly prompt?: ... | ... 1 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<RealtimeSessionCreateResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **TS Signature**: `createRealtimeSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly client_secret: { readonly value: string; readonly expires_at: number; }; readonly modalities?: readonly ("audio" | "text")[] | undefined; readonly instructions?: string | undefined; readonly voice?: VoiceIdsO…): Effect<WithOptionalResponse<RealtimeSessionCreateResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_realtime_session(
+pub fn[R] OpenAiClientGenerated::create_realtime_session(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRealtimeSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_realtime_session(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_realtime_session(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4408,21 +5274,25 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_session(
 /// Create an ephemeral API token for use in client-side applications with the
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRealtimeTranscriptionSession`
-/// - **TS Signature**: `createRealtimeTranscriptionSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly turn_detection?: { readonly type?: "server_vad" | undefined; readonly threshold?: number | undefined; readonly prefix_padding_ms?: number | undefined; readonly silence_duration_ms?: number | undefined; } | undefined; readonly input_audio_noise_reduction?: ... | ... 1 more ... | undefin...): Effect<WithOptionalResponse<RealtimeTranscriptionSessionCreateResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **TS Signature**: `createRealtimeTranscriptionSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly turn_detection?: { readonly type?: "server_vad" | undefined; readonly threshold?: number | undefined; readonly prefix_padding_ms?: number | undefined; readonly silence_duration_ms?: number | undefined; } | un…): Effect<WithOptionalResponse<RealtimeTranscriptionSessionCreateResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_realtime_transcription_session(
+pub fn[R] OpenAiClientGenerated::create_realtime_transcription_session(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRealtimeTranscriptionSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_realtime_transcription_session(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_realtime_transcription_session(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4430,21 +5300,25 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_transcription_session(
 /// Create a Realtime translation client secret with an associated translation session configuration.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRealtimeTranslationClientSecret`
-/// - **TS Signature**: `createRealtimeTranslationClientSecret<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly expires_after?: { readonly anchor?: "created_at" | undefined; readonly seconds?: number | undefined; } | undefined; readonly session: { readonly model: string; readonly audio?: { readonly input?: ... | undefined; readonly output?: ... | undefined; } | undefined; }; }; readonly config: ...): Effect<WithOptionalResponse<RealtimeTranslationClientSecretCreateResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createRealtimeTranslationClientSecret<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly expires_after?: { readonly anchor?: "created_at" | undefined; readonly seconds?: number | undefined; } | undefined; readonly session: { readonly model: string; readonly audio?: { readonly input?: { readonly t…): Effect<WithOptionalResponse<RealtimeTranslationClientSecretCreateResponse, Config>, HttpClientError | OpenAiClientError<"CreateRealtimeTranslationClientSecret400", ErrorResponse> | OpenAiClientError<"CreateRealtimeTranslationClientSecret404", ErrorResponse> | OpenAiClientError<"CreateRealtimeTranslationClientSecret500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_realtime_translation_client_secret(
+pub fn[R] OpenAiClientGenerated::create_realtime_translation_client_secret(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateRealtimeTranslationClientSecretOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_realtime_translation_client_secret(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_realtime_translation_client_secret(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4452,21 +5326,25 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_translation_client_secret(
 /// Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createResponse`
-/// - **TS Signature**: `createResponse<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 27 more ...; readonly max_output_tokens?: number | ... 1 more ... | u...): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"CreateResponse400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createResponse<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | null | undefined; reado…): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"CreateResponse400", ErrorResponse> | OpenAiClientError<"CreateResponse404", ErrorResponse> | OpenAiClientError<"CreateResponse429", ErrorResponse> | OpenAiClientError<"CreateResponse503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_response(
+pub fn[R] OpenAiClientGenerated::create_response(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_response(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_response(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4474,20 +5352,24 @@ pub fn[E, R] OpenAiClientGenerated::create_response(
 /// Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createResponseSse`
-/// - **TS Signature**: `createResponseSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 27 more ...; readonly max_output_tokens?: number | ... 1 more ... | u...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createResponseSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | null | undefined; reado…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_response_sse(
+pub fn[R] OpenAiClientGenerated::create_response_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateResponseSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateResponseSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateResponseSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_response_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_response_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -4496,16 +5378,27 @@ pub fn[E, R] OpenAiClientGenerated::create_response_sse(
 /// Retrieves a model response with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getResponse`
-/// - **TS Signature**: `getResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encrypted_content" | "web_search_call.action.sources" | "web_search_call.results")[...): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"GetResponse404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encry…): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"GetResponse404", ErrorResponse> | OpenAiClientError<"GetResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_response(
+pub fn[R] OpenAiClientGenerated::get_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedGetResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_response(self, response_id, options),
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_response(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4513,16 +5406,22 @@ pub fn[E, R] OpenAiClientGenerated::get_response(
 /// Deletes a model response with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteResponse`
-/// - **TS Signature**: `deleteResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteResponse200, Config>, HttpClientError | OpenAiClientError<"DeleteResponse404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteResponse200, Config>, HttpClientError | OpenAiClientError<"DeleteResponse404", ErrorResponse> | OpenAiClientError<"DeleteResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_response(
+pub fn[R] OpenAiClientGenerated::delete_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedDeleteResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_response(self, response_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_response(
+        self, response_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4530,16 +5429,22 @@ pub fn[E, R] OpenAiClientGenerated::delete_response(
 /// Cancels a model response with the given ID. Only responses created with
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelResponse`
-/// - **TS Signature**: `cancelResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"CancelResponse404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `cancelResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Response, Config>, HttpClientError | OpenAiClientError<"CancelResponse404", ErrorResponse> | OpenAiClientError<"CancelResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_response(
+pub fn[R] OpenAiClientGenerated::cancel_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedCancelResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_response(self, response_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_response(
+        self, response_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4547,23 +5452,27 @@ pub fn[E, R] OpenAiClientGenerated::cancel_response(
 /// Returns a list of input items for a given response.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listInputItems`
-/// - **TS Signature**: `listInputItems<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | ... 6 more ... | "web_search_call.results")[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ResponseItemList, Config>, HttpClientError | OpenAiClientError<"ListInputItems404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listInputItems<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_…): Effect<WithOptionalResponse<ResponseItemList, Config>, HttpClientError | OpenAiClientError<"ListInputItems404", ErrorResponse> | OpenAiClientError<"ListInputItems429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_input_items(
+pub fn[R] OpenAiClientGenerated::list_input_items(
   self : OpenAiClientGenerated,
   response_id : String,
-  options? : OpenAiClientGeneratedListInputItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_input_items(
-      self,
-      response_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_input_items(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4571,21 +5480,25 @@ pub fn[E, R] OpenAiClientGenerated::list_input_items(
 /// Create a thread.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createThread`
-/// - **TS Signature**: `createThread<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | "high" | "low" | undefined; }; } | ... | ...)[]; readonly attachments?: ... | ... 1...): Effect<WithOptionalResponse<ThreadObject, Config>, HttpClientError | OpenAiClientError<"CreateThread429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `createThread<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | "high…): Effect<WithOptionalResponse<ThreadObject, Config>, HttpClientError | OpenAiClientError<"CreateThread429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_thread(
+pub fn[R] OpenAiClientGenerated::create_thread(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateThreadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_thread(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_thread(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4593,21 +5506,25 @@ pub fn[E, R] OpenAiClientGenerated::create_thread(
 /// Create a thread and run it in one request.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createThreadAndRun`
-/// - **TS Signature**: `createThreadAndRun<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly assistant_id: string; readonly thread?: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | ... 2 more ... | undefined; }; }...): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"CreateThreadAndRun429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `createThreadAndRun<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly assistant_id: string; readonly thread?: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonl…): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"CreateThreadAndRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_thread_and_run(
+pub fn[R] OpenAiClientGenerated::create_thread_and_run(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateThreadAndRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_thread_and_run(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_thread_and_run(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4615,20 +5532,24 @@ pub fn[E, R] OpenAiClientGenerated::create_thread_and_run(
 /// Create a thread and run it in one request.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createThreadAndRunSse`
-/// - **TS Signature**: `createThreadAndRunSse(options?: { readonly payload: { readonly assistant_id: string; readonly thread?: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | ... 2 more ... | undefined; }; }...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createThreadAndRunSse(options?: { readonly payload: { readonly assistant_id: string; readonly thread?: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonl…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_thread_and_run_sse(
+pub fn[R] OpenAiClientGenerated::create_thread_and_run_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateThreadAndRunSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateThreadAndRunSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateThreadAndRunSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -4638,15 +5559,19 @@ pub fn[E, R] OpenAiClientGenerated::create_thread_and_run_sse(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getThread`
 /// - **TS Signature**: `getThread<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ThreadObject, Config>, HttpClientError | OpenAiClientError<"GetThread429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_thread(
+pub fn[R] OpenAiClientGenerated::get_thread(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedGetThreadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_thread(self, thread_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_thread(self, thread_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4654,23 +5579,27 @@ pub fn[E, R] OpenAiClientGenerated::get_thread(
 /// Modifies a thread.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyThread`
-/// - **TS Signature**: `modifyThread<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly payload: { readonly tool_resources?: { readonly code_interpreter?: { readonly file_ids?: readonly string[] | undefined; } | undefined; readonly file_search?: { readonly vector_store_ids?: readonly string[] | undefined; } | undefined; } | null | undefined; readonly metadata?: ... | ... 1 more ... | undefin...): Effect<WithOptionalResponse<ThreadObject, Config>, HttpClientError | OpenAiClientError<"ModifyThread429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `modifyThread<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly payload: { readonly tool_resources?: { readonly code_interpreter?: { readonly file_ids?: readonly string[] | undefined; } | undefined; readonly file_search?: { readonly vector_store_ids?: readonly string[] | undefined; } | undef…): Effect<WithOptionalResponse<ThreadObject, Config>, HttpClientError | OpenAiClientError<"ModifyThread429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_thread(
+pub fn[R] OpenAiClientGenerated::modify_thread(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedModifyThreadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_thread(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_thread(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4679,15 +5608,19 @@ pub fn[E, R] OpenAiClientGenerated::modify_thread(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteThread`
 /// - **TS Signature**: `deleteThread<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteThreadResponse, Config>, HttpClientError | OpenAiClientError<"DeleteThread429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_thread(
+pub fn[R] OpenAiClientGenerated::delete_thread(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedDeleteThreadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_thread(self, thread_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_thread(self, thread_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4695,23 +5628,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_thread(
 /// Returns a list of messages for a given thread.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listMessages`
-/// - **TS Signature**: `listMessages<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly run_id?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListMessagesResponse, Config>, HttpClientError | OpenAiClientError<"ListMessages429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `listMessages<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly run_id?: string | undefined; } | undefined; readonl…): Effect<WithOptionalResponse<ListMessagesResponse, Config>, HttpClientError | OpenAiClientError<"ListMessages429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_messages(
+pub fn[R] OpenAiClientGenerated::list_messages(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedListMessagesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_messages(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_messages(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4719,23 +5656,27 @@ pub fn[E, R] OpenAiClientGenerated::list_messages(
 /// Create a message.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createMessage`
-/// - **TS Signature**: `createMessage<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly payload: { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | "high" | "low" | undefined; }; } | ... | ...)[]; readonly attachments?: ... | ... 1 more ... | undefined; readonly...): Effect<WithOptionalResponse<MessageObject, Config>, HttpClientError | OpenAiClientError<"CreateMessage429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `createMessage<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly payload: { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | "high" | "low" | undefined; }; } | {…): Effect<WithOptionalResponse<MessageObject, Config>, HttpClientError | OpenAiClientError<"CreateMessage429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_message(
+pub fn[R] OpenAiClientGenerated::create_message(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedCreateMessageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_message(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_message(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4744,18 +5685,22 @@ pub fn[E, R] OpenAiClientGenerated::create_message(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getMessage`
 /// - **TS Signature**: `getMessage<Config extends OperationConfig | undefined>(threadId: string, messageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<MessageObject, Config>, HttpClientError | OpenAiClientError<"GetMessage429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_message(
+pub fn[R] OpenAiClientGenerated::get_message(
   self : OpenAiClientGenerated,
   thread_id : String,
   message_id : String,
-  options : OpenAiClientGeneratedGetMessageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_message(
-      self, thread_id, message_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_message(
+        self, thread_id, message_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4764,24 +5709,28 @@ pub fn[E, R] OpenAiClientGenerated::get_message(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyMessage`
 /// - **TS Signature**: `modifyMessage<Config extends OperationConfig | undefined>(threadId: string, messageId: string, options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<MessageObject, Config>, HttpClientError | OpenAiClientError<"ModifyMessage429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_message(
+pub fn[R] OpenAiClientGenerated::modify_message(
   self : OpenAiClientGenerated,
   thread_id : String,
   message_id : String,
-  options? : OpenAiClientGeneratedModifyMessageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_message(
-      self,
-      thread_id,
-      message_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_message(
+        self,
+        thread_id,
+        message_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4790,18 +5739,22 @@ pub fn[E, R] OpenAiClientGenerated::modify_message(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteMessage`
 /// - **TS Signature**: `deleteMessage<Config extends OperationConfig | undefined>(threadId: string, messageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteMessageResponse, Config>, HttpClientError | OpenAiClientError<"DeleteMessage429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_message(
+pub fn[R] OpenAiClientGenerated::delete_message(
   self : OpenAiClientGenerated,
   thread_id : String,
   message_id : String,
-  options : OpenAiClientGeneratedDeleteMessageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_message(
-      self, thread_id, message_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_message(
+        self, thread_id, message_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4810,22 +5763,26 @@ pub fn[E, R] OpenAiClientGenerated::delete_message(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listRuns`
 /// - **TS Signature**: `listRuns<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListRunsResponse, Config>, HttpClientError | OpenAiClientError<"ListRuns429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_runs(
+pub fn[R] OpenAiClientGenerated::list_runs(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedListRunsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_runs(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_runs(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4833,23 +5790,27 @@ pub fn[E, R] OpenAiClientGenerated::list_runs(
 /// Create a run.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRun`
-/// - **TS Signature**: `createRun<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly payload: { readonly assistant_id: string; readonly model?: string | ... 1 more ... | undefined; ... 14 more ...; readonly response_format?: "auto" | ... 4 more ... ...): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"CreateRun429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `createRun<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly payload: { readonly assistant_id: string; readonly model?: string | null | undefined; …): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"CreateRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_run(
+pub fn[R] OpenAiClientGenerated::create_run(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedCreateRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_run(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_run(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4857,22 +5818,26 @@ pub fn[E, R] OpenAiClientGenerated::create_run(
 /// Create a run.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createRunSse`
-/// - **TS Signature**: `createRunSse(threadId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly payload: { readonly assistant_id: string; readonly model?: string | ... 1 more ... | undefined; ... 14 more ...; readonly response_format?: "auto" | ... 4 more ... ...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createRunSse(threadId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly payload: { readonly assistant_id: string; readonly model?: string | null | undefined; …): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_run_sse(
+pub fn[R] OpenAiClientGenerated::create_run_sse(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedCreateRunSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateRunSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateRunSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_run_sse(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_run_sse(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -4882,16 +5847,20 @@ pub fn[E, R] OpenAiClientGenerated::create_run_sse(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getRun`
 /// - **TS Signature**: `getRun<Config extends OperationConfig | undefined>(threadId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"GetRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_run(
+pub fn[R] OpenAiClientGenerated::get_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedGetRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_run(self, thread_id, run_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_run(self, thread_id, run_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4900,24 +5869,28 @@ pub fn[E, R] OpenAiClientGenerated::get_run(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyRun`
 /// - **TS Signature**: `modifyRun<Config extends OperationConfig | undefined>(threadId: string, runId: string, options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"ModifyRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_run(
+pub fn[R] OpenAiClientGenerated::modify_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options? : OpenAiClientGeneratedModifyRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_run(
-      self,
-      thread_id,
-      run_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_run(
+        self,
+        thread_id,
+        run_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4926,18 +5899,22 @@ pub fn[E, R] OpenAiClientGenerated::modify_run(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelRun`
 /// - **TS Signature**: `cancelRun<Config extends OperationConfig | undefined>(threadId: string, runId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"CancelRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_run(
+pub fn[R] OpenAiClientGenerated::cancel_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedCancelRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_run(
-      self, thread_id, run_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_run(
+        self, thread_id, run_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4945,25 +5922,29 @@ pub fn[E, R] OpenAiClientGenerated::cancel_run(
 /// Returns a list of run steps belonging to a run.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listRunSteps`
-/// - **TS Signature**: `listRunSteps<Config extends OperationConfig | undefined>(threadId: string, runId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly "include[]"?: ... | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListRunStepsResponse, Config>, HttpClientError | OpenAiClientError<"ListRunSteps429", ErrorResponse> | SchemaError, never>`
+/// - **TS Signature**: `listRunSteps<Config extends OperationConfig | undefined>(threadId: string, runId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly "include[]"?: readonly "step_details.tool_calls[*].…): Effect<WithOptionalResponse<ListRunStepsResponse, Config>, HttpClientError | OpenAiClientError<"ListRunSteps429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_run_steps(
+pub fn[R] OpenAiClientGenerated::list_run_steps(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options? : OpenAiClientGeneratedListRunStepsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_run_steps(
-      self,
-      thread_id,
-      run_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_run_steps(
+        self,
+        thread_id,
+        run_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -4972,26 +5953,30 @@ pub fn[E, R] OpenAiClientGenerated::list_run_steps(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getRunStep`
 /// - **TS Signature**: `getRunStep<Config extends OperationConfig | undefined>(threadId: string, runId: string, stepId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<RunStepObject, Config>, HttpClientError | OpenAiClientError<"GetRunStep429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_run_step(
+pub fn[R] OpenAiClientGenerated::get_run_step(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
   step_id : String,
-  options? : OpenAiClientGeneratedGetRunStepOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_run_step(
-      self,
-      thread_id,
-      run_id,
-      step_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_run_step(
+        self,
+        thread_id,
+        run_id,
+        step_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5000,24 +5985,28 @@ pub fn[E, R] OpenAiClientGenerated::get_run_step(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.submitToolOuputsToRun`
 /// - **TS Signature**: `submitToolOuputsToRun<Config extends OperationConfig | undefined>(threadId: string, runId: string, options?: { readonly payload: { readonly tool_outputs: readonly { readonly tool_call_id?: string | undefined; readonly output?: string | undefined; }[]; readonly stream?: boolean | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<RunObject, Config>, HttpClientError | OpenAiClientError<"SubmitToolOuputsToRun429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
+pub fn[R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options? : OpenAiClientGeneratedSubmitToolOuputsToRunOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run(
-      self,
-      thread_id,
-      run_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run(
+        self,
+        thread_id,
+        run_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5026,23 +6015,27 @@ pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.submitToolOuputsToRunSse`
 /// - **TS Signature**: `submitToolOuputsToRunSse(threadId: string, runId: string, options?: { readonly payload: { readonly tool_outputs: readonly { readonly tool_call_id?: string | undefined; readonly output?: string | undefined; }[]; readonly stream?: boolean | null | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
+pub fn[R] OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options? : OpenAiClientGeneratedSubmitToolOuputsToRunSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedSubmitToolOuputsToRunSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedSubmitToolOuputsToRunSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run_sse(
-      self,
-      thread_id,
-      run_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run_sse(
+        self,
+        thread_id,
+        run_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -5051,21 +6044,25 @@ pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
 /// Creates an intermediate [Upload](https://developers.openai.com/api/reference/resources/uploads) object
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createUpload`
-/// - **TS Signature**: `createUpload<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly filename: string; readonly purpose: "assistants" | "batch" | "fine-tune" | "vision"; readonly bytes: number; readonly mime_type: string; readonly expires_after?: { readonly anchor: "created_at"; readonly seconds: number; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CreateUpload400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createUpload<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly filename: string; readonly purpose: "assistants" | "batch" | "fine-tune" | "vision"; readonly bytes: number; readonly mime_type: string; readonly expires_after?: { readonly anchor: "created_at"; readonly seco…): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CreateUpload400", ErrorResponse> | OpenAiClientError<"CreateUpload429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_upload(
+pub fn[R] OpenAiClientGenerated::create_upload(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateUploadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_upload(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_upload(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5073,16 +6070,20 @@ pub fn[E, R] OpenAiClientGenerated::create_upload(
 /// Cancels the Upload. No Parts may be added after an Upload is cancelled.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelUpload`
-/// - **TS Signature**: `cancelUpload<Config extends OperationConfig | undefined>(uploadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CancelUpload400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `cancelUpload<Config extends OperationConfig | undefined>(uploadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CancelUpload400", ErrorResponse> | OpenAiClientError<"CancelUpload404", ErrorResponse> | OpenAiClientError<"CancelUpload410", ErrorResponse> | OpenAiClientError<"CancelUpload429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_upload(
+pub fn[R] OpenAiClientGenerated::cancel_upload(
   self : OpenAiClientGenerated,
   upload_id : String,
-  options : OpenAiClientGeneratedCancelUploadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_upload(self, upload_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_upload(self, upload_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5090,23 +6091,27 @@ pub fn[E, R] OpenAiClientGenerated::cancel_upload(
 /// Completes the [Upload](https://developers.openai.com/api/reference/resources/uploads).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.completeUpload`
-/// - **TS Signature**: `completeUpload<Config extends OperationConfig | undefined>(uploadId: string, options?: { readonly payload: { readonly part_ids: readonly string[]; readonly md5?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CompleteUpload400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `completeUpload<Config extends OperationConfig | undefined>(uploadId: string, options?: { readonly payload: { readonly part_ids: readonly string[]; readonly md5?: string | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<Upload, Config>, HttpClientError | OpenAiClientError<"CompleteUpload400", ErrorResponse> | OpenAiClientError<"CompleteUpload404", ErrorResponse> | OpenAiClientError<"CompleteUpload410", ErrorResponse> | OpenAiClientError<"CompleteUpload429", ErrorResponse> | OpenAiClientError<"CompleteUpload500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::complete_upload(
+pub fn[R] OpenAiClientGenerated::complete_upload(
   self : OpenAiClientGenerated,
   upload_id : String,
-  options? : OpenAiClientGeneratedCompleteUploadOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_complete_upload(
-      self,
-      upload_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_complete_upload(
+        self,
+        upload_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5114,16 +6119,20 @@ pub fn[E, R] OpenAiClientGenerated::complete_upload(
 /// Adds a [Part](https://developers.openai.com/api/reference/resources/uploads/subresources/parts) to an [Upload](https://developers.openai.com/api/reference/resources/uploads) object. A Part represents a chunk of bytes from the file you are trying to upload.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.addUploadPart`
-/// - **TS Signature**: `addUploadPart<Config extends OperationConfig | undefined>(uploadId: string, options: { readonly payload: { readonly data: Blob; }; readonly config: Config; }): Effect<WithOptionalResponse<UploadPart, Config>, HttpClientError | OpenAiClientError<"AddUploadPart400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `addUploadPart<Config extends OperationConfig | undefined>(uploadId: string, options: { readonly payload: { readonly data: Blob; }; readonly config: Config; }): Effect<WithOptionalResponse<UploadPart, Config>, HttpClientError | OpenAiClientError<"AddUploadPart400", ErrorResponse> | OpenAiClientError<"AddUploadPart404", ErrorResponse> | OpenAiClientError<"AddUploadPart410", ErrorResponse> | OpenAiClientError<"AddUploadPart429", ErrorResponse> | OpenAiClientError<"AddUploadPart500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::add_upload_part(
+pub fn[R] OpenAiClientGenerated::add_upload_part(
   self : OpenAiClientGenerated,
   upload_id : String,
-  options : OpenAiClientGeneratedAddUploadPartOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_add_upload_part(self, upload_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_add_upload_part(self, upload_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5131,21 +6140,25 @@ pub fn[E, R] OpenAiClientGenerated::add_upload_part(
 /// Returns a list of vector stores.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listVectorStores`
-/// - **TS Signature**: `listVectorStores<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListVectorStoresResponse, Config>, HttpClientError | OpenAiClientError<"ListVectorStores429", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listVectorStores<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListVectorStoresResponse, Config>, HttpClientError | OpenAiClientError<"ListVectorStores429", ErrorResponse> | OpenAiClientError<"ListVectorStores503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_vector_stores(
+pub fn[R] OpenAiClientGenerated::list_vector_stores(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListVectorStoresOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_vector_stores(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_vector_stores(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5153,21 +6166,25 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_stores(
 /// Create a vector store.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVectorStore`
-/// - **TS Signature**: `createVectorStore<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file_ids?: readonly string[] | undefined; readonly name?: string | undefined; readonly description?: string | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly days: number; } | undefined; readonly chunking_strategy?: ... | ... 1 more ... | undefined; re...): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStore400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createVectorStore<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly file_ids?: readonly string[] | undefined; readonly name?: string | undefined; readonly description?: string | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly days: number; } …): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStore400", ErrorResponse> | OpenAiClientError<"CreateVectorStore404", ErrorResponse> | OpenAiClientError<"CreateVectorStore429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_vector_store(
+pub fn[R] OpenAiClientGenerated::create_vector_store(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateVectorStoreOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_vector_store(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_vector_store(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5175,18 +6192,22 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store(
 /// Retrieves a vector store.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getVectorStore`
-/// - **TS Signature**: `getVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStore404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStore404", ErrorResponse> | OpenAiClientError<"GetVectorStore429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_vector_store(
+pub fn[R] OpenAiClientGenerated::get_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options : OpenAiClientGeneratedGetVectorStoreOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_vector_store(
-      self, vector_store_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_vector_store(
+        self, vector_store_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5194,23 +6215,27 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store(
 /// Modifies a vector store.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.modifyVectorStore`
-/// - **TS Signature**: `modifyVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly days: number; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"ModifyVectorStore400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `modifyVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly expires_after?: { readonly anchor: "last_active_at"; readonly days: number; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | unde…): Effect<WithOptionalResponse<VectorStoreObject, Config>, HttpClientError | OpenAiClientError<"ModifyVectorStore400", ErrorResponse> | OpenAiClientError<"ModifyVectorStore403", ErrorResponse> | OpenAiClientError<"ModifyVectorStore404", ErrorResponse> | OpenAiClientError<"ModifyVectorStore429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::modify_vector_store(
+pub fn[R] OpenAiClientGenerated::modify_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options? : OpenAiClientGeneratedModifyVectorStoreOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_modify_vector_store(
-      self,
-      vector_store_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_modify_vector_store(
+        self,
+        vector_store_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5218,18 +6243,22 @@ pub fn[E, R] OpenAiClientGenerated::modify_vector_store(
 /// Delete a vector store.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteVectorStore`
-/// - **TS Signature**: `deleteVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteVectorStoreResponse, Config>, HttpClientError | OpenAiClientError<"DeleteVectorStore404", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteVectorStoreResponse, Config>, HttpClientError | OpenAiClientError<"DeleteVectorStore404", ErrorResponse> | OpenAiClientError<"DeleteVectorStore409", ErrorResponse> | OpenAiClientError<"DeleteVectorStore429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_vector_store(
+pub fn[R] OpenAiClientGenerated::delete_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options : OpenAiClientGeneratedDeleteVectorStoreOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_vector_store(
-      self, vector_store_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_vector_store(
+        self, vector_store_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5237,23 +6266,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_vector_store(
 /// Create a vector store file batch.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVectorStoreFileBatch`
-/// - **TS Signature**: `createVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly file_ids: readonly string[]; readonly files?: readonly { readonly file_id: string; readonly chunking_strategy?: { readonly type: "auto"; } | { readonly type: "static"; readonly static: { readonly max_chunk_size_tokens: number; readonly chunk_overlap_tokens: number; }; } | undefined; re...): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStoreFileBatch400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly file_ids: readonly string[]; readonly files?: readonly { readonly file_id: string; readonly chunking_strategy?: { readonly type: "auto"; } | { readonly type: "static"; readonly static: { readonly max_chunk_si…): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStoreFileBatch400", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFileBatch404", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFileBatch409", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFileBatch429", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFileBatch500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_vector_store_file_batch(
+pub fn[R] OpenAiClientGenerated::create_vector_store_file_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options? : OpenAiClientGeneratedCreateVectorStoreFileBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_vector_store_file_batch(
-      self,
-      vector_store_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_vector_store_file_batch(
+        self,
+        vector_store_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5261,19 +6294,23 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file_batch(
 /// Retrieves a vector store file batch.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getVectorStoreFileBatch`
-/// - **TS Signature**: `getVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStoreFileBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStoreFileBatch400", ErrorResponse> | OpenAiClientError<"GetVectorStoreFileBatch404", ErrorResponse> | OpenAiClientError<"GetVectorStoreFileBatch429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_vector_store_file_batch(
+pub fn[R] OpenAiClientGenerated::get_vector_store_file_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   batch_id : String,
-  options : OpenAiClientGeneratedGetVectorStoreFileBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_vector_store_file_batch(
-      self, vector_store_id, batch_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_vector_store_file_batch(
+        self, vector_store_id, batch_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5281,19 +6318,23 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store_file_batch(
 /// Cancel a vector store file batch. This attempts to cancel the processing of files in this batch as soon as possible.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.cancelVectorStoreFileBatch`
-/// - **TS Signature**: `cancelVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"CancelVectorStoreFileBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `cancelVectorStoreFileBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileBatchObject, Config>, HttpClientError | OpenAiClientError<"CancelVectorStoreFileBatch400", ErrorResponse> | OpenAiClientError<"CancelVectorStoreFileBatch404", ErrorResponse> | OpenAiClientError<"CancelVectorStoreFileBatch409", ErrorResponse> | OpenAiClientError<"CancelVectorStoreFileBatch429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_vector_store_file_batch(
+pub fn[R] OpenAiClientGenerated::cancel_vector_store_file_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   batch_id : String,
-  options : OpenAiClientGeneratedCancelVectorStoreFileBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_vector_store_file_batch(
-      self, vector_store_id, batch_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_vector_store_file_batch(
+        self, vector_store_id, batch_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5301,25 +6342,29 @@ pub fn[E, R] OpenAiClientGenerated::cancel_vector_store_file_batch(
 /// Returns a list of vector store files in a batch.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listFilesInVectorStoreBatch`
-/// - **TS Signature**: `listFilesInVectorStoreBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly filter?: "cancelled" | "completed" | "failed" | "in_progress" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListVectorStoreFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListFilesInVectorStoreBatch400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listFilesInVectorStoreBatch<Config extends OperationConfig | undefined>(vectorStoreId: string, batchId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly filter?: "cancelled" | "completed" | "failed" | "in…): Effect<WithOptionalResponse<ListVectorStoreFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListFilesInVectorStoreBatch400", ErrorResponse> | OpenAiClientError<"ListFilesInVectorStoreBatch404", ErrorResponse> | OpenAiClientError<"ListFilesInVectorStoreBatch429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_files_in_vector_store_batch(
+pub fn[R] OpenAiClientGenerated::list_files_in_vector_store_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   batch_id : String,
-  options? : OpenAiClientGeneratedListFilesInVectorStoreBatchOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_files_in_vector_store_batch(
-      self,
-      vector_store_id,
-      batch_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_files_in_vector_store_batch(
+        self,
+        vector_store_id,
+        batch_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5327,23 +6372,27 @@ pub fn[E, R] OpenAiClientGenerated::list_files_in_vector_store_batch(
 /// Returns a list of vector store files.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listVectorStoreFiles`
-/// - **TS Signature**: `listVectorStoreFiles<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly filter?: "cancelled" | "completed" | "failed" | "in_progress" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListVectorStoreFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListVectorStoreFiles400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `listVectorStoreFiles<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly filter?: "cancelled" | "completed" | "failed" | "in…): Effect<WithOptionalResponse<ListVectorStoreFilesResponse, Config>, HttpClientError | OpenAiClientError<"ListVectorStoreFiles400", ErrorResponse> | OpenAiClientError<"ListVectorStoreFiles404", ErrorResponse> | OpenAiClientError<"ListVectorStoreFiles429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_vector_store_files(
+pub fn[R] OpenAiClientGenerated::list_vector_store_files(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options? : OpenAiClientGeneratedListVectorStoreFilesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_vector_store_files(
-      self,
-      vector_store_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_vector_store_files(
+        self,
+        vector_store_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5351,23 +6400,27 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_store_files(
 /// Create a vector store file by attaching a [File](https://developers.openai.com/api/reference/resources/files) to a [vector store](https://developers.openai.com/api/reference/resources/vector_stores).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVectorStoreFile`
-/// - **TS Signature**: `createVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly file_id: string; readonly chunking_strategy?: { readonly type: "auto"; } | { readonly type: "static"; readonly static: { readonly max_chunk_size_tokens: number; readonly chunk_overlap_tokens: number; }; } | undefined; readonly attributes?: ... | ... 1 more ... | undefined; }; readonly ...): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStoreFile400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly file_id: string; readonly chunking_strategy?: { readonly type: "auto"; } | { readonly type: "static"; readonly static: { readonly max_chunk_size_tokens: number; readonly chunk_overlap_tokens: number; }; } | u…): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"CreateVectorStoreFile400", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFile404", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFile409", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFile429", ErrorResponse> | OpenAiClientError<"CreateVectorStoreFile500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_vector_store_file(
+pub fn[R] OpenAiClientGenerated::create_vector_store_file(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options? : OpenAiClientGeneratedCreateVectorStoreFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_vector_store_file(
-      self,
-      vector_store_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_vector_store_file(
+        self,
+        vector_store_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5375,19 +6428,23 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file(
 /// Retrieves a vector store file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getVectorStoreFile`
-/// - **TS Signature**: `getVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStoreFile404", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"GetVectorStoreFile404", ErrorResponse> | OpenAiClientError<"GetVectorStoreFile429", ErrorResponse> | OpenAiClientError<"GetVectorStoreFile500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_vector_store_file(
+pub fn[R] OpenAiClientGenerated::get_vector_store_file(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedGetVectorStoreFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_vector_store_file(
-      self, vector_store_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_vector_store_file(
+        self, vector_store_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5395,19 +6452,23 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store_file(
 /// Update attributes on a vector store file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateVectorStoreFileAttributes`
-/// - **TS Signature**: `updateVectorStoreFileAttributes<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly payload: { readonly attributes: { readonly [x: string]: string | number | boolean; } | null; }; readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"UpdateVectorStoreFileAttributes400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateVectorStoreFileAttributes<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly payload: { readonly attributes: { readonly [x: string]: string | number | boolean; } | null; }; readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileObject, Config>, HttpClientError | OpenAiClientError<"UpdateVectorStoreFileAttributes400", ErrorResponse> | OpenAiClientError<"UpdateVectorStoreFileAttributes404", ErrorResponse> | OpenAiClientError<"UpdateVectorStoreFileAttributes409", ErrorResponse> | OpenAiClientError<"UpdateVectorStoreFileAttributes429", ErrorResponse> | OpenAiClientError<"UpdateVectorStoreFileAttributes500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_vector_store_file_attributes(
+pub fn[R] OpenAiClientGenerated::update_vector_store_file_attributes(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedUpdateVectorStoreFileAttributesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_vector_store_file_attributes(
-      self, vector_store_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_vector_store_file_attributes(
+        self, vector_store_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5415,19 +6476,23 @@ pub fn[E, R] OpenAiClientGenerated::update_vector_store_file_attributes(
 /// Delete a vector store file. This will remove the file from the vector store but the file itself will not be deleted. To delete the file, use the [delete file](https://developers.openai.com/api/reference/resources/files/methods/delete) endpoint.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteVectorStoreFile`
-/// - **TS Signature**: `deleteVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteVectorStoreFileResponse, Config>, HttpClientError | OpenAiClientError<"DeleteVectorStoreFile400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteVectorStoreFile<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeleteVectorStoreFileResponse, Config>, HttpClientError | OpenAiClientError<"DeleteVectorStoreFile400", ErrorResponse> | OpenAiClientError<"DeleteVectorStoreFile404", ErrorResponse> | OpenAiClientError<"DeleteVectorStoreFile409", ErrorResponse> | OpenAiClientError<"DeleteVectorStoreFile429", ErrorResponse> | OpenAiClientError<"DeleteVectorStoreFile500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_vector_store_file(
+pub fn[R] OpenAiClientGenerated::delete_vector_store_file(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedDeleteVectorStoreFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_vector_store_file(
-      self, vector_store_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_vector_store_file(
+        self, vector_store_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5435,19 +6500,23 @@ pub fn[E, R] OpenAiClientGenerated::delete_vector_store_file(
 /// Retrieve the parsed contents of a vector store file.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveVectorStoreFileContent`
-/// - **TS Signature**: `retrieveVectorStoreFileContent<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileContentResponse, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `retrieveVectorStoreFileContent<Config extends OperationConfig | undefined>(vectorStoreId: string, fileId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VectorStoreFileContentResponse, Config>, HttpClientError | OpenAiClientError<"RetrieveVectorStoreFileContent400", ErrorResponse> | OpenAiClientError<"RetrieveVectorStoreFileContent404", ErrorResponse> | OpenAiClientError<"RetrieveVectorStoreFileContent429", ErrorResponse> | OpenAiClientError<"RetrieveVectorStoreFileContent500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_vector_store_file_content(
+pub fn[R] OpenAiClientGenerated::retrieve_vector_store_file_content(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedRetrieveVectorStoreFileContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_vector_store_file_content(
-      self, vector_store_id, file_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_vector_store_file_content(
+        self, vector_store_id, file_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5455,23 +6524,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vector_store_file_content(
 /// Search a vector store for relevant chunks based on a query and file attributes filter.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.searchVectorStore`
-/// - **TS Signature**: `searchVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly query: string | readonly string[]; readonly rewrite_query?: boolean | undefined; readonly max_num_results?: number | undefined; readonly filters?: { readonly type: "eq" | "gt" | "gte" | "in" | "lt" | "lte" | "ne" | "nin"; readonly key: string; readonly value: string | ... 2 more ... | ...): Effect<WithOptionalResponse<VectorStoreSearchResultsPage, Config>, HttpClientError | OpenAiClientError<"SearchVectorStore400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `searchVectorStore<Config extends OperationConfig | undefined>(vectorStoreId: string, options?: { readonly payload: { readonly query: string | readonly string[]; readonly rewrite_query?: boolean | undefined; readonly max_num_results?: number | undefined; readonly filters?: { readonly type: "eq" | "gt" | "gte" | "in" | "lt" | "lte" | …): Effect<WithOptionalResponse<VectorStoreSearchResultsPage, Config>, HttpClientError | OpenAiClientError<"SearchVectorStore400", ErrorResponse> | OpenAiClientError<"SearchVectorStore404", ErrorResponse> | OpenAiClientError<"SearchVectorStore429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::search_vector_store(
+pub fn[R] OpenAiClientGenerated::search_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options? : OpenAiClientGeneratedSearchVectorStoreOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_search_vector_store(
-      self,
-      vector_store_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_search_vector_store(
+        self,
+        vector_store_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5479,21 +6552,25 @@ pub fn[E, R] OpenAiClientGenerated::search_vector_store(
 /// Create a conversation.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createConversation`
-/// - **TS Signature**: `createConversation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: Metadata | undefined; readonly items?: readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "interpreting"; readonly container_id: string; readonly code: string | null; readonly outp...): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"CreateConversation400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `createConversation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: Metadata | undefined; readonly items?: readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "interpretin…): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"CreateConversation400", ErrorResponse> | OpenAiClientError<"CreateConversation429", ErrorResponse> | OpenAiClientError<"CreateConversation500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_conversation(
+pub fn[R] OpenAiClientGenerated::create_conversation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateConversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_conversation(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_conversation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5501,18 +6578,22 @@ pub fn[E, R] OpenAiClientGenerated::create_conversation(
 /// Get a conversation
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.getConversation`
-/// - **TS Signature**: `getConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"GetConversation404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `getConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"GetConversation404", ErrorResponse> | OpenAiClientError<"GetConversation429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_conversation(
+pub fn[R] OpenAiClientGenerated::get_conversation(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedGetConversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_conversation(
-      self, conversation_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_conversation(
+        self, conversation_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5520,18 +6601,22 @@ pub fn[E, R] OpenAiClientGenerated::get_conversation(
 /// Update a conversation
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateConversation`
-/// - **TS Signature**: `updateConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly payload: { readonly metadata: Metadata; }; readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"UpdateConversation400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `updateConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly payload: { readonly metadata: Metadata; }; readonly config: Config; }): Effect<WithOptionalResponse<ConversationResource, Config>, HttpClientError | OpenAiClientError<"UpdateConversation400", ErrorResponse> | OpenAiClientError<"UpdateConversation404", ErrorResponse> | OpenAiClientError<"UpdateConversation429", ErrorResponse> | OpenAiClientError<"UpdateConversation500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_conversation(
+pub fn[R] OpenAiClientGenerated::update_conversation(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedUpdateConversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_conversation(
-      self, conversation_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_conversation(
+        self, conversation_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5539,18 +6624,22 @@ pub fn[E, R] OpenAiClientGenerated::update_conversation(
 /// Delete a conversation. Items in the conversation will not be deleted.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteConversation`
-/// - **TS Signature**: `deleteConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedConversationResource, Config>, HttpClientError | OpenAiClientError<"DeleteConversation404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `deleteConversation<Config extends OperationConfig | undefined>(conversationId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedConversationResource, Config>, HttpClientError | OpenAiClientError<"DeleteConversation404", ErrorResponse> | OpenAiClientError<"DeleteConversation429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_conversation(
+pub fn[R] OpenAiClientGenerated::delete_conversation(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedDeleteConversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_conversation(
-      self, conversation_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_conversation(
+        self, conversation_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5558,16 +6647,20 @@ pub fn[E, R] OpenAiClientGenerated::delete_conversation(
 /// Get a safety case by ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getsafetycase`
-/// - **TS Signature**: `Getsafetycase<Config extends OperationConfig | undefined>(id: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SafetyCaseResource, Config>, HttpClientError | OpenAiClientError<"Getsafetycase400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `Getsafetycase<Config extends OperationConfig | undefined>(id: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SafetyCaseResource, Config>, HttpClientError | OpenAiClientError<"Getsafetycase400", ErrorResponse> | OpenAiClientError<"Getsafetycase404", ErrorResponse> | OpenAiClientError<"Getsafetycase429", ErrorResponse> | OpenAiClientError<"Getsafetycase500", ErrorResponse> | OpenAiClientError<"Getsafetycase503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getsafetycase(
+pub fn[R] OpenAiClientGenerated::getsafetycase(
   self : OpenAiClientGenerated,
   id : String,
-  options : OpenAiClientGeneratedGetsafetycaseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getsafetycase(self, id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getsafetycase(self, id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5575,16 +6668,20 @@ pub fn[E, R] OpenAiClientGenerated::getsafetycase(
 /// Get a safety alert belonging to the authenticated API project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getprojectsafetyalert`
-/// - **TS Signature**: `Getprojectsafetyalert<Config extends OperationConfig | undefined>(id: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SafetyAlertResource, Config>, HttpClientError | OpenAiClientError<"Getprojectsafetyalert400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Getprojectsafetyalert<Config extends OperationConfig | undefined>(id: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SafetyAlertResource, Config>, HttpClientError | OpenAiClientError<"Getprojectsafetyalert400", ErrorResponse> | OpenAiClientError<"Getprojectsafetyalert404", ErrorResponse> | OpenAiClientError<"Getprojectsafetyalert429", ErrorResponse> | OpenAiClientError<"Getprojectsafetyalert503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getprojectsafetyalert(
+pub fn[R] OpenAiClientGenerated::getprojectsafetyalert(
   self : OpenAiClientGenerated,
   id : String,
-  options : OpenAiClientGeneratedGetprojectsafetyalertOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getprojectsafetyalert(self, id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getprojectsafetyalert(self, id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5592,18 +6689,22 @@ pub fn[E, R] OpenAiClientGenerated::getprojectsafetyalert(
 /// Get Live session content
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.downloadLiveRecording`
-/// - **TS Signature**: `downloadLiveRecording<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"DownloadLiveRecording400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `downloadLiveRecording<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"DownloadLiveRecording400", ErrorResponse> | OpenAiClientError<"DownloadLiveRecording404", ErrorResponse> | OpenAiClientError<"DownloadLiveRecording429", ErrorResponse> | OpenAiClientError<"DownloadLiveRecording500", ErrorResponse> | OpenAiClientError<"DownloadLiveRecording503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::download_live_recording(
+pub fn[R] OpenAiClientGenerated::download_live_recording(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedDownloadLiveRecordingOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_download_live_recording(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_download_live_recording(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5614,13 +6715,16 @@ pub fn[E, R] OpenAiClientGenerated::download_live_recording(
 /// - **TS Signature**: `downloadLiveRecordingStream(sessionId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::download_live_recording_stream(
+pub fn[R] OpenAiClientGenerated::download_live_recording_stream(
   self : OpenAiClientGenerated,
   session_id : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_download_live_recording_stream(
-      self, session_id,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_download_live_recording_stream(
+        self, session_id,
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -5629,21 +6733,25 @@ pub fn[E, R] OpenAiClientGenerated::download_live_recording_stream(
 /// Get Decisions API usage details for the organization.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.OrganizationDecisionsusage`
-/// - **TS Signature**: `OrganizationDecisionsusage<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | null | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | null | undefined; readonly limit?: number | null | undefined; ... 6 more ...; readonly batch?: boolean | ... 1 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<PublicDecisionsUsageResponseResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `OrganizationDecisionsusage<Config extends OperationConfig | undefined>(options?: { readonly params: { readonly start_time: number; readonly end_time?: number | null | undefined; readonly bucket_width?: "1d" | "1h" | "1m" | null | undefined; readonly limit?: number | null | undefined; readonly page?: string | null | und…): Effect<WithOptionalResponse<PublicDecisionsUsageResponseResource, Config>, HttpClientError | OpenAiClientError<"OrganizationDecisionsusage400", DecisionsUsageErrorResponse> | OpenAiClientError<"OrganizationDecisionsusage403", DecisionsUsagePermissionErrorResponse> | OpenAiClientError<"OrganizationDecisionsusage429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::organization_decisionsusage(
+pub fn[R] OpenAiClientGenerated::organization_decisionsusage(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOrganizationDecisionsusageOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_organization_decisionsusage(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_organization_decisionsusage(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5651,21 +6759,25 @@ pub fn[E, R] OpenAiClientGenerated::organization_decisionsusage(
 /// List the organization's customer-managed external storage configurations.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Listexternalstorageconfigurations`
-/// - **TS Signature**: `Listexternalstorageconfigurations<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly project_id?: string | null | undefined; readonly after?: string | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageListResource, Config>, HttpClientError | OpenAiClientError<"Listexternalstorageconfigurations400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Listexternalstorageconfigurations<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly project_id?: string | null | undefined; readonly after?: string | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly limit?: number | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageListResource, Config>, HttpClientError | OpenAiClientError<"Listexternalstorageconfigurations400", ErrorResponse> | OpenAiClientError<"Listexternalstorageconfigurations403", ErrorResponse> | OpenAiClientError<"Listexternalstorageconfigurations404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::listexternalstorageconfigurations(
+pub fn[R] OpenAiClientGenerated::listexternalstorageconfigurations(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListexternalstorageconfigurationsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_listexternalstorageconfigurations(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_listexternalstorageconfigurations(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5673,17 +6785,21 @@ pub fn[E, R] OpenAiClientGenerated::listexternalstorageconfigurations(
 /// Register one customer-managed external storage configuration.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Createanexternalstorageconfiguration`
-/// - **TS Signature**: `Createanexternalstorageconfiguration<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly project_id: string; readonly provider: { readonly type: "aws"; readonly bucket: string; readonly role_arn: string; } | { readonly type: "azure"; readonly tenant_id: string; readonly subscription_id: string; readonly resource_group: string; readonly account_name: string; readonly contai...): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Createanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Createanexternalstorageconfiguration<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly project_id: string; readonly provider: { readonly type: "aws"; readonly bucket: string; readonly role_arn: string; } | { readonly type: "azure"; readonly tenant_id: string; readonly subscription_id: string; r…): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Createanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<"Createanexternalstorageconfiguration403", ErrorResponse> | OpenAiClientError<"Createanexternalstorageconfiguration404", ErrorResponse> | OpenAiClientError<"Createanexternalstorageconfiguration503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::createanexternalstorageconfiguration(
+pub fn[R] OpenAiClientGenerated::createanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateanexternalstorageconfigurationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_createanexternalstorageconfiguration(
-      self, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_createanexternalstorageconfiguration(
+        self, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5691,18 +6807,22 @@ pub fn[E, R] OpenAiClientGenerated::createanexternalstorageconfiguration(
 /// Get one customer-managed external storage configuration.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getanexternalstorageconfiguration`
-/// - **TS Signature**: `Getanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Getanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Getanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Getanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<"Getanexternalstorageconfiguration403", ErrorResponse> | OpenAiClientError<"Getanexternalstorageconfiguration404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getanexternalstorageconfiguration(
+pub fn[R] OpenAiClientGenerated::getanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedGetanexternalstorageconfigurationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getanexternalstorageconfiguration(
-      self, external_storage_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getanexternalstorageconfiguration(
+        self, external_storage_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5710,18 +6830,22 @@ pub fn[E, R] OpenAiClientGenerated::getanexternalstorageconfiguration(
 /// Disconnect a customer-managed external storage configuration. Removing the project's last configuration restores organization-default retention if customer-managed retention was active. Repeating a deletion also completes any interrupted retention update. Cloud storage is unchanged.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Deleteanexternalstorageconfiguration`
-/// - **TS Signature**: `Deleteanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageDeletedResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Deleteanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageDeletedResource, Config>, HttpClientError | OpenAiClientError<"Deleteanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<"Deleteanexternalstorageconfiguration403", ErrorResponse> | OpenAiClientError<"Deleteanexternalstorageconfiguration404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
+pub fn[R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedDeleteanexternalstorageconfigurationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deleteanexternalstorageconfiguration(
-      self, external_storage_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_deleteanexternalstorageconfiguration(
+        self, external_storage_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5729,18 +6853,22 @@ pub fn[E, R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
 /// Validate one customer-managed external storage configuration.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Validateanexternalstorageconfiguration`
-/// - **TS Signature**: `Validateanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Validateanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Validateanexternalstorageconfiguration<Config extends OperationConfig | undefined>(externalStorageId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ExternalStorageResponse, Config>, HttpClientError | OpenAiClientError<"Validateanexternalstorageconfiguration400", ErrorResponse> | OpenAiClientError<"Validateanexternalstorageconfiguration403", ErrorResponse> | OpenAiClientError<"Validateanexternalstorageconfiguration404", ErrorResponse> | OpenAiClientError<"Validateanexternalstorageconfiguration503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
+pub fn[R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedValidateanexternalstorageconfigurationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_validateanexternalstorageconfiguration(
-      self, external_storage_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_validateanexternalstorageconfiguration(
+        self, external_storage_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5748,15 +6876,19 @@ pub fn[E, R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
 /// Get the organization's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getorganizationspendlimit`
-/// - **TS Signature**: `Getorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Getorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Getorganizationspendlimit403", PermissionErrorResponse> | OpenAiClientError<"Getorganizationspendlimit404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getorganizationspendlimit(
+pub fn[R] OpenAiClientGenerated::getorganizationspendlimit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedGetorganizationspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getorganizationspendlimit(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getorganizationspendlimit(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5764,15 +6896,21 @@ pub fn[E, R] OpenAiClientGenerated::getorganizationspendlimit(
 /// Create or replace the organization's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Updateorganizationspendlimit`
-/// - **TS Signature**: `Updateorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Updateorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; }; readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Updateorganizationspendlimit400", ErrorResponse> | OpenAiClientError<"Updateorganizationspendlimit403", PermissionErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::updateorganizationspendlimit(
+pub fn[R] OpenAiClientGenerated::updateorganizationspendlimit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedUpdateorganizationspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_updateorganizationspendlimit(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_updateorganizationspendlimit(
+        self, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5780,15 +6918,21 @@ pub fn[E, R] OpenAiClientGenerated::updateorganizationspendlimit(
 /// Delete the organization's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Deleteorganizationspendlimit`
-/// - **TS Signature**: `Deleteorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitDeletedResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Deleteorganizationspendlimit<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<OrganizationSpendLimitDeletedResource, Config>, HttpClientError | OpenAiClientError<"Deleteorganizationspendlimit403", PermissionErrorResponse> | OpenAiClientError<"Deleteorganizationspendlimit404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::deleteorganizationspendlimit(
+pub fn[R] OpenAiClientGenerated::deleteorganizationspendlimit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedDeleteorganizationspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(
+        self, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5796,18 +6940,22 @@ pub fn[E, R] OpenAiClientGenerated::deleteorganizationspendlimit(
 /// Get a project's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getprojectspendlimit`
-/// - **TS Signature**: `Getprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Getprojectspendlimit400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Getprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Getprojectspendlimit400", ErrorResponse> | OpenAiClientError<"Getprojectspendlimit403", PermissionErrorResponse> | OpenAiClientError<"Getprojectspendlimit404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getprojectspendlimit(
+pub fn[R] OpenAiClientGenerated::getprojectspendlimit(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedGetprojectspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getprojectspendlimit(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getprojectspendlimit(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5815,18 +6963,22 @@ pub fn[E, R] OpenAiClientGenerated::getprojectspendlimit(
 /// Create or replace a project's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Updateprojectspendlimit`
-/// - **TS Signature**: `Updateprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Updateprojectspendlimit400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Updateprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly payload: { readonly threshold_amount: number; readonly currency: "USD"; readonly interval: "month"; }; readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitResource, Config>, HttpClientError | OpenAiClientError<"Updateprojectspendlimit400", ErrorResponse> | OpenAiClientError<"Updateprojectspendlimit403", PermissionErrorResponse> | OpenAiClientError<"Updateprojectspendlimit404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::updateprojectspendlimit(
+pub fn[R] OpenAiClientGenerated::updateprojectspendlimit(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedUpdateprojectspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_updateprojectspendlimit(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_updateprojectspendlimit(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5834,18 +6986,22 @@ pub fn[E, R] OpenAiClientGenerated::updateprojectspendlimit(
 /// Delete a project's hard spend limit.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Deleteprojectspendlimit`
-/// - **TS Signature**: `Deleteprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitDeletedResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Deleteprojectspendlimit<Config extends OperationConfig | undefined>(projectId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ProjectSpendLimitDeletedResource, Config>, HttpClientError | OpenAiClientError<"Deleteprojectspendlimit400", ErrorResponse> | OpenAiClientError<"Deleteprojectspendlimit403", PermissionErrorResponse> | OpenAiClientError<"Deleteprojectspendlimit404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::deleteprojectspendlimit(
+pub fn[R] OpenAiClientGenerated::deleteprojectspendlimit(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedDeleteprojectspendlimitOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deleteprojectspendlimit(
-      self, project_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_deleteprojectspendlimit(
+        self, project_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5853,25 +7009,29 @@ pub fn[E, R] OpenAiClientGenerated::deleteprojectspendlimit(
 /// Creates an API key for a service account in the project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateanAPIkeyforaserviceaccount`
-/// - **TS Signature**: `CreateanAPIkeyforaserviceaccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly scopes?: readonly string[] | undefined; readonly expires_in_seconds?: number | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ServiceAccountApiKeyBody, Config>, HttpClientError | OpenAiClientError<"CreateanAPIkeyforaserviceaccount400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `CreateanAPIkeyforaserviceaccount<Config extends OperationConfig | undefined>(projectId: string, serviceAccountId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly scopes?: readonly string[] | undefined; readonly expires_in_seconds?: number | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ServiceAccountApiKeyBody, Config>, HttpClientError | OpenAiClientError<"CreateanAPIkeyforaserviceaccount400", ErrorResponse> | OpenAiClientError<"CreateanAPIkeyforaserviceaccount403", PermissionErrorResponse> | OpenAiClientError<"CreateanAPIkeyforaserviceaccount404", ErrorResponse> | OpenAiClientError<"CreateanAPIkeyforaserviceaccount409", ErrorResponse> | OpenAiClientError<"CreateanAPIkeyforaserviceaccount429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
+pub fn[R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options? : OpenAiClientGeneratedCreateanAPIkeyforaserviceaccountOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_createan_ap_ikeyforaserviceaccount(
-      self,
-      project_id,
-      service_account_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_createan_ap_ikeyforaserviceaccount(
+        self,
+        project_id,
+        service_account_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5879,15 +7039,21 @@ pub fn[E, R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
 /// Check whether an image or audio file contains known OpenAI provenance signals. [Learn more about content provenance](https://developers.openai.com/api/docs/guides/content-provenance).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Createcontentprovenancecheck`
-/// - **TS Signature**: `Createcontentprovenancecheck<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly file: Blob; }; readonly config: Config; }): Effect<WithOptionalResponse<ProvenanceResource, Config>, HttpClientError | OpenAiClientError<"Createcontentprovenancecheck400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `Createcontentprovenancecheck<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly file: Blob; }; readonly config: Config; }): Effect<WithOptionalResponse<ProvenanceResource, Config>, HttpClientError | OpenAiClientError<"Createcontentprovenancecheck400", ErrorResponse> | OpenAiClientError<"Createcontentprovenancecheck404", ErrorResponse> | OpenAiClientError<"Createcontentprovenancecheck429", ErrorResponse> | OpenAiClientError<"Createcontentprovenancecheck500", ErrorResponse> | OpenAiClientError<"Createcontentprovenancecheck503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::createcontentprovenancecheck(
+pub fn[R] OpenAiClientGenerated::createcontentprovenancecheck(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreatecontentprovenancecheckOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_createcontentprovenancecheck(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_createcontentprovenancecheck(
+        self, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5895,21 +7061,25 @@ pub fn[E, R] OpenAiClientGenerated::createcontentprovenancecheck(
 /// List recently generated videos for the current project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListVideos`
-/// - **TS Signature**: `ListVideos<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VideoListResource, Config>, HttpClientError | OpenAiClientError<"ListVideos400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListVideos<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VideoListResource, Config>, HttpClientError | OpenAiClientError<"ListVideos400", ErrorResponse> | OpenAiClientError<"ListVideos404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_videos(
+pub fn[R] OpenAiClientGenerated::list_videos(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListVideosOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_videos(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_videos(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5917,21 +7087,25 @@ pub fn[E, R] OpenAiClientGenerated::list_videos(
 /// Create a new video generation job from a prompt and optional reference assets.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVideo`
-/// - **TS Signature**: `createVideo<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model?: string | undefined; readonly prompt: string; readonly input_reference?: Blob | ImageRefParam_2 | undefined; readonly seconds?: VideoSeconds | undefined; readonly size?: VideoSize | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideo400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `createVideo<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model?: string | undefined; readonly prompt: string; readonly input_reference?: Blob | ImageRefParam_2 | undefined; readonly seconds?: VideoSeconds | undefined; readonly size?: VideoSize | undefined; }; reado…): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideo400", ErrorResponse> | OpenAiClientError<"CreateVideo404", ErrorResponse> | OpenAiClientError<"CreateVideo429", ErrorResponse> | OpenAiClientError<"CreateVideo500", ErrorResponse> | OpenAiClientError<"CreateVideo503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_video(
+pub fn[R] OpenAiClientGenerated::create_video(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateVideoOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_video(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5939,15 +7113,19 @@ pub fn[E, R] OpenAiClientGenerated::create_video(
 /// Create a character from an uploaded video.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateVideoCharacter`
-/// - **TS Signature**: `CreateVideoCharacter<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob; readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoCharacterResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoCharacter400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateVideoCharacter<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob; readonly name: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoCharacterResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoCharacter400", ErrorResponse> | OpenAiClientError<"CreateVideoCharacter404", ErrorResponse> | OpenAiClientError<"CreateVideoCharacter500", ErrorResponse> | OpenAiClientError<"CreateVideoCharacter504", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_video_character(
+pub fn[R] OpenAiClientGenerated::create_video_character(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateVideoCharacterOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_character(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_video_character(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5955,18 +7133,22 @@ pub fn[E, R] OpenAiClientGenerated::create_video_character(
 /// Fetch a character.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetVideoCharacter`
-/// - **TS Signature**: `GetVideoCharacter<Config extends OperationConfig | undefined>(characterId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VideoCharacterResource, Config>, HttpClientError | OpenAiClientError<"GetVideoCharacter400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetVideoCharacter<Config extends OperationConfig | undefined>(characterId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VideoCharacterResource, Config>, HttpClientError | OpenAiClientError<"GetVideoCharacter400", ErrorResponse> | OpenAiClientError<"GetVideoCharacter404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_video_character(
+pub fn[R] OpenAiClientGenerated::get_video_character(
   self : OpenAiClientGenerated,
   character_id : String,
-  options : OpenAiClientGeneratedGetVideoCharacterOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_video_character(
-      self, character_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_video_character(
+        self, character_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5974,15 +7156,19 @@ pub fn[E, R] OpenAiClientGenerated::get_video_character(
 /// Create a new video generation job by editing a source video or existing generated video.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateVideoEdit`
-/// - **TS Signature**: `CreateVideoEdit<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob | VideoReferenceInputParam; readonly prompt: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoEdit400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `CreateVideoEdit<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob | VideoReferenceInputParam; readonly prompt: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoEdit400", ErrorResponse> | OpenAiClientError<"CreateVideoEdit404", ErrorResponse> | OpenAiClientError<"CreateVideoEdit429", ErrorResponse> | OpenAiClientError<"CreateVideoEdit500", ErrorResponse> | OpenAiClientError<"CreateVideoEdit503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_video_edit(
+pub fn[R] OpenAiClientGenerated::create_video_edit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateVideoEditOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_edit(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_video_edit(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -5990,15 +7176,19 @@ pub fn[E, R] OpenAiClientGenerated::create_video_edit(
 /// Create an extension of a completed video.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateVideoExtend`
-/// - **TS Signature**: `CreateVideoExtend<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob | VideoReferenceInputParam; readonly prompt: string; readonly seconds: VideoSeconds; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoExtend400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `CreateVideoExtend<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly video: Blob | VideoReferenceInputParam; readonly prompt: string; readonly seconds: VideoSeconds; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoExtend400", ErrorResponse> | OpenAiClientError<"CreateVideoExtend404", ErrorResponse> | OpenAiClientError<"CreateVideoExtend429", ErrorResponse> | OpenAiClientError<"CreateVideoExtend500", ErrorResponse> | OpenAiClientError<"CreateVideoExtend503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_video_extend(
+pub fn[R] OpenAiClientGenerated::create_video_extend(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateVideoExtendOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_extend(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_video_extend(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6006,16 +7196,20 @@ pub fn[E, R] OpenAiClientGenerated::create_video_extend(
 /// Fetch the latest metadata for a generated video.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetVideo`
-/// - **TS Signature**: `GetVideo<Config extends OperationConfig | undefined>(videoId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"GetVideo400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetVideo<Config extends OperationConfig | undefined>(videoId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"GetVideo400", ErrorResponse> | OpenAiClientError<"GetVideo404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_video(
+pub fn[R] OpenAiClientGenerated::get_video(
   self : OpenAiClientGenerated,
   video_id : String,
-  options : OpenAiClientGeneratedGetVideoOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_video(self, video_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_video(self, video_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6023,16 +7217,20 @@ pub fn[E, R] OpenAiClientGenerated::get_video(
 /// Permanently delete a completed or failed video and its stored assets.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteVideo`
-/// - **TS Signature**: `DeleteVideo<Config extends OperationConfig | undefined>(videoId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVideoResource, Config>, HttpClientError | OpenAiClientError<"DeleteVideo400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteVideo<Config extends OperationConfig | undefined>(videoId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVideoResource, Config>, HttpClientError | OpenAiClientError<"DeleteVideo400", ErrorResponse> | OpenAiClientError<"DeleteVideo404", ErrorResponse> | OpenAiClientError<"DeleteVideo500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_video(
+pub fn[R] OpenAiClientGenerated::delete_video(
   self : OpenAiClientGenerated,
   video_id : String,
-  options : OpenAiClientGeneratedDeleteVideoOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_video(self, video_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_video(self, video_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6040,23 +7238,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_video(
 /// Download the generated video bytes or a derived preview asset.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RetrieveVideoContent`
-/// - **TS Signature**: `RetrieveVideoContent<Config extends OperationConfig | undefined>(videoId: string, options?: { readonly params?: { readonly variant?: "spritesheet" | "thumbnail" | "video" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveVideoContent400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RetrieveVideoContent<Config extends OperationConfig | undefined>(videoId: string, options?: { readonly params?: { readonly variant?: "spritesheet" | "thumbnail" | "video" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveVideoContent400", ErrorResponse> | OpenAiClientError<"RetrieveVideoContent404", ErrorResponse> | OpenAiClientError<"RetrieveVideoContent500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_video_content(
+pub fn[R] OpenAiClientGenerated::retrieve_video_content(
   self : OpenAiClientGenerated,
   video_id : String,
-  options? : OpenAiClientGeneratedRetrieveVideoContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_video_content(
-      self,
-      video_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_video_content(
+        self,
+        video_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6067,19 +7269,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_video_content(
 /// - **TS Signature**: `RetrieveVideoContentStream(videoId: string, options?: { readonly params?: { readonly variant?: "spritesheet" | "thumbnail" | "video" | undefined; } | undefined; } | undefined): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_video_content_stream(
+pub fn[R] OpenAiClientGenerated::retrieve_video_content_stream(
   self : OpenAiClientGenerated,
   video_id : String,
-  options? : OpenAiClientGeneratedRetrieveVideoContentStreamOptions,
-) -> @Stream.Stream[Bytes, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_video_content_stream(
-      self,
-      video_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_retrieve_video_content_stream(
+        self,
+        video_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -6088,16 +7293,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_video_content_stream(
 /// Create a remix of a completed video using a refreshed prompt.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateVideoRemix`
-/// - **TS Signature**: `CreateVideoRemix<Config extends OperationConfig | undefined>(videoId: string, options: { readonly payload: { readonly prompt: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoRemix400", ErrorResponse> | ... 4 more ... | SchemaError, never>`
+/// - **TS Signature**: `CreateVideoRemix<Config extends OperationConfig | undefined>(videoId: string, options: { readonly payload: { readonly prompt: string; }; readonly config: Config; }): Effect<WithOptionalResponse<VideoResource, Config>, HttpClientError | OpenAiClientError<"CreateVideoRemix400", ErrorResponse> | OpenAiClientError<"CreateVideoRemix404", ErrorResponse> | OpenAiClientError<"CreateVideoRemix429", ErrorResponse> | OpenAiClientError<"CreateVideoRemix500", ErrorResponse> | OpenAiClientError<"CreateVideoRemix503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_video_remix(
+pub fn[R] OpenAiClientGenerated::create_video_remix(
   self : OpenAiClientGenerated,
   video_id : String,
-  options : OpenAiClientGeneratedCreateVideoRemixOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_remix(self, video_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_video_remix(
+        self, video_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6105,21 +7316,25 @@ pub fn[E, R] OpenAiClientGenerated::create_video_remix(
 /// Returns input token counts of the request.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Getinputtokencounts`
-/// - **TS Signature**: `Getinputtokencounts<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model?: string | null | undefined; readonly input?: string | readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "interpreting"; readonly container_id: string; readonly code: string | null; re...): Effect<WithOptionalResponse<TokenCountsResource, Config>, HttpClientError | OpenAiClientError<"Getinputtokencounts400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Getinputtokencounts<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model?: string | null | undefined; readonly input?: string | readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "…): Effect<WithOptionalResponse<TokenCountsResource, Config>, HttpClientError | OpenAiClientError<"Getinputtokencounts400", ErrorResponse> | OpenAiClientError<"Getinputtokencounts429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::getinputtokencounts(
+pub fn[R] OpenAiClientGenerated::getinputtokencounts(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedGetinputtokencountsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getinputtokencounts(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_getinputtokencounts(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6127,15 +7342,25 @@ pub fn[E, R] OpenAiClientGenerated::getinputtokencounts(
 /// Compact a conversation. Returns a compacted response object.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.Compactconversation`
-/// - **TS Signature**: `Compactconversation<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly model: string | null; readonly input?: string | readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "interpreting"; readonly container_id: string; readonly code: string | null; readonly output...): Effect<WithOptionalResponse<CompactResource, Config>, HttpClientError | OpenAiClientError<"Compactconversation400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `Compactconversation<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string | null; readonly input?: string | readonly ({ readonly type: "code_interpreter_call"; readonly id: string; readonly status: "completed" | "failed" | "in_progress" | "incomplete" | "interpreting"…): Effect<WithOptionalResponse<CompactResource, Config>, HttpClientError | OpenAiClientError<"Compactconversation400", ErrorResponse> | OpenAiClientError<"Compactconversation429", ErrorResponse> | OpenAiClientError<"Compactconversation503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::compactconversation(
+pub fn[R] OpenAiClientGenerated::compactconversation(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCompactconversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_compactconversation(self, options),
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_compactconversation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6143,21 +7368,25 @@ pub fn[E, R] OpenAiClientGenerated::compactconversation(
 /// List all skills for the current project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListSkills`
-/// - **TS Signature**: `ListSkills<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SkillListResource, Config>, HttpClientError | OpenAiClientError<"ListSkills404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListSkills<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SkillListResource, Config>, HttpClientError | OpenAiClientError<"ListSkills404", ErrorResponse> | OpenAiClientError<"ListSkills429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_skills(
+pub fn[R] OpenAiClientGenerated::list_skills(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListSkillsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_skills(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_skills(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6165,15 +7394,19 @@ pub fn[E, R] OpenAiClientGenerated::list_skills(
 /// Create a new skill.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateSkill`
-/// - **TS Signature**: `CreateSkill<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly files: Blob | readonly Blob[]; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"CreateSkill400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateSkill<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly files: Blob | readonly Blob[]; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"CreateSkill400", ErrorResponse> | OpenAiClientError<"CreateSkill429", ErrorResponse> | OpenAiClientError<"CreateSkill500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_skill(
+pub fn[R] OpenAiClientGenerated::create_skill(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateSkillOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_skill(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_skill(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6181,16 +7414,20 @@ pub fn[E, R] OpenAiClientGenerated::create_skill(
 /// Get a skill by its ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetSkill`
-/// - **TS Signature**: `GetSkill<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"GetSkill404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetSkill<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"GetSkill404", ErrorResponse> | OpenAiClientError<"GetSkill429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill(
+pub fn[R] OpenAiClientGenerated::get_skill(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedGetSkillOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill(self, skill_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_skill(self, skill_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6198,18 +7435,22 @@ pub fn[E, R] OpenAiClientGenerated::get_skill(
 /// Update the default version pointer for a skill.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.UpdateSkillDefaultVersion`
-/// - **TS Signature**: `UpdateSkillDefaultVersion<Config extends OperationConfig | undefined>(skillId: string, options: { readonly payload: { readonly default_version: string; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"UpdateSkillDefaultVersion400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `UpdateSkillDefaultVersion<Config extends OperationConfig | undefined>(skillId: string, options: { readonly payload: { readonly default_version: string; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillResource, Config>, HttpClientError | OpenAiClientError<"UpdateSkillDefaultVersion400", ErrorResponse> | OpenAiClientError<"UpdateSkillDefaultVersion404", ErrorResponse> | OpenAiClientError<"UpdateSkillDefaultVersion429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_skill_default_version(
+pub fn[R] OpenAiClientGenerated::update_skill_default_version(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedUpdateSkillDefaultVersionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_skill_default_version(
-      self, skill_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_skill_default_version(
+        self, skill_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6217,16 +7458,20 @@ pub fn[E, R] OpenAiClientGenerated::update_skill_default_version(
 /// Delete a skill by its ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteSkill`
-/// - **TS Signature**: `DeleteSkill<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSkillResource, Config>, HttpClientError | OpenAiClientError<"DeleteSkill404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteSkill<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSkillResource, Config>, HttpClientError | OpenAiClientError<"DeleteSkill404", ErrorResponse> | OpenAiClientError<"DeleteSkill429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_skill(
+pub fn[R] OpenAiClientGenerated::delete_skill(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedDeleteSkillOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_skill(self, skill_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_skill(self, skill_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6234,16 +7479,22 @@ pub fn[E, R] OpenAiClientGenerated::delete_skill(
 /// Download a skill zip bundle by its ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetSkillContent`
-/// - **TS Signature**: `GetSkillContent<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"GetSkillContent404", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetSkillContent<Config extends OperationConfig | undefined>(skillId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"GetSkillContent404", ErrorResponse> | OpenAiClientError<"GetSkillContent429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill_content(
+pub fn[R] OpenAiClientGenerated::get_skill_content(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedGetSkillContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_content(self, skill_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_skill_content(
+        self, skill_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6254,12 +7505,15 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_content(
 /// - **TS Signature**: `GetSkillContentStream(skillId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill_content_stream(
+pub fn[R] OpenAiClientGenerated::get_skill_content_stream(
   self : OpenAiClientGenerated,
   skill_id : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_content_stream(self, skill_id),
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_get_skill_content_stream(self, skill_id),
+      _gen_decode_err_http_client_error,
+    ),
   )
 }
 
@@ -6267,23 +7521,27 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_content_stream(
 /// List skill versions for a skill.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListSkillVersions`
-/// - **TS Signature**: `ListSkillVersions<Config extends OperationConfig | undefined>(skillId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionListResource, Config>, HttpClientError | OpenAiClientError<"ListSkillVersions400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListSkillVersions<Config extends OperationConfig | undefined>(skillId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionListResource, Config>, HttpClientError | OpenAiClientError<"ListSkillVersions400", ErrorResponse> | OpenAiClientError<"ListSkillVersions404", ErrorResponse> | OpenAiClientError<"ListSkillVersions429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_skill_versions(
+pub fn[R] OpenAiClientGenerated::list_skill_versions(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options? : OpenAiClientGeneratedListSkillVersionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_skill_versions(
-      self,
-      skill_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_skill_versions(
+        self,
+        skill_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6291,23 +7549,27 @@ pub fn[E, R] OpenAiClientGenerated::list_skill_versions(
 /// Create a new immutable skill version.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateSkillVersion`
-/// - **TS Signature**: `CreateSkillVersion<Config extends OperationConfig | undefined>(skillId: string, options?: { readonly payload: { readonly files: Blob | readonly Blob[]; readonly default?: boolean | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionResource, Config>, HttpClientError | OpenAiClientError<"CreateSkillVersion400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateSkillVersion<Config extends OperationConfig | undefined>(skillId: string, options?: { readonly payload: { readonly files: Blob | readonly Blob[]; readonly default?: boolean | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionResource, Config>, HttpClientError | OpenAiClientError<"CreateSkillVersion400", ErrorResponse> | OpenAiClientError<"CreateSkillVersion404", ErrorResponse> | OpenAiClientError<"CreateSkillVersion429", ErrorResponse> | OpenAiClientError<"CreateSkillVersion500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_skill_version(
+pub fn[R] OpenAiClientGenerated::create_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options? : OpenAiClientGeneratedCreateSkillVersionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_skill_version(
-      self,
-      skill_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_skill_version(
+        self,
+        skill_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6315,19 +7577,23 @@ pub fn[E, R] OpenAiClientGenerated::create_skill_version(
 /// Get a specific skill version.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetSkillVersion`
-/// - **TS Signature**: `GetSkillVersion<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionResource, Config>, HttpClientError | OpenAiClientError<"GetSkillVersion400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetSkillVersion<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SkillVersionResource, Config>, HttpClientError | OpenAiClientError<"GetSkillVersion400", ErrorResponse> | OpenAiClientError<"GetSkillVersion404", ErrorResponse> | OpenAiClientError<"GetSkillVersion429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill_version(
+pub fn[R] OpenAiClientGenerated::get_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedGetSkillVersionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_version(
-      self, skill_id, version, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_skill_version(
+        self, skill_id, version, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6335,19 +7601,23 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version(
 /// Delete a skill version.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteSkillVersion`
-/// - **TS Signature**: `DeleteSkillVersion<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSkillVersionResource, Config>, HttpClientError | OpenAiClientError<"DeleteSkillVersion400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteSkillVersion<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSkillVersionResource, Config>, HttpClientError | OpenAiClientError<"DeleteSkillVersion400", ErrorResponse> | OpenAiClientError<"DeleteSkillVersion404", ErrorResponse> | OpenAiClientError<"DeleteSkillVersion429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_skill_version(
+pub fn[R] OpenAiClientGenerated::delete_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedDeleteSkillVersionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_skill_version(
-      self, skill_id, version, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_skill_version(
+        self, skill_id, version, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6355,19 +7625,23 @@ pub fn[E, R] OpenAiClientGenerated::delete_skill_version(
 /// Download a skill version zip bundle.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetSkillVersionContent`
-/// - **TS Signature**: `GetSkillVersionContent<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"GetSkillVersionContent400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetSkillVersionContent<Config extends OperationConfig | undefined>(skillId: string, version: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"GetSkillVersionContent400", ErrorResponse> | OpenAiClientError<"GetSkillVersionContent404", ErrorResponse> | OpenAiClientError<"GetSkillVersionContent429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill_version_content(
+pub fn[R] OpenAiClientGenerated::get_skill_version_content(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedGetSkillVersionContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_version_content(
-      self, skill_id, version, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_skill_version_content(
+        self, skill_id, version, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6378,14 +7652,17 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version_content(
 /// - **TS Signature**: `GetSkillVersionContentStream(skillId: string, version: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_skill_version_content_stream(
+pub fn[R] OpenAiClientGenerated::get_skill_version_content_stream(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_version_content_stream(
-      self, skill_id, version,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_get_skill_version_content_stream(
+        self, skill_id, version,
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -6394,18 +7671,22 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version_content_stream(
 /// Cancel an active ChatKit session and return its most recent metadata.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CancelChatSessionMethod`
-/// - **TS Signature**: `CancelChatSessionMethod<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ChatSessionResource, Config>, HttpClientError | OpenAiClientError<"CancelChatSessionMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CancelChatSessionMethod<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ChatSessionResource, Config>, HttpClientError | OpenAiClientError<"CancelChatSessionMethod400", ErrorResponse> | OpenAiClientError<"CancelChatSessionMethod404", ErrorResponse> | OpenAiClientError<"CancelChatSessionMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::cancel_chat_session_method(
+pub fn[R] OpenAiClientGenerated::cancel_chat_session_method(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedCancelChatSessionMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_chat_session_method(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_cancel_chat_session_method(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6413,21 +7694,25 @@ pub fn[E, R] OpenAiClientGenerated::cancel_chat_session_method(
 /// Create a ChatKit session.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateChatSessionMethod`
-/// - **TS Signature**: `CreateChatSessionMethod<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly workflow: WorkflowParam; readonly user: string; readonly expires_after?: ExpiresAfterParam | undefined; readonly rate_limits?: RateLimitsParam | undefined; readonly chatkit_configuration?: ChatkitConfigurationParam | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<ChatSessionResource, Config>, HttpClientError | OpenAiClientError<"CreateChatSessionMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateChatSessionMethod<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly workflow: WorkflowParam; readonly user: string; readonly expires_after?: ExpiresAfterParam | undefined; readonly rate_limits?: RateLimitsParam | undefined; readonly chatkit_configuration?: ChatkitConfiguratio…): Effect<WithOptionalResponse<ChatSessionResource, Config>, HttpClientError | OpenAiClientError<"CreateChatSessionMethod400", ErrorResponse> | OpenAiClientError<"CreateChatSessionMethod404", ErrorResponse> | OpenAiClientError<"CreateChatSessionMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_chat_session_method(
+pub fn[R] OpenAiClientGenerated::create_chat_session_method(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateChatSessionMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_chat_session_method(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_chat_session_method(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6435,23 +7720,27 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_session_method(
 /// List items that belong to a ChatKit thread.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListThreadItemsMethod`
-/// - **TS Signature**: `ListThreadItemsMethod<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ThreadItemListResource, Config>, HttpClientError | OpenAiClientError<"ListThreadItemsMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListThreadItemsMethod<Config extends OperationConfig | undefined>(threadId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ThreadItemListResource, Config>, HttpClientError | OpenAiClientError<"ListThreadItemsMethod400", ErrorResponse> | OpenAiClientError<"ListThreadItemsMethod404", ErrorResponse> | OpenAiClientError<"ListThreadItemsMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_thread_items_method(
+pub fn[R] OpenAiClientGenerated::list_thread_items_method(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options? : OpenAiClientGeneratedListThreadItemsMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_thread_items_method(
-      self,
-      thread_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_thread_items_method(
+        self,
+        thread_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6459,16 +7748,22 @@ pub fn[E, R] OpenAiClientGenerated::list_thread_items_method(
 /// Retrieve a ChatKit thread by its identifier.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.GetThreadMethod`
-/// - **TS Signature**: `GetThreadMethod<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ThreadResource, Config>, HttpClientError | OpenAiClientError<"GetThreadMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `GetThreadMethod<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<ThreadResource, Config>, HttpClientError | OpenAiClientError<"GetThreadMethod400", ErrorResponse> | OpenAiClientError<"GetThreadMethod404", ErrorResponse> | OpenAiClientError<"GetThreadMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::get_thread_method(
+pub fn[R] OpenAiClientGenerated::get_thread_method(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedGetThreadMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_thread_method(self, thread_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_get_thread_method(
+        self, thread_id, options,
+      ),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6476,18 +7771,22 @@ pub fn[E, R] OpenAiClientGenerated::get_thread_method(
 /// Delete a ChatKit thread along with its items and stored attachments.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteThreadMethod`
-/// - **TS Signature**: `DeleteThreadMethod<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedThreadResource, Config>, HttpClientError | OpenAiClientError<"DeleteThreadMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteThreadMethod<Config extends OperationConfig | undefined>(threadId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedThreadResource, Config>, HttpClientError | OpenAiClientError<"DeleteThreadMethod400", ErrorResponse> | OpenAiClientError<"DeleteThreadMethod404", ErrorResponse> | OpenAiClientError<"DeleteThreadMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_thread_method(
+pub fn[R] OpenAiClientGenerated::delete_thread_method(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedDeleteThreadMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_thread_method(
-      self, thread_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_thread_method(
+        self, thread_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6495,21 +7794,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_thread_method(
 /// List ChatKit threads with optional pagination and user filters.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListThreadsMethod`
-/// - **TS Signature**: `ListThreadsMethod<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly user?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ThreadListResource, Config>, HttpClientError | OpenAiClientError<"ListThreadsMethod400", ErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListThreadsMethod<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly before?: string | undefined; readonly user?: string | undefined; } | undefined; readonly …): Effect<WithOptionalResponse<ThreadListResource, Config>, HttpClientError | OpenAiClientError<"ListThreadsMethod400", ErrorResponse> | OpenAiClientError<"ListThreadsMethod404", ErrorResponse> | OpenAiClientError<"ListThreadsMethod429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_threads_method(
+pub fn[R] OpenAiClientGenerated::list_threads_method(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListThreadsMethodOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_threads_method(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_threads_method(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6517,21 +7820,25 @@ pub fn[E, R] OpenAiClientGenerated::list_threads_method(
 /// Use this endpoint to ask classification or scoring questions about the same input. You’ll get the answers back in the order you asked the questions.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createDecision`
-/// - **TS Signature**: `createDecision<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly input: string | readonly { readonly role: "user"; readonly content: string | DecisionInputContentParts; readonly type?: "message" | undefined; }[]; readonly questions: ...; readonly safety_identifier?: string | ... 1 more ... | undefined; }; readonly config: Con...): Effect<WithOptionalResponse<DecisionResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **TS Signature**: `createDecision<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly model: string; readonly input: string | readonly { readonly role: "user"; readonly content: string | DecisionInputContentParts; readonly type?: "message" | undefined; }[]; readonly questions: readonly ({ read…): Effect<WithOptionalResponse<DecisionResponse, Config>, HttpClientError | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_decision(
+pub fn[R] OpenAiClientGenerated::create_decision(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateDecisionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_decision(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_decision(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6539,21 +7846,25 @@ pub fn[E, R] OpenAiClientGenerated::create_decision(
 /// Lists OpenAI-hosted environments owned by the authenticated principal. Requires access to the prewarming beta.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentEnvironments`
-/// - **TS Signature**: `listAgentEnvironments<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly type?: "openai_hosted" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<AgentEnvironmentListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentEnvironments400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentEnvironments<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly type?: "openai_hosted" | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<AgentEnvironmentListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentEnvironments400", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments401", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments403", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments404", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments409", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments500", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironments503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_environments(
+pub fn[R] OpenAiClientGenerated::list_agent_environments(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAgentEnvironmentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_environments(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_environments(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6561,21 +7872,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environments(
 /// Creates an OpenAI-hosted environment before creating a session. Requires access to the prewarming beta.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentEnvironment`
-/// - **TS Signature**: `createAgentEnvironment<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "Idempotency-Key"?: string | undefined; } | undefined; readonly payload: { readonly environment: CreateEnvironmentParamOpenaiHosted; readonly vault_ids?: ... | ... 1 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<PublicEnvironmentResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironment400", ErrorResponse_2> | ... 7 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgentEnvironment<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "Idempotency-Key"?: string | undefined; } | undefined; readonly payload: { readonly environment: CreateEnvironmentParamOpenaiHosted; readonly vault_ids?: readonly string[] | null | undefined; }; readonly conf…): Effect<WithOptionalResponse<PublicEnvironmentResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironment400", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment401", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment403", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment404", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment409", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment429", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment500", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironment503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_environment(
+pub fn[R] OpenAiClientGenerated::create_agent_environment(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAgentEnvironmentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_environment(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent_environment(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6583,18 +7898,22 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment(
 /// Retrieves an execution environment's connection status and safe installed metadata. See [environment lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentEnvironment`
-/// - **TS Signature**: `retrieveAgentEnvironment<Config extends OperationConfig | undefined>(environmentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<PublicEnvironmentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentEnvironment400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentEnvironment<Config extends OperationConfig | undefined>(environmentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<PublicEnvironmentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentEnvironment400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironment503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_environment(
   self : OpenAiClientGenerated,
   environment_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentEnvironmentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_environment(
-      self, environment_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_environment(
+        self, environment_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6602,23 +7921,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment(
 /// Lists live files on a connected execution environment with optional directory filtering and opaque cursor pagination. See [environment files](https://developers.openai.com/api/docs/guides/agents-api/environments/files).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentEnvironmentFiles`
-/// - **TS Signature**: `listAgentEnvironmentFiles<Config extends OperationConfig | undefined>(environmentId: string, options?: { readonly params?: { readonly path?: string | null | undefined; readonly limit?: number | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly page?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentFileListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentEnvironmentFiles400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentEnvironmentFiles<Config extends OperationConfig | undefined>(environmentId: string, options?: { readonly params?: { readonly path?: string | null | undefined; readonly limit?: number | null | undefined; readonly order?: "asc" | "desc" | undefined; readonly page?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentFileListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentEnvironmentFiles400", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles401", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles403", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles404", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles409", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles500", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentFiles503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_environment_files(
+pub fn[R] OpenAiClientGenerated::list_agent_environment_files(
   self : OpenAiClientGenerated,
   environment_id : String,
-  options? : OpenAiClientGeneratedListAgentEnvironmentFilesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_environment_files(
-      self,
-      environment_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_environment_files(
+        self,
+        environment_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6626,18 +7949,22 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_files(
 /// Copies inline bytes or a Files API file into a connected execution environment. See [environment files](https://developers.openai.com/api/docs/guides/agents-api/environments/files).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentEnvironmentFile`
-/// - **TS Signature**: `createAgentEnvironmentFile<Config extends OperationConfig | undefined>(environmentId: string, options: { readonly payload: { readonly type: "file_id"; readonly file_id: string; readonly path: string; } | { readonly type: "inline"; readonly data: string; readonly path: string; }; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentFileResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironmentFile400", ErrorResponse_2> | ... 7 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgentEnvironmentFile<Config extends OperationConfig | undefined>(environmentId: string, options: { readonly payload: { readonly type: "file_id"; readonly file_id: string; readonly path: string; } | { readonly type: "inline"; readonly data: string; readonly path: string; }; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentFileResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironmentFile400", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile401", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile403", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile404", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile409", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile429", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile500", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentFile503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_environment_file(
+pub fn[R] OpenAiClientGenerated::create_agent_environment_file(
   self : OpenAiClientGenerated,
   environment_id : String,
-  options : OpenAiClientGeneratedCreateAgentEnvironmentFileOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_environment_file(
-      self, environment_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent_environment_file(
+        self, environment_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6645,23 +7972,27 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment_file(
 /// Lists subagents in a session, including nested and closed subagents. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionSubagents`
-/// - **TS Signature**: `listAgentSessionSubagents<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListAgentSessionSubagents200, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagents400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionSubagents<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<ListAgentSessionSubagents200, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagents400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagents503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagents(
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagents(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionSubagentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_subagents(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_subagents(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6669,19 +8000,23 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagents(
 /// Retrieves a subagent belonging to this session. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSessionSubagent`
-/// - **TS Signature**: `retrieveAgentSessionSubagent<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SubagentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionSubagent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSessionSubagent<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SubagentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionSubagent400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_subagent(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionSubagentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent(
-      self, session_id, subagent_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent(
+        self, session_id, subagent_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6689,25 +8024,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent(
 /// Lists this subagent's own items across all of its turns. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionSubagentItems`
-/// - **TS Signature**: `listAgentSessionSubagentItems<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentItems400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionSubagentItems<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentItems400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentItems503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_items(
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_items(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionSubagentItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_subagent_items(
-      self,
-      session_id,
-      subagent_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_subagent_items(
+        self,
+        session_id,
+        subagent_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6715,25 +8054,29 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_items(
 /// Lists all turns of this subagent, including turns after a resume. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionSubagentTurns`
-/// - **TS Signature**: `listAgentSessionSubagentTurns<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTurnListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentTurns400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionSubagentTurns<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTurnListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentTurns400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurns503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turns(
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_turns(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionSubagentTurnsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_subagent_turns(
-      self,
-      session_id,
-      subagent_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_subagent_turns(
+        self,
+        session_id,
+        subagent_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6741,20 +8084,24 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turns(
 /// Retrieves a turn belonging to this subagent. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSessionSubagentTurn`
-/// - **TS Signature**: `retrieveAgentSessionSubagentTurn<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, turnId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<TurnResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionSubagentTurn400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSessionSubagentTurn<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, turnId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<TurnResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionSubagentTurn400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionSubagentTurn503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
   turn_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionSubagentTurnOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent_turn(
-      self, session_id, subagent_id, turn_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent_turn(
+        self, session_id, subagent_id, turn_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6762,27 +8109,31 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
 /// Lists items belonging to one turn of this subagent. See [subagent workflows](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionSubagentTurnItems`
-/// - **TS Signature**: `listAgentSessionSubagentTurnItems<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, turnId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentTurnItems400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionSubagentTurnItems<Config extends OperationConfig | undefined>(sessionId: string, subagentId: string, turnId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionSubagentTurnItems400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionSubagentTurnItems503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
   turn_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionSubagentTurnItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_subagent_turn_items(
-      self,
-      session_id,
-      subagent_id,
-      turn_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_subagent_turn_items(
+        self,
+        session_id,
+        subagent_id,
+        turn_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6790,21 +8141,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(
 /// Lists reusable agents in the current project. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgents`
-/// - **TS Signature**: `listAgents<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<AgentListResource, Config>, HttpClientError | OpenAiClientError<"ListAgents400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgents<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<AgentListResource, Config>, HttpClientError | OpenAiClientError<"ListAgents400", ErrorResponse_2> | OpenAiClientError<"ListAgents401", ErrorResponse_2> | OpenAiClientError<"ListAgents403", ErrorResponse_2> | OpenAiClientError<"ListAgents404", ErrorResponse_2> | OpenAiClientError<"ListAgents409", ErrorResponse_2> | OpenAiClientError<"ListAgents500", ErrorResponse_2> | OpenAiClientError<"ListAgents503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agents(
+pub fn[R] OpenAiClientGenerated::list_agents(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAgentsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agents(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agents(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6812,21 +8167,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agents(
 /// Creates a reusable agent without storing credentials. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgent`
-/// - **TS Signature**: `createAgent<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly name?: string | null | undefined; readonly model: string; readonly reasoning?: { readonly effort?: "high" | "low" | ... 6 more ... | undefined; readonly summary?: "auto" | ... 3 more ... | undefined; } | null | u...): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"CreateAgent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgent<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly name?: string | null | undefined; readonly model: string; readonly reasoning?: { readonly effort?: "high" | "low" | "max" | "medium" |…): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"CreateAgent400", ErrorResponse_2> | OpenAiClientError<"CreateAgent401", ErrorResponse_2> | OpenAiClientError<"CreateAgent403", ErrorResponse_2> | OpenAiClientError<"CreateAgent404", ErrorResponse_2> | OpenAiClientError<"CreateAgent409", ErrorResponse_2> | OpenAiClientError<"CreateAgent500", ErrorResponse_2> | OpenAiClientError<"CreateAgent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent(
+pub fn[R] OpenAiClientGenerated::create_agent(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAgentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6834,16 +8193,20 @@ pub fn[E, R] OpenAiClientGenerated::create_agent(
 /// Retrieves a reusable agent by ID. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgent`
-/// - **TS Signature**: `retrieveAgent<Config extends OperationConfig | undefined>(agentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgent<Config extends OperationConfig | undefined>(agentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgent400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent(
+pub fn[R] OpenAiClientGenerated::retrieve_agent(
   self : OpenAiClientGenerated,
   agent_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent(self, agent_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent(self, agent_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6851,23 +8214,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent(
 /// Updates a reusable agent. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateAgent`
-/// - **TS Signature**: `updateAgent<Config extends OperationConfig | undefined>(agentId: string, options?: { readonly payload: { readonly model?: string | undefined; readonly reasoning?: { readonly effort?: "high" | "low" | "max" | "medium" | "minimal" | "none" | "xhigh" | null | undefined; readonly summary?: "auto" | "concise" | "detailed" | null | undefined; } | null | undefined; ... 6 more ...; readonly tools?: ... | ...): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateAgent<Config extends OperationConfig | undefined>(agentId: string, options?: { readonly payload: { readonly model?: string | undefined; readonly reasoning?: { readonly effort?: "high" | "low" | "max" | "medium" | "minimal" | "none" | "xhigh" | null | undefined; readonly summary?: "auto" | "concise" | "detailed" | n…): Effect<WithOptionalResponse<AgentResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgent400", ErrorResponse_2> | OpenAiClientError<"UpdateAgent401", ErrorResponse_2> | OpenAiClientError<"UpdateAgent403", ErrorResponse_2> | OpenAiClientError<"UpdateAgent404", ErrorResponse_2> | OpenAiClientError<"UpdateAgent409", ErrorResponse_2> | OpenAiClientError<"UpdateAgent500", ErrorResponse_2> | OpenAiClientError<"UpdateAgent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_agent(
+pub fn[R] OpenAiClientGenerated::update_agent(
   self : OpenAiClientGenerated,
   agent_id : String,
-  options? : OpenAiClientGeneratedUpdateAgentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_agent(
-      self,
-      agent_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_agent(
+        self,
+        agent_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6875,16 +8242,20 @@ pub fn[E, R] OpenAiClientGenerated::update_agent(
 /// Deletes a reusable agent. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteAgent`
-/// - **TS Signature**: `deleteAgent<Config extends OperationConfig | undefined>(agentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedAgentResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteAgent<Config extends OperationConfig | undefined>(agentId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedAgentResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgent400", ErrorResponse_2> | OpenAiClientError<"DeleteAgent401", ErrorResponse_2> | OpenAiClientError<"DeleteAgent403", ErrorResponse_2> | OpenAiClientError<"DeleteAgent404", ErrorResponse_2> | OpenAiClientError<"DeleteAgent409", ErrorResponse_2> | OpenAiClientError<"DeleteAgent500", ErrorResponse_2> | OpenAiClientError<"DeleteAgent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_agent(
+pub fn[R] OpenAiClientGenerated::delete_agent(
   self : OpenAiClientGenerated,
   agent_id : String,
-  options : OpenAiClientGeneratedDeleteAgentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_agent(self, agent_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_agent(self, agent_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6892,21 +8263,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent(
 /// Lists reusable environment templates without returning confidential values. See [reusing a hosted setup](https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentEnvironmentTemplates`
-/// - **TS Signature**: `listAgentEnvironmentTemplates<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentTemplateListResource, Config>, HttpClientError | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentEnvironmentTemplates<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentTemplateListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentEnvironmentTemplates400", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentTemplates401", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentTemplates403", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentTemplates404", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentTemplates500", ErrorResponse_2> | OpenAiClientError<"ListAgentEnvironmentTemplates503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_environment_templates(
+pub fn[R] OpenAiClientGenerated::list_agent_environment_templates(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAgentEnvironmentTemplatesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_environment_templates(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_environment_templates(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6914,21 +8289,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_templates(
 /// Creates reusable environment configuration without returning confidential setup commands or environment values. See [reusing a hosted setup](https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentEnvironmentTemplate`
-/// - **TS Signature**: `createAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly packages?: { readonly python?: readonly string[] | null | undefined; readonly system?: readonly string[] | null | undefined; readonly npm?: readonly string[] | null | undefined; } | null | undefined; ... 8 more ...; readonly name?: string | ... 1 more ... | undefined; }; readonly confi...): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironmentTemplate400", ErrorResponse_2> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly packages?: { readonly python?: readonly string[] | null | undefined; readonly system?: readonly string[] | null | undefined; readonly npm?: readonly string[] | null | undefined; } | null | undefined; readonly…): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentEnvironmentTemplate400", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentTemplate401", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentTemplate403", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentTemplate404", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentTemplate500", ErrorResponse_2> | OpenAiClientError<"CreateAgentEnvironmentTemplate503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_environment_template(
+pub fn[R] OpenAiClientGenerated::create_agent_environment_template(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAgentEnvironmentTemplateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_environment_template(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent_environment_template(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6936,18 +8315,22 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment_template(
 /// Retrieves reusable environment configuration without returning confidential values. See [reusing a hosted setup](https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentEnvironmentTemplate`
-/// - **TS Signature**: `retrieveAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentEnvironmentTemplate400", ErrorResponse_2> | ... 5 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentEnvironmentTemplate400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironmentTemplate401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironmentTemplate403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironmentTemplate404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironmentTemplate500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentEnvironmentTemplate503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment_template(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_environment_template(
   self : OpenAiClientGenerated,
   environment_template_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentEnvironmentTemplateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_environment_template(
-      self, environment_template_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_environment_template(
+        self, environment_template_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6955,23 +8338,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment_template(
 /// Updates reusable environment configuration without returning confidential values. See [reusing a hosted setup](https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateAgentEnvironmentTemplate`
-/// - **TS Signature**: `updateAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly packages?: { readonly python?: readonly string[] | null | undefined; readonly system?: readonly string[] | null | undefined; readonly npm?: readonly string[] | null | undefined; } | null | undefined; ... 7 more ...; readonly files?: ... | ... ...): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgentEnvironmentTemplate400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options?: { readonly payload: { readonly name?: string | null | undefined; readonly packages?: { readonly python?: readonly string[] | null | undefined; readonly system?: readonly string[] | null | undefined; readonly npm?: readonly string[] | null …): Effect<WithOptionalResponse<EnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgentEnvironmentTemplate400", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate401", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate403", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate404", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate409", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate500", ErrorResponse_2> | OpenAiClientError<"UpdateAgentEnvironmentTemplate503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_agent_environment_template(
+pub fn[R] OpenAiClientGenerated::update_agent_environment_template(
   self : OpenAiClientGenerated,
   environment_template_id : String,
-  options? : OpenAiClientGeneratedUpdateAgentEnvironmentTemplateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_agent_environment_template(
-      self,
-      environment_template_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_agent_environment_template(
+        self,
+        environment_template_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6979,18 +8366,22 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_environment_template(
 /// Deletes reusable environment configuration and all confidential template inputs. See [reusing a hosted setup](https://developers.openai.com/api/docs/guides/agents-api/tools#reuse-a-hosted-plugin-setup).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteAgentEnvironmentTemplate`
-/// - **TS Signature**: `deleteAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedEnvironmentTemplateResource, Config>, HttpClientError | ... 7 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteAgentEnvironmentTemplate<Config extends OperationConfig | undefined>(environmentTemplateId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedEnvironmentTemplateResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgentEnvironmentTemplate400", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate401", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate403", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate404", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate409", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate500", ErrorResponse_2> | OpenAiClientError<"DeleteAgentEnvironmentTemplate503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_agent_environment_template(
+pub fn[R] OpenAiClientGenerated::delete_agent_environment_template(
   self : OpenAiClientGenerated,
   environment_template_id : String,
-  options : OpenAiClientGeneratedDeleteAgentEnvironmentTemplateOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_agent_environment_template(
-      self, environment_template_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_agent_environment_template(
+        self, environment_template_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -6998,21 +8389,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_environment_template(
 /// Lists managed agent sessions using ID-based pagination and the requested sort order. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessions`
-/// - **TS Signature**: `listAgentSessions<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly agent_id?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessions400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessions<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly agent_id?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessions400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessions503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_sessions(
+pub fn[R] OpenAiClientGenerated::list_agent_sessions(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListAgentSessionsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_sessions(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_sessions(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7020,21 +8415,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_sessions(
 /// Creates a managed agent session, optionally submits initial input, and returns the session or streams its events when stream is true. See [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentSession`
-/// - **TS Signature**: `createAgentSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly agent?: SessionAgentConfigParam | undefined; ... 4 more ...; readonly stream?: boolean | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentSession400", ErrorResponse_2> | ... 7 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgentSession<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly agent?: SessionAgentConfigParam | undefined; readonly …): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"CreateAgentSession400", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession401", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession403", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession404", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession409", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession429", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession500", ErrorResponse_2> | OpenAiClientError<"CreateAgentSession503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_session(
+pub fn[R] OpenAiClientGenerated::create_agent_session(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAgentSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_session(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent_session(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7042,20 +8441,24 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session(
 /// Creates a managed agent session, optionally submits initial input, and returns the session or streams its events when stream is true. See [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentSessionSse`
-/// - **TS Signature**: `createAgentSessionSse(options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly agent?: SessionAgentConfigParam | undefined; ... 4 more ...; readonly stream?: boolean | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: SessionEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `createAgentSessionSse(options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly agent?: SessionAgentConfigParam | undefined; readonly …): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: SessionEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_session_sse(
+pub fn[R] OpenAiClientGenerated::create_agent_session_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateAgentSessionSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedCreateAgentSessionSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedCreateAgentSessionSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_session_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_create_agent_session_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -7064,18 +8467,22 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session_sse(
 /// Retrieves the current state of a managed agent session. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSession`
-/// - **TS Signature**: `retrieveAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSession400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSession400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSession503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7083,23 +8490,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session(
 /// Updates session metadata, model, reasoning effort, or service tier. Model settings apply to subsequent turns. Omitted fields are unchanged. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateAgentSession`
-/// - **TS Signature**: `updateAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly agent?: UpdateSessionAgentParam | undefined; readonly metadata?: ... | ... 1 more ... | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgentSession400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly agent?: UpdateSessionAgentParam | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readon…): Effect<WithOptionalResponse<SessionResource, Config>, HttpClientError | OpenAiClientError<"UpdateAgentSession400", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession401", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession403", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession404", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession409", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession500", ErrorResponse_2> | OpenAiClientError<"UpdateAgentSession503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_agent_session(
+pub fn[R] OpenAiClientGenerated::update_agent_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedUpdateAgentSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_agent_session(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_agent_session(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7107,18 +8518,22 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_session(
 /// Removes a managed agent session from the public API and returns a deletion confirmation. If backend execution has ended, deletion can cancel a still-open public turn and abandon unpublished outputs. Running execution must be cancelled first. Physical cleanup may continue asynchronously. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteAgentSession`
-/// - **TS Signature**: `deleteAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSessionResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgentSession400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteAgentSession<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSessionResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgentSession400", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession401", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession403", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession404", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession409", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession500", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSession503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_agent_session(
+pub fn[R] OpenAiClientGenerated::delete_agent_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedDeleteAgentSessionOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_agent_session(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_agent_session(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7126,23 +8541,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_session(
 /// Lists immutable artifacts published by completed hosted session turns. See [session artifacts](https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionArtifacts`
-/// - **TS Signature**: `listAgentSessionArtifacts<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly environment_id?: string | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionArtifactListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionArtifacts400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionArtifacts<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly environment_id?: string | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionArtifactListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionArtifacts400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionArtifacts503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_artifacts(
+pub fn[R] OpenAiClientGenerated::list_agent_session_artifacts(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionArtifactsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_artifacts(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_artifacts(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7150,19 +8569,23 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_artifacts(
 /// Retrieves immutable metadata for one durable session artifact. See [session artifacts](https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSessionArtifact`
-/// - **TS Signature**: `retrieveAgentSessionArtifact<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SessionArtifactResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionArtifact400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSessionArtifact<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<SessionArtifactResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionArtifact400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifact503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionArtifactOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact(
-      self, session_id, artifact_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact(
+        self, session_id, artifact_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7170,19 +8593,23 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact(
 /// Deletes an immutable session artifact without deleting its live environment file or original Files API object. See [session artifacts](https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteAgentSessionArtifact`
-/// - **TS Signature**: `deleteAgentSessionArtifact<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSessionArtifactResource, Config>, HttpClientError | OpenAiClientError<...> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteAgentSessionArtifact<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedSessionArtifactResource, Config>, HttpClientError | OpenAiClientError<"DeleteAgentSessionArtifact400", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact401", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact403", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact404", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact409", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact500", ErrorResponse_2> | OpenAiClientError<"DeleteAgentSessionArtifact503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_agent_session_artifact(
+pub fn[R] OpenAiClientGenerated::delete_agent_session_artifact(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedDeleteAgentSessionArtifactOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_agent_session_artifact(
-      self, session_id, artifact_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_agent_session_artifact(
+        self, session_id, artifact_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7190,19 +8617,23 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_session_artifact(
 /// Downloads immutable session artifact bytes after the execution environment expires. See [session artifacts](https://developers.openai.com/api/docs/guides/agents-api/environments/files#openai-hosted-artifacts).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSessionArtifactContent`
-/// - **TS Signature**: `retrieveAgentSessionArtifactContent<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionArtifactContent400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSessionArtifactContent<Config extends OperationConfig | undefined>(sessionId: string, artifactId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<Uint8Array<ArrayBufferLike>, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionArtifactContent400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionArtifactContent503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionArtifactContentOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content(
-      self, session_id, artifact_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content(
+        self, session_id, artifact_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7213,14 +8644,17 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
 /// - **TS Signature**: `retrieveAgentSessionArtifactContentStream(sessionId: string, artifactId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-) -> @Stream.Stream[Bytes, E, R] {
+) -> @Stream.Stream[Bytes, @Http.HttpClientError, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content_stream(
-      self, session_id, artifact_id,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content_stream(
+        self, session_id, artifact_id,
+      ),
+      _gen_decode_err_http_client_error,
     ),
   )
 }
@@ -7229,18 +8663,22 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stre
 /// Streams live events for an agent session. See [session events](https://developers.openai.com/api/docs/guides/agents-api/sessions/events).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionEvents`
-/// - **TS Signature**: `listAgentSessionEvents<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionEvents400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionEvents<Config extends OperationConfig | undefined>(sessionId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionEvents400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionEvents503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_events(
+pub fn[R] OpenAiClientGenerated::list_agent_session_events(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedListAgentSessionEventsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_events(
-      self, session_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_events(
+        self, session_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7249,15 +8687,23 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_events(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionEventsSse`
 /// - **TS Signature**: `listAgentSessionEventsSse(sessionId: string): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: SessionEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_events_sse(
+pub fn[R] OpenAiClientGenerated::list_agent_session_events_sse(
   self : OpenAiClientGenerated,
   session_id : String,
-) -> @Stream.Stream[OpenAiClientGeneratedListAgentSessionEventsSseElem, E, R] {
+) -> @Stream.Stream[
+  OpenAiClientGeneratedListAgentSessionEventsSseElem,
+  Error,
+  R,
+] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_events_sse(
-      self, session_id,
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_list_agent_session_events_sse(
+        self, session_id,
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -7266,23 +8712,27 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_events_sse(
 /// Submits message, cancellation, tool-result, or computer-use approval-response events to a managed agent session. Cancellation can recover a still-open turn whose backend execution has ended by marking it cancelled and abandoning unpublished outputs. Saved results, published files, and existing terminal outcomes are preserved. HTTP 202 confirms acceptance, not durable completion. See [session events](https://developers.openai.com/api/docs/guides/agents-api/sessions/events).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createAgentSessionEvents`
-/// - **TS Signature**: `createAgentSessionEvents<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly "Idempotency-Key"?: string | undefined; } | undefined; readonly payload: { readonly events: readonly ({ readonly type: "agent.session.input.computer_use_approval_request_result"; readonly request_id: string; readonly response: ComputerUseApprovalResponseParam; } | ... | ... | ...)[]; }...): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"CreateAgentSessionEvents400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createAgentSessionEvents<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly "Idempotency-Key"?: string | undefined; } | undefined; readonly payload: { readonly events: readonly ({ readonly type: "agent.session.input.computer_use_approval_request_result"; readonly request_id: string; …): Effect<WithOptionalResponse<void, Config>, HttpClientError | OpenAiClientError<"CreateAgentSessionEvents400", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents401", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents403", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents404", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents409", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents500", ErrorResponse_2> | OpenAiClientError<"CreateAgentSessionEvents503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_agent_session_events(
+pub fn[R] OpenAiClientGenerated::create_agent_session_events(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedCreateAgentSessionEventsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_agent_session_events(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_agent_session_events(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7290,23 +8740,27 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session_events(
 /// Lists items produced by the session's root agent, including its interactions with subagents. Each subagent has its own item history. See [inspecting agent output](https://developers.openai.com/api/docs/guides/agents-api/observability).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionItems`
-/// - **TS Signature**: `listAgentSessionItems<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionItems400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionItems<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionItems400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionItems503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_items(
+pub fn[R] OpenAiClientGenerated::list_agent_session_items(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_items(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_items(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7314,23 +8768,27 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_items(
 /// Lists published root-turn traces as OTLP JSON, ordered by turn creation time and ID. Unpublished traces are skipped. Each page returns data available when read; it does not wait for late traces. Trace reads and the JSON response are limited to 16 MiB per request. If the limit is exceeded, request fewer traces.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionTraces`
-/// - **TS Signature**: `listAgentSessionTraces<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTraceListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTraces400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionTraces<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTraceListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTraces400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTraces503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_traces(
+pub fn[R] OpenAiClientGenerated::list_agent_session_traces(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionTracesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_traces(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_traces(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7338,23 +8796,27 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_traces(
 /// Lists turns by creation time and turn ID. The after cursor is exclusive in the selected order. See [session turns](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#inspect-session-turns).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionTurns`
-/// - **TS Signature**: `listAgentSessionTurns<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTurnListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTurns400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionTurns<Config extends OperationConfig | undefined>(sessionId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionTurnListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTurns400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurns503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_turns(
+pub fn[R] OpenAiClientGenerated::list_agent_session_turns(
   self : OpenAiClientGenerated,
   session_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionTurnsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_turns(
-      self,
-      session_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_turns(
+        self,
+        session_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7362,19 +8824,23 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turns(
 /// Retrieves a turn's current status, timestamps, usage, and error. Returns 404 if the turn does not belong to the session. See [session turns](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#inspect-session-turns).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveAgentSessionTurn`
-/// - **TS Signature**: `retrieveAgentSessionTurn<Config extends OperationConfig | undefined>(sessionId: string, turnId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<TurnResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionTurn400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveAgentSessionTurn<Config extends OperationConfig | undefined>(sessionId: string, turnId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<TurnResource, Config>, HttpClientError | OpenAiClientError<"RetrieveAgentSessionTurn400", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn401", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn403", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn404", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn409", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn500", ErrorResponse_2> | OpenAiClientError<"RetrieveAgentSessionTurn503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_turn(
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_turn(
   self : OpenAiClientGenerated,
   session_id : String,
   turn_id : String,
-  options : OpenAiClientGeneratedRetrieveAgentSessionTurnOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent_session_turn(
-      self, session_id, turn_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_agent_session_turn(
+        self, session_id, turn_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7382,25 +8848,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_turn(
 /// Lists items belonging to one root-agent turn, including its interactions with subagents. See [inspecting agent output](https://developers.openai.com/api/docs/guides/agents-api/observability).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listAgentSessionTurnItems`
-/// - **TS Signature**: `listAgentSessionTurnItems<Config extends OperationConfig | undefined>(sessionId: string, turnId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTurnItems400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listAgentSessionTurnItems<Config extends OperationConfig | undefined>(sessionId: string, turnId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<SessionItemListResource, Config>, HttpClientError | OpenAiClientError<"ListAgentSessionTurnItems400", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems401", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems403", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems404", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems409", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems500", ErrorResponse_2> | OpenAiClientError<"ListAgentSessionTurnItems503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_agent_session_turn_items(
+pub fn[R] OpenAiClientGenerated::list_agent_session_turn_items(
   self : OpenAiClientGenerated,
   session_id : String,
   turn_id : String,
-  options? : OpenAiClientGeneratedListAgentSessionTurnItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_agent_session_turn_items(
-      self,
-      session_id,
-      turn_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_agent_session_turn_items(
+        self,
+        session_id,
+        turn_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7408,21 +8878,25 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turn_items(
 /// Lists vaults using ID-based pagination. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listVaults`
-/// - **TS Signature**: `listVaults<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; readonly status?: "active" | ... 2 more ... | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VaultListResource, Config>, HttpClientError | OpenAiClientError<"ListVaults400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listVaults<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; readonly status?: "active" | "a…): Effect<WithOptionalResponse<VaultListResource, Config>, HttpClientError | OpenAiClientError<"ListVaults400", ErrorResponse_2> | OpenAiClientError<"ListVaults401", ErrorResponse_2> | OpenAiClientError<"ListVaults403", ErrorResponse_2> | OpenAiClientError<"ListVaults404", ErrorResponse_2> | OpenAiClientError<"ListVaults409", ErrorResponse_2> | OpenAiClientError<"ListVaults500", ErrorResponse_2> | OpenAiClientError<"ListVaults503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_vaults(
+pub fn[R] OpenAiClientGenerated::list_vaults(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListVaultsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_vaults(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_vaults(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7430,21 +8904,25 @@ pub fn[E, R] OpenAiClientGenerated::list_vaults(
 /// Creates a vault for the current project. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVault`
-/// - **TS Signature**: `createVault<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"CreateVault400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createVault<Config extends OperationConfig | undefined>(options?: { readonly payload: { readonly name?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"CreateVault400", ErrorResponse_2> | OpenAiClientError<"CreateVault401", ErrorResponse_2> | OpenAiClientError<"CreateVault403", ErrorResponse_2> | OpenAiClientError<"CreateVault404", ErrorResponse_2> | OpenAiClientError<"CreateVault409", ErrorResponse_2> | OpenAiClientError<"CreateVault500", ErrorResponse_2> | OpenAiClientError<"CreateVault503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_vault(
+pub fn[R] OpenAiClientGenerated::create_vault(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedCreateVaultOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_vault(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_vault(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7452,16 +8930,20 @@ pub fn[E, R] OpenAiClientGenerated::create_vault(
 /// Retrieves a vault by its ID. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveVault`
-/// - **TS Signature**: `retrieveVault<Config extends OperationConfig | undefined>(vaultId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"RetrieveVault400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveVault<Config extends OperationConfig | undefined>(vaultId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"RetrieveVault400", ErrorResponse_2> | OpenAiClientError<"RetrieveVault401", ErrorResponse_2> | OpenAiClientError<"RetrieveVault403", ErrorResponse_2> | OpenAiClientError<"RetrieveVault404", ErrorResponse_2> | OpenAiClientError<"RetrieveVault409", ErrorResponse_2> | OpenAiClientError<"RetrieveVault500", ErrorResponse_2> | OpenAiClientError<"RetrieveVault503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_vault(
+pub fn[R] OpenAiClientGenerated::retrieve_vault(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options : OpenAiClientGeneratedRetrieveVaultOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_vault(self, vault_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_vault(self, vault_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7469,23 +8951,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vault(
 /// Updates the name or metadata of an active vault. Omitted fields remain unchanged. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.updateVault`
-/// - **TS Signature**: `updateVault<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"UpdateVault400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `updateVault<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly name?: string | null | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultResource, Config>, HttpClientError | OpenAiClientError<"UpdateVault400", ErrorResponse_2> | OpenAiClientError<"UpdateVault401", ErrorResponse_2> | OpenAiClientError<"UpdateVault403", ErrorResponse_2> | OpenAiClientError<"UpdateVault404", ErrorResponse_2> | OpenAiClientError<"UpdateVault409", ErrorResponse_2> | OpenAiClientError<"UpdateVault500", ErrorResponse_2> | OpenAiClientError<"UpdateVault503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_vault(
+pub fn[R] OpenAiClientGenerated::update_vault(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options? : OpenAiClientGeneratedUpdateVaultOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_vault(
-      self,
-      vault_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_vault(
+        self,
+        vault_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7493,16 +8979,20 @@ pub fn[E, R] OpenAiClientGenerated::update_vault(
 /// Deletes a vault and all its credentials. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteVault`
-/// - **TS Signature**: `deleteVault<Config extends OperationConfig | undefined>(vaultId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVaultResource, Config>, HttpClientError | OpenAiClientError<"DeleteVault400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteVault<Config extends OperationConfig | undefined>(vaultId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVaultResource, Config>, HttpClientError | OpenAiClientError<"DeleteVault400", ErrorResponse_2> | OpenAiClientError<"DeleteVault401", ErrorResponse_2> | OpenAiClientError<"DeleteVault403", ErrorResponse_2> | OpenAiClientError<"DeleteVault404", ErrorResponse_2> | OpenAiClientError<"DeleteVault409", ErrorResponse_2> | OpenAiClientError<"DeleteVault500", ErrorResponse_2> | OpenAiClientError<"DeleteVault503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_vault(
+pub fn[R] OpenAiClientGenerated::delete_vault(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options : OpenAiClientGeneratedDeleteVaultOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_vault(self, vault_id, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_vault(self, vault_id, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7510,23 +9000,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_vault(
 /// Lists a vault's credentials using ID-based pagination without returning secret values. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.listVaultCredentials`
-/// - **TS Signature**: `listVaultCredentials<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; readonly status?: "active" | ... 2 more ... | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialListResource, Config>, HttpClientError | OpenAiClientError<"ListVaultCredentials400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `listVaultCredentials<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; readonly status?: "active" | "a…): Effect<WithOptionalResponse<VaultCredentialListResource, Config>, HttpClientError | OpenAiClientError<"ListVaultCredentials400", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials401", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials403", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials404", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials409", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials500", ErrorResponse_2> | OpenAiClientError<"ListVaultCredentials503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_vault_credentials(
+pub fn[R] OpenAiClientGenerated::list_vault_credentials(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options? : OpenAiClientGeneratedListVaultCredentialsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_vault_credentials(
-      self,
-      vault_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_vault_credentials(
+        self,
+        vault_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7534,23 +9028,27 @@ pub fn[E, R] OpenAiClientGenerated::list_vault_credentials(
 /// Creates a vault credential. Secret values are write-only and are never returned. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.createVaultCredential`
-/// - **TS Signature**: `createVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly payload: { readonly name: string; readonly auth: CreateVaultCredentialAuthParam; readonly metadata?: { readonly [x: string]: string; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"CreateVaultCredential400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `createVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, options?: { readonly payload: { readonly name: string; readonly auth: CreateVaultCredentialAuthParam; readonly metadata?: { readonly [x: string]: string; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"CreateVaultCredential400", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential401", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential403", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential404", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential409", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential500", ErrorResponse_2> | OpenAiClientError<"CreateVaultCredential503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_vault_credential(
+pub fn[R] OpenAiClientGenerated::create_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options? : OpenAiClientGeneratedCreateVaultCredentialOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_vault_credential(
-      self,
-      vault_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_vault_credential(
+        self,
+        vault_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7558,19 +9056,23 @@ pub fn[E, R] OpenAiClientGenerated::create_vault_credential(
 /// Retrieves vault credential metadata without returning secret values. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.retrieveVaultCredential`
-/// - **TS Signature**: `retrieveVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"RetrieveVaultCredential400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `retrieveVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"RetrieveVaultCredential400", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential401", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential403", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential404", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential409", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential500", ErrorResponse_2> | OpenAiClientError<"RetrieveVaultCredential503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_vault_credential(
+pub fn[R] OpenAiClientGenerated::retrieve_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
   credential_id : String,
-  options : OpenAiClientGeneratedRetrieveVaultCredentialOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_vault_credential(
-      self, vault_id, credential_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_vault_credential(
+        self, vault_id, credential_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7578,25 +9080,29 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vault_credential(
 /// Updates credential metadata or rotates its write-only secret. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.rotateVaultCredential`
-/// - **TS Signature**: `rotateVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options?: { readonly payload: { readonly auth?: RotateVaultCredentialAuthParam | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"RotateVaultCredential400", ErrorResponse_2> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `rotateVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options?: { readonly payload: { readonly auth?: RotateVaultCredentialAuthParam | undefined; readonly metadata?: { readonly [x: string]: string; } | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<VaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"RotateVaultCredential400", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential401", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential403", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential404", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential409", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential500", ErrorResponse_2> | OpenAiClientError<"RotateVaultCredential503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::rotate_vault_credential(
+pub fn[R] OpenAiClientGenerated::rotate_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
   credential_id : String,
-  options? : OpenAiClientGeneratedRotateVaultCredentialOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_rotate_vault_credential(
-      self,
-      vault_id,
-      credential_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_rotate_vault_credential(
+        self,
+        vault_id,
+        credential_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7604,19 +9110,23 @@ pub fn[E, R] OpenAiClientGenerated::rotate_vault_credential(
 /// Deletes a vault credential. See [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults).
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.deleteVaultCredential`
-/// - **TS Signature**: `deleteVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVaultCredentialResource, Config>, HttpClientError | OpenAiClientError<...> | ... 6 more ... | SchemaError, never>`
+/// - **TS Signature**: `deleteVaultCredential<Config extends OperationConfig | undefined>(vaultId: string, credentialId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedVaultCredentialResource, Config>, HttpClientError | OpenAiClientError<"DeleteVaultCredential400", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential401", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential403", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential404", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential409", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential500", ErrorResponse_2> | OpenAiClientError<"DeleteVaultCredential503", ErrorResponse_2> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_vault_credential(
+pub fn[R] OpenAiClientGenerated::delete_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
   credential_id : String,
-  options : OpenAiClientGeneratedDeleteVaultCredentialOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_vault_credential(
-      self, vault_id, credential_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_vault_credential(
+        self, vault_id, credential_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7624,21 +9134,25 @@ pub fn[E, R] OpenAiClientGenerated::delete_vault_credential(
 /// Returns webhook endpoints for the authenticated project in newest-first order.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListWebhookEndpoints`
-/// - **TS Signature**: `ListWebhookEndpoints<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointListResource, Config>, HttpClientError | OpenAiClientError<"ListWebhookEndpoints400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `ListWebhookEndpoints<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly limit?: number | undefined; readonly after?: string | null | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointListResource, Config>, HttpClientError | OpenAiClientError<"ListWebhookEndpoints400", ErrorResponse> | OpenAiClientError<"ListWebhookEndpoints404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_webhook_endpoints(
+pub fn[R] OpenAiClientGenerated::list_webhook_endpoints(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedListWebhookEndpointsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_webhook_endpoints(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_webhook_endpoints(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7646,15 +9160,19 @@ pub fn[E, R] OpenAiClientGenerated::list_webhook_endpoints(
 /// Creates a webhook endpoint for the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.CreateWebhookEndpoint`
-/// - **TS Signature**: `CreateWebhookEndpoint<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; readonly url: string; readonly event_types: readonly ("agent.environment.expired" | "agent.environment.failed" | "agent.environment.ready" | "agent.environment.suspended" | ... 22 more ... | "video.failed")[]; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointWithSecretResource, Config>, HttpClientError | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `CreateWebhookEndpoint<Config extends OperationConfig | undefined>(options: { readonly payload: { readonly name: string; readonly url: string; readonly event_types: readonly ("agent.environment.expired" | "agent.environment.failed" | "agent.environment.ready" | "agent.environment.suspended" | "agent.session.action…): Effect<WithOptionalResponse<WebhookEndpointWithSecretResource, Config>, HttpClientError | OpenAiClientError<"CreateWebhookEndpoint400", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::create_webhook_endpoint(
+pub fn[R] OpenAiClientGenerated::create_webhook_endpoint(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedCreateWebhookEndpointOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_webhook_endpoint(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_create_webhook_endpoint(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7662,18 +9180,22 @@ pub fn[E, R] OpenAiClientGenerated::create_webhook_endpoint(
 /// Retrieves a webhook endpoint for the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RetrieveWebhookEndpoint`
-/// - **TS Signature**: `RetrieveWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointBody, Config>, HttpClientError | OpenAiClientError<"RetrieveWebhookEndpoint400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RetrieveWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointBody, Config>, HttpClientError | OpenAiClientError<"RetrieveWebhookEndpoint400", ErrorResponse> | OpenAiClientError<"RetrieveWebhookEndpoint404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::retrieve_webhook_endpoint(
+pub fn[R] OpenAiClientGenerated::retrieve_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options : OpenAiClientGeneratedRetrieveWebhookEndpointOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_webhook_endpoint(
-      self, webhook_endpoint_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_retrieve_webhook_endpoint(
+        self, webhook_endpoint_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7681,23 +9203,27 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_webhook_endpoint(
 /// Updates a webhook endpoint for the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.UpdateWebhookEndpoint`
-/// - **TS Signature**: `UpdateWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly url?: string | undefined; readonly event_types?: readonly ("agent.environment.expired" | "agent.environment.failed" | "agent.environment.ready" | ... 23 more ... | "video.failed")[] | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointBody, Config>, HttpClientError | OpenAiClientError<"UpdateWebhookEndpoint400", ErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `UpdateWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options?: { readonly payload: { readonly name?: string | undefined; readonly url?: string | undefined; readonly event_types?: readonly ("agent.environment.expired" | "agent.environment.failed" | "agent.environment.ready" | "agent.environment.suspend…): Effect<WithOptionalResponse<WebhookEndpointBody, Config>, HttpClientError | OpenAiClientError<"UpdateWebhookEndpoint400", ErrorResponse> | OpenAiClientError<"UpdateWebhookEndpoint404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::update_webhook_endpoint(
+pub fn[R] OpenAiClientGenerated::update_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options? : OpenAiClientGeneratedUpdateWebhookEndpointOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_webhook_endpoint(
-      self,
-      webhook_endpoint_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_update_webhook_endpoint(
+        self,
+        webhook_endpoint_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7705,18 +9231,22 @@ pub fn[E, R] OpenAiClientGenerated::update_webhook_endpoint(
 /// Deletes a webhook endpoint for the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.DeleteWebhookEndpoint`
-/// - **TS Signature**: `DeleteWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedWebhookEndpointResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `DeleteWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly config: Config; }): Effect<WithOptionalResponse<DeletedWebhookEndpointResource, Config>, HttpClientError | OpenAiClientError<"DeleteWebhookEndpoint400", ErrorResponse> | OpenAiClientError<"DeleteWebhookEndpoint404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::delete_webhook_endpoint(
+pub fn[R] OpenAiClientGenerated::delete_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options : OpenAiClientGeneratedDeleteWebhookEndpointOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_webhook_endpoint(
-      self, webhook_endpoint_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_delete_webhook_endpoint(
+        self, webhook_endpoint_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7724,23 +9254,27 @@ pub fn[E, R] OpenAiClientGenerated::delete_webhook_endpoint(
 /// Rotates the signing secret for a webhook endpoint in the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.RotateWebhookEndpointSigningSecret`
-/// - **TS Signature**: `RotateWebhookEndpointSigningSecret<Config extends OperationConfig | undefined>(webhookEndpointId: string, options?: { readonly payload: { readonly keep_old_secret_active_for_24_hours?: boolean | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointWithSecretResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `RotateWebhookEndpointSigningSecret<Config extends OperationConfig | undefined>(webhookEndpointId: string, options?: { readonly payload: { readonly keep_old_secret_active_for_24_hours?: boolean | undefined; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointWithSecretResource, Config>, HttpClientError | OpenAiClientError<"RotateWebhookEndpointSigningSecret400", ErrorResponse> | OpenAiClientError<"RotateWebhookEndpointSigningSecret404", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(
+pub fn[R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options? : OpenAiClientGeneratedRotateWebhookEndpointSigningSecretOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_rotate_webhook_endpoint_signing_secret(
-      self,
-      webhook_endpoint_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_rotate_webhook_endpoint_signing_secret(
+        self,
+        webhook_endpoint_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7748,18 +9282,22 @@ pub fn[E, R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(
 /// Sends a sample event to a webhook endpoint for the authenticated project.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.TestWebhookEndpoint`
-/// - **TS Signature**: `TestWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly payload: { readonly event_type: ProjectEventTypeEnum; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointTestResultResource, Config>, HttpClientError | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `TestWebhookEndpoint<Config extends OperationConfig | undefined>(webhookEndpointId: string, options: { readonly payload: { readonly event_type: ProjectEventTypeEnum; }; readonly config: Config; }): Effect<WithOptionalResponse<WebhookEndpointTestResultResource, Config>, HttpClientError | OpenAiClientError<"TestWebhookEndpoint400", ErrorResponse> | OpenAiClientError<"TestWebhookEndpoint404", ErrorResponse> | OpenAiClientError<"TestWebhookEndpoint500", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::test_webhook_endpoint(
+pub fn[R] OpenAiClientGenerated::test_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options : OpenAiClientGeneratedTestWebhookEndpointOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_test_webhook_endpoint(
-      self, webhook_endpoint_id, options,
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_test_webhook_endpoint(
+        self, webhook_endpoint_id, options,
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7768,14 +9306,18 @@ pub fn[E, R] OpenAiClientGenerated::test_webhook_endpoint(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.ListWebhookEventTypes`
 /// - **TS Signature**: `ListWebhookEventTypes<Config extends OperationConfig | undefined>(options: { readonly config: Config; }): Effect<WithOptionalResponse<WebhookEventTypeListResource, Config>, HttpClientError | OpenAiClientError<"ListWebhookEventTypes401", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::list_webhook_event_types(
+pub fn[R] OpenAiClientGenerated::list_webhook_event_types(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedListWebhookEventTypesOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_webhook_event_types(self, options),
+  options : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_list_webhook_event_types(self, options),
+    ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7783,21 +9325,25 @@ pub fn[E, R] OpenAiClientGenerated::list_webhook_event_types(
 /// Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaCreateResponse`
-/// - **TS Signature**: `betaCreateResponse<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; ... 31 more ...; readonly multi_agent?: BetaMultiAgentParam | ... 1 more ... | undefined; }; readonly config: ...): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaCreateResponse400", BetaErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaCreateResponse<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number |…): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaCreateResponse400", BetaErrorResponse> | OpenAiClientError<"BetaCreateResponse404", BetaErrorResponse> | OpenAiClientError<"BetaCreateResponse429", ErrorResponse> | OpenAiClientError<"BetaCreateResponse503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_create_response(
+pub fn[R] OpenAiClientGenerated::beta_create_response(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedBetaCreateResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_create_response(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_create_response(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7805,20 +9351,24 @@ pub fn[E, R] OpenAiClientGenerated::beta_create_response(
 /// Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaCreateResponseSse`
-/// - **TS Signature**: `betaCreateResponseSse(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; ... 31 more ...; readonly multi_agent?: BetaMultiAgentParam | ... 1 more ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: BetaResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **TS Signature**: `betaCreateResponseSse(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number |…): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: BetaResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
+/// - **Error Union**: `HttpClientError | Retry | SchemaError | SseError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_create_response_sse(
+pub fn[R] OpenAiClientGenerated::beta_create_response_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedBetaCreateResponseSseOptions,
-) -> @Stream.Stream[OpenAiClientGeneratedBetaCreateResponseSseElem, E, R] {
+  options? : OpenAiClientGeneratedOptions,
+) -> @Stream.Stream[OpenAiClientGeneratedBetaCreateResponseSseElem, Error, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_create_response_sse(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_svc_open_ai_client_generated_beta_create_response_sse(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_479fff17_js,
     ),
   )
 }
@@ -7827,18 +9377,27 @@ pub fn[E, R] OpenAiClientGenerated::beta_create_response_sse(
 /// Retrieves a model response with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaGetResponse`
-/// - **TS Signature**: `betaGetResponse<Config extends OperationConfig | undefined>(responseId: string, options: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encrypted_content" | "web_search_call.action.sources" | "web_search_call.results")[...): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaGetResponse404", BetaErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaGetResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_url" | "file_search_call.results" | "message.input_image.image_url" | "message.output_text.logprobs" | "reasoning.encry…): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaGetResponse404", BetaErrorResponse> | OpenAiClientError<"BetaGetResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_get_response(
+pub fn[R] OpenAiClientGenerated::beta_get_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedBetaGetResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_get_response(
-      self, response_id, options,
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_get_response(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7846,23 +9405,27 @@ pub fn[E, R] OpenAiClientGenerated::beta_get_response(
 /// Deletes a model response with the given ID.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaDeleteResponse`
-/// - **TS Signature**: `betaDeleteResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<BetaDeleteResponse200, Config>, HttpClientError | OpenAiClientError<"BetaDeleteResponse404", BetaErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaDeleteResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<BetaDeleteResponse200, Config>, HttpClientError | OpenAiClientError<"BetaDeleteResponse404", BetaErrorResponse> | OpenAiClientError<"BetaDeleteResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_delete_response(
+pub fn[R] OpenAiClientGenerated::beta_delete_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options? : OpenAiClientGeneratedBetaDeleteResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_delete_response(
-      self,
-      response_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_delete_response(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7870,23 +9433,27 @@ pub fn[E, R] OpenAiClientGenerated::beta_delete_response(
 /// Cancels a model response with the given ID. Only responses created with
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaCancelResponse`
-/// - **TS Signature**: `betaCancelResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaCancelResponse404", BetaErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaCancelResponse<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly config: Config; }): Effect<WithOptionalResponse<BetaResponse, Config>, HttpClientError | OpenAiClientError<"BetaCancelResponse404", BetaErrorResponse> | OpenAiClientError<"BetaCancelResponse429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_cancel_response(
+pub fn[R] OpenAiClientGenerated::beta_cancel_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options? : OpenAiClientGeneratedBetaCancelResponseOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_cancel_response(
-      self,
-      response_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_cancel_response(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7894,21 +9461,25 @@ pub fn[E, R] OpenAiClientGenerated::beta_cancel_response(
 /// Compact a conversation. Returns a compacted response object.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaCompactconversation`
-/// - **TS Signature**: `betaCompactconversation<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly model: string | null; readonly input?: string | readonly ({ readonly role: "assistant" | "developer" | "system" | "user"; readonly content: string | ...; readonly phase?: "com...): Effect<WithOptionalResponse<BetaCompactResource, Config>, HttpClientError | OpenAiClientError<"BetaCompactconversation400", BetaErrorResponse> | OpenAiClientError<...> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaCompactconversation<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly model: string | null; readonly input?: string | readonly ({ readonly role: "assistant" | "develop…): Effect<WithOptionalResponse<BetaCompactResource, Config>, HttpClientError | OpenAiClientError<"BetaCompactconversation400", BetaErrorResponse> | OpenAiClientError<"BetaCompactconversation429", ErrorResponse> | OpenAiClientError<"BetaCompactconversation503", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_compactconversation(
+pub fn[R] OpenAiClientGenerated::beta_compactconversation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedBetaCompactconversationOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_compactconversation(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_compactconversation(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7916,23 +9487,27 @@ pub fn[E, R] OpenAiClientGenerated::beta_compactconversation(
 /// Returns a list of input items for a given response.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaListInputItems`
-/// - **TS Signature**: `betaListInputItems<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | ... 6 more ... | "web_search_call.results")[] | undefined; readonly "openai-beta"?: ... | undefined; } | undefine...): Effect<WithOptionalResponse<BetaResponseItemList, Config>, HttpClientError | OpenAiClientError<"BetaListInputItems404", BetaErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaListInputItems<Config extends OperationConfig | undefined>(responseId: string, options?: { readonly params?: { readonly limit?: number | undefined; readonly order?: "asc" | "desc" | undefined; readonly after?: string | undefined; readonly include?: readonly ("code_interpreter_call.outputs" | "computer_call_output.output.image_…): Effect<WithOptionalResponse<BetaResponseItemList, Config>, HttpClientError | OpenAiClientError<"BetaListInputItems404", BetaErrorResponse> | OpenAiClientError<"BetaListInputItems429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_list_input_items(
+pub fn[R] OpenAiClientGenerated::beta_list_input_items(
   self : OpenAiClientGenerated,
   response_id : String,
-  options? : OpenAiClientGeneratedBetaListInputItemsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_list_input_items(
-      self,
-      response_id,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_list_input_items(
+        self,
+        response_id,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -7940,21 +9515,25 @@ pub fn[E, R] OpenAiClientGenerated::beta_list_input_items(
 /// Returns input token counts of the request.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.OpenAiClientGenerated.betaGetinputtokencounts`
-/// - **TS Signature**: `betaGetinputtokencounts<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly model?: string | null | undefined; readonly input?: string | readonly ({ readonly role: "assistant" | ... 2 more ... | "user"; readonly content: string | ...; readonly phase?:...): Effect<WithOptionalResponse<BetaTokenCountsResource, Config>, HttpClientError | OpenAiClientError<"BetaGetinputtokencounts400", BetaErrorResponse> | OpenAiClientError<...> | SchemaError, never>`
+/// - **TS Signature**: `betaGetinputtokencounts<Config extends OperationConfig | undefined>(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly model?: string | null | undefined; readonly input?: string | readonly ({ readonly role: "assistan…): Effect<WithOptionalResponse<BetaTokenCountsResource, Config>, HttpClientError | OpenAiClientError<"BetaGetinputtokencounts400", BetaErrorResponse> | OpenAiClientError<"BetaGetinputtokencounts429", ErrorResponse> | SchemaError, never>`
+/// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[E, R] OpenAiClientGenerated::beta_getinputtokencounts(
+pub fn[R] OpenAiClientGenerated::beta_getinputtokencounts(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedBetaGetinputtokencountsOptions,
-) -> @Effect.Effect[WithOptionalResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_beta_getinputtokencounts(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Effect[WithOptionalResponse, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_open_ai_client_generated_beta_getinputtokencounts(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_479fff17,
   )
 }
 
@@ -8002,37 +9581,23 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(
 /// configuration via Effect's `Config` module.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClientGenerated.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<...> | undefined; readonly transformClient?: ... | undefined; } | undefined): Layer<OpenAiClientGenerated, ConfigError, HttpClient>`
+/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly organizationId?: Config<Redacted<string> | undefined> | undefined; readonly projectId?: Config<Redacted<string> | …): Layer<OpenAiClientGenerated, ConfigError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L161
-pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(
-  api_key? : AiOpenaiConfig,
-  api_url? : AiOpenaiConfig,
-  organization_id? : AiOpenaiConfig,
-  project_id? : AiOpenaiConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(
+  options? : OpenAiClientGeneratedOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_client_generated_layer_config_load(
-      ffi_opts_open_ai_client_generated_options(
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_open_ai_client_generated_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match organization_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match project_id {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }

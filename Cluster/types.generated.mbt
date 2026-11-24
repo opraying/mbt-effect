@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Cluster. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Cluster. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -9,11 +9,6 @@ pub type ClusterCronOptions
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type ClusterHttpApi
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type ClusterMap
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -29,11 +24,6 @@ pub type CodecFor
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type Context
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type DeliverAtToMillisOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -88,22 +78,12 @@ pub type EnvelopeOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type EnvelopePrimaryKeyOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type GeneratorSetMachineIdMachineId
+pub type GeneratorMachineId
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type HttpApiGroup
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type HttpClientError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -143,51 +123,6 @@ pub type IncomingRequest
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type K8sHttpClientDelUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientGetUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientHeadUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientMakeGetPodsResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientOptionsUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientPatchUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientPostUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientPutUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type K8sHttpClientQueryUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type MachineIdMakeOut
 
 ///|
@@ -208,16 +143,6 @@ pub type MessageSerializeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type MessageStorageClearRepliesOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type MessageStorageDeleteProcessedOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type MessageStorageMakeEncodedResult
 
 ///|
@@ -228,7 +153,7 @@ pub type MessageStorageMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type MessageStorageRequestIdForPrimaryKeyOptions
+pub type MessageStorageOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -323,27 +248,7 @@ pub type RunnersMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type RunnersNotifyLocalOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type RunnersNotifyOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type RunnersOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type RunnersSendLocalOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type RunnersSendOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -403,11 +308,6 @@ pub type ShardingRegistrationEventArgs
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type SingleRunnerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type SingletonRegistered
 
 ///|
@@ -444,11 +344,6 @@ pub type SqlRunnerStorageMakeResult
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type Unify
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type UninterruptibleValueOfOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.

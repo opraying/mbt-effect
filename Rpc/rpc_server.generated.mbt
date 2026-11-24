@@ -15,7 +15,7 @@
 /// `Chunk` or `Defect` is sent for it. Its failures are still reported.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.makeNoSerialization`
-/// - **TS Signature**: `makeNoSerialization<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly onFromServer: (response: FromServer<Rpcs>) => Effect<void, never, never>; readonly disableTracing?: boolean | undefined; readonly disableSpanPropagation?: boolean | undefined; ... 4 more ...; readonly disableFatalDefects?: boolean | undefined; }): Effect<RpcServer<Rpcs>, never, Scope | Middleware<Rpcs> | ToHandler<Rpcs>>`
+/// - **TS Signature**: `makeNoSerialization<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly onFromServer: (response: FromServer<Rpcs>) => Effect<void, never, never>; readonly disableTracing?: boolean | undefined; readonly disableSpanPropagation?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly s…): Effect<RpcServer<Rpcs>, never, Scope | Middleware<Rpcs> | ToHandler<Rpcs>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#makeNoSerialization
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L108
 pub fn[E, R : @Effect.HasScope] server_make_no_serialization(
@@ -50,37 +50,20 @@ pub fn[E, R : @Effect.HasScope] server_make_no_serialization(
 /// and handler and, when the handler returns its result directly, the response
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.make`
-/// - **TS Signature**: `make<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly concurrency?: number | "unbounded" | undefined; readonly disableFatalDefects?: boolean | undefined; readonly onRequest?: ... | undefined; readonly onDisco...): Effect<never, never, Protocol | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
+/// - **TS Signature**: `make<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly concurrency?: number | "unbounded" | undefined; readonly disableFatalDefects…): Effect<never, never, Protocol | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L666
 pub fn[E, R] server_make(
   group : RpcGroup,
-  disable_tracing? : Bool,
-  span_prefix? : String,
-  span_attributes? : Map[String, @Schema.Unknown],
-  disable_fatal_defects? : Bool,
+  options? : RpcServerOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_make(
       group,
-      ffi_opts_rpc_server_options(
-        match disable_tracing {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_attributes {
-          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
-          None => @ffi.ffi_undefined()
-        },
-        match disable_fatal_defects {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -90,37 +73,20 @@ pub fn[E, R] server_make(
 /// current server `Protocol`.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.layer`
-/// - **TS Signature**: `layer<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly concurrency?: number | "unbounded" | undefined; readonly disableFatalDefects?: boolean | undefined; readonly onDisconnect?: ... | undefined; } | undefined): Layer<never, never, Protocol | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
+/// - **TS Signature**: `layer<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly concurrency?: number | "unbounded" | undefined; readonly disableFatalDefects…): Layer<never, never, Protocol | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1058
 pub fn[E, RIn] server_layer(
   group : RpcGroup,
-  disable_tracing? : Bool,
-  span_prefix? : String,
-  span_attributes? : Map[String, @Schema.Unknown],
-  disable_fatal_defects? : Bool,
+  options? : RpcServerOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_layer(
       group,
-      ffi_opts_rpc_server_options_2(
-        match disable_tracing {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_attributes {
-          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
-          None => @ffi.ffi_undefined()
-        },
-        match disable_fatal_defects {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -134,7 +100,7 @@ pub fn[E, RIn] server_layer(
 /// HTTP.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.layerHttp`
-/// - **TS Signature**: `layerHttp<Rpcs extends Any>(options?: { readonly group: RpcGroup<Rpcs>; readonly path: PathInput; readonly protocol?: "http" | "websocket" | undefined; readonly disableTracing?: boolean | undefined; ... 5 more ...; readonly streamBufferSize?: number | ... 1 more ... | undefined; }): Layer<never, never, HttpRouter | RpcSerialization | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
+/// - **TS Signature**: `layerHttp<Rpcs extends Any>(options?: { readonly group: RpcGroup<Rpcs>; readonly path: PathInput; readonly protocol?: "http" | "websocket" | undefined; readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<str…): Layer<never, never, HttpRouter | RpcSerialization | Middleware<Rpcs> | ServicesServer<Rpcs> | ToHandler<Rpcs>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1089
 pub fn[E, RIn] server_layer_http(
@@ -170,7 +136,7 @@ pub fn[E, RIn] server_layer_protocol_socket_server() -> @Effect.Layer[
 /// GET route on the current `HttpRouter`.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.makeProtocolWebsocket`
-/// - **TS Signature**: `makeProtocolWebsocket(options: { readonly path: PathInput; }): Effect<{ readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly disconnects: Dequeue<...>; ... 8 more ...; readonly codecFor: CodecFor; }, never, HttpRouter | RpcSerialization>`
+/// - **TS Signature**: `makeProtocolWebsocket(options: { readonly path: PathInput; }): Effect<{ readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly disconnects: Dequeue<number, never>; readonly send: (clientId: number, response: FromServerEncoded, tra…, never, HttpRouter | RpcSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#makeProtocolWebsocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1240
 pub fn[E, R] server_make_protocol_websocket(
@@ -198,7 +164,7 @@ pub fn[E, RIn] server_layer_protocol_websocket(
 /// responses.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.makeProtocolWithHttpEffect`
-/// - **TS Signature**: `makeProtocolWithHttpEffect(options?: { readonly streamBufferSize?: number | "unbounded" | undefined; } | undefined): Effect<{ readonly protocol: { readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; ... 9 more ...; readonly codecFor: CodecFor; }; readonly httpEffect: Effect<...>; }, never, RpcSerialization>`
+/// - **TS Signature**: `makeProtocolWithHttpEffect(options?: { readonly streamBufferSize?: number | "unbounded" | undefined; } | undefined): Effect<{ readonly protocol: { readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly disconnects: Dequeue<number, never>; readonly send: (clientId: number, response: F…, never, RpcSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#makeProtocolWithHttpEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1279
 pub fn[E, R] server_make_protocol_with_http_effect(
@@ -219,7 +185,7 @@ pub fn[E, R] server_make_protocol_with_http_effect(
 /// route on the current `HttpRouter`.
 ///
 /// - **Upstream**: `effect/rpc/RpcServer.makeProtocolHttp`
-/// - **TS Signature**: `makeProtocolHttp(options?: { readonly path: PathInput; readonly streamBufferSize?: number | "unbounded" | undefined; }): Effect<{ readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly disconnects: Dequeue<...>; ... 8 more ...; readonly codecFor: CodecFor; }, never, HttpRouter | RpcSerialization>`
+/// - **TS Signature**: `makeProtocolHttp(options?: { readonly path: PathInput; readonly streamBufferSize?: number | "unbounded" | undefined; }): Effect<{ readonly run: (f: (clientId: number, data: FromClientEncoded) => Effect<void, never, never>) => Effect<never, never, never>; readonly disconnects: Dequeue<number, never>; readonly send: (clientId: number, response: FromServerEncoded, tra…, never, HttpRouter | RpcSerialization>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#makeProtocolHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1469
 pub fn[E, R] server_make_protocol_http(
@@ -257,89 +223,6 @@ pub fn[E, RIn] server_layer_protocol_http(
 }
 
 ///|
-/// Starts an RPC server for a group and returns the HTTP request/response effect
-/// that serves the non-websocket HTTP RPC protocol.
-///
-/// - **Upstream**: `effect/rpc/RpcServer.toHttpEffect`
-/// - **TS Signature**: `toHttpEffect<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly disableFatalDefects?: boolean | undefined; readonly onDisconnect?: ... | undefined; readonly streamBufferSize?: number | ... 1 more ... | undefined; } | u...): Effect<Effect<HttpServerResponse, never, HttpServerRequest | Scope>, never, RpcSerialization | Scope | Middleware<...> | ServicesServer<...> | ToHandler<...>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#toHttpEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1506
-pub fn[E, R : @Effect.HasScope] server_to_http_effect(
-  group : RpcGroup,
-  options? : RpcServerOptions,
-) -> @Effect.Effect[
-  @Effect.Effect[
-    HttpServerResponse,
-    @Effect.NoError,
-    RpcServerToHttpEffectResult,
-  ],
-  E,
-  R,
-] {
-  let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
-  ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_server_to_http_effect(
-      group,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Starts an RPC server for a group and returns the HTTP effect that upgrades
-/// requests to the websocket RPC protocol.
-///
-/// - **Upstream**: `effect/rpc/RpcServer.toHttpEffectWebsocket`
-/// - **TS Signature**: `toHttpEffectWebsocket<Rpcs extends Any>(group: RpcGroup<Rpcs>, options?: { readonly disableTracing?: boolean | undefined; readonly spanPrefix?: string | undefined; readonly spanAttributes?: Record<string, unknown> | undefined; readonly disableFatalDefects?: boolean | undefined; readonly onDisconnect?: ... | undefined; } | undefined): Effect<Effect<HttpServerResponse, never, HttpServerRequest | Scope>, never, RpcSerialization | Scope | Middleware<...> | ServicesServer<...> | ToHandler<...>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#toHttpEffectWebsocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1552
-pub fn[E, R : @Effect.HasScope] server_to_http_effect_websocket(
-  group : RpcGroup,
-  disable_tracing? : Bool,
-  span_prefix? : String,
-  span_attributes? : Map[String, @Schema.Unknown],
-  disable_fatal_defects? : Bool,
-) -> @Effect.Effect[
-  @Effect.Effect[
-    HttpServerResponse,
-    @Effect.NoError,
-    RpcServerToHttpEffectWebsocketResult,
-  ],
-  E,
-  R,
-] {
-  let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
-  ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_server_to_http_effect_websocket(
-      group,
-      ffi_opts_rpc_server_options_3(
-        match disable_tracing {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_prefix {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match span_attributes {
-          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
-          None => @ffi.ffi_undefined()
-        },
-        match disable_fatal_defects {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    ),
-  )
-}
-
-///|
 /// Provides a server `Protocol` that reads RPC messages from `Stdio.stdin` and
 /// writes encoded responses to `Stdio.stdout`.
 ///
@@ -372,10 +255,12 @@ pub fn[E, RIn : @Providers.HasStdio] server_layer_protocol_stdio() -> @Effect.La
 /// - **TS Signature**: `layerProtocolWorkerRunner: Layer<Protocol, WorkerError, WorkerRunnerPlatform>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#layerProtocolWorkerRunner
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1769
-pub fn[E, RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[
+pub fn[RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[
   @Effect.NoEnv,
-  E,
+  @Effect.UpstreamError,
   RIn,
 ] {
-  @Effect.Layer::unsafe_from_promise(ffi_server_layer_protocol_worker_runner)
+  @Effect.Layer::decode_upstream(
+    @Effect.Layer::unsafe_from_promise(ffi_server_layer_protocol_worker_runner),
+  )
 }

@@ -180,6 +180,57 @@ pub fn[A, E : Error, R] Effect::widen(
 ) -> Effect[A, Error, R] = "%identity"
 
 ///|
+/// Widen a precise error type to the open `Error` type (`Effect[A, Error, R]`).
+/// Explicit counterpart of `Effect::relax` (environment widening).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[A, E : Error, R] Effect::widen_error(
+  self : Effect[A, E, R],
+) -> Effect[A, Error, R] = "%identity"
+
+///|
+/// Pipeline-friendly tracing wrapper (`Effect.withSpan`), wrapping `effect` in
+/// a child span named `name`.
+///
+/// - **Upstream**: `effect/Effect.withSpan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18429
+pub fn[A, E, R] with_span(
+  effect : Effect[A, E, R],
+  name : String,
+) -> Effect[A, E, R] {
+  @ffi.ffi_effect_with_span(@ffi.js(effect), name).cast()
+}
+
+///|
+/// Run a direct-style `gen` block inside a named trace span, aligned with
+/// Effect v4's `Effect.fn("name")(function*() { ... })`.
+///
+/// - **Upstream**: `effect/Effect.fn`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fn
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
+pub fn[A, E : Error, R] fn_traced(
+  name : String,
+  body : async (Gen[E, R]) -> A raise E,
+) -> Effect[A, E, R] {
+  gen(body) |> with_span(name)
+}
+
+///|
+/// Build a traced single-argument effect function, aligned with Effect v4's
+/// `Effect.fn("name")(function*(arg) { ... })`.
+///
+/// - **Upstream**: `effect/Effect.fn`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fn
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
+pub fn[Arg, A, E : Error, R] fn_traced1(
+  name : String,
+  body : async (Gen[E, R], Arg) -> A raise E,
+) -> (Arg) -> Effect[A, E, R] {
+  fn(arg) { gen(g => body(g, arg)) |> with_span(name) }
+}
+
+///|
 /// Run `finalizer` when the effect ends: success, failure or interruption.
 ///
 /// - **Upstream**: `effect/Effect.ensuring`
@@ -211,7 +262,7 @@ pub fn[A, E, R] Effect::on_interrupt(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#all
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L540
 pub fn[A, E, R] all(
-  effects : Array[Effect[A, E, R]],
+  effects : ArrayView[Effect[A, E, R]],
   concurrency~ : Int32 = 1,
 ) -> Effect[Array[A], E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(effects.length(), fn(i) {
@@ -731,7 +782,7 @@ pub fn[A, E, R] Effect::timed(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forEach
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1163
 pub fn[A, B, E, R] for_each(
-  items : Array[A],
+  items : ArrayView[A],
   f : (A) -> Effect[B, E, R],
   concurrency~ : Int32 = 1,
 ) -> Effect[Array[B], E, R] {
@@ -756,7 +807,7 @@ pub fn[A, B, E, R] for_each(
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E, R] for_each_discard(
-  items : Array[A],
+  items : ArrayView[A],
   f : (A) -> Effect[B, E, R],
   concurrency~ : Int32 = 1,
 ) -> Effect[Unit, E, R] {
@@ -790,7 +841,7 @@ pub fn[A, B, E, R] for_each_iter(
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] all_discard(
-  effects : Array[Effect[A, E, R]],
+  effects : ArrayView[Effect[A, E, R]],
   concurrency~ : Int32 = 1,
 ) -> Effect[Unit, E, R] {
   for_each_discard(effects, fn(e) { e }, concurrency~)
@@ -864,7 +915,9 @@ pub fn[A, B, C, D, E, R] all4(
 /// - **Upstream**: `effect/Effect.raceAll`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#raceAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9711
-pub fn[A, E, R] race_all(effects : Array[Effect[A, E, R]]) -> Effect[A, E, R] {
+pub fn[A, E, R] race_all(
+  effects : ArrayView[Effect[A, E, R]],
+) -> Effect[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(effects.length(), fn(i) {
     @ffi.js(effects[i])
   })

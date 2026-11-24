@@ -8,48 +8,6 @@ extern "js" fn ffi_activity_retry(
 ) -> @ffi.Js = "retry"
 
 ///|
-extern "js" fn ffi_svc_current_attempt_to_string(
-  self_ : CurrentAttempt,
-  radix : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, radix) => self_.toString(radix)
-
-///|
-extern "js" fn ffi_svc_current_attempt_to_fixed(
-  self_ : CurrentAttempt,
-  fraction_digits : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, fractionDigits) => self_.toFixed(fractionDigits)
-
-///|
-extern "js" fn ffi_svc_current_attempt_to_exponential(
-  self_ : CurrentAttempt,
-  fraction_digits : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, fractionDigits) => self_.toExponential(fractionDigits)
-
-///|
-extern "js" fn ffi_svc_current_attempt_to_precision(
-  self_ : CurrentAttempt,
-  precision : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, precision) => self_.toPrecision(precision)
-
-///|
-extern "js" fn ffi_svc_current_attempt_value_of(
-  self_ : CurrentAttempt,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_current_attempt_to_locale_string(
-  self_ : CurrentAttempt,
-  locales : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, locales, options) => self_.toLocaleString(locales, options)
-
-///|
 extern "js" fn ffi_opts_activity_options(include_attempt : @ffi.Js) -> @ffi.Js =
   #| (includeAttempt) => {
   #|   const _o = {};
@@ -76,37 +34,6 @@ extern "js" fn ffi_activity_race_all(
 extern "js" fn ffi_durable_clock_make(
   options : DurableClockOptions,
 ) -> DurableClock = "make"
-
-///|
-extern "js" fn ffi_svc_in_memory_threshold_to_string(
-  self_ : InMemoryThreshold,
-) -> @ffi.Js =
-  #| (self_) => self_.toString()
-
-///|
-extern "js" fn ffi_svc_in_memory_threshold_to_json(
-  self_ : InMemoryThreshold,
-) -> @ffi.Js =
-  #| (self_) => self_.toJSON()
-
-///|
-extern "js" fn ffi_svc_in_memory_threshold_node_inspect_symbol_281474976710706(
-  self_ : InMemoryThreshold,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710706()
-
-///|
-extern "js" fn ffi_svc_in_memory_threshold_pipe(
-  self_ : InMemoryThreshold,
-) -> @ffi.Js =
-  #| (self_) => self_.pipe()
-
-///|
-#module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_durable_deferred_into(
-  effect : @ffi.Js,
-  self_ : WorkflowDurableDeferred,
-) -> @ffi.Js = "into"
 
 ///|
 #module("effect/workflow/DurableDeferred")
@@ -178,16 +105,6 @@ extern "js" fn ffi_durable_queue_make_worker(
 ) -> @ffi.Js = "makeWorker"
 
 ///|
-extern "js" fn ffi_opts_durable_queue_options_2(
-  concurrency : @ffi.Js,
-) -> @ffi.Js =
-  #| (concurrency) => {
-  #|   const _o = {};
-  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/workflow/DurableQueue")
 extern "js" fn ffi_durable_queue_worker(
   self_ : DurableQueue,
@@ -234,18 +151,6 @@ extern "js" fn ffi_with_compensation(
 extern "js" fn ffi_suspend(instance : @ffi.Js) -> @ffi.Js = "suspend"
 
 ///|
-extern "js" fn ffi_svc_capture_defects_value_of(
-  self_ : CaptureDefects,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
-extern "js" fn ffi_svc_suspend_on_failure_value_of(
-  self_ : SuspendOnFailure,
-) -> @ffi.Js =
-  #| (self_) => self_.valueOf()
-
-///|
 #module("effect/workflow/WorkflowEngine")
 extern "js" fn ffi_engine_make_deferred_state() -> DeferredState = "makeDeferredState"
 
@@ -273,7 +178,7 @@ extern "js" fn ffi_proxy_to_rpc_group(
 ///|
 #module("effect/workflow/WorkflowProxy")
 extern "js" fn ffi_proxy_to_http_api_group(
-  name : @ffi.Js,
+  name : String,
   workflows : Workflows,
 ) -> HttpApiGroup = "toHttpApiGroup"
 
@@ -284,16 +189,6 @@ extern "js" fn ffi_proxy_server_layer_http_api(
   identifier : Identifier,
   workflows : Workflows,
 ) -> @ffi.Js = "layerHttpApi"
-
-///|
-extern "js" fn ffi_opts_workflow_proxy_server_options(
-  prefix : @ffi.Js,
-) -> @ffi.Js =
-  #| (prefix) => {
-  #|   const _o = {};
-  #|   if (prefix !== undefined) _o["prefix"] = prefix;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 #module("effect/workflow/WorkflowProxyServer")

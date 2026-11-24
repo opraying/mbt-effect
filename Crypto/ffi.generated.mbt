@@ -304,14 +304,6 @@ extern "js" fn ffi_opts_secure_random_options(format : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_secure_random_uuid_v4_unsafe(options : @ffi.Js) -> String = "uuidV4Unsafe"
 
 ///|
-extern "js" fn ffi_opts_secure_random_options_2(format : @ffi.Js) -> @ffi.Js =
-  #| (format) => {
-  #|   const _o = {};
-  #|   if (format !== undefined) _o["format"] = format;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/crypto/SecureRandom")
 extern "js" fn ffi_secure_random_uuid_v7_unsafe(options : @ffi.Js) -> String = "uuidV7Unsafe"
 
@@ -372,17 +364,6 @@ extern "js" fn ffi_signature_public_key_from_crypto_key(
 ///|
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_to_bytes(key : PrivateKey) -> @ffi.Js = "toBytes"
-
-///|
-extern "js" fn ffi_svc_web_crypto_get_random_values(
-  self_ : WebCrypto,
-  array : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, array) => self_.getRandomValues(array)
-
-///|
-extern "js" fn ffi_svc_web_crypto_random_uuid(self_ : WebCrypto) -> @ffi.Js =
-  #| (self_) => self_.randomUUID()
 
 ///|
 #module("effect/crypto/WebCrypto")

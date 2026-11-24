@@ -33,31 +33,19 @@ pub fn[E, R] registry_context_schedule_task(
 /// `scheduleTask`, `timeoutResolution`, and `defaultIdleTTL` only when that
 ///
 /// - **Upstream**: `@effect/atom-react/RegistryContext.RegistryProvider`
-/// - **TS Signature**: `RegistryProvider(options?: { readonly children?: any; readonly initialValues?: Iterable<readonly [Atom<any>, any, (InitialValueOptions | undefined)?]> | undefined; readonly scheduleTask?: ... | undefined; readonly timeoutResolution?: number | undefined; readonly defaultIdleTTL?: number | undefined; }): React.FunctionComponentElement<React.ProviderProps<AtomRegistry>>`
+/// - **TS Signature**: `RegistryProvider(options?: { readonly children?: any; readonly initialValues?: Iterable<readonly [Atom<any>, any, (InitialValueOptions | undefined)?]> | undefined; readonly scheduleTask?: ((f: () => void) => () => void) | undefined; readonly timeoutResolution?: numb…): React.FunctionComponentElement<React.ProviderProps<AtomRegistry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/RegistryContext#RegistryProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/RegistryContext.ts#L79
 pub fn[E, R] registry_context_registry_provider(
-  children? : @Schema.Unknown,
-  timeout_resolution? : Int32,
-  default_idle_ttl? : Int32,
+  options? : RegistryContextOptions,
 ) -> @Effect.Effect[FunctionComponentElement, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_registry_context_registry_provider_run(
-        ffi_opts_registry_context_options(
-          match children {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-          match timeout_resolution {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-          match default_idle_ttl {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-        ),
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
       )
     }),
   )

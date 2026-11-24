@@ -18,12 +18,12 @@ fn session_claims_schema() -> @Schema.Schema[SessionClaims, @Schema.Wire] {
 async test "Jose: schema-typed HS256 JWT sign and verify" {
   let layer : @Effect.Layer[
     @Crypto.CryptoServices,
-    @Crypto.CryptoError,
+    @Jose.JoseError,
     @Effect.NoEnv,
   ] = @Crypto.web_crypto_layer_async()
   let prog : @Effect.Effect[
     SessionClaims,
-    @Crypto.CryptoError,
+    @Jose.JoseError,
     @Crypto.CryptoServices,
   ] = @Effect.gen(g => {
     let jwk = @Jose.generate_hs256_key().bind(g)
@@ -40,4 +40,34 @@ async test "Jose: schema-typed HS256 JWT sign and verify" {
     sub: "u-42",
     role: "owner",
   })
+}
+
+///|
+async test "Jose: invalid token fails with decoded JoseError" {
+  let layer : @Effect.Layer[
+    @Crypto.CryptoServices,
+    @Jose.JoseError,
+    @Effect.NoEnv,
+  ] = @Crypto.web_crypto_layer_async()
+  let prog : @Effect.Effect[
+    SessionClaims,
+    @Jose.JoseError,
+    @Crypto.CryptoServices,
+  ] = @Effect.gen(g => {
+    let jwk = @Jose.generate_hs256_key().bind(g)
+    @Jose.jwt_verify(session_claims_schema(), "not.a.jwt", jwk).bind(g)
+  })
+  let exit_eff : @Effect.Effect[
+    @Effect.Exit[SessionClaims, @Jose.JoseError],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = prog.provide_layer(layer).exit()
+  let exit = exit_eff |> @Async.wait
+  match exit {
+    Failure(Fail(JoseError(tag~, message~))) => {
+      assert_true(tag.length() > 0)
+      assert_true(message.length() > 0)
+    }
+    _ => abort("expected Failure(Fail(JoseError))")
+  }
 }

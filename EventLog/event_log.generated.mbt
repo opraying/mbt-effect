@@ -49,19 +49,19 @@ pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn Registry::register_handler_unsafe(
   self : Registry,
-  options : RegistryRegisterHandlerUnsafeOptions,
+  options : RegistryOptions,
 ) -> Unit {
   ignore(ffi_svc_registry_register_handler_unsafe(self, options))
 }
 
 ///|
 /// - **Upstream**: `effect/eventlog/EventLog.Registry.registerCompaction`
-/// - **TS Signature**: `registerCompaction(options?: { readonly events: readonly string[]; readonly remote?: boolean | undefined; readonly effect: (options: { readonly entries: readonly Entry[]; readonly remote?: boolean | undefined; readonly write: (entry: Entry, source?: Entry | undefined) => Effect<...>; }) => Effect<...>; }): Effect<void, never, Scope>`
+/// - **TS Signature**: `registerCompaction(options?: { readonly events: readonly string[]; readonly remote?: boolean | undefined; readonly effect: (options: { readonly entries: readonly Entry[]; readonly remote?: boolean | undefined; readonly write: (entry: Entry, source?: Entry | undefined)…): Effect<void, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#Registry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn[E, R : @Effect.HasScope] Registry::register_compaction(
   self : Registry,
-  options? : RegistryRegisterCompactionOptions,
+  options? : RegistryOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -78,12 +78,12 @@ pub fn[E, R : @Effect.HasScope] Registry::register_compaction(
 
 ///|
 /// - **Upstream**: `effect/eventlog/EventLog.Registry.registerRemote`
-/// - **TS Signature**: `registerRemote(remote?: { readonly id: RemoteId; readonly firstSequence?: number | undefined; readonly changes: (options: { readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly storeId: StoreId; readonly startSequence: number; readonly knownEntries?: ... | undefined; }) => Eff...): Effect<void, never, Scope>`
+/// - **TS Signature**: `registerRemote(remote?: { readonly id: RemoteId; readonly firstSequence?: number | undefined; readonly changes: (options: { readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly storeId: StoreId; read…): Effect<void, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#Registry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn[E, R : @Effect.HasScope] Registry::register_remote(
   self : Registry,
-  remote? : RegistryRegisterRemoteRemote,
+  remote? : RegistryRemote,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -100,12 +100,12 @@ pub fn[E, R : @Effect.HasScope] Registry::register_remote(
 
 ///|
 /// - **Upstream**: `effect/eventlog/EventLog.Registry.handleRemote`
-/// - **TS Signature**: `handleRemote(handler?: (remote: { readonly id: RemoteId; readonly firstSequence?: number | undefined; readonly changes: (options: { readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly storeId: StoreId; readonly startSequence: number; readonly knownEntries?: ... | undefined; ...): Effect<void, never, never>`
+/// - **TS Signature**: `handleRemote(handler?: (remote: { readonly id: RemoteId; readonly firstSequence?: number | undefined; readonly changes: (options: { readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly storeId: Stor…): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#Registry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn[E, R] Registry::handle_remote(
   self : Registry,
-  handler? : RegistryHandleRemoteHandler,
+  handler? : RegistryHandler,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_registry_handle_remote(
@@ -133,7 +133,7 @@ pub fn[E, R : @Effect.HasScope] Registry::register_reactivity(
     ffi_svc_registry_register_reactivity(
       self,
       @ffi.ffi_map_to_record(keys, fn(_mv0) {
-        @ffi.js(FixedArray::from_array(_mv0.map(fn(_av1) { @ffi.js(_av1) })))
+        @ffi.js(FixedArray::from_array(_mv0))
       }),
     ),
   )
@@ -210,7 +210,7 @@ pub fn[E, R : HasIdentity] identity() -> @Effect.Effect[Identity, E, R] {
 /// - **TS Signature**: `isEventLogSchema(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#isEventLogSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L347
-pub fn is_event_log_schema(u : @Schema.Unknown) -> Bool {
+pub fn[A] is_event_log_schema(u : A) -> Bool {
   ffi_is_event_log_schema(@ffi.js(u))
 }
 
@@ -226,770 +226,45 @@ pub fn is_event_log_schema(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `CurrentStoreId: typeof CurrentStoreId`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-#external
-pub type CurrentStoreId
+pub(all) struct CurrentStoreId(String)
 
 ///|
-pub impl @Effect.ServiceTag for CurrentStoreId with fn service_id() {
+pub impl @Effect.UpstreamReference for CurrentStoreId with fn reference_id() {
   "effect/eventlog/EventLog/CurrentStoreId"
 }
 
 ///|
-pub extend CurrentStoreId with @Effect.ServiceTag::{service_id}
+pub extend CurrentStoreId with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasCurrentStoreId {
-  fn current_store_id_cap(Self) -> @Effect.Provided[CurrentStoreId]
+/// Generated upstream default value for `effect/eventlog/EventLog.CurrentStoreId`.
+///
+/// - **Extension**: Generated `Context.Reference` default literal.
+pub fn CurrentStoreId::default_value() -> CurrentStoreId {
+  CurrentStoreId("default")
 }
 
 ///|
-pub impl HasCurrentStoreId for @Effect.Provided[CurrentStoreId] with fn current_store_id_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `CurrentStoreId` from the Effect environment.
+/// Read `CurrentStoreId` from the current Effect context (or its upstream default when not overridden).
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId`
 /// - **TS Signature**: `CurrentStoreId: typeof CurrentStoreId`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn[E, R : HasCurrentStoreId] current_store_id() -> @Effect.Effect[
-  CurrentStoreId,
-  E,
-  R,
-] {
-  let _cap : (R) -> @Effect.Provided[CurrentStoreId] = HasCurrentStoreId::current_store_id_cap
-  ignore(_cap)
-  @Effect.service(HasCurrentStoreId::current_store_id_cap)
+pub fn[E, R] current_store_id() -> @Effect.Effect[CurrentStoreId, E, R] {
+  let _ov : @Effect.Effect[CurrentStoreId?, E, R] = @Effect.upstream_reference_override()
+  _ov.map(fn(_v) { _v.unwrap_or(CurrentStoreId::default_value()) })
 }
 
 ///|
-/// Returns a string representation of a string.
+/// Locally override `effect/eventlog/EventLog.CurrentStoreId` for `eff`.
 ///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toString`
-/// - **TS Signature**: `toString(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_string(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_string(self).cast()
-}
-
-///|
-/// Returns the character at the specified index.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.charAt`
-/// - **TS Signature**: `charAt(pos: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::char_at(self : CurrentStoreId, pos : Int32) -> String {
-  ffi_svc_current_store_id_char_at(self, pos).cast()
-}
-
-///|
-/// Returns the Unicode value of the character at the specified location, or NaN if the index is out of bounds.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.charCodeAt`
-/// - **TS Signature**: `charCodeAt(index: number): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::char_code_at(
-  self : CurrentStoreId,
-  index : Int32,
-) -> Double {
-  ffi_svc_current_store_id_char_code_at(self, index).cast()
-}
-
-///|
-/// Returns the position of the first occurrence of a substring, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.indexOf`
-/// - **TS Signature**: `indexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::index_of(
-  self : CurrentStoreId,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_store_id_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the last occurrence of a substring in the string, or -1 if it is not present.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.lastIndexOf`
-/// - **TS Signature**: `lastIndexOf(searchString: string, position?: number | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::last_index_of(
-  self : CurrentStoreId,
-  search_string : String,
-  position? : Int32,
-) -> Double {
-  ffi_svc_current_store_id_last_index_of(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Determines whether two strings are equivalent in the current locale.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.localeCompare`
-/// - **TS Signature**: `localeCompare(that: string): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::locale_compare(
-  self : CurrentStoreId,
-  that : String,
-) -> Double {
-  ffi_svc_current_store_id_locale_compare(self, that).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an array containing the results of that search.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.match`
-/// - **TS Signature**: `match(regexp: string | RegExp): RegExpMatchArray | null`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::match_(
-  self : CurrentStoreId,
-  regexp : CurrentStoreIdMatchRegexp,
-) -> CurrentStoreIdMatchOut {
-  ffi_svc_current_store_id_match_(self, regexp).cast()
-}
-
-///|
-/// Replaces text in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.replace`
-/// - **TS Signature**: `replace(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::replace(
-  self : CurrentStoreId,
-  search_value : CurrentStoreIdReplaceSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_store_id_replace(self, search_value, replace_value).cast()
-}
-
-///|
-/// Finds the first substring match in a regular expression search.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.search`
-/// - **TS Signature**: `search(regexp: string | RegExp): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::search(
-  self : CurrentStoreId,
-  regexp : CurrentStoreIdSearchRegexp,
-) -> Double {
-  ffi_svc_current_store_id_search(self, regexp).cast()
-}
-
-///|
-/// Returns a section of a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.slice`
-/// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::slice(
-  self : CurrentStoreId,
-  start? : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_store_id_slice(
-    self,
-    match start {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Split a string into substrings using the specified separator and return them as an array.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.split`
-/// - **TS Signature**: `split(separator: string | RegExp, limit?: number | undefined): string[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::split(
-  self : CurrentStoreId,
-  separator : CurrentStoreIdSplitSeparator,
-  limit? : Int32,
-) -> Array[String] {
-  ffi_svc_current_store_id_split(
-    self,
-    separator,
-    match limit {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the substring at the specified location within a String object.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.substring`
-/// - **TS Signature**: `substring(start: number, end?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::substring(
-  self : CurrentStoreId,
-  start : Int32,
-  end? : Int32,
-) -> String {
-  ffi_svc_current_store_id_substring(
-    self,
-    start,
-    match end {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to lowercase.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toLowerCase`
-/// - **TS Signature**: `toLowerCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_lower_case(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_lower_case(self).cast()
-}
-
-///|
-/// Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toLocaleLowerCase`
-/// - **TS Signature**: `toLocaleLowerCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_locale_lower_case(
-  self : CurrentStoreId,
-  locales? : CurrentStoreIdToLocaleLowerCaseLocales,
-) -> String {
-  ffi_svc_current_store_id_to_locale_lower_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Converts all the alphabetic characters in a string to uppercase.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toUpperCase`
-/// - **TS Signature**: `toUpperCase(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_upper_case(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_upper_case(self).cast()
-}
-
-///|
-/// Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toLocaleUpperCase`
-/// - **TS Signature**: `toLocaleUpperCase(locales?: string | string[] | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_locale_upper_case(
-  self : CurrentStoreId,
-  locales? : CurrentStoreIdToLocaleUpperCaseLocales,
-) -> String {
-  ffi_svc_current_store_id_to_locale_upper_case(
-    self,
-    match locales {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the leading and trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.trim`
-/// - **TS Signature**: `trim(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::trim(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim(self).cast()
-}
-
-///|
-/// Gets a substring beginning at the specified location and having the specified length.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.substr`
-/// - **TS Signature**: `substr(from: number, length?: number | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::substr(
-  self : CurrentStoreId,
-  from : Int32,
-  length? : Int32,
-) -> String {
-  ffi_svc_current_store_id_substr(
-    self,
-    from,
-    match length {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the primitive value of the specified object.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.valueOf`
-/// - **TS Signature**: `valueOf(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::value_of(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_value_of(self).cast()
-}
-
-///|
-/// Returns a nonnegative integer Number less than 1114112 (0x110000) that is the code point
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.codePointAt`
-/// - **TS Signature**: `codePointAt(pos: number): number | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::code_point_at(
-  self : CurrentStoreId,
-  pos : Int32,
-) -> Double {
-  ffi_svc_current_store_id_code_point_at(self, pos).cast()
-}
-
-///|
-/// Returns true if searchString appears as a substring of the result of converting this
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.includes`
-/// - **TS Signature**: `includes(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::includes(
-  self : CurrentStoreId,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_store_id_includes(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.endsWith`
-/// - **TS Signature**: `endsWith(searchString: string, endPosition?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::ends_with(
-  self : CurrentStoreId,
-  search_string : String,
-  end_position? : Int32,
-) -> Bool {
-  ffi_svc_current_store_id_ends_with(
-    self,
-    search_string,
-    match end_position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns the String value result of normalizing the string into the normalization form
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.normalize`
-/// - **TS Signature**: `normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::normalize(
-  self : CurrentStoreId,
-  form : String,
-) -> String {
-  ffi_svc_current_store_id_normalize(self, form).cast()
-}
-
-///|
-/// Returns a String value that is made from count copies appended together. If count is 0,
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.repeat`
-/// - **TS Signature**: `repeat(count: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::repeat(self : CurrentStoreId, count : Int32) -> String {
-  ffi_svc_current_store_id_repeat(self, count).cast()
-}
-
-///|
-/// Returns true if the sequence of elements of searchString converted to a String is the
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.startsWith`
-/// - **TS Signature**: `startsWith(searchString: string, position?: number | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::starts_with(
-  self : CurrentStoreId,
-  search_string : String,
-  position? : Int32,
-) -> Bool {
-  ffi_svc_current_store_id_starts_with(
-    self,
-    search_string,
-    match position {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns an `<a>` HTML anchor element and sets the name attribute to the text value
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.anchor`
-/// - **TS Signature**: `anchor(name: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::anchor(self : CurrentStoreId, name : String) -> String {
-  ffi_svc_current_store_id_anchor(self, name).cast()
-}
-
-///|
-/// Returns a `<big>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.big`
-/// - **TS Signature**: `big(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::big(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_big(self).cast()
-}
-
-///|
-/// Returns a `<blink>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.blink`
-/// - **TS Signature**: `blink(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::blink(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_blink(self).cast()
-}
-
-///|
-/// Returns a `<b>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.bold`
-/// - **TS Signature**: `bold(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::bold(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_bold(self).cast()
-}
-
-///|
-/// Returns a `<tt>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.fixed`
-/// - **TS Signature**: `fixed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::fixed(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_fixed(self).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the color attribute value
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.fontcolor`
-/// - **TS Signature**: `fontcolor(color: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::fontcolor(
-  self : CurrentStoreId,
-  color : String,
-) -> String {
-  ffi_svc_current_store_id_fontcolor(self, color).cast()
-}
-
-///|
-/// Returns a `<font>` HTML element and sets the size attribute value
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.fontsize`
-/// - **TS Signature**: `fontsize(size: number): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::fontsize(self : CurrentStoreId, size : Int32) -> String {
-  ffi_svc_current_store_id_fontsize(self, size).cast()
-}
-
-///|
-/// Returns an `<i>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.italics`
-/// - **TS Signature**: `italics(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::italics(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_italics(self).cast()
-}
-
-///|
-/// Returns an `<a>` HTML element and sets the href attribute value
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.link`
-/// - **TS Signature**: `link(url: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::link(self : CurrentStoreId, url : String) -> String {
-  ffi_svc_current_store_id_link(self, url).cast()
-}
-
-///|
-/// Returns a `<small>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.small`
-/// - **TS Signature**: `small(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::small(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_small(self).cast()
-}
-
-///|
-/// Returns a `<strike>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.strike`
-/// - **TS Signature**: `strike(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::strike(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_strike(self).cast()
-}
-
-///|
-/// Returns a `<sub>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.sub`
-/// - **TS Signature**: `sub(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::sub(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_sub(self).cast()
-}
-
-///|
-/// Returns a `<sup>` HTML element
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.sup`
-/// - **TS Signature**: `sup(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::sup(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_sup(self).cast()
-}
-
-///|
-/// Iterator
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): StringIterator<string>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::iterator_281474976710661(
-  self : CurrentStoreId,
-) -> StringIterator {
-  ffi_svc_current_store_id_iterator_281474976710661(self).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.padStart`
-/// - **TS Signature**: `padStart(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::pad_start(
-  self : CurrentStoreId,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_store_id_pad_start(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.padEnd`
-/// - **TS Signature**: `padEnd(targetLength: number, padString?: string | undefined): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::pad_end(
-  self : CurrentStoreId,
-  target_length : Int32,
-  pad_string? : String,
-) -> String {
-  ffi_svc_current_store_id_pad_end(
-    self,
-    target_length,
-    match pad_string {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.trimEnd`
-/// - **TS Signature**: `trimEnd(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::trim_end(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_end(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.trimStart`
-/// - **TS Signature**: `trimStart(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::trim_start(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_start(self).cast()
-}
-
-///|
-/// Removes the leading white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.trimLeft`
-/// - **TS Signature**: `trimLeft(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::trim_left(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_left(self).cast()
-}
-
-///|
-/// Removes the trailing white space and line terminator characters from a string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.trimRight`
-/// - **TS Signature**: `trimRight(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::trim_right(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_right(self).cast()
-}
-
-///|
-/// Matches a string with a regular expression, and returns an iterable of matches
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.matchAll`
-/// - **TS Signature**: `matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::match_all(
-  self : CurrentStoreId,
-  regexp : RegExp,
-) -> RegExpStringIterator {
-  ffi_svc_current_store_id_match_all(self, regexp).cast()
-}
-
-///|
-/// Replace all instances of a substring in a string, using a regular expression or search string.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.replaceAll`
-/// - **TS Signature**: `replaceAll(searchValue: string | RegExp, replaceValue: string): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::replace_all(
-  self : CurrentStoreId,
-  search_value : CurrentStoreIdReplaceAllSearchValue,
-  replace_value : String,
-) -> String {
-  ffi_svc_current_store_id_replace_all(self, search_value, replace_value).cast()
-}
-
-///|
-/// Returns a new String consisting of the single UTF-16 code unit located at the specified index.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.at`
-/// - **TS Signature**: `at(index: number): string | undefined`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::at(self : CurrentStoreId, index : Int32) -> String? {
-  ffi_svc_current_store_id_at(self, index).cast()
-}
-
-///|
-/// Returns true if all leading surrogates and trailing surrogates appear paired and in order.
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.isWellFormed`
-/// - **TS Signature**: `isWellFormed(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::is_well_formed(self : CurrentStoreId) -> Bool {
-  ffi_svc_current_store_id_is_well_formed(self).cast()
-}
-
-///|
-/// Returns a string where all lone or out-of-order surrogates have been replaced by the Unicode replacement character (U+FFFD).
-///
-/// - **Upstream**: `effect/eventlog/EventLog.CurrentStoreId.toWellFormed`
-/// - **TS Signature**: `toWellFormed(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
-pub fn CurrentStoreId::to_well_formed(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_well_formed(self).cast()
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] CurrentStoreId::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : CurrentStoreId,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1014,40 +289,37 @@ pub fn CurrentStoreId::to_well_formed(self : CurrentStoreId) -> String {
 pub type HandlerTransaction
 
 ///|
-pub impl @Effect.ServiceTag for HandlerTransaction with fn service_id() {
+pub impl @Effect.UpstreamReference for HandlerTransaction with fn reference_id() {
   "effect/eventlog/EventLog/HandlerTransaction"
 }
 
 ///|
-pub extend HandlerTransaction with @Effect.ServiceTag::{service_id}
+pub extend HandlerTransaction with @Effect.UpstreamReference::{reference_id}
 
 ///|
-pub(open) trait HasHandlerTransaction {
-  fn handler_transaction_cap(Self) -> @Effect.Provided[HandlerTransaction]
-}
-
-///|
-pub impl HasHandlerTransaction for @Effect.Provided[HandlerTransaction] with fn handler_transaction_cap(
-  self,
-) {
-  self
-}
-
-///|
-/// Retrieve `HandlerTransaction` from the Effect environment.
+/// Read the override of `HandlerTransaction` from the current Effect context (`None` when Effect's default applies).
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.HandlerTransaction`
 /// - **TS Signature**: `HandlerTransaction: typeof HandlerTransaction`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#HandlerTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L624
-pub fn[E, R : HasHandlerTransaction] handler_transaction() -> @Effect.Effect[
-  HandlerTransaction,
+pub fn[E, R] handler_transaction_override() -> @Effect.Effect[
+  HandlerTransaction?,
   E,
   R,
 ] {
-  let _cap : (R) -> @Effect.Provided[HandlerTransaction] = HasHandlerTransaction::handler_transaction_cap
-  ignore(_cap)
-  @Effect.service(HasHandlerTransaction::handler_transaction_cap)
+  @Effect.upstream_reference_override()
+}
+
+///|
+/// Locally override `effect/eventlog/EventLog.HandlerTransaction` for `eff`.
+///
+/// - **Extension**: Generated `UpstreamReference` override helper.
+pub fn[A, E, R] HandlerTransaction::provide(
+  eff : @Effect.Effect[A, E, R],
+  value : HandlerTransaction,
+) -> @Effect.Effect[A, E, R] {
+  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -1113,7 +385,7 @@ pub fn[E, RIn] group(
 /// Only entries that the effect outputs are kept:
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.groupBatchCompaction`
-/// - **TS Signature**: `groupBatchCompaction<Events extends Any, R>(group: EventGroup<Events>, effect?: (options: { readonly entries: readonly { readonly entry: Entry; readonly event: TaggedPayload<Events> | undefined; }[]; readonly write: <Tag extends Event.Tag<Events>>(tag: Tag, payload: Type<...>) => Effect<...>; readonly forward: ...; }) => Effect<...>, options?: { readonly remote?: boolean | undefined; } | undefined): Layer<never, never, R | Registry | PayloadSchema<Events>["DecodingServices"]>`
+/// - **TS Signature**: `groupBatchCompaction<Events extends Any, R>(group: EventGroup<Events>, effect?: (options: { readonly entries: readonly { readonly entry: Entry; readonly event: TaggedPayload<Events> | undefined; }[]; readonly write: <Tag extends Event.Tag<Events>>(tag: Tag, payload: Type<PayloadSchema<Extract<Events, { readonly tag: T…, options?: { readonly remote?: boolean | undefined; } | undefined): Layer<never, never, R | Registry | PayloadSchema<Events>["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#groupBatchCompaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L892
 pub fn[E, RIn] group_batch_compaction(
@@ -1153,7 +425,7 @@ pub fn[E, RIn] group_batch_compaction(
 ///   millisecond.
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.groupCompaction`
-/// - **TS Signature**: `groupCompaction<Events extends Any, R>(group: EventGroup<Events>, effect: (options: { readonly primaryKey: string; readonly entries: readonly Entry[]; readonly events: readonly TaggedPayload<Events>[]; readonly write: <Tag extends Event.Tag<Events>>(tag: Tag, payload: Type<PayloadSchema<...>>) => Effect<...>; readonly forward: ...; }) => Effect<...>, options?: { readonly remote?: boolean | undefined; } | undefined): Layer<never, never, R | Registry | PayloadSchema<Events>["DecodingServices"]>`
+/// - **TS Signature**: `groupCompaction<Events extends Any, R>(group: EventGroup<Events>, effect: (options: { readonly primaryKey: string; readonly entries: readonly Entry[]; readonly events: readonly TaggedPayload<Events>[]; readonly write: <Tag extends Event.Tag<Events>>(tag: Tag, payload: Type<PayloadSchema<Extract<Events, { readonl…, options?: { readonly remote?: boolean | undefined; } | undefined): Layer<never, never, R | Registry | PayloadSchema<Events>["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#groupCompaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L969
 pub fn[E, RIn] group_compaction(
@@ -1165,7 +437,7 @@ pub fn[E, RIn] group_compaction(
     ffi_group_compaction(
       @ffi.js(group),
       effect,
-      ffi_opts_event_log_options_2(
+      ffi_opts_event_log_options(
         match remote {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -1214,7 +486,7 @@ pub fn[E, RIn] group_reactivity(
 /// `Reactivity.withBatch`.
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.makeReplayFromRemote`
-/// - **TS Signature**: `makeReplayFromRemote(options: { readonly handlers: ReadonlyMap<string, Item<any>>; readonly storeId: StoreId; readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly reactivity: Reactivity; readonly reactivityKeys: Record<...>; readonly logAnnotations: ...; }): (input: ReplayInput) => Effect<void, unknown, never>`
+/// - **TS Signature**: `makeReplayFromRemote(options: { readonly handlers: ReadonlyMap<string, Item<any>>; readonly storeId: StoreId; readonly identity: { readonly publicKey: string; readonly privateKey: Redacted<Uint8Array<ArrayBuffer>>; }; readonly reactivity: Reactivity; readonly reactivit…): (input: ReplayInput) => Effect<void, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#makeReplayFromRemote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1091
 pub fn make_replay_from_remote(
@@ -1279,7 +551,7 @@ pub fn[U, E, RIn : HasEventJournal] layer(
 /// `EventLog` service and preserves each event's success and error types.
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.makeClient`
-/// - **TS Signature**: `makeClient<Groups extends Any>(schema: EventLogSchema<Groups>): Effect<<Item extends { readonly [Tag in Event.Tag<EventGroup.Events<Groups>>]: { readonly event: Tag; readonly payload: Event.PayloadWithTag<EventGroup.Events<Groups>, Tag>; }; }[Event.Tag<EventGroup.Events<Groups>>]>(item: Item) => Effect<...>, never, EventLog>`
+/// - **TS Signature**: `makeClient<Groups extends Any>(schema: EventLogSchema<Groups>): Effect<<Item extends { readonly [Tag in Event.Tag<EventGroup.Events<Groups>>]: { readonly event: Tag; readonly payload: Event.PayloadWithTag<EventGroup.Events<Groups>, Tag>; }; }[Event.Tag<EventGroup.Events<Groups>>]>(item: Item) => Effect<Type<S…, never, EventLog>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1692
 pub fn[E, R : HasEventLog] make_client(

@@ -65,11 +65,14 @@ pub fn[E, R : HasUserDirectories] user_directories() -> @Effect.Effect[
 /// - **TS Signature**: `config(appName: string): Effect<string, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/UserDirectories#UserDirectories
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/UserDirectories.ts#L89
-pub fn[E, R] UserDirectories::config(
+pub fn[R] UserDirectories::config(
   self : UserDirectories,
   app_name : String,
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_user_directories_config(self, app_name))
+) -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_user_directories_config(self, app_name)),
+    @FileSystem.PlatformError::from_raw,
+  )
 }
 
 ///|
@@ -79,11 +82,14 @@ pub fn[E, R] UserDirectories::config(
 /// - **TS Signature**: `data(appName: string): Effect<string, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/UserDirectories#UserDirectories
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/UserDirectories.ts#L93
-pub fn[E, R] UserDirectories::data(
+pub fn[R] UserDirectories::data(
   self : UserDirectories,
   app_name : String,
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_user_directories_data(self, app_name))
+) -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_user_directories_data(self, app_name)),
+    @FileSystem.PlatformError::from_raw,
+  )
 }
 
 ///|
@@ -93,11 +99,14 @@ pub fn[E, R] UserDirectories::data(
 /// - **TS Signature**: `cache(appName: string): Effect<string, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/UserDirectories#UserDirectories
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/UserDirectories.ts#L97
-pub fn[E, R] UserDirectories::cache(
+pub fn[R] UserDirectories::cache(
   self : UserDirectories,
   app_name : String,
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_user_directories_cache(self, app_name))
+) -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_user_directories_cache(self, app_name)),
+    @FileSystem.PlatformError::from_raw,
+  )
 }
 
 ///|
@@ -107,11 +116,14 @@ pub fn[E, R] UserDirectories::cache(
 /// - **TS Signature**: `state(appName: string): Effect<string, PlatformError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/UserDirectories#UserDirectories
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/UserDirectories.ts#L101
-pub fn[E, R] UserDirectories::state(
+pub fn[R] UserDirectories::state(
   self : UserDirectories,
   app_name : String,
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_user_directories_state(self, app_name))
+) -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_svc_user_directories_state(self, app_name)),
+    @FileSystem.PlatformError::from_raw,
+  )
 }
 
 ///|

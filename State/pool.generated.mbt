@@ -16,8 +16,8 @@
 /// - **TS Signature**: `isPool(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#isPool
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L233
-pub fn pool_is_pool(u : PoolU) -> Bool {
-  ffi_pool_is_pool(u)
+pub fn[A] pool_is_pool(u : A) -> Bool {
+  ffi_pool_is_pool(@ffi.js(u))
 }
 
 ///|
@@ -35,7 +35,7 @@ pub fn pool_is_pool(u : PoolU) -> Bool {
 /// items are released in an unspecified order. `concurrency` controls how many
 ///
 /// - **Upstream**: `effect/Pool.makeWithTTL`
-/// - **TS Signature**: `makeWithTTL<A, E, R>(options?: { readonly acquire: Effect<A, E, R>; readonly min: number; readonly max: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly timeToLive: Input; readonly timeToLiveStrategy?: "creation" | ... 1 more ... | undefined; }): Effect<Pool<A, E>, never, R | Scope>`
+/// - **TS Signature**: `makeWithTTL<A, E, R>(options?: { readonly acquire: Effect<A, E, R>; readonly min: number; readonly max: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly timeToLive: Input; readonly timeToLiveStrategy?: "creatio…): Effect<Pool<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#makeWithTTL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L335
 pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
@@ -67,7 +67,7 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
 /// releases allocated items.
 ///
 /// - **Upstream**: `effect/Pool.makeWithStrategy`
-/// - **TS Signature**: `makeWithStrategy<A, E, R>(options?: { readonly acquire: Effect<A, E, R>; readonly min: number; readonly max: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly strategy: Strategy<...>; }): Effect<Pool<A, E>, never, R | Scope>`
+/// - **TS Signature**: `makeWithStrategy<A, E, R>(options?: { readonly acquire: Effect<A, E, R>; readonly min: number; readonly max: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly strategy: Strategy<A, E>; }): Effect<Pool<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#makeWithStrategy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L372
 pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
@@ -86,27 +86,6 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
 }
 
 ///|
-/// Borrows an item while an effect runs and returns it when the effect exits.
-///
-/// **When to use**
-///
-/// Use when an item is needed by one effect. Unlike `Effect.scoped` with
-/// {@link get}, this avoids allocating a scope and registering a finalizer.
-///
-/// - **Upstream**: `effect/Pool.use`
-/// - **TS Signature**: `use<A, E, B, E2, R2>(self: Pool<A, E>, f: (item: A) => Effect<B, E2, R2>): Effect<B, E | E2, R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#use
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L528
-pub fn[A, E, R] Pool::use_(
-  self_ : Pool[A, E],
-  f : (A) -> @Effect.Effect[PoolFRet, PoolFRet, PoolFRet],
-) -> @Effect.Effect[PoolUseResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_pool_use_(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
-  )
-}
-
-///|
 /// Reserves a leased item for exclusive use until the scope closes. This
 /// removes the item's remaining capacity from the pool but does not wait
 /// for existing leases to finish. It has no effect when per-item concurrency is
@@ -117,12 +96,12 @@ pub fn[A, E, R] Pool::use_(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#reserve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L985
 pub fn[A, E, R : @Effect.HasScope] Pool::reserve(
-  self_ : Pool[A, E],
+  self : Pool[A, E],
   item : A,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_pool_reserve(@ffi.js(self_), @ffi.js(item)))
+  @Effect.unsafe_from_js(ffi_pool_reserve(@ffi.js(self), @ffi.js(item)))
 }
 
 ///|
@@ -143,6 +122,6 @@ pub fn[A, E, R : @Effect.HasScope] Pool::reserve(
 /// - **TS Signature**: `stats<A, E>(self: Pool<A, E>): Effect<Stats, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#stats
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L1080
-pub fn[A, E, R] Pool::stats(self_ : Pool[A, E]) -> @Effect.Effect[Stats, E, R] {
-  @Effect.unsafe_from_js(ffi_pool_stats(@ffi.js(self_)))
+pub fn[A, E, R] Pool::stats(self : Pool[A, E]) -> @Effect.Effect[Stats, E, R] {
+  @Effect.unsafe_from_js(ffi_pool_stats(@ffi.js(self)))
 }

@@ -1,4 +1,4 @@
-// Generated auxiliary opaque types by scripts/gen-effect.mjs for Providers. Do not edit.
+// Generated auxiliary types and named string-union enums by scripts/gen-effect.mjs for Providers. Do not edit.
 
 ///|
 /// - **Extension**: Generated opaque handle for `Providers`.

@@ -7,12 +7,15 @@
 /// - **TS Signature**: `generateKeyPair(options: GenerateKeyPairOptions): Effect<KeyPair, JoseError, Signature>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#generateKeyPair
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L399
-pub fn[E, R : @Crypto.HasSignature] jwk_generate_key_pair(
+pub fn[R : @Crypto.HasSignature] jwk_generate_key_pair(
   options : GenerateKeyPairOptions,
-) -> @Effect.Effect[KeyPair, E, R] {
+) -> @Effect.Effect[KeyPair, JoseError, R] {
   let _cap_signature : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   ignore(_cap_signature)
-  @Effect.unsafe_from_js(ffi_jwk_generate_key_pair(options))
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwk_generate_key_pair(options)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -25,35 +28,51 @@ pub fn[E, R : @Crypto.HasSignature] jwk_generate_key_pair(
 /// rejected. To import untrusted JSON, decode it with {@link PublicJwk} first.
 ///
 /// - **Upstream**: `effect/jose/Jwk.importPublic`
-/// - **TS Signature**: `importPublic(jwk: { readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; ... 6 more ...; readonly e: string; } | ... | ..., algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512"): Effect<PublicKey, JoseError, never>`
+/// - **TS Signature**: `importPublic(jwk?: { readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; readonly kid?: string | undefined; reado…, algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512"): Effect<PublicKey, JoseError, never>`
+/// - **Allowed `algorithm`**: `"ES256"` | `"ES384"` | `"ES512"` | `"EdDSA"` | `"PS256"` | `"PS384"` | `"PS512"` | `"RS256"` | `"RS384"` | `"RS512"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importPublic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L462
-pub fn[E, R] jwk_import_public(
-  jwk : JwkJwk,
+pub fn[R] jwk_import_public(
+  jwk? : JwkJwk,
   algorithm : String,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_import_public(jwk, algorithm))
+) -> @Effect.Effect[PublicKey, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_import_public(
+        match jwk {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        algorithm,
+      ),
+    ),
+    JoseError::from_raw,
+  )
 }
 
 ///|
 /// Imports a private JWK for an asymmetric algorithm.
 ///
 /// - **Upstream**: `effect/jose/Jwk.importPrivate`
-/// - **TS Signature**: `importPrivate(input?: Redacted<{ readonly kid?: string | undefined; readonly alg?: string | undefined; readonly use?: string | undefined; readonly key_ops?: readonly string[] | undefined; readonly kty: "RSA"; readonly n: string; ... 7 more ...; readonly oth?: undefined; } | ... | ...>, algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512"): Effect<PrivateKey, JoseError, never>`
+/// - **TS Signature**: `importPrivate(input?: Redacted<{ readonly kid?: string | undefined; readonly alg?: string | undefined; readonly use?: string | undefined; readonly key_ops?: readonly string[] | undefined; readonly kty: "RSA"; readonly n: string; readonly e: string; readonly d: …, algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512"): Effect<PrivateKey, JoseError, never>`
+/// - **Allowed `algorithm`**: `"ES256"` | `"ES384"` | `"ES512"` | `"EdDSA"` | `"PS256"` | `"PS384"` | `"PS512"` | `"RS256"` | `"RS384"` | `"RS512"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importPrivate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L486
-pub fn[E, R] jwk_import_private(
+pub fn[R] jwk_import_private(
   input? : @Providers.Redacted[JwkInputSecret],
   algorithm : String,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_jwk_import_private(
-      match input {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-      algorithm,
+) -> @Effect.Effect[PrivateKey, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_import_private(
+        match input {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+        algorithm,
+      ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -62,24 +81,28 @@ pub fn[E, R] jwk_import_private(
 ///
 /// - **Upstream**: `effect/jose/Jwk.importSpki`
 /// - **TS Signature**: `importSpki(input: string | Uint8Array<ArrayBufferLike>, algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512", options?: { readonly kid?: string | undefined; } | undefined): Effect<PublicKey, JoseError, never>`
+/// - **Allowed `algorithm`**: `"ES256"` | `"ES384"` | `"ES512"` | `"EdDSA"` | `"PS256"` | `"PS384"` | `"PS512"` | `"RS256"` | `"RS384"` | `"RS512"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importSpki
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L510
-pub fn[E, R] jwk_import_spki(
+pub fn[R] jwk_import_spki(
   input : String,
   algorithm : String,
   kid? : String,
-) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_jwk_import_spki(
-      input,
-      algorithm,
-      ffi_opts_jwk_options(
-        match kid {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[PublicKey, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_import_spki(
+        input,
+        algorithm,
+        ffi_opts_jwk_options(
+          match kid {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -88,24 +111,28 @@ pub fn[E, R] jwk_import_spki(
 ///
 /// - **Upstream**: `effect/jose/Jwk.importPkcs8`
 /// - **TS Signature**: `importPkcs8(input: Redacted<string | Uint8Array<ArrayBufferLike>>, algorithm: "ES256" | "ES384" | "ES512" | "EdDSA" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512", options?: { readonly kid?: string | undefined; } | undefined): Effect<PrivateKey, JoseError, never>`
+/// - **Allowed `algorithm`**: `"ES256"` | `"ES384"` | `"ES512"` | `"EdDSA"` | `"PS256"` | `"PS384"` | `"PS512"` | `"RS256"` | `"RS384"` | `"RS512"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importPkcs8
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L535
-pub fn[E, R] jwk_import_pkcs8(
+pub fn[R] jwk_import_pkcs8(
   input : @Providers.Redacted[String],
   algorithm : String,
   kid? : String,
-) -> @Effect.Effect[PrivateKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_jwk_import_pkcs8(
-      @ffi.js(input),
-      algorithm,
-      ffi_opts_jwk_options_2(
-        match kid {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[PrivateKey, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_import_pkcs8(
+        @ffi.js(input),
+        algorithm,
+        ffi_opts_jwk_options(
+          match kid {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -113,26 +140,36 @@ pub fn[E, R] jwk_import_pkcs8(
 /// Exports a public key as a JWK carrying its `alg`, `kid`, and `use: "sig"`.
 ///
 /// - **Upstream**: `effect/jose/Jwk.exportPublic`
-/// - **TS Signature**: `exportPublic(key: PublicKey): Effect<{ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; ... 6 more ...; readonly e: string; } | ... | ..., JoseError, never>`
+/// - **TS Signature**: `exportPublic(key: PublicKey): Effect<{ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; readonly kid?: string | undefined; reado…, JoseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#exportPublic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L615
-pub fn[E, R] jwk_export_public(
+pub fn[R] jwk_export_public(
   key : PublicKey,
-) -> @Effect.Effect[JwkExportPublicResult, E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_public(key))
+) -> @Effect.Effect[JwkExportPublicResult, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwk_export_public(key)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
 /// Exports a private key as a JWK carrying its `alg`, `kid`, and `use: "sig"`.
 ///
 /// - **Upstream**: `effect/jose/Jwk.exportPrivate`
-/// - **TS Signature**: `exportPrivate(key: PrivateKey): Effect<Redacted<{ readonly kid?: string | undefined; readonly alg?: string | undefined; readonly use?: string | undefined; readonly key_ops?: readonly string[] | undefined; readonly kty: "RSA"; readonly n: string; ... 7 more ...; readonly oth?: undefined; } | ... | ...>, JoseError, never>`
+/// - **TS Signature**: `exportPrivate(key: PrivateKey): Effect<Redacted<{ readonly kid?: string | undefined; readonly alg?: string | undefined; readonly use?: string | undefined; readonly key_ops?: readonly string[] | undefined; readonly kty: "RSA"; readonly n: string; readonly e: string; readonly d: …, JoseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#exportPrivate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L627
-pub fn[E, R] jwk_export_private(
+pub fn[R] jwk_export_private(
   key : PrivateKey,
-) -> @Effect.Effect[@Providers.Redacted[JwkExportPrivateResultSecret], E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_private(key))
+) -> @Effect.Effect[
+  @Providers.Redacted[JwkExportPrivateResultSecret],
+  JoseError,
+  R,
+] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwk_export_private(key)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -142,11 +179,14 @@ pub fn[E, R] jwk_export_private(
 /// - **TS Signature**: `exportSpki(key: PublicKey, options: { readonly format: "pem"; }): Effect<string, JoseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#exportSpki
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L640
-pub fn[E, R] jwk_export_spki(
+pub fn[R] jwk_export_spki(
   key : PublicKey,
   options : JwkOptions,
-) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_spki(key, options))
+) -> @Effect.Effect[String, JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwk_export_spki(key, options)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -156,11 +196,14 @@ pub fn[E, R] jwk_export_spki(
 /// - **TS Signature**: `exportPkcs8(key: PrivateKey, options: { readonly format: "pem"; }): Effect<Redacted<string>, JoseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#exportPkcs8
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L672
-pub fn[E, R] jwk_export_pkcs8(
+pub fn[R] jwk_export_pkcs8(
   key : PrivateKey,
   options : JwkOptions,
-) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_pkcs8(key, options))
+) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_jwk_export_pkcs8(key, options)),
+    JoseError::from_raw,
+  )
 }
 
 ///|
@@ -177,20 +220,23 @@ pub fn[E, R] jwk_export_pkcs8(
 /// - **TS Signature**: `thumbprint(input: ThumbprintInput, hash?: Algorithm | undefined): Effect<string, JoseError, Digest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#thumbprint
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L720
-pub fn[E, R : @Crypto.HasDigest] jwk_thumbprint(
+pub fn[R : @Crypto.HasDigest] jwk_thumbprint(
   input : ThumbprintInput,
   hash? : Algorithm,
-) -> @Effect.Effect[String, E, R] {
+) -> @Effect.Effect[String, JoseError, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
-  @Effect.unsafe_from_js(
-    ffi_jwk_thumbprint(
-      input,
-      match hash {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_thumbprint(
+        input,
+        match hash {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    JoseError::from_raw,
   )
 }
 
@@ -201,19 +247,22 @@ pub fn[E, R : @Crypto.HasDigest] jwk_thumbprint(
 /// - **TS Signature**: `thumbprintUri(input: ThumbprintInput, hash?: Algorithm | undefined): Effect<string, JoseError, Digest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#thumbprintUri
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L770
-pub fn[E, R : @Crypto.HasDigest] jwk_thumbprint_uri(
+pub fn[R : @Crypto.HasDigest] jwk_thumbprint_uri(
   input : ThumbprintInput,
   hash? : Algorithm,
-) -> @Effect.Effect[String, E, R] {
+) -> @Effect.Effect[String, JoseError, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
-  @Effect.unsafe_from_js(
-    ffi_jwk_thumbprint_uri(
-      input,
-      match hash {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_jwk_thumbprint_uri(
+        input,
+        match hash {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    JoseError::from_raw,
   )
 }

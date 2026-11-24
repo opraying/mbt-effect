@@ -54,10 +54,13 @@ pub fn[E, R : HasAiChat] ai_chat() -> @Effect.Effect[AiChat, E, R] {
 /// - **TS Signature**: `fromExport(data: unknown): Effect<Chat, SchemaError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#fromExport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L731
-pub fn[E, R] chat_from_export(
+pub fn[R] chat_from_export(
   data : @Schema.Unknown,
-) -> @Effect.Effect[AiChat, E, R] {
-  @Effect.unsafe_from_js(ffi_chat_from_export(@ffi.js(data)))
+) -> @Effect.Effect[AiChat, @Schema.SchemaError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_chat_from_export(@ffi.js(data))),
+    @Schema.SchemaError::from_raw,
+  )
 }
 
 ///|
@@ -77,7 +80,7 @@ pub type AiPersistence
 
 ///|
 pub impl @Effect.ServiceTag for AiPersistence with fn service_id() {
-  "effect/ai/Chat/Persistence"
+  "effect/ai/Chat/Persisted"
 }
 
 ///|
@@ -117,24 +120,28 @@ pub fn[E, R : HasAiPersistence] ai_persistence() -> @Effect.Effect[
 ///
 /// - **Upstream**: `effect/ai/Chat.Persistence.get`
 /// - **TS Signature**: `get(chatId: string, options?: { readonly timeToLive?: Input | undefined; } | undefined): Effect<Persisted, ChatNotFoundError | PersistenceError, never>`
+/// - **Error Union**: `ChatNotFoundError | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Persistence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L808
-pub fn[E, R] AiPersistence::get(
+pub fn[R] AiPersistence::get(
   self : AiPersistence,
   chat_id : String,
   time_to_live? : @Effect.Duration,
-) -> @Effect.Effect[Persisted, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_ai_persistence_get(
-      self,
-      chat_id,
-      ffi_opts_ai_persistence_get_options(
-        match time_to_live {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[Persisted, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_ai_persistence_get(
+        self,
+        chat_id,
+        ffi_opts_ai_persistence_options(
+          match time_to_live {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -143,24 +150,28 @@ pub fn[E, R] AiPersistence::get(
 ///
 /// - **Upstream**: `effect/ai/Chat.Persistence.getOrCreate`
 /// - **TS Signature**: `getOrCreate(chatId: string, options?: { readonly timeToLive?: Input | undefined; } | undefined): Effect<Persisted, AiError | PersistenceError, never>`
+/// - **Error Union**: `AiError | PersistenceError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Persistence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L808
-pub fn[E, R] AiPersistence::get_or_create(
+pub fn[R] AiPersistence::get_or_create(
   self : AiPersistence,
   chat_id : String,
   time_to_live? : @Effect.Duration,
-) -> @Effect.Effect[Persisted, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_ai_persistence_get_or_create(
-      self,
-      chat_id,
-      ffi_opts_ai_persistence_get_or_create_options(
-        match time_to_live {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+) -> @Effect.Effect[Persisted, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_ai_persistence_get_or_create(
+        self,
+        chat_id,
+        ffi_opts_ai_persistence_options(
+          match time_to_live {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
+    _gen_try_decode_union_86aa20c5,
   )
 }
 

@@ -70,21 +70,24 @@ pub fn[S] AnthropicClient::stream_request(
 /// Creates a message using the Anthropic Messages API and maps all errors to the unified `AiError` type.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.AnthropicClient.createMessage`
-/// - **TS Signature**: `createMessage(options?: { readonly payload: { readonly model: string; readonly messages: readonly { readonly clear_at?: "never" | "next_user_message" | null | undefined; readonly content: string | readonly (BetaRequestDocumentBlock | ... 22 more ... | ...)[]; readonly output_config?: ... | ... 1 more ... | undefined; readonly role: "assist...): Effect<[body: { readonly id: string; readonly type: "message"; readonly role: "assistant"; readonly content: readonly ({ readonly signature: string; readonly thinking: string; readonly type: "thinking"; } | { readonly data: string; readonly type: "redacted_thinking"; } | ... 15 more ... | ...)[]; ... 8 more ...; rea...`
+/// - **TS Signature**: `createMessage(options?: { readonly payload: { readonly model: string; readonly messages: readonly { readonly clear_at?: "never" | "next_user_message" | null | undefined; readonly content: string | readonly (BetaRequestDocumentBlock | BetaRequestImageBlock | BetaR…): Effect<[body: { readonly id: string; readonly type: "message"; readonly role: "assistant"; readonly content: readonly ({ readonly signature: string; readonly thinking: string; readonly type: "thinking"; } | { readonly data: string; readonly type:…, AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#AnthropicClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L64
-pub fn[E, R] AnthropicClient::create_message(
+pub fn[R] AnthropicClient::create_message(
   self : AnthropicClient,
-  options? : AnthropicClientCreateMessageOptions,
-) -> @Effect.Effect[AnthropicClientCreateMessageResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_anthropic_client_create_message(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : AnthropicClientOptions,
+) -> @Effect.Effect[AnthropicClientCreateMessageResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_anthropic_client_create_message(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Ai.AiError::from_raw,
   )
 }
 
@@ -97,21 +100,24 @@ pub fn[E, R] AnthropicClient::create_message(
 /// automatically terminates when a `message_stop` event is received.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.AnthropicClient.createMessageStream`
-/// - **TS Signature**: `createMessageStream(options?: { readonly payload: Omit<{ readonly model: string; readonly messages: readonly { readonly clear_at?: "never" | "next_user_message" | null | undefined; readonly content: string | readonly (BetaRequestDocumentBlock | ... 22 more ... | ...)[]; readonly output_config?: ... | ... 1 more ... | undefined; readonly role: "a...): Effect<[response: HttpClientResponse, stream: Stream<MessageStreamEvent, AiError, never>], AiError, never>`
+/// - **TS Signature**: `createMessageStream(options?: { readonly payload: Omit<{ readonly model: string; readonly messages: readonly { readonly clear_at?: "never" | "next_user_message" | null | undefined; readonly content: string | readonly (BetaRequestDocumentBlock | BetaRequestImageBlock | …): Effect<[response: HttpClientResponse, stream: Stream<MessageStreamEvent, AiError, never>], AiError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#AnthropicClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L80
-pub fn[E, R] AnthropicClient::create_message_stream(
+pub fn[R] AnthropicClient::create_message_stream(
   self : AnthropicClient,
-  options? : AnthropicClientCreateMessageStreamOptions,
-) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_anthropic_client_create_message_stream(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  options? : AnthropicClientOptions,
+) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, @Ai.AiError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_anthropic_client_create_message_stream(
+        self,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    @Ai.AiError::from_raw,
   )
 }
 
@@ -179,32 +185,23 @@ pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(
 /// variables or a secrets provider.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.layerConfig`
-/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly apiVersion?: Config<string> | undefined; readonly transformClient?: ... | undefined; } | undefined): Layer<AnthropicClient, ConfigError, HttpClient>`
+/// - **TS Signature**: `layerConfig(options?: { readonly apiKey?: Config<Redacted<string> | undefined> | undefined; readonly apiUrl?: Config<string> | undefined; readonly apiVersion?: Config<string> | undefined; readonly transformClient?: ((client: HttpClient) => HttpClient) | undefin…): Layer<AnthropicClient, ConfigError, HttpClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L433
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_config(
-  api_key? : AiAnthropicConfig,
-  api_url? : AiAnthropicConfig,
-  api_version? : AiAnthropicConfig,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(
+  options? : AnthropicClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_anthropic_client_layer_config_load(
-      ffi_opts_anthropic_client_options(
-        match api_key {
-          Some(_ov) => @ffi.js(_ov)
+  @Effect.Layer::decode_error_raw(
+    @Effect.Layer::unsafe_from_promise(fn() {
+      ffi_anthropic_client_layer_config_load(
+        match options {
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        match api_url {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match api_version {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-      ),
-    )
-  })
+      )
+    }),
+    @Config.ConfigError::from_raw,
+  )
 }

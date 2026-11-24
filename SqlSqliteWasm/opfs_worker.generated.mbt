@@ -7,13 +7,16 @@
 /// - **TS Signature**: `run(options: OpfsWorkerConfig): Effect<void, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/OpfsWorker#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/OpfsWorker.ts#L45
-pub fn[E, R] opfs_worker_run(
+pub fn[R] opfs_worker_run(
   options : OpfsWorkerConfig,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_opfs_worker_run_run(@ffi.js(options)) }),
-      fn(eff) { eff },
+) -> @Effect.Effect[Unit, @Sql.SqlError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_flat_map(
+        @ffi.ffi_promise(fn() { ffi_opfs_worker_run_run(@ffi.js(options)) }),
+        fn(eff) { eff },
+      ),
     ),
+    @Sql.SqlError::from_raw,
   )
 }

@@ -67,7 +67,7 @@ pub fn[E, R : @Effect.HasScope] HttpServer::serve(
 /// address.
 ///
 /// - **Upstream**: `effect/http/HttpServer.make`
-/// - **TS Signature**: `make(options?: { readonly serve: (httpEffect: Effect<HttpServerResponse, unknown, HttpServerRequest | Scope>, middleware?: HttpMiddleware | undefined) => Effect<...>; readonly address: SocketAddress; }): { readonly serve: { <E, R>(effect: Effect<HttpServerResponse, E, R>): Effect<void, never, Scope | Exclude<R, HttpServerRequest>>; <E, R, App extends Effect.Effect<HttpServerResponse, any, any>>(effect: Effect<...>, middleware: Applied<...>): Effect<...>; }; readonly address: SocketAddress; }`
+/// - **TS Signature**: `make(options?: { readonly serve: (httpEffect: Effect<HttpServerResponse, unknown, HttpServerRequest | Scope>, middleware?: HttpMiddleware | undefined) => Effect<void, never, Scope>; readonly address: SocketAddress; }): { readonly serve: { <E, R>(effect: Effect<HttpServerResponse, E, R>): Effect<void, never, Scope | Exclude<R, HttpServerRequest>>; <E, R, App extends Effect.Effect<HttpServerResponse, any, any>>(effect: Effect<HttpServerResponse, E, R>, middleware: Applied<App, E, R>): Effect<void, never, Scope | Exclude<Services<App>,…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L69
 pub fn http_server_make(options? : HttpServerOptions) -> HttpServerMakeOut {

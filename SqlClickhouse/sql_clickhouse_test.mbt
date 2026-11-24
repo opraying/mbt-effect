@@ -25,7 +25,7 @@ test "SqlClickhouse: typed layer_url and layer_url_timeout construct lazily and 
   let cfg = @SqlClickhouse.clickhouse_config("http://127.0.0.1:8123")
   let _l3 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
-    @Sql.SqlError,
+    Error,
     @Effect.NoEnv,
   ] = @SqlClickhouse.clickhouse_client_layer(cfg)
 

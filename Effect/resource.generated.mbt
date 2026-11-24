@@ -16,8 +16,8 @@
 /// - **TS Signature**: `isResource(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Resource#isResource
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Resource.ts#L65
-pub fn resource_is_resource(u : ResourceU) -> Bool {
-  ffi_resource_is_resource(u)
+pub fn[A] resource_is_resource(u : A) -> Bool {
+  ffi_resource_is_resource(@ffi.js(u))
 }
 
 ///|
@@ -78,8 +78,8 @@ pub fn[A, E, R : HasScope] resource_auto(
 /// - **TS Signature**: `get<A, E>(self: Resource<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Resource#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Resource.ts#L160
-pub fn[E, R] Resource::get(self_ : Resource) -> Effect[ResourceGetResult, E, R] {
-  unsafe_from_js(ffi_resource_get(self_))
+pub fn[E, R] Resource::get(self : Resource) -> Effect[ResourceGetResult, E, R] {
+  unsafe_from_js(ffi_resource_get(self))
 }
 
 ///|
@@ -100,6 +100,6 @@ pub fn[E, R] Resource::get(self_ : Resource) -> Effect[ResourceGetResult, E, R] 
 /// - **TS Signature**: `refresh<A, E>(self: Resource<A, E>): Effect<void, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Resource#refresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Resource.ts#L190
-pub fn[E, R] Resource::refresh(self_ : Resource) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_resource_refresh(self_))
+pub fn[E, R] Resource::refresh(self : Resource) -> Effect[Unit, E, R] {
+  unsafe_from_js(ffi_resource_refresh(self))
 }

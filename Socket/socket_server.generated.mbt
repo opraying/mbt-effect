@@ -55,9 +55,11 @@ pub fn[E, R : HasSocketServer] socket_server() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/SocketServer.ts#L27
 pub fn[E, R] SocketServer::run(
   self : SocketServer,
-  handler : (Socket) -> @Effect.Effect[T, E, R],
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_socket_server_run(self, fn(_fx) { @ffi.js(handler(_fx.cast())) }),
+  handler : (Socket) -> @Effect.Effect[Unit, E, R],
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_socket_server_run(self, fn(_fx) { @ffi.js(handler(_fx.cast())) }),
+    ),
   )
 }

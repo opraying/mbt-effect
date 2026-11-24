@@ -25,7 +25,7 @@ test "SqlMysql2: typed layer_url and layer_host construct lazily and discharge H
   let cfg = @SqlMysql2.mysql_config_url(url)
   let _l3 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
-    @Sql.SqlError,
+    Error,
     @Effect.NoEnv,
   ] = @SqlMysql2.mysql_client_layer(cfg)
 

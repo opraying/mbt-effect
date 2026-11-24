@@ -59,11 +59,13 @@ pub fn[E, R : HasClipboard] clipboard() -> @Effect.Effect[Clipboard, E, R] {
 /// - **TS Signature**: `write(items: ClipboardItems): Effect<void, ClipboardError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Clipboard#Clipboard
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Clipboard.ts#L50
-pub fn[E, R] Clipboard::write(
+pub fn[R] Clipboard::write(
   self : Clipboard,
   items : ClipboardItems,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clipboard_write(self, items))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_clipboard_write(self, items)),
+  )
 }
 
 ///|
@@ -71,11 +73,13 @@ pub fn[E, R] Clipboard::write(
 /// - **TS Signature**: `writeString(text: string): Effect<void, ClipboardError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Clipboard#Clipboard
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Clipboard.ts#L51
-pub fn[E, R] Clipboard::write_string(
+pub fn[R] Clipboard::write_string(
   self : Clipboard,
   text : String,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clipboard_write_string(self, text))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_clipboard_write_string(self, text)),
+  )
 }
 
 ///|
@@ -83,11 +87,13 @@ pub fn[E, R] Clipboard::write_string(
 /// - **TS Signature**: `writeBlob(blob: Blob): Effect<void, ClipboardError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Clipboard#Clipboard
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Clipboard.ts#L52
-pub fn[E, R] Clipboard::write_blob(
+pub fn[R] Clipboard::write_blob(
   self : Clipboard,
   blob : Blob,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clipboard_write_blob(self, blob))
+) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(ffi_svc_clipboard_write_blob(self, blob)),
+  )
 }
 
 ///|
