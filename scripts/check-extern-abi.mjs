@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static ABI linter for MoonBit v0.10.20 `--target js` `extern "js"` signatures.
+// Static ABI linter for MoonBit v0.10.22 `--target js` `extern "js"` signatures.
 // Scans all non-test `.mbt` files (hand-written and generated) and validates every
 // `extern "js" fn` parameter and return type against `scripts/abi.mjs`.
 //
@@ -19,6 +19,8 @@ const SKIP_DIRS = new Set(["_build", "node_modules", ".git", ".mooncakes", "_rel
 // The ONLY functions allowed to accept raw unnormalized `Int64` / `UInt`/`UInt32` directly in `extern "js"`
 // are the canonical normalizer helpers in `internal/ffi/ffi.mbt` themselves.
 const CANONICAL_INT64_NORMALIZERS = new Set(["internal/ffi/ffi.mbt::ffi_i64_out"])
+const CANONICAL_UINT64_NORMALIZERS = new Set([])
+const UINT64_RETURN_ALLOWLIST = new Set([])
 const CANONICAL_UINT_NORMALIZERS = new Set(["internal/ffi/ffi.mbt::ffi_u32_out"])
 
 // Explicit allowlist of hand-written `extern "js"` helpers whose JS implementations
@@ -278,6 +280,8 @@ for (const file of scanFiles) {
     totalExterns++
     const key = `${rel}::${decl.fnName}`
     const allowRawInt64Param = CANONICAL_INT64_NORMALIZERS.has(key)
+    const allowRawUInt64Param = CANONICAL_UINT64_NORMALIZERS.has(key)
+    const allowRawUInt64Return = UINT64_RETURN_ALLOWLIST.has(key)
     const allowRawUIntParam = CANONICAL_UINT_NORMALIZERS.has(key)
     const allowRawInt32Return = BOUNDED_INT_RETURN_ALLOWLIST.has(key)
 
@@ -298,6 +302,8 @@ for (const file of scanFiles) {
         position: "param",
         externalTypes,
         allowRawInt64Param,
+        allowRawUInt64Param,
+        allowRawUInt64Return,
         allowRawUIntParam,
         allowRawInt32Return,
         strictExternalOption: true,
@@ -319,6 +325,10 @@ for (const file of scanFiles) {
       const check = classifyExternType(decl.retType, {
         position: "return",
         externalTypes,
+        allowRawInt64Param,
+        allowRawUInt64Param,
+        allowRawUInt64Return,
+        allowRawUIntParam,
         allowRawInt32Return,
         strictExternalOption: true,
       })

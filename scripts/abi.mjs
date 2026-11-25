@@ -1,7 +1,7 @@
-// Single source of truth for MoonBit v0.10.20 (`--target js`) FFI ABI rules.
+// Single source of truth for MoonBit v0.10.22 (`--target js`) FFI ABI rules.
 // Shared by `scripts/gen-effect.mjs` and `scripts/check-extern-abi.mjs`.
 //
-// Verified empirically in debug and `--release` modes on moonc v0.10.20+65efd5b93:
+// Verified empirically in debug and `--release` modes on moonc v0.10.22:
 // - Sentinel-None options (MUST NEVER appear in `extern "js"`):
 //     `Bool?`, `Unit?`, `Char?`, `Byte?` -> `None` is `-1` (NOT `undefined`!)
 //     `Int16?`, `UInt16?`                -> `None` is `65536` (out-of-range sentinel)
@@ -14,6 +14,7 @@
 // - Signed/unsigned integer boundary rules:
 //     `Int64` inputs cross in unsigned two's-complement BigInt form -> normalize via `@ffi.ffi_i64_out` (`BigInt.asIntN(64, x)`).
 //     `Int64` returns are safe (MoonBit normalizes on read).
+//     `UInt64` crosses as 64-bit JS `BigInt` (JS `number` loses precision above `2^53 - 1`) -> flagged on both param and return unless verified/allowlisted.
 //     `UInt` inputs cross in signed int32 form -> normalize via `@ffi.ffi_u32_out` (`x >>> 0`).
 //     `Int` / `Int32` returns are NOT truncated by moonc -> normalize via `@ffi.ffi_to_int32` (`x | 0`) unless JS provably yields int32.
 // - Forbidden wrapper/view/container types in `extern "js"`:
@@ -58,7 +59,7 @@ export const FORBIDDEN_EXTERN_CONTAINERS = new Set([
   "Json",
 ])
 
-/** Built-in primitive types safe as direct `extern "js"` input parameters (excludes `Int64`/`UInt`). */
+/** Built-in primitive types safe as direct `extern "js"` input parameters (excludes `Int64`/`UInt64`/`UInt`). */
 export const DIRECT_FFI_INPUT_PRIMITIVES = new Set([
   "String",
   "Bool",
@@ -68,7 +69,7 @@ export const DIRECT_FFI_INPUT_PRIMITIVES = new Set([
   "Bytes",
 ])
 
-/** Built-in primitive types safe as direct `extern "js"` return types (excludes raw `Int`/`Int32` unless guaranteed int32). */
+/** Built-in primitive types safe as direct `extern "js"` return types (excludes raw `Int`/`Int32`/`UInt64` unless guaranteed). */
 export const DIRECT_FFI_RETURN_PRIMITIVES = new Set([
   "String",
   "Bool",
@@ -76,7 +77,6 @@ export const DIRECT_FFI_RETURN_PRIMITIVES = new Set([
   "Bytes",
   "Unit",
   "Int64",
-  "UInt64",
 ])
 
 /** Known `#external` JS handle names that are always boxed under `T?`. */
@@ -263,6 +263,8 @@ export function isKnownExternalType(innerType, externalTypes = null) {
  * @param {"param" | "return"} [opts.position="param"]
  * @param {Set<string> | null} [opts.externalTypes=null] Known `#external` type names (unqualified or `@Pkg.Name`)
  * @param {boolean} [opts.allowRawInt64Param=false] True only for the canonical `@ffi.ffi_i64_out` normalizer
+ * @param {boolean} [opts.allowRawUInt64Param=false] True only for verified canonical `UInt64` normalizers
+ * @param {boolean} [opts.allowRawUInt64Return=false] True only for audited JS BigInt returns (`UInt64`)
  * @param {boolean} [opts.allowRawUIntParam=false] True only for the canonical `@ffi.ffi_u32_out` normalizer
  * @param {boolean} [opts.allowRawInt32Return=false] True only for verified bounded/truncated int32/uint32 extern returns
  * @param {boolean} [opts.strictExternalOption=false] When true, treat unknown capitalized `Foo?` as potentially `#external?`
@@ -273,6 +275,8 @@ export function classifyExternType(mbtType, opts = {}) {
     position = "param",
     externalTypes = null,
     allowRawInt64Param = false,
+    allowRawUInt64Param = false,
+    allowRawUInt64Return = false,
     allowRawUIntParam = false,
     allowRawInt32Return = false,
     strictExternalOption = false,
@@ -365,6 +369,22 @@ export function classifyExternType(mbtType, opts = {}) {
         offendingType: t,
       }
     }
+    if (innerHead === "UInt64" && position === "param" && !allowRawUInt64Param) {
+      return {
+        allowed: false,
+        code: "unnormalized_uint64_param",
+        reason: `\`${t}\` crosses JS as 64-bit BigInt (JS \`number\` loses precision above \`2^53 - 1\`); marshal via \`@ffi.Js\` or a verified \`UInt64\` normalizer.`,
+        offendingType: t,
+      }
+    }
+    if (innerHead === "UInt64" && position === "return" && !allowRawUInt64Return) {
+      return {
+        allowed: false,
+        code: "unverified_uint64_return",
+        reason: `\`${t}\` return expects JS \`BigInt | undefined\` (NOT JS \`number\`, which loses precision above \`2^53 - 1\`); audit host BigInt semantics or marshal via \`@ffi.Js\`.`,
+        offendingType: t,
+      }
+    }
     if (isKnownExternalType(inner, externalTypes)) {
       return {
         allowed: false,
@@ -406,12 +426,20 @@ export function classifyExternType(mbtType, opts = {}) {
     return { allowed: true, code: null, reason: null, offendingType: null }
   }
 
-  // 6. `Int64` / `UInt` input normalization checks
+  // 6. `Int64` / `UInt64` / `UInt` input normalization checks
   if (head === "Int64" && position === "param" && !allowRawInt64Param) {
     return {
       allowed: false,
       code: "unnormalized_int64_param",
       reason: `\`Int64\` input crosses JS in unsigned two's-complement BigInt form; accept \`@ffi.Js\` and pass \`@ffi.ffi_i64_out(x)\`.`,
+      offendingType: t,
+    }
+  }
+  if (head === "UInt64" && position === "param" && !allowRawUInt64Param) {
+    return {
+      allowed: false,
+      code: "unnormalized_uint64_param",
+      reason: `\`UInt64\` input crosses JS as 64-bit BigInt (JS \`number\` loses precision above \`2^53 - 1\`); accept \`@ffi.Js\` or use a verified normalizer.`,
       offendingType: t,
     }
   }
@@ -424,7 +452,15 @@ export function classifyExternType(mbtType, opts = {}) {
     }
   }
 
-  // 7. `Int`/`Int32`/`UInt`/`UInt32` return truncation checks
+  // 7. `UInt64` & `Int`/`Int32`/`UInt`/`UInt32` return checks
+  if (position === "return" && head === "UInt64" && !allowRawUInt64Return) {
+    return {
+      allowed: false,
+      code: "unverified_uint64_return",
+      reason: `\`UInt64\` return expects JS \`BigInt\` (NOT JS \`number\`, which loses precision above \`2^53 - 1\`); audit host BigInt semantics or marshal via \`@ffi.Js\`.`,
+      offendingType: t,
+    }
+  }
   if (
     position === "return" &&
     (head === "Int" || head === "Int32" || head === "UInt" || head === "UInt32") &&
@@ -469,6 +505,7 @@ export function isAllowedExternReturn(mbtType, opts = {}) {
     ...opts,
     position: "return",
     allowRawInt32Return: opts.allowRawInt32Return ?? false,
+    allowRawUInt64Return: opts.allowRawUInt64Return ?? false,
     strictExternalOption: opts.strictExternalOption ?? true,
   }).allowed
 }
