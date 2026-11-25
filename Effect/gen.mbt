@@ -9,17 +9,25 @@ async fn[T, E : Error] suspend_coroutine(
 fn run_coroutine(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 ///|
-priv enum Step {
-  Idle
-  /// The coroutine is parked on an effect: (effect, wake, resume_with_error).
-  Await(@ffi.Js, (@ffi.Js) -> Unit, (@ffi.Js) -> Unit)
-  /// The coroutine finished with this effect (`succeed` / `fail`).
-  Done(@ffi.Js)
+fn noop_wake(_v : @ffi.Js) -> Unit {
+  ()
 }
 
 ///|
+fn[A] unsafe_recast_wake(f : (A) -> Unit) -> (@ffi.Js) -> Unit = "%identity"
+
+///|
+/// Flattened coroutine driver state (`0` = Idle, `1` = Await, `2` = Done).
+/// Reuses pre-bound `matchEffect` handlers across all `Gen::bind` steps in a
+/// single `gen` execution so each step allocates zero intermediate ADTs or
+/// wrapper closures beyond the compiler's coroutine frame.
 priv struct Driver {
-  mut step : Step
+  mut state : Int
+  mut effect : @ffi.Js
+  mut wake_ok : (@ffi.Js) -> Unit
+  mut wake_err : (@ffi.Js) -> Unit
+  mut handlers_ready : Bool
+  mut handlers : @ffi.Js
 }
 
 ///|
@@ -58,15 +66,22 @@ pub fn[A, E : Error, R] gen(
   body : async (Gen[E, R]) -> A raise E,
 ) -> Effect[A, E, R] {
   @ffi.ffi_suspend(fn() {
-    let driver : Driver = { step: Idle, }
+    let empty = @ffi.js(())
+    let driver : Driver = {
+      state: 0,
+      effect: empty,
+      wake_ok: noop_wake,
+      wake_err: noop_wake,
+      handlers_ready: false,
+      handlers: empty,
+    }
     run_coroutine(async fn() noraise {
       let r : Result[A, E] = Ok(body(Gen::of(driver))) catch { e => Err(e) }
-      driver.step = Done(
-        match r {
-          Ok(a) => @ffi.ffi_succeed(@ffi.js(a))
-          Err(e) => @ffi.ffi_fail(@ffi.js(e))
-        },
-      )
+      driver.state = 2
+      driver.effect = match r {
+        Ok(a) => @ffi.ffi_succeed(@ffi.js(a))
+        Err(e) => @ffi.ffi_fail(@ffi.js(e))
+      }
     })
     driver.next()
   }).cast()
@@ -74,30 +89,40 @@ pub fn[A, E : Error, R] gen(
 
 ///|
 fn Driver::next(self : Driver) -> @ffi.Js {
-  match self.step {
-    Done(effect) => effect
-    Await(effect, wake, wake_err) => {
-      self.step = Idle
-      @ffi.ffi_match_effect(
-        effect,
-        @ffi.ffi_match_handlers(
-          fn(e) {
-            wake_err(e)
-            self.next()
-          },
-          fn(a) {
-            wake(a)
-            self.next()
-          },
-        ),
+  if self.state == 2 {
+    let eff = self.effect
+    self.effect = @ffi.js(())
+    eff
+  } else if self.state == 1 {
+    let eff = self.effect
+    self.state = 0
+    self.effect = @ffi.js(())
+    if !self.handlers_ready {
+      self.handlers_ready = true
+      self.handlers = @ffi.ffi_match_handlers(
+        fn(e) {
+          let k = self.wake_err
+          self.wake_ok = noop_wake
+          self.wake_err = noop_wake
+          k(e)
+          self.next()
+        },
+        fn(a) {
+          let k = self.wake_ok
+          self.wake_ok = noop_wake
+          self.wake_err = noop_wake
+          k(a)
+          self.next()
+        },
       )
     }
-    Idle =>
-      @ffi.ffi_die(
-        @ffi.ffi_new_error(
-          "opraying/effect: a gen body suspended outside Gen::bind (moonbitlang/async operations need @Async.from_async)",
-        ),
-      )
+    @ffi.ffi_match_effect(eff, self.handlers)
+  } else {
+    @ffi.ffi_die(
+      @ffi.ffi_new_error(
+        "opraying/effect: a gen body suspended outside Gen::bind (moonbitlang/async operations need @Async.from_async)",
+      ),
+    )
   }
 }
 
@@ -154,9 +179,11 @@ pub async fn[A, E, E2 : Error, R] Gen::bind_other(
   effect : Effect[A, E2, R],
 ) -> A raise E2 {
   suspend_coroutine(fn(ok : (A) -> Unit, err : (E2) -> Unit) {
-    self.driver().step = Await(@ffi.js(effect), fn(a) { ok(a.cast()) }, fn(e) {
-      err(e.cast())
-    })
+    let d = self.driver()
+    d.state = 1
+    d.effect = @ffi.js(effect)
+    d.wake_ok = unsafe_recast_wake(ok)
+    d.wake_err = unsafe_recast_wake(err)
   })
 }
 
