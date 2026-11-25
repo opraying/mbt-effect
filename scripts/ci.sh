@@ -15,7 +15,10 @@ echo "==> 1. generated files are up to date (gen-effect, gen-schema, gen-service
 echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"
 ./scripts/effect-build.sh extern-abi
 
-echo "==> 1c. UpstreamReference default drift check (scripts/check-ref-defaults.mjs)"
+echo "==> 1c. MoonBit idiom & overlay ratchet (scripts/check-mbt-idioms.mjs)"
+node scripts/check-mbt-idioms.mjs
+
+echo "==> 1d. UpstreamReference default drift check (scripts/check-ref-defaults.mjs)"
 ./scripts/effect-build.sh ref-defaults
 
 echo "==> 1d. tree integrity (scripts/check-tree.sh)"

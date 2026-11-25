@@ -1009,13 +1009,6 @@ extern "js" fn ffi_effect_fork_in(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_fork_scoped(
-  effect_or_options : @ffi.Js,
-  options : @ffi.Js,
-) -> EffectForkScopedOut = "forkScoped"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_fork_detach(
   effect_or_options : @ffi.Js,
   options : @ffi.Js,

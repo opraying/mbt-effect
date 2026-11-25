@@ -206,17 +206,6 @@ pub fn ArgumentRaw::with_fallback_prompt(
 }
 
 ///|
-/// Transforms the parsed value of a positional argument.
-///
-/// - **Upstream**: `effect/cli/Argument.map`
-/// - **TS Signature**: `map<A, B>(self: Argument<A>, f: (a: A) => B): Argument<B>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#map
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L695
-pub fn[A, B] ArgumentRaw::map(self : ArgumentRaw, f : (A) -> B) -> ArgumentRaw {
-  ffi_argument_raw_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
-}
-
-///|
 /// Transforms the parsed value of a positional argument using an effectful function.
 ///
 /// - **Upstream**: `effect/cli/Argument.mapEffect`
@@ -284,53 +273,6 @@ pub fn ArgumentRaw::between(
   max : Int32,
 ) -> ArgumentRaw {
   ffi_argument_raw_between(self, min, max)
-}
-
-///|
-/// Validates parsed values against a Schema.
-///
-/// - **Upstream**: `effect/cli/Argument.withSchema`
-/// - **TS Signature**: `withSchema<A, B>(self: Argument<A>, schema: ConstraintCodec<B, A, Environment, unknown>): Argument<B>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withSchema
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1225
-pub fn[B, A] ArgumentRaw::with_schema(
-  self : ArgumentRaw,
-  schema : @Schema.Schema[B, A],
-) -> ArgumentRaw {
-  ffi_argument_raw_with_schema(self, @ffi.js(schema))
-}
-
-///|
-/// Creates a positional choice argument with custom value mapping.
-///
-/// - **Upstream**: `effect/cli/Argument.ChoiceWithValue`
-/// - **TS Signature**: `ChoiceWithValue<Choices extends readonly (readonly [string, any])[]>(name: string, choices: Choices): Argument<Choices[number][1]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#ChoiceWithValue
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1296
-pub fn argument_choice_with_value(
-  name : String,
-  choices : Choices,
-) -> ArgumentRaw {
-  ffi_argument_choice_with_value(name, choices)
-}
-
-///|
-/// Sets a custom metavar (placeholder name) for the argument in help documentation.
-///
-/// **Details**
-///
-/// The metavar is displayed in usage text to indicate what value the user should provide.
-/// For example, `<FILE>` shows `FILE` as the metavar.
-///
-/// - **Upstream**: `effect/cli/Argument.withMetavar`
-/// - **TS Signature**: `withMetavar<A>(self: Argument<A>, metavar: string): Argument<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withMetavar
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1328
-pub fn ArgumentRaw::with_metavar(
-  self : ArgumentRaw,
-  metavar : String,
-) -> ArgumentRaw {
-  ffi_argument_raw_with_metavar(self, metavar)
 }
 
 ///|

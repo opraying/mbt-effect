@@ -227,11 +227,6 @@ pub type EffectForkDetachOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectForkScopedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Effectify
 
 ///|

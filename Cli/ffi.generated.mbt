@@ -103,13 +103,6 @@ extern "js" fn ffi_argument_raw_with_fallback_prompt(
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_argument_raw_map(
-  self_ : ArgumentRaw,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> ArgumentRaw = "map"
-
-///|
-#module("effect/cli/Argument")
 extern "js" fn ffi_argument_raw_map_effect(
   self_ : ArgumentRaw,
   f : (@ffi.Js) -> @ffi.Js,
@@ -144,27 +137,6 @@ extern "js" fn ffi_argument_raw_between(
   min : Int32,
   max : Int32,
 ) -> ArgumentRaw = "between"
-
-///|
-#module("effect/cli/Argument")
-extern "js" fn ffi_argument_raw_with_schema(
-  self_ : ArgumentRaw,
-  schema : @ffi.Js,
-) -> ArgumentRaw = "withSchema"
-
-///|
-#module("effect/cli/Argument")
-extern "js" fn ffi_argument_choice_with_value(
-  name : String,
-  choices : Choices,
-) -> ArgumentRaw = "ChoiceWithValue"
-
-///|
-#module("effect/cli/Argument")
-extern "js" fn ffi_argument_raw_with_metavar(
-  self_ : ArgumentRaw,
-  metavar : String,
-) -> ArgumentRaw = "withMetavar"
 
 ///|
 #module("effect/cli/Argument")
@@ -371,13 +343,6 @@ extern "js" fn ffi_flag_date(name : String) -> FlagRaw = "Date"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_choice_with_value(
-  name : String,
-  choices : @ffi.Js,
-) -> FlagRaw = "ChoiceWithValue"
-
-///|
-#module("effect/cli/Flag")
 extern "js" fn ffi_flag_literals(name : String, literals : Literals) -> FlagRaw = "Literals"
 
 ///|
@@ -450,13 +415,6 @@ extern "js" fn ffi_flag_raw_without_negation(self_ : FlagRaw) -> FlagRaw = "with
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_raw_with_metavar(
-  self_ : FlagRaw,
-  metavar : String,
-) -> FlagRaw = "withMetavar"
-
-///|
-#module("effect/cli/Flag")
 extern "js" fn ffi_flag_raw_with_hidden(self_ : FlagRaw) -> FlagRaw = "withHidden"
 
 ///|
@@ -480,13 +438,6 @@ extern "js" fn ffi_flag_raw_with_fallback_prompt(
   self_ : FlagRaw,
   prompt : FallbackPrompt,
 ) -> FlagRaw = "withFallbackPrompt"
-
-///|
-#module("effect/cli/Flag")
-extern "js" fn ffi_flag_raw_map(
-  self_ : FlagRaw,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> FlagRaw = "map"
 
 ///|
 #module("effect/cli/Flag")
@@ -548,13 +499,6 @@ extern "js" fn ffi_flag_raw_or_else_result(
   self_ : FlagRaw,
   that : () -> @ffi.Js,
 ) -> FlagRaw = "orElseResult"
-
-///|
-#module("effect/cli/Flag")
-extern "js" fn ffi_flag_raw_with_schema(
-  self_ : FlagRaw,
-  schema : @ffi.Js,
-) -> FlagRaw = "withSchema"
 
 ///|
 #module("effect/cli/GlobalFlag")

@@ -2061,41 +2061,6 @@ pub fn[A, E, R] Effect::fork_in(
 }
 
 ///|
-/// Forks the fiber in a `Scope`, interrupting it when the scope is closed.
-///
-/// **Details**
-///
-/// The scope owns the fiber, not the forker: it can outlive the forker's
-/// completion or interruption. Closing the scope from another fiber interrupts
-/// it and waits for completion, including finalizers.
-///
-/// Forking and registration are interruption-safe: interrupting the forker
-/// cannot leave the new fiber outside the scope. If the scope is already
-/// closed, the effect is not started and the returned fiber is interrupted.
-///
-/// - **Upstream**: `effect/Effect.forkScoped`
-/// - **TS Signature**: `forkScoped<Arg extends Effect<any, any, any> | { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined>(effectOrOptions?: Arg | undefined, options?: { readonly startImmediately?: boolean | undefined; readonly uninterruptible?: "inherit" | boolean | undefined; } | undefined): [Arg] extends [Effect<infer _A, infer _E, infer _R>] ? Effect<Fiber<_A, _E>, never, _R | Scope> : <A, E, R>(self: Effect<A, E, R>) => Effect<Fiber<A, E>, never, R | Scope>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkScoped
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19111
-pub fn[T] fork_scoped(
-  effect_or_options? : T,
-  start_immediately? : Bool,
-) -> EffectForkScopedOut {
-  ffi_fork_scoped(
-    match effect_or_options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_effect_options_8(
-      match start_immediately {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
 /// Forks the effect into a new fiber with no parent and no scope, so its lifetime
 /// is independent of the forking fiber.
 ///

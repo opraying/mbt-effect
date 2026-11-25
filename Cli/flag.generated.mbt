@@ -23,18 +23,6 @@ pub fn flag_date(name : String) -> FlagRaw {
 }
 
 ///|
-/// Constructs option parameters that represent a choice between several inputs.
-/// Each tuple maps a string flag value to an associated typed value.
-///
-/// - **Upstream**: `effect/cli/Flag.ChoiceWithValue`
-/// - **TS Signature**: `ChoiceWithValue<Choice extends readonly (readonly [string, any])[]>(name: string, choices: Choice): Flag<Choice[number][1]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#ChoiceWithValue
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L166
-pub fn[T] flag_choice_with_value(name : String, choices : T) -> FlagRaw {
-  ffi_flag_choice_with_value(name, @ffi.js(choices))
-}
-
-///|
 /// Accepts one of the provided strings. An empty array rejects all input.
 ///
 /// - **Upstream**: `effect/cli/Flag.Literals`
@@ -270,22 +258,6 @@ pub fn FlagRaw::without_negation(self : FlagRaw) -> FlagRaw {
 }
 
 ///|
-/// Sets a custom metavar (placeholder name) for the flag in help documentation.
-///
-/// **Details**
-///
-/// The metavar is displayed in usage text to indicate what value the user should
-/// provide. For example, `--output FILE` shows `FILE` as the metavar.
-///
-/// - **Upstream**: `effect/cli/Flag.withMetavar`
-/// - **TS Signature**: `withMetavar<A>(self: Flag<A>, metavar: string): Flag<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withMetavar
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L869
-pub fn FlagRaw::with_metavar(self : FlagRaw, metavar : String) -> FlagRaw {
-  ffi_flag_raw_with_metavar(self, metavar)
-}
-
-///|
 /// Hides a flag from generated help output and shell completions while keeping
 /// it fully parseable on the command line.
 ///
@@ -351,17 +323,6 @@ pub fn FlagRaw::with_fallback_prompt(
   prompt : FallbackPrompt,
 ) -> FlagRaw {
   ffi_flag_raw_with_fallback_prompt(self, prompt)
-}
-
-///|
-/// Transforms the parsed value of a flag using a mapping function.
-///
-/// - **Upstream**: `effect/cli/Flag.map`
-/// - **TS Signature**: `map<A, B>(self: Flag<A>, f: (a: A) => B): Flag<B>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#map
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1457
-pub fn[A, B] FlagRaw::map(self : FlagRaw, f : (A) -> B) -> FlagRaw {
-  ffi_flag_raw_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -489,18 +450,4 @@ pub fn FlagRaw::or_else(self : FlagRaw, that : () -> FlagRaw) -> FlagRaw {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2390
 pub fn FlagRaw::or_else_result(self : FlagRaw, that : () -> FlagRaw) -> FlagRaw {
   ffi_flag_raw_or_else_result(self, fn() { @ffi.js(that()) })
-}
-
-///|
-/// Validates and transforms a flag value using a Schema codec.
-///
-/// - **Upstream**: `effect/cli/Flag.withSchema`
-/// - **TS Signature**: `withSchema<A, B>(self: Flag<A>, schema: ConstraintCodec<B, A, Environment, unknown>): Flag<B>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withSchema
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2530
-pub fn[B, A] FlagRaw::with_schema(
-  self : FlagRaw,
-  schema : @Schema.Schema[B, A],
-) -> FlagRaw {
-  ffi_flag_raw_with_schema(self, @ffi.js(schema))
 }
