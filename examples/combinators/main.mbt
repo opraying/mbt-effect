@@ -1,5 +1,5 @@
 ///|
-/// Stage 1: `/// @service` & `/// @env` dependency injection with local + FileSystem capabilities.
+/// Stage 1: service tags and environment proofs, with local and FileSystem capabilities.
 fn[R : HasAuditLog + HasUserDirectory + @FileSystem.HasFileSystem] stage_services_and_env() -> @Effect.Effect[
   Unit,
   Error,

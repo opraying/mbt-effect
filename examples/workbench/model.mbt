@@ -1,17 +1,14 @@
 ///|
 /// Workspace manifest decoded from `holt.toml`, exercising tuple `(Int32, Int32)`
 /// and `Map[String, String]` schema derivation.
-/// @schema
 struct WorkspaceManifest {
   name : String
-  /// @schema.key "gridDims"
   dims : (Int32, Int32)
   labels : Map[String, String]
 }
 
 ///|
 /// A local-first agent task persisted in SQL and FileSystem-backed KeyValueStore.
-/// @schema
 struct TaskItem {
   id : Int32
   title : String
@@ -22,7 +19,6 @@ struct TaskItem {
 
 ///|
 /// Tagged union of domain events streamed as NDJSON to `/holt/events.ndjson`.
-/// @schema
 enum WorkspaceEvent {
   Booted(workspace~ : String, panes~ : (Int32, Int32))
   TaskIndexed(task~ : TaskItem)
@@ -32,17 +28,13 @@ enum WorkspaceEvent {
 
 ///|
 /// User preferences persisted reactively through `@Persistence.kvs_atom`.
-/// @schema
 struct WorkspacePrefs {
-  /// @schema.key "activeModel"
   active_model : String
-  /// @schema.key "maxTokens"
   max_tokens : Int32
 }
 
 ///|
 /// Parameters of the `search_tasks` tool exposed to both `@Ai.LanguageModel` and `@Mcp`.
-/// @schema
 struct SearchQuery {
   query : String
   limit : Int32
@@ -50,7 +42,6 @@ struct SearchQuery {
 
 ///|
 /// SQL projection row decoded by `@Sql.find_all` and encoded by `@Sql.execute_schema`.
-/// @schema
 struct TaskRow {
   id : Int32
   title : String

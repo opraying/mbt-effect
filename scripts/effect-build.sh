@@ -19,6 +19,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
 TARGET="${MOON_TARGET:-js}"
+JS_RUN="${MOON_NODE_OVERRIDE:-node}"
 
 usage() {
   cat <<'EOF'
@@ -27,7 +28,7 @@ Usage:
 
 Core commands:
   generate [Pkg ...] [--with-deps] [-j N|--jobs N] [--force] [--check]
-                           Run gen-effect, gen-schema, and gen-service (all or named packages).
+                           Run gen-effect (all or named packages).
   check [Pkg ...]          Run ONE `moon check --deny-warn --target js` (whole module or named Pkg ...).
   test [args...]           Run `moon test --target js` (on Node, against the effect package).
   build <path> [args...]   Run `moon build <path> --target js`.
@@ -44,8 +45,6 @@ Effect & quality commands:
   infer-env [flags] [path] Write missing `fn[R : Has...]` bounds from compiler diagnostics.
                            --prune removes unused bounds, --structs extends environment structs.
   check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
-  gen-schema <pkg> [...]   "/// @schema" structs and enums -> <pkg>/schemas.generated.mbt (MoonBit -> MoonBit).
-  gen-service <pkg> [...]  "/// @service" and "/// @env" structs -> <pkg>/services.generated.mbt (MoonBit -> MoonBit).
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
   inspect <filter...>      Inspect tsrs-resolved TypeScript types, channels, and exports of Effect/@effect modules.
   example                  Run examples/{app,workbench,combinators} on Node (output compared), and examples/module
@@ -87,9 +86,6 @@ find_hermesc() {
     return 1
   fi
 }
-
-SCHEMA_PKGS=(tests/schema_derive examples/app examples/workbench examples/module)
-SERVICE_PKGS=(tests/service_derive examples/app examples/workbench examples/combinators)
 
 run_generate() {
   need_npm
@@ -155,45 +151,13 @@ run_generate() {
 
   if [[ ${#pkgs[@]} -eq 0 ]]; then
     node scripts/gen-effect.mjs ${check_flag[@]+"${check_flag[@]}"}
-    local pkg
-    for pkg in "${SCHEMA_PKGS[@]}"; do
-      node scripts/gen-schema.mjs "${pkg}" ${check_flag[@]+"${check_flag[@]}"}
-    done
-    for pkg in "${SERVICE_PKGS[@]}"; do
-      node scripts/gen-service.mjs "${pkg}" ${check_flag[@]+"${check_flag[@]}"}
-    done
   else
     local effect_pkg_args=()
-    local schema_targets=()
-    local service_targets=()
-    local p sp matched
+    local p
     for p in "${pkgs[@]}"; do
-      matched=0
-      for sp in "${SCHEMA_PKGS[@]}"; do
-        if [[ "${p}" == "${sp}" ]]; then
-          schema_targets+=("${p}")
-          matched=1
-        fi
-      done
-      for sp in "${SERVICE_PKGS[@]}"; do
-        if [[ "${p}" == "${sp}" ]]; then
-          service_targets+=("${p}")
-          matched=1
-        fi
-      done
-      if [[ "${matched}" -eq 0 ]]; then
-        effect_pkg_args+=(--pkg "${p}")
-      fi
+      effect_pkg_args+=(--pkg "${p}")
     done
-    if [[ ${#effect_pkg_args[@]} -gt 0 ]]; then
-      node scripts/gen-effect.mjs "${effect_pkg_args[@]}" ${check_flag[@]+"${check_flag[@]}"}
-    fi
-    for p in ${schema_targets[@]+"${schema_targets[@]}"}; do
-      node scripts/gen-schema.mjs "${p}" ${check_flag[@]+"${check_flag[@]}"}
-    done
-    for p in ${service_targets[@]+"${service_targets[@]}"}; do
-      node scripts/gen-service.mjs "${p}" ${check_flag[@]+"${check_flag[@]}"}
-    done
+    node scripts/gen-effect.mjs "${effect_pkg_args[@]}" ${check_flag[@]+"${check_flag[@]}"}
   fi
 }
 
@@ -269,12 +233,6 @@ case "${cmd}" in
   check-infer-env)
     node scripts/check-infer-env.mjs "$@"
     ;;
-  gen-schema)
-    node scripts/gen-schema.mjs "$@"
-    ;;
-  gen-service)
-    node scripts/gen-service.mjs "$@"
-    ;;
   dts)
     moon info --target "${TARGET}" >/dev/null
     node scripts/gen-dts.mjs "$@"
@@ -292,11 +250,11 @@ case "${cmd}" in
     moon build examples/app examples/workbench examples/combinators examples/module --target "${TARGET}" --release
     out="_build/js/release/build/examples"
     # Pure MoonBit applications: their output on Node is the expected one.
-    node "${out}/app/app.js" | diff -u examples/app/expected.txt -
+    "${JS_RUN}" "${out}/app/app.js" | diff -u examples/app/expected.txt -
     echo "example: examples/app prints examples/app/expected.txt"
-    node "${out}/workbench/workbench.js" | diff -u examples/workbench/expected.txt -
+    "${JS_RUN}" "${out}/workbench/workbench.js" | diff -u examples/workbench/expected.txt -
     echo "example: examples/workbench prints examples/workbench/expected.txt"
-    node "${out}/combinators/combinators.js" | diff -u examples/combinators/expected.txt -
+    "${JS_RUN}" "${out}/combinators/combinators.js" | diff -u examples/combinators/expected.txt -
     echo "example: examples/combinators prints examples/combinators/expected.txt"
     # A MoonBit module among TypeScript modules: .js + .d.ts, nothing else.
     moon info --target "${TARGET}" >/dev/null

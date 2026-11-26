@@ -32,7 +32,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | `examples/module/` | MoonBit module -> `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
 | `tests/inference/` | `prelude.mbt` + 95 `cases/*.mbt`, each with an `// expect:` header |
 | `tests/schema_derive/`, `tests/service_derive/`, `tests/infer-env/`, `tests/phase9_verify/` | Fixtures for `gen-schema`, `gen-service`, `infer-env`, and end-to-end Phase 9–11 runtime/ABI verification |
-| `scripts/` | `effect-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `check-ref-defaults.mjs`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-schema.mjs`, `gen-service.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs`, `TRANSLATOR.md` |
+| `scripts/` | `effect-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `check-ref-defaults.mjs`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs`, `TRANSLATOR.md` |
 
 ## Invariants
 
@@ -43,7 +43,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 - **A method can only be defined in the package of its type** (error 4059). An operation of package `P` on `@Effect.Effect` is a function whose first parameter is the effect, written for a pipeline: `effect |> @P.f(args)`. Keep the effect first.
 - **Services are keyless.** The id of a service is `S::service_id()` of its `ServiceTag` impl; one impl per type is what makes a proof `Provided[S]` mean one slot of the context. A service of Effect or of TypeScript is an `#external` type with the id of its key. Do not add a public function that takes a key value. Same-shape services are one-field tuple structs.
 - **There is no MoonBit-side environment value.** `Provided[S]` has no constructor and no value; proof functions are type-checked and never called (`ignore(proof)`). The one honest use of a bound is `let _cap : (R) -> Provided[S] = HasS::s_cap`.
-- **An environment is a struct whose fields are all `@Effect.Provided[S]`**, with one `impl HasS` per field (derivable via `/// @env` + `gen-service`). Mark one that no proof constructs with `#warnings("-struct_never_constructed")`.
+- **An environment is a struct whose fields are all `@Effect.Provided[S]`**, with one `impl HasS` per field written in the package. Mark one that no proof constructs with `#warnings("-struct_never_constructed")`.
 - **An effect that needs nothing is polymorphic in `R`; one that cannot fail is polymorphic in `E`.** `NoEnv` / `NoError` are for the places that need a concrete "nothing". A `NoEnv` value held in a `let` fits elsewhere through `relax`.
 - **Type parameters that nothing constrains default to `Unit` with a warning.** A public function must not leave a parameter free in its *arguments* (that is why `Schema` has two parameters and `SchemaWith` is a separate type).
 - **`let`-bound handles are monomorphic.** A layer, a schedule or a schema used at more than one type is a function. Atoms are the exception by nature: they are identities, define each once.
@@ -81,7 +81,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | R10 | Bundle host-global contract & Hermes bytecode v100 | `./scripts/effect-build.sh hermes` | claiming `.hbc` was executed on Hermes VM |
 | R11 | Public API diff vs baseline (`0.3.0`) | `./scripts/api-snapshot.sh diff` (after `moon info --target js`) | — |
 | R14 | Force regeneration bypassing IR cache (`_build/tsrs-ir.json`) | `./scripts/effect-build.sh generate --force` | `rm -rf _build` as the first move |
-| R15 | Refresh `/// @schema` or `/// @service`/`/// @env` derived files only | `./scripts/effect-build.sh gen-schema <dir>` / `./scripts/effect-build.sh gen-service <dir>` | a full `gen-effect` regeneration |
+| R15 | Refresh a single upstream package | `./scripts/effect-build.sh generate <Pkg>` | a full `gen-effect` regeneration |
 
 ## Do not
 
@@ -94,7 +94,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 
 ## Emitter & performance guardrails (ongoing development)
 
-- **Write-if-changed**: `gen-effect.mjs`, `gen-schema.mjs`, and `gen-service.mjs` only write `*.generated.mbt` (and `moon.pkg`) when formatted content actually differs, preserving mtimes so warm `moon check` stays incremental.
+- **Write-if-changed**: `gen-effect.mjs` only writes `*.generated.mbt` when formatted content actually differs, preserving mtimes so warm `moon check` stays incremental.
 - **IR cache & determinism**: `tsrs-ir.mjs` caches IR v8 at `_build/tsrs-ir.json` keyed on schema version and lockfile/package state; pass `--force` (R14) rather than deleting `_build/`.
 - **Single-process `check`**: `effect-build.sh check` runs one `moon check --deny-warn --target js` invocation (never a shell loop).
 - **Regression check**: After editing `scripts/{effect-build,ci,pack-sdk,check-tree,test-sdk-consumer,new-app}.sh` or `scripts/{tsrs-ir,gen-effect,gen-schema,gen-service,abi}.mjs`, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only effect --compare ../../mbt-platforms/.bench/after-opt.json`.

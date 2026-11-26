@@ -11,6 +11,10 @@ scratchpad/
 # moon-written interfaces (`moon info`); scripts/gen-dts.mjs reads them.
 **/pkg.generated.mbti
 
+# Generated bindings stay on disk for `moon package` (see .moonignore) and are
+# recreated by `./scripts/effect-build.sh generate`. Git does not track them.
+**/*.generated.mbt
+
 # Example bundles for TypeScript (`./scripts/effect-build.sh example`).
 /examples/*/dist/
 

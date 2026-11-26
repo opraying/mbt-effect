@@ -182,7 +182,7 @@ if [[ -z "${OUT_JS}" || ! -f "${OUT_JS}" ]]; then
   exit 1
 fi
 
-ACTUAL="$(node "${OUT_JS}")"
+ACTUAL="$("${MOON_NODE_OVERRIDE:-node}" "${OUT_JS}")"
 EXPECTED="effect sdk consumer: ok (dur=2m5s450ms/eq=true part=2/2 b64=aG9sdDo4MDgw log=Warn fs=sdk-ok)"
 echo "${ACTUAL}"
 if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then

@@ -18,7 +18,7 @@
     },
     "moonbit": {
       "binary": {
-        "path": ".zed/moon",
+        "path": "moon",
         "arguments": ["lsp"]
       }
     }

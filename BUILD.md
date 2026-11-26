@@ -25,7 +25,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | Command | Role |
 | :--- | :--- |
 | `./scripts/effect-build.sh setup` | Install `effect`, `@effect/*`, `typescript`, `tsrs`, and `rolldown` into `node_modules/` via `bun install --frozen-lockfile --ignore-scripts` (npm fallback). |
-| `./scripts/effect-build.sh generate [Pkg ...] [--with-deps] [-j N] [--force] [--check]` | Regenerate (or `--check`) all `*.generated.mbt` files (`gen-effect` + `gen-schema` + `gen-service`). Alias: `generated [--check]`. |
+| `./scripts/effect-build.sh generate [Pkg ...] [--with-deps] [-j N] [--force] [--check]` | Regenerate (or `--check`) upstream bindings (`gen-effect`). Alias: `generated [--check]`. |
 | `./scripts/effect-build.sh check [Pkg ...]` | Run **one** `moon check --deny-warn --target js` process (whole module or named packages). |
 | `./scripts/effect-build.sh test [args...]` | Run `moon test --target js` on Node (`--release` verifies JS object/constructor layout; `-p opraying/effect/<Pkg>` filters one package). |
 | `./scripts/effect-build.sh build <path> [args...]` | Run `moon build <path> --target js` (fails cleanly if `<path>` is omitted). |
@@ -36,8 +36,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | `./scripts/effect-build.sh inference [case...]` | Run the parallel `moonc check` 95-case type-inference matrix (`tests/inference/cases/*.mbt`). |
 | `./scripts/effect-build.sh infer-env [flags] [path...]` | Auto-apply missing (`--structs`) or unused (`--prune`) `Has*` capability bounds from compiler diagnostics. |
 | `./scripts/effect-build.sh check-infer-env [--update]` | Self-test `infer-env` on `tests/infer-env`. |
-| `./scripts/effect-build.sh gen-schema <pkg-dir> [--check]` | Derive `<pkg-dir>/schemas.generated.mbt` from `/// @schema` structs, enums, and suberrors. |
-| `./scripts/effect-build.sh gen-service <pkg-dir> [--check]` | Derive `<pkg-dir>/services.generated.mbt` from `/// @service` and `/// @env` structs. |
+
 | `./scripts/effect-build.sh inspect <filter...>` | Dump `tsrs` v8 semantic IR (`A`, `E`, `R`, `Layer`, `Context.Service`, `returnFields`) for matching `effect/*` / `@effect/*` modules. |
 | `./scripts/effect-build.sh dts <pkg-dir> <out.d.ts>` | Emit a zero-`any` `.d.ts` declaration file for a MoonBit package with `link.js.exports`. |
 | `./scripts/effect-build.sh example` | Build and verify `examples/app`, `examples/workbench`, `examples/combinators` (diff vs `expected.txt`), and `examples/module` (`settings.js` + `settings.d.ts` + `consumer.ts` `tsc`). |
@@ -53,7 +52,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | # | Situation | Command (from repo root) |
 | :--- | :--- | :--- |
 | **R1** | Inner loop: regenerate one package after a generator/manifest edit | `./scripts/effect-build.sh generate <Pkg> --with-deps` then `./scripts/effect-build.sh check` |
-| **R2** | Regenerate all checked-in generated files (`gen-effect` + `gen-schema` + `gen-service`) | `./scripts/effect-build.sh generate` then `./scripts/effect-build.sh check` |
+| **R2** | Regenerate upstream bindings (`gen-effect`) | `./scripts/effect-build.sh generate` then `./scripts/effect-build.sh check` |
 | **R3** | Inner-loop whole-module 0-warning check after any `.mbt` edit | `./scripts/effect-build.sh check` |
 | **R4** | Runtime tests (debug, or `--release` when JS object shape matters) | `./scripts/effect-build.sh test` / `./scripts/effect-build.sh test --release` |
 | **R5** | Tree, ABI, ref-defaults, inference & parity invariants | `./scripts/check-tree.sh` + `./scripts/effect-build.sh extern-abi` + `ref-defaults` + `inference` + `parity --signatures --check` |
@@ -64,41 +63,19 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | **R10** | Bundle/host-global or Hermes compatibility check | `HERMES_KIT_DIR=/path/to/hermes-kit ./scripts/effect-build.sh hermes` |
 | **R11** | Public API diff against the `0.3.0` baseline | `./scripts/api-snapshot.sh diff` |
 | **R14** | Force regeneration bypassing `_build/tsrs-ir.json` cache | `./scripts/effect-build.sh generate --force` |
-| **R15** | Refresh `/// @schema` or `/// @service` / `/// @env` derived files only | `./scripts/effect-build.sh gen-schema <dir>` / `./scripts/effect-build.sh gen-service <dir>` |
+| **R15** | Refresh one upstream package | `./scripts/effect-build.sh generate <Pkg>` |
 
 ---
 
 ## 3. Code Generation & Maintenance Workflows
 
-No generator ever writes `.ts` or `.js` glue into the repository. All three `.mbt` emitters (`gen-effect.mjs`, `gen-schema.mjs`, `gen-service.mjs`) are **write-if-changed** so warm `moon check` stays incremental. See [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md) for the complete ABI and emission contract.
+No generator ever writes `.ts` or `.js` glue into the repository. `gen-effect.mjs` is **write-if-changed** so warm `moon check` stays incremental. See [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md) for the complete ABI and emission contract.
 
-### 3.1 Schema Derivation (`gen-schema`)
+### 3.1 Schemas
 
-Annotate concrete `struct`, `enum`, or `suberror` declarations with `/// @schema` (and optional `/// @schema.key "wireName"` field/variant overrides):
+Write schemas with the `@Schema` combinators in an ordinary `.mbt` file. There is no comment marker and no `gen-schema` script.
 
-```mbt nocheck
-/// @schema
-pub(all) struct TaskRecord {
-  id : Int64
-  /// @schema.key "displayTitle"
-  title : String
-  span : (Int, Int)
-  payload : Bytes
-  meta : Map[String, String]
-  extra : Json?
-}
-
-/// @schema
-pub(all) enum TaskEvent {
-  Created(task~ : TaskRecord)
-  Closed(id~ : Int64, reason~ : String?)
-  Heartbeat
-}
-```
-
-Run `./scripts/effect-build.sh gen-schema <pkg-dir>` (target `moon.pkg` must import `"opraying/effect/Schema"`). It writes `<pkg-dir>/schemas.generated.mbt`.
-
-**Supported `/// @schema` field & payload types:**
+**Combinators:**
 
 | MoonBit Type | Generated `@Schema` Combinator | JSON / Wire Representation |
 | :--- | :--- | :--- |
@@ -113,24 +90,11 @@ Run `./scripts/effect-build.sh gen-schema <pkg-dir>` (target `moon.pkg` must imp
 | `FixedArray[T]` / `Array[T]` | `@Schema.array(...)` / `@Schema.array_of(...)` | JSON `Array` |
 | `Map[String, V]` | `@Schema.record_map(...)` | JSON object `{ [key: string]: EV }` |
 | `(A, B)` .. `(A, B, C, D)` | `@Schema.tuple2` .. `@Schema.tuple4` | Fixed-length 2..4 element tuple `[EA, ...]` |
-| Other `/// @schema` type `Foo` | `foo_schema()` | Nested struct or `_tag` discriminated union |
+| Another schema `foo_schema()` | nested call | Nested struct or tagged union |
 
-### 3.2 Service & Environment Derivation (`gen-service`)
+### 3.2 Services and environments
 
-Annotate service records with `/// @service` (generating `ServiceTag`, `Has<S>`, `impl Has<S> for Provided[<S>]`, accessor, and typed method forwarders) and multi-service environment structs with `/// @env` (generating `impl Has<S> for Env` for every `@Effect.Provided[S]` field):
-
-```mbt nocheck
-/// @service
-pub struct Clock { now : () -> @Effect.Effect[Int64, @Effect.NoError, @Effect.NoEnv] }
-
-/// @env
-pub struct AppEnv {
-  clock : @Effect.Provided[Clock]
-  fs : @Effect.Provided[@FileSystem.FileSystem]
-}
-```
-
-Run `./scripts/effect-build.sh gen-service <pkg-dir>` to emit `<pkg-dir>/services.generated.mbt`.
+Write `ServiceTag`, `Has*` proofs, accessors, and `impl Has*` for environment structs in the package. There is no `/// @service` / `/// @env` marker and no `gen-service` script.
 
 ### 3.3 Effect Ecosystem Binding Generator (`gen-effect`)
 
@@ -223,4 +187,4 @@ Inside `@Effect.gen(g => { ... })`, prefer the postfix `.bind*` family so chains
 ### 4.4 Single-Service `Provided[S]` vs Multi-Service Environments
 
 - **Single service (zero struct, zero proof closure):** every generated service implements `Has<S>` for `@Effect.Provided[<S>]`, so `eff.provide_layer(layer)` and `eff.provide_one(svc)` work directly.
-- **Multiple services (`R : HasA + HasB`):** annotate an environment struct with `/// @env` (derived by `gen-service`) or use `./scripts/effect-build.sh infer-env --prune --structs`, and compose layers with `@Effect.Layer::merge2`..`merge5`.
+- **Multiple services (`R : HasA + HasB`):** write `impl Has*` on the environment struct, or use `./scripts/effect-build.sh infer-env --prune --structs`, and compose layers with `@Effect.Layer::merge2`..`merge5`.

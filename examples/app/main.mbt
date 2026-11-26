@@ -54,7 +54,6 @@ fn[R] second_session(
 }
 
 ///|
-/// @env
 struct Host {
   fs : @Effect.Provided[@FileSystem.FileSystem]
 }

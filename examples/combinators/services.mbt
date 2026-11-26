@@ -18,24 +18,21 @@ impl Show for DemoErr with output(self, logger) {
 }
 
 ///|
-/// Derived audit log service (`/// @service`) with closure forwarding helpers.
-/// @service id="combinators/AuditLog"
+/// Audit log service with closure forwarding helpers.
 struct AuditLog {
   record : (String) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]
   entries : () -> @Effect.Effect[Array[String], @Effect.NoError, @Effect.NoEnv]
 }
 
 ///|
-/// Derived user directory service (`/// @service`) mixing data and Effect closures.
-/// @service id="combinators/UserDirectory"
+/// User directory service mixing data and Effect closures.
 struct UserDirectory {
   prefix : String
   lookup : (Int) -> @Effect.Effect[String, DemoErr, @Effect.NoEnv]
 }
 
 ///|
-/// Combined environment proof bundle (`/// @env`) — zero hand-written `Has*` impls.
-/// @env
+/// Combined environment proof bundle.
 struct ShowcaseEnv {
   audit : @Effect.Provided[AuditLog]
   users : @Effect.Provided[UserDirectory]

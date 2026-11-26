@@ -9,7 +9,6 @@ let manifest_toml : String =
   #|
 
 ///|
-/// @service id="holt/WorkspaceCatalog"
 struct WorkspaceCatalog {
   seed_tasks : () -> @Effect.Effect[
     Array[TaskItem],
@@ -19,21 +18,18 @@ struct WorkspaceCatalog {
 }
 
 ///|
-/// @env
 struct FsPathEnv {
   fs : @Effect.Provided[@FileSystem.FileSystem]
   path : @Effect.Provided[@Path.Path]
 }
 
 ///|
-/// @env
 struct RpcSessionEnv {
   handlers : @Effect.Provided[@Rpc.RpcHandlers]
   scope : @Effect.Provided[@Effect.Scope]
 }
 
 ///|
-/// @env
 struct AiEnv {
   lm : @Effect.Provided[@Ai.LanguageModel]
   emb : @Effect.Provided[@Ai.EmbeddingModel]

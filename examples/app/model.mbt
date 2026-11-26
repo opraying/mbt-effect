@@ -1,5 +1,4 @@
 ///|
-/// @schema
 struct Note {
   id : Int32
   title : String
@@ -9,7 +8,6 @@ struct Note {
 
 ///|
 /// Which notes the list shows.
-/// @schema
 enum Filter {
   All
   Open
@@ -18,7 +16,6 @@ enum Filter {
 
 ///|
 /// One line of the journal: an edit made elsewhere, replayed at startup.
-/// @schema
 enum Change {
   Added(note~ : Note)
   Toggled(id~ : Int32)
@@ -28,7 +25,6 @@ enum Change {
 
 ///|
 /// The file the app saves: `/app/notes.json`.
-/// @schema
 struct Saved {
   version : Int32
   filter : Filter

@@ -1,6 +1,6 @@
 # Translator & Generator Contract (`scripts/`)
 
-`scripts/gen-effect.mjs` (backed by `scripts/tsrs-ir.mjs`, `scripts/effect-manifest.mjs`, and `scripts/abi.mjs`) is the single binding generator for all 61 `opraying/effect` packages, complemented by three focused user-code derivers: `scripts/gen-schema.mjs`, `scripts/gen-service.mjs`, and `scripts/gen-dts.mjs`.
+`scripts/gen-effect.mjs` (backed by `scripts/tsrs-ir.mjs`, `scripts/effect-manifest.mjs`, and `scripts/abi.mjs`) is the single binding generator for all 61 `opraying/effect` packages, complemented by `scripts/gen-dts.mjs`. Schemas and service proofs in examples are ordinary MoonBit.
 
 Packages never invent private emitters or hand-edit `*.generated.mbt`. If an upstream `effect@4.x` / `@effect/*` API needs a shape listed under **Not yet**, extend `tsrs-ir.mjs` / `gen-effect.mjs` (with a runtime test in `tests/phase9_verify/` and a parity check) and regenerate.
 
@@ -15,8 +15,8 @@ MoonBit compiles **to JavaScript**. Generated code calls `effect@4.1.5` and `@ef
 | Ecosystem package map & registries | `scripts/effect-manifest.mjs` (`EFFECT_MODULE_MAP`, `AT_EFFECT_PACKAGES`, `KNOWN_MBT_SERVICES`, `KNOWN_MBT_TYPES`, `ERROR_DECODER_REGISTRY`, `INT32_PARAM_TABLE`, `INT32_RETURN_FIELD_TABLE`, `CURATED_ENUM_UNIONS`, `SUPPRESSED_UPSTREAM`, `RENAMED_UPSTREAM`) |
 | Shared JS ABI marshaling & lint rules | `scripts/abi.mjs` + `internal/ffi/ffi.mbt` + `scripts/check-extern-abi.mjs` |
 | Main ecosystem binding emitter | `scripts/gen-effect.mjs` -> `<Pkg>/{ffi,types,<mod>}.generated.mbt` |
-| User schema derivation | `scripts/gen-schema.mjs` (`/// @schema` + `/// @schema.key`) -> `<dir>/schemas.generated.mbt` |
-| User service & env derivation | `scripts/gen-service.mjs` (`/// @service` + `/// @env`) -> `<dir>/services.generated.mbt` |
+| Example schemas | Hand-written `schemas.mbt` using `@Schema` combinators. No comment-annotation generator. |
+| Example services | Hand-written `ServiceTag`, `Has*` proofs, and environment impls. No comment-annotation generator. |
 | TypeScript `.d.ts` exporter | `scripts/gen-dts.mjs` (`<pkg>/pkg.generated.mbti` + `moon.pkg` `link.js.exports`) -> `dist/*.d.ts` |
 | Parity, provenance & soundness CI gate | `scripts/check-parity.mjs` + `scripts/check-ref-defaults.mjs` |
 
@@ -32,7 +32,7 @@ MoonBit compiles **to JavaScript**. Generated code calls `effect@4.1.5` and `@ef
 | **Plain-data-record getters (`returnFields`)** | Can | 393 typed getters across 150 `#external` handle types from IR v8 `returnFields` / `returnShape.aReturnFields`, with multi-owner intersection safety (`ambiguous-getter-owner = 0`) and 42 curated `Int32` integer-contract getters |
 | **Error & nested-error decoding** | Can | Concrete single domain errors -> `suberror`; unknown concrete errors -> `@Effect.UpstreamError`; TS unions -> `Error` with idempotent union decoder; nested `Effect`/`Stream`/`Sink`/`Layer` channels decoded everywhere (`unsound-free-E = 0`, `undecoded-nested-E = 0`) |
 | **Curated & named-alias string-literal enums** | Can | Shared enums (`Concurrency`, `LogLevel`, `BackpressureStrategy`, `SameSite`, `CookiePriority`) + package-local named TS literal unions (preferring `Unknown` fallback when present); anonymous inline unions stay `String` with doc hints |
-| **`/// @schema`, `/// @service`, `/// @env`, `gen-dts`** | Can | Concrete structs/enums/suberrors (`gen-schema`), service/env traits & forwarders (`gen-service`), zero-`any` `.d.ts` exports (`gen-dts`) |
+| **`gen-dts`** | Can | Zero-`any` `.d.ts` exports. Schemas and services are written in MoonBit, not from comment markers. |
 | **Generated `.ts`/`.js` glue modules** | Cannot | Strictly banned; generators write `.mbt` only (plus gitignored `dist/*.d.ts` from `gen-dts`) |
 | **Raw `@ffi.Js` in public `*.mbti`** | Cannot | Strictly banned across all 61 public packages (0 leaks verified in CI) |
 | **Generic higher-order callbacks inside option bags** | Not yet | Complex generic/polymorphic option callbacks (e.g. `Schema` codec hooks) remain opaque or hand-written until needed |
@@ -92,6 +92,6 @@ Every `extern "js"` declaration across all 61 packages is audited by `scripts/ch
 ## Caching, write-if-changed & determinism
 
 - **IR cache**: `scripts/tsrs-ir.mjs` writes `_build/tsrs-ir.json` (gitignored, currently `schemaVersion: 8`). Reused automatically across `gen-effect.mjs` and `check-parity.mjs` runs; pass `--force` (`./scripts/effect-build.sh generate --force`) to rebuild.
-- **Write-if-changed**: `gen-effect.mjs`, `gen-schema.mjs`, and `gen-service.mjs` compare formatted output against the existing file on disk and skip `writeFileSync` when identical, preserving mtimes so warm `moon check` stays incremental.
+- **Write-if-changed**: `gen-effect.mjs` compares formatted output against the existing file on disk and skips `writeFileSync` when identical, preserving mtimes so warm `moon check` stays incremental.
 - **Deduplicated FFI helpers**: `gen-effect.mjs` hashes JS option-bag builder bodies per package so identical `ffi_opts_*` shapes emit once.
 - **Deterministic output**: Sorted package/type/enum order, source-ordered `<mod>.generated.mbt` exports, formatted through `moonfmt`, zero machine-local paths (`machine-local-paths = 0`), and every generated `pub fn` carries valid `/// - **Upstream**:` or `/// - **Extension**:` provenance (`undocumented = 0`, `stale-upstream = 0`).

@@ -1,18 +1,13 @@
 ///|
-/// @schema
 pub(all) struct Editor {
-  /// @schema.key "tabWidth"
   tab_width : Int32
   wrap : Bool
 }
 
 ///|
-/// The settings file. Its schema (keys, types, JSON Schema) is derived from
-/// this declaration by scripts/gen-schema.mjs.
-/// @schema
+/// The settings file. `settings_schema` in `schemas.mbt` is the Effect schema.
 pub(all) struct Settings {
   theme : String
-  /// @schema.key "fontSize"
   font_size : Int32
   recent : FixedArray[String]
   editor : Editor
@@ -20,12 +15,9 @@ pub(all) struct Settings {
 
 ///|
 /// Internal payload of the durable backup workflow.
-/// @schema
 priv struct BackupRequest {
-  /// @schema.key "backupId"
   backup_id : String
   theme : String
-  /// @schema.key "fontSize"
   font_size : Int32
 }
 
