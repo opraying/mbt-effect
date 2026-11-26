@@ -1,0 +1,119 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Process"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn child_process_fd_name(Int32) -> String
+
+pub fn[A] child_process_is_command(A) -> Bool
+
+pub fn child_process_is_piped_command(Command) -> Bool
+
+pub fn child_process_is_standard_command(Command) -> Bool
+
+pub fn child_process_parse_fd_name(String) -> Double?
+
+pub fn[E, R : HasChildProcessSpawner] child_process_spawner() -> @Effect.Effect[ChildProcessSpawner, E, R]
+
+pub fn child_process_spawner_process_id(Double) -> ProcessId
+
+pub fn command_line_display(ArrayView[String], format? : Format) -> String
+
+pub fn command_line_join(ArrayView[String], format? : Format) -> Result[String, CommandLineError]
+
+pub fn command_line_quote(String, format? : Format) -> Result[String, CommandLineError]
+
+pub fn mock_spawner((Command) -> Result[MockOutput, @FileSystem.PlatformError]) -> ChildProcessSpawner
+
+pub fn[E, RIn] spawner_layer(ChildProcessSpawner) -> @Effect.Layer[@Effect.Provided[ChildProcessSpawner], E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type ChildProcessHandle
+pub fn[R] ChildProcessHandle::all(Self) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessHandle::exit_code(Self) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessHandle::is_running(Self) -> @Effect.Effect[Bool, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessHandle::kill(Self, signal? : String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
+pub fn ChildProcessHandle::pid(Self) -> Int32
+pub fn[R] ChildProcessHandle::stderr(Self) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessHandle::stdout(Self) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R]
+
+#external
+pub type ChildProcessSpawner
+pub fn[R] ChildProcessSpawner::exit_code(Self, Command) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessSpawner::lines(Self, Command, include_stderr? : Bool) -> @Effect.Effect[Array[String], @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessSpawner::output(Self, Command) -> @Effect.Effect[CommandOutput, @FileSystem.PlatformError, R]
+pub fn ChildProcessSpawner::service_id() -> String
+pub fn[R : @Effect.HasScope] ChildProcessSpawner::spawn(Self, Command) -> @Effect.Effect[ChildProcessHandle, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessSpawner::stream_lines(Self, Command, include_stderr? : Bool) -> @Stream.Stream[String, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessSpawner::stream_string(Self, Command, include_stderr? : Bool) -> @Stream.Stream[String, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessSpawner::string(Self, Command, include_stderr? : Bool) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
+pub impl @Effect.ServiceTag for ChildProcessSpawner
+
+#external
+pub type Command
+pub fn Command::args(Self) -> Array[String]
+pub fn Command::make(String, args? : Array[String], cwd? : String, env? : Map[String, String], shell? : Bool) -> Self
+pub fn Command::pipe_to(Self, Self) -> Self
+pub fn[R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(Self, String, args? : ArrayView[String]) -> @Effect.Effect[ChildProcessHandle, @FileSystem.PlatformError, R]
+pub fn Command::program(Self) -> String
+pub fn Command::set_cwd(Self, String) -> Self
+pub fn Command::set_env(Self, Map[String, String]) -> Self
+
+#external
+pub type CommandLineError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CommandOutput {
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+pub fn CommandOutput::combined(Self) -> String
+pub fn CommandOutput::equal(Self, Self) -> Bool
+pub fn CommandOutput::is_ok(Self) -> Bool
+pub fn CommandOutput::not_equal(Self, Self) -> Bool
+pub fn CommandOutput::output(Self, &Logger) -> Unit
+pub fn CommandOutput::to_repr(Self) -> @debug.Repr
+pub fn CommandOutput::to_string(Self) -> String
+pub impl Show for CommandOutput
+
+#derive(Eq)
+pub(all) enum Format {
+  Posix
+  Powershell
+  Windows
+}
+pub fn Format::equal(Self, Self) -> Bool
+pub fn Format::from_string(String) -> Self?
+pub fn Format::not_equal(Self, Self) -> Bool
+pub fn Format::output(Self, &Logger) -> Unit
+pub fn Format::to_string(Self) -> String
+pub impl Show for Format
+
+pub(all) struct MockOutput {
+  pid : Int32
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+
+#external
+pub type ProcessId
+
+// Type aliases
+
+// Traits
+pub(open) trait HasChildProcessSpawner {
+  fn child_process_spawner_cap(Self) -> @Effect.Provided[ChildProcessSpawner]
+}
+pub impl HasChildProcessSpawner for @Effect.Provided[ChildProcessSpawner]
+pub impl[R : HasChildProcessSpawner] HasChildProcessSpawner for @Effect.WithScope[R]

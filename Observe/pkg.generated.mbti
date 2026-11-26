@@ -1,0 +1,505 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Observe"
+
+import {
+  "moonbitlang/core/builtin",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+}
+
+// Values
+pub fn[E, R] annotate_current_span(String, String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] annotate_logs(@Effect.Effect[A, E, R], String, String) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R] current_loggers_override() -> @Effect.Effect[CurrentLoggers?, E, R]
+
+pub fn[E, R] current_metric_attributes_override() -> @Effect.Effect[CurrentMetricAttributes?, E, R]
+
+pub fn[E, R] current_time_millis() -> @Effect.Effect[Double, E, R]
+
+pub fn[E, R] current_trace_level() -> @Effect.Effect[CurrentTraceLevel, E, R]
+
+pub fn[E, R] disable_propagation() -> @Effect.Effect[DisablePropagation, E, R]
+
+pub fn[E, R] fiber_runtime_metrics_override() -> @Effect.Effect[FiberRuntimeMetrics?, E, R]
+
+pub fn[E, R : HasFlusher] flusher() -> @Effect.Effect[Flusher, E, R]
+
+pub fn[E, R] log(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] log_debug(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] log_error(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] log_fatal(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] log_info(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn log_level_equivalence(@Effect.LogLevel, @Effect.LogLevel) -> Bool
+
+pub fn log_level_get_ordinal(@Effect.LogLevel) -> Double
+
+pub fn[E, R] log_level_is_enabled(@Effect.LogLevel) -> @Effect.Effect[Bool, E, R]
+
+pub fn log_level_is_greater_than(@Effect.LogLevel, @Effect.LogLevel) -> Bool
+
+pub fn log_level_is_greater_than_or_equal_to(@Effect.LogLevel, @Effect.LogLevel) -> Bool
+
+pub fn log_level_is_less_than(@Effect.LogLevel, @Effect.LogLevel) -> Bool
+
+pub fn log_level_is_less_than_or_equal_to(@Effect.LogLevel, @Effect.LogLevel) -> Bool
+
+pub fn log_level_order(@Effect.LogLevel, @Effect.LogLevel) -> Ordering
+
+pub fn[E, R] log_to_stderr() -> @Effect.Effect[LogToStderr, E, R]
+
+pub fn[E, R] log_trace(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] log_warn(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn logger_console_pretty(mode? : String) -> Logger
+
+pub fn logger_console_pretty_browser(colors? : Bool) -> Logger
+
+pub fn logger_console_pretty_tty(colors? : Bool) -> Logger
+
+pub fn[A] logger_is_logger(A) -> Bool
+
+pub fn metric_boundaries_from_iterable(ArrayView[Double]) -> Array[Double]
+
+pub fn[A, E, R] metric_disable_runtime_metrics(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] metric_disable_runtime_metrics_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, E, R] metric_enable_runtime_metrics(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] metric_enable_runtime_metrics_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn metric_exponential_boundaries(start~ : Double, factor~ : Double, count~ : Double) -> Array[Double]
+
+pub fn[A] metric_is_metric(A) -> Bool
+
+pub fn metric_linear_boundaries(start~ : Double, width~ : Double, count~ : Double) -> Array[Double]
+
+pub fn[E, R] metric_registry_override() -> @Effect.Effect[MetricRegistry?, E, R]
+
+pub fn metric_snapshot_unsafe(@Effect.Context) -> Array[Snapshot]
+
+pub fn metric_summary(String, options? : MetricOptionsHandle) -> Summary
+
+pub fn metric_summary_with_timestamp(String, options? : MetricOptionsHandle) -> Summary
+
+pub fn metric_timer(String, description? : String, boundaries? : ArrayView[Double]) -> Histogram
+
+pub fn[E, R] minimum_trace_level() -> @Effect.Effect[MinimumTraceLevel, E, R]
+
+pub fn[E, R] monotonic_millis() -> @Effect.Effect[Double, E, R]
+
+pub fn[E, R : HasNativeTracer] native_tracer() -> @Effect.Effect[NativeTracer, E, R]
+
+pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(options? : OtlpExporterOptionsHandle) -> @Effect.Effect[OtlpExporterMakeResult, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(base_url~ : String, service_name? : String, service_version? : String, headers? : Map[String, String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_layer(options? : OtlpOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_from_config(logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(options? : OtlpOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer(options? : OtlpLoggerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer_from_config(headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_logger_make(options? : OtlpLoggerOptions) -> @Effect.Effect[Logger, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer(options? : OtlpMetricsOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer_from_config(headers? : @Http.Headers) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_metrics_make(options? : OtlpMetricsOptions) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(options? : OtlpProxyOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(headers? : @Http.Headers, max_body_size? : @FileSystem.ByteSizeInput, timeout? : @Effect.Duration, prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(options? : OtlpProxyOptions) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
+
+pub fn otlp_resource_entries_to_attributes(ArrayView[(String, @json.Json)]) -> Array[KeyValue]
+
+pub fn[E, R] otlp_resource_from_config(service_name? : String, service_version? : String, attributes? : Map[String, @json.Json]) -> @Effect.Effect[Resource, E, R]
+
+pub fn otlp_resource_make(service_name? : String, service_version? : String, attributes? : Map[String, @json.Json]) -> Resource
+
+pub fn otlp_resource_service_name_unsafe(Resource) -> String
+
+pub fn[V] otlp_resource_unknown_to_attribute_value(V) -> AnyValue
+
+pub fn[E, R : HasOtlpSerialization] otlp_serialization() -> @Effect.Effect[OtlpSerialization, E, R]
+
+pub fn[E, RIn] otlp_serialization_layer_json() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otlp_serialization_layer_protobuf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer_from_config(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_tracer_make(options? : OtlpTracerOptions) -> @Effect.Effect[Tracer, E, R]
+
+pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R]
+
+pub fn[E, R] prometheus_format(prefix? : String) -> @Effect.Effect[String, E, R]
+
+pub fn prometheus_metrics_format_unsafe(@Effect.Context, prefix? : String, metric_name_mapper? : (String) -> String) -> String
+
+pub fn[E, RIn] prometheus_metrics_layer_http(prefix? : String, metric_name_mapper? : (String) -> String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn tracer_external_span(span_id~ : String, trace_id~ : String, sampled? : Bool, annotations? : @Effect.Context) -> ExternalSpan
+
+pub fn[A, E, R] with_clock(@Effect.Effect[A, E, R], Clock) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_fresh_metrics(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_log_span(@Effect.Effect[A, E, R], String) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_minimum_log_level(@Effect.Effect[A, E, R], LogLevel) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_span(@Effect.Effect[A, E, R], String, kind? : SpanKind, attributes? : Map[String, String]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_tracer(@Effect.Effect[A, E, R], Tracer) -> @Effect.Effect[A, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type AnyValue
+pub fn AnyValue::bool_value(Self) -> Bool?
+pub fn AnyValue::bytes_value(Self) -> Bytes?
+pub fn AnyValue::double_value(Self) -> Double?
+pub fn AnyValue::string_value(Self) -> String?
+
+#external
+pub type Attributes
+
+#external
+pub type Clock
+pub fn Clock::constant(Double) -> Self
+
+#external
+pub type Counter
+pub fn[E, R] Counter::add(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Counter::count(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] Counter::increment(Self) -> @Effect.Effect[Unit, E, R]
+pub fn Counter::make(String, description? : String, incremental? : Bool) -> Self
+
+#external
+pub type CurrentLoggers
+pub fn CurrentLoggers::from_array(ArrayView[Logger]) -> Self
+pub fn CurrentLoggers::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CurrentLoggers::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CurrentLoggers::reference_id() -> String
+pub fn CurrentLoggers::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentLoggers
+
+#external
+pub type CurrentMetricAttributes
+pub fn CurrentMetricAttributes::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CurrentMetricAttributes::reference_id() -> String
+pub fn CurrentMetricAttributes::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentMetricAttributes
+
+pub(all) struct CurrentTraceLevel(@Effect.LogLevel)
+pub fn CurrentTraceLevel::default_value() -> Self
+pub fn CurrentTraceLevel::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[E, RIn] CurrentTraceLevel::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[A, E, R] CurrentTraceLevel::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CurrentTraceLevel::reference_id() -> String
+pub fn CurrentTraceLevel::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentTraceLevel
+
+pub(all) struct DisablePropagation(Bool)
+pub fn DisablePropagation::default_value() -> Self
+pub fn DisablePropagation::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] DisablePropagation::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn DisablePropagation::reference_id() -> String
+pub fn DisablePropagation::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for DisablePropagation
+
+#external
+pub type ExternalSpan
+pub fn ExternalSpan::annotations(Self) -> @Effect.Context
+pub fn ExternalSpan::sampled(Self) -> Bool
+pub fn ExternalSpan::span_id(Self) -> String
+pub fn ExternalSpan::tag(Self) -> String
+pub fn ExternalSpan::trace_id(Self) -> String
+
+#external
+pub type FiberRuntimeMetrics
+pub fn FiberRuntimeMetrics::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn FiberRuntimeMetrics::reference_id() -> String
+pub fn FiberRuntimeMetrics::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for FiberRuntimeMetrics
+
+#external
+pub type Flusher
+pub fn[E, R : @Effect.HasScope] Flusher::register(Self, @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, E, R]
+pub fn Flusher::service_id() -> String
+pub impl @Effect.ServiceTag for Flusher
+
+#external
+pub type Frequency
+pub fn Frequency::make(String, description? : String) -> Self
+pub fn[E, R] Frequency::occurrences(Self, String) -> @Effect.Effect[Int32, E, R]
+pub fn[E, R] Frequency::record(Self, String) -> @Effect.Effect[Unit, E, R]
+
+#external
+pub type Gauge
+pub fn Gauge::make(String, description? : String) -> Self
+pub fn[E, R] Gauge::modify(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Gauge::set(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Gauge::value(Self) -> @Effect.Effect[Double, E, R]
+
+#external
+pub type Histogram
+pub fn Histogram::make(String, Array[Double], description? : String) -> Self
+pub fn[E, R] Histogram::observe(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Histogram::state(Self) -> @Effect.Effect[HistogramState, E, R]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HistogramState {
+  count : Double
+  min : Double
+  max : Double
+  sum : Double
+}
+pub fn HistogramState::equal(Self, Self) -> Bool
+pub fn HistogramState::not_equal(Self, Self) -> Bool
+pub fn HistogramState::to_repr(Self) -> @debug.Repr
+
+#external
+pub type Hooks
+
+#external
+pub type KeyValue
+pub fn KeyValue::key(Self) -> String
+pub fn KeyValue::value(Self) -> AnyValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LogEntry {
+  level : LogLevel
+  message : String
+  timestamp_ms : Double
+}
+pub fn LogEntry::equal(Self, Self) -> Bool
+pub fn LogEntry::not_equal(Self, Self) -> Bool
+pub fn LogEntry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LogLevel {
+  All
+  Trace
+  Debug
+  Info
+  Warn
+  Error
+  Fatal
+  None
+}
+pub fn LogLevel::equal(Self, Self) -> Bool
+pub fn LogLevel::from_name(String) -> Self
+pub fn LogLevel::name(Self) -> String
+pub fn LogLevel::not_equal(Self, Self) -> Bool
+pub fn LogLevel::output(Self, &@builtin.Logger) -> Unit
+pub fn LogLevel::to_repr(Self) -> @debug.Repr
+pub fn LogLevel::to_string(Self) -> String
+pub impl Show for LogLevel
+
+pub(all) struct LogToStderr(Bool)
+pub fn LogToStderr::default_value() -> Self
+pub fn LogToStderr::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] LogToStderr::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn LogToStderr::reference_id() -> String
+pub fn LogToStderr::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for LogToStderr
+
+#external
+pub type Logger
+pub fn[E, R : @Effect.HasScope] Logger::batched(Self, LoggerOptionsHandle) -> @Effect.Effect[Self, E, R]
+pub fn[E, RIn] Logger::layer(Array[Self], merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn Logger::make((LogEntry) -> Unit) -> Self
+pub fn[T, U] Logger::map(Self, (T) -> U) -> Self
+pub fn[R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(Self, String, flag? : String, mode? : Int32, batch_window? : @Effect.Duration) -> @Effect.Effect[Self, @FileSystem.PlatformError, R]
+pub fn Logger::with_console_error(Self) -> Self
+pub fn Logger::with_console_log(Self) -> Self
+pub fn Logger::with_leveled_console(Self) -> Self
+
+#external
+pub type LoggerOptionsHandle
+
+#external
+pub type LogsData
+pub fn LogsData::from_json(@json.Json) -> Self
+
+#external
+pub type Metric
+pub fn[T, U] Metric::map_input(Self, (T, @Effect.Context) -> U) -> Self
+pub fn Metric::register_unsafe(Self, @Effect.Context, Hooks) -> Registration
+pub fn[E, R] Metric::remove(Self) -> @Effect.Effect[Unit, E, R]
+pub fn Metric::remove_unsafe(Self, @Effect.Context) -> Unit
+pub fn Metric::with_attributes(Self, Attributes) -> Self
+pub fn[T] Metric::with_constant_input(Self, T) -> Self
+
+#external
+pub type MetricOptionsHandle
+
+#external
+pub type MetricRegistry
+pub fn MetricRegistry::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn MetricRegistry::reference_id() -> String
+pub fn MetricRegistry::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for MetricRegistry
+
+#external
+pub type MetricsData
+pub fn MetricsData::from_json(@json.Json) -> Self
+
+pub(all) struct MinimumTraceLevel(@Effect.LogLevel)
+pub fn MinimumTraceLevel::default_value() -> Self
+pub fn MinimumTraceLevel::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[E, RIn] MinimumTraceLevel::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[A, E, R] MinimumTraceLevel::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn MinimumTraceLevel::reference_id() -> String
+pub fn MinimumTraceLevel::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for MinimumTraceLevel
+
+#external
+pub type NativeTracer
+pub fn NativeTracer::service_id() -> String
+pub impl @Effect.ServiceTag for NativeTracer
+
+#external
+pub type Ordering
+
+#external
+pub type OtlpExporterMakeResult
+
+#external
+pub type OtlpExporterOptionsHandle
+
+#external
+pub type OtlpLoggerOptions
+pub fn OtlpLoggerOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OtlpMetricsOptions
+pub fn OtlpMetricsOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OtlpOptions
+pub fn OtlpOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OtlpProxyMakeResult
+
+#external
+pub type OtlpProxyOptions
+pub fn OtlpProxyOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OtlpSerialization
+pub fn OtlpSerialization::logs(Self, LogsData) -> @Http.HttpBody
+pub fn OtlpSerialization::metrics(Self, MetricsData) -> @Http.HttpBody
+pub fn OtlpSerialization::service_id() -> String
+pub fn OtlpSerialization::traces(Self, TraceData) -> @Http.HttpBody
+pub impl @Effect.ServiceTag for OtlpSerialization
+
+#external
+pub type OtlpTracerOptions
+pub fn OtlpTracerOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ParentSpan
+pub fn ParentSpan::service_id() -> String
+pub impl @Effect.ServiceTag for ParentSpan
+
+#external
+pub type Registration
+
+#external
+pub type Resource
+pub fn Resource::attributes(Self) -> Array[KeyValue]
+pub fn Resource::dropped_attributes_count(Self) -> Int32
+
+#external
+pub type Snapshot
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SpanKind {
+  Internal
+  Server
+  Client
+  Producer
+  Consumer
+}
+pub fn SpanKind::equal(Self, Self) -> Bool
+pub fn SpanKind::from_name(String) -> Self
+pub fn SpanKind::name(Self) -> String
+pub fn SpanKind::not_equal(Self, Self) -> Bool
+pub fn SpanKind::output(Self, &@builtin.Logger) -> Unit
+pub fn SpanKind::to_repr(Self) -> @debug.Repr
+pub fn SpanKind::to_string(Self) -> String
+pub impl Show for SpanKind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SpanSnapshot {
+  name : String
+  span_id : String
+  trace_id : String
+  kind : SpanKind
+  sampled : Bool
+  attributes : Map[String, String]
+}
+pub fn SpanSnapshot::equal(Self, Self) -> Bool
+pub fn SpanSnapshot::not_equal(Self, Self) -> Bool
+pub fn SpanSnapshot::to_repr(Self) -> @debug.Repr
+
+#external
+pub type Summary
+
+#external
+pub type TraceData
+pub fn TraceData::from_json(@json.Json) -> Self
+
+#external
+pub type Tracer
+pub fn Tracer::collector() -> (Self, () -> Array[SpanSnapshot])
+
+// Type aliases
+
+// Traits
+pub(open) trait HasFlusher {
+  fn flusher_cap(Self) -> @Effect.Provided[Flusher]
+}
+pub impl HasFlusher for @Effect.Provided[Flusher]
+
+pub(open) trait HasNativeTracer {
+  fn native_tracer_cap(Self) -> @Effect.Provided[NativeTracer]
+}
+pub impl HasNativeTracer for @Effect.Provided[NativeTracer]
+
+pub(open) trait HasOtlpSerialization {
+  fn otlp_serialization_cap(Self) -> @Effect.Provided[OtlpSerialization]
+}
+pub impl HasOtlpSerialization for @Effect.Provided[OtlpSerialization]
+
+pub(open) trait HasParentSpan {
+  fn parent_span_cap(Self) -> @Effect.Provided[ParentSpan]
+}
+pub impl HasParentSpan for @Effect.Provided[ParentSpan]

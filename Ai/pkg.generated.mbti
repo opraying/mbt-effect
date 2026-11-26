@@ -1,0 +1,689 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Ai"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+  "opraying/effect/Path",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R] ag_ui_from_stream_parts(@Stream.Stream[AnyPart, E, R]) -> @Stream.Stream[AgUiFromStreamPartsElem, E, R]
+
+pub fn ag_ui_server_agent(toolkit~ : Toolkit, system? : String, max_steps? : Double) -> Agent
+
+pub fn[E, R] ag_ui_server_agent_handler(Agent) -> @Effect.Effect[AgUiServerAgentHandlerResult, E, R]
+
+pub fn[T] ag_ui_server_endpoint(String, T) -> HttpApiEndpoint
+
+pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut
+
+pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_http(AgUiServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn ag_ui_to_prompt(input? : AgUiInput, trust_client_instructions? : Bool) -> Prompt
+
+pub fn ag_ui_with_run_lifecycle(thread_id~ : String, run_id~ : String) -> AgUiWithRunLifecycleOut
+
+pub fn[E, R : HasAiChat] ai_chat() -> @Effect.Effect[AiChat, E, R]
+
+pub fn[E, R : HasAiPersistence] ai_persistence() -> @Effect.Effect[AiPersistence, E, R]
+
+pub fn[V, R] chat_from_export(V) -> @Effect.Effect[AiChat, @Schema.SchemaError, R]
+
+pub fn[E, RIn] chat_layer_persisted(store_id~ : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Effect.HasScope] chat_make_persisted(store_id~ : String) -> @Effect.Effect[Service, E, R]
+
+pub fn[E, R : HasCurrentSpanTransformer] current_span_transformer() -> @Effect.Effect[CurrentSpanTransformer, E, R]
+
+pub fn[E, R : HasDecisionModel] decision_model() -> @Effect.Effect[DecisionModel, E, R]
+
+pub fn[R : HasDecisionModel] decision_model_decide(Definition, DecideOptions) -> @Effect.Effect[DecideResponse, AiError, R]
+
+pub fn[R : HasDecisionModel] decision_model_decide_settled(Definition, DecideOptions) -> @Effect.Effect[DecideSettledResponse, AiError, R]
+
+pub fn[E, R] decision_model_make(params? : DecisionModelParams) -> @Effect.Effect[DecisionModel, E, R]
+
+pub fn[E, R] destructive() -> @Effect.Effect[Destructive, E, R]
+
+pub fn[E, R : HasDimensions] dimensions() -> @Effect.Effect[Dimensions, E, R]
+
+pub fn[R : HasEmbeddingModel] embed(String) -> @Effect.Effect[Array[Double], AiError, R]
+
+pub fn[R : HasEmbeddingModel] embed_many(Array[String]) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R]
+
+pub fn[E, R : HasEmbeddingModel] embedding_model() -> @Effect.Effect[EmbeddingModel, E, R]
+
+pub fn[E, R] failure_origin() -> @Effect.Effect[FailureOrigin, E, R]
+
+pub fn[T, Enc, R : HasLanguageModel] generate_object(Prompt, schema~ : @Schema.Schema[T, Enc], object_name? : String) -> @Effect.Effect[T, Error, R]
+
+pub fn[R : HasLanguageModel] generate_text(Prompt, tool_choice? : String) -> @Effect.Effect[TextResponse, AiError, R]
+
+pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Effect.Effect[TextResponse, Error, R]
+
+pub fn[E, R : HasIdGenerator] id_generator() -> @Effect.Effect[IdGenerator, E, R]
+
+pub fn[RIn] id_generator_layer(MakeOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[R] id_generator_make(MakeOptions) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.UpstreamError, R]
+
+pub fn[E, R] idempotent() -> @Effect.Effect[Idempotent, E, R]
+
+pub fn[E, R : HasLanguageModel] language_model() -> @Effect.Effect[LanguageModel, E, R]
+
+pub fn[T, A] language_model_default_codec_transformer(@Schema.Schema[T, A]) -> LanguageModelDefaultCodecTransformerOut
+
+pub fn[E, R : HasMeta] meta() -> @Effect.Effect[Meta, E, R]
+
+pub fn[E, RIn] model_make(Provider, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasModelName] model_name() -> @Effect.Effect[ModelName, E, R]
+
+pub fn[E, R] open_world() -> @Effect.Effect[OpenWorld, E, R]
+
+pub fn[E, R] preliminary_buffer() -> @Effect.Effect[PreliminaryBuffer, E, R]
+
+pub fn prompt_file_part(PartConstructorParams) -> FilePart
+
+pub fn prompt_from_messages(ArrayView[Message]) -> Prompt
+
+pub fn prompt_from_response_parts(ArrayView[AnyPart]) -> Prompt
+
+pub fn[A] prompt_is_message(A) -> Bool
+
+pub fn[A] prompt_is_part(A) -> Bool
+
+pub fn[A] prompt_is_prompt(A) -> Bool
+
+pub fn prompt_make_message(String, params? : PromptParams) -> PromptMakeMessageOut
+
+pub fn prompt_make_part(String, params? : PromptParams) -> PromptMakePartOut
+
+pub fn prompt_reasoning_part(PartConstructorParams) -> ReasoningPart
+
+pub fn prompt_tool_approval_request_part(PartConstructorParams) -> ToolApprovalRequestPart
+
+pub fn prompt_tool_approval_response_part(PartConstructorParams) -> ToolApprovalResponsePart
+
+pub fn prompt_tool_call_part(PartConstructorParams) -> ToolCallPart
+
+pub fn prompt_tool_message(MessageConstructorParams) -> ToolMessage
+
+pub fn prompt_tool_model_output_to_text(ArrayView[ToolModelOutputPart]) -> String
+
+pub fn prompt_tool_result_part(PartConstructorParams) -> ToolResultPart
+
+pub fn[E, R : HasProviderName] provider_name() -> @Effect.Effect[ProviderName, E, R]
+
+pub fn[E, R] readonly_() -> @Effect.Effect[Readonly, E, R]
+
+pub fn[E, R] record_tool_arguments() -> @Effect.Effect[RecordToolArguments, E, R]
+
+pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R]
+
+pub fn[R : HasLanguageModel] stream_text(Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
+
+pub fn[E, R] strict_override() -> @Effect.Effect[Strict?, E, R]
+
+pub fn telemetry_add_gen_ai_annotations(@Effect.Span, GenAITelemetryAttributeOptions) -> Unit
+
+pub fn telemetry_add_span_attributes(String, (String) -> String) -> TelemetryAddSpanAttributesOut
+
+pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R]
+
+pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R]
+
+pub fn tokenizer_make(tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv]) -> Service
+
+pub fn tool_dynamic(String, ToolOptionsHandle) -> Dynamic
+
+pub fn[T] tool_failure_result_schema(T) -> Union
+
+pub fn[T] tool_get_description(T) -> String?
+
+pub fn[T] tool_get_json_schema(T, options? : ToolOptionsHandle) -> JsonSchema
+
+pub fn[S] tool_get_json_schema_from_schema(S, options? : ToolOptionsHandle) -> JsonSchema
+
+pub fn[T] tool_get_strict_mode(T) -> Bool?
+
+pub fn[T] tool_is_client_executed(T) -> Bool
+
+pub fn[A] tool_is_dynamic(A) -> Bool
+
+pub fn[A] tool_is_provider_defined(A) -> Bool
+
+pub fn[A] tool_is_user_defined(A) -> Bool
+
+pub fn tool_provider_defined(options? : ToolOptionsHandle) -> ToolProviderDefinedOut
+
+pub fn tool_unsafe_secure_json_parse(String) -> @Schema.Unknown
+
+pub fn[E, R : @Http.HasHttpClient] workload_identity_make(options? : WorkloadIdentityOptionsHandle) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
+
+// Errors
+pub(all) suberror AiError {
+  AiError(kind~ : AiErrorKind, message~ : String)
+}
+pub fn AiError::from_raw(@Effect.RawError) -> Self
+pub fn AiError::kind(Self) -> AiErrorKind
+pub fn AiError::message(Self) -> String
+pub fn AiError::output(Self, &Logger) -> Unit
+pub fn AiError::to_string(Self) -> String
+pub impl Show for AiError
+
+// Types and methods
+#external
+pub type AgUiFromStreamPartsElem
+
+#external
+pub type AgUiInput
+
+#external
+pub type AgUiServerAgentHandlerResult
+
+#external
+pub type AgUiServerHandlerOut
+
+#external
+pub type AgUiServerOptionsHandle
+
+#external
+pub type AgUiServerRun
+
+#external
+pub type AgUiWithRunLifecycleOut
+
+#external
+pub type Agent
+
+#external
+pub type AiChat
+pub fn AiChat::service_id() -> String
+pub impl @Effect.ServiceTag for AiChat
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AiErrorKind {
+  RateLimit
+  QuotaExhausted
+  Authentication
+  ContentPolicy
+  InvalidRequest
+  InvalidOutput
+  StructuredOutput
+  ToolNotFound
+  ToolParameterValidation
+  Network
+  Unknown
+}
+pub fn AiErrorKind::equal(Self, Self) -> Bool
+pub fn AiErrorKind::not_equal(Self, Self) -> Bool
+pub fn AiErrorKind::output(Self, &Logger) -> Unit
+pub fn AiErrorKind::to_repr(Self) -> @debug.Repr
+pub fn AiErrorKind::to_string(Self) -> String
+pub impl Show for AiErrorKind
+
+#external
+pub type AiPersistence
+pub fn[R] AiPersistence::get(Self, String, time_to_live? : @Effect.Duration) -> @Effect.Effect[Persisted, Error, R]
+pub fn[R] AiPersistence::get_or_create(Self, String, time_to_live? : @Effect.Duration) -> @Effect.Effect[Persisted, Error, R]
+pub fn AiPersistence::service_id() -> String
+pub impl @Effect.ServiceTag for AiPersistence
+
+#external
+pub type AnyPart
+
+#external
+pub type Chat
+pub fn[E, R] Chat::empty() -> @Effect.Effect[Self, E, R]
+pub fn[R] Chat::export_json(Self) -> @Effect.Effect[String, Error, R]
+pub fn[R] Chat::from_json(String) -> @Effect.Effect[Self, Error, R]
+pub fn[E, R] Chat::from_prompt(Prompt) -> @Effect.Effect[Self, E, R]
+pub fn[T, Enc, R : HasLanguageModel] Chat::generate_object(Self, Prompt, schema~ : @Schema.Schema[T, Enc], object_name? : String) -> @Effect.Effect[T, Error, R]
+pub fn[R : HasLanguageModel] Chat::generate_text(Self, Prompt, tool_choice? : String) -> @Effect.Effect[TextResponse, AiError, R]
+pub fn[R : HasLanguageModel] Chat::stream_text(Self, Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
+
+#external
+pub type CurrentSpanTransformer
+pub fn CurrentSpanTransformer::service_id() -> String
+pub impl @Effect.ServiceTag for CurrentSpanTransformer
+
+#external
+pub type DecideOptions
+
+#external
+pub type DecideResponse
+pub fn DecideResponse::id(Self) -> String?
+pub fn DecideResponse::model_id(Self) -> String?
+
+#external
+pub type DecideSettledResponse
+pub fn DecideSettledResponse::id(Self) -> String?
+pub fn DecideSettledResponse::model_id(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Decision {
+  Classify(instructions~ : String, criteria~ : Array[(String, String?)])
+  Rate(instructions~ : String, levels~ : Array[(String, String?)])
+  Probability(instructions~ : String, when_true~ : String?, when_false~ : String?)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DecisionAnswer {
+  Label(label~ : String, probabilities~ : Map[String, Double], confidence~ : Double?)
+  Rating(rating~ : Double, label~ : String, probabilities~ : Map[String, Double], confidence~ : Double?)
+  Chance(Double)
+  Raw(@json.Json)
+}
+pub fn DecisionAnswer::from_json(@json.Json) -> Self
+
+#external
+pub type DecisionModel
+pub fn[R] DecisionModel::decide(Self, Definition, DecideOptions) -> @Effect.Effect[DecideResponse, AiError, R]
+pub fn[R] DecisionModel::decide_settled(Self, Definition, DecideOptions) -> @Effect.Effect[DecideSettledResponse, AiError, R]
+pub fn DecisionModel::service_id() -> String
+pub impl @Effect.ServiceTag for DecisionModel
+
+#external
+pub type DecisionModelParams
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DecisionResult {
+  answers : Map[String, DecisionAnswer]
+  id : String?
+}
+
+#external
+pub type DecisionSpec[In]
+pub fn[In, R : HasDecisionModel] DecisionSpec::decide(Self[In], In) -> @Effect.Effect[DecisionResult, AiError, R]
+pub fn[In, Enc] DecisionSpec::new(input~ : @Schema.Schema[In, Enc], ArrayView[(String, Decision)]) -> Self[In]
+
+#external
+pub type Definition
+
+pub(all) struct Destructive(Bool)
+pub fn Destructive::default_value() -> Self
+pub fn Destructive::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] Destructive::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn Destructive::reference_id() -> String
+pub fn Destructive::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Destructive
+
+pub(all) struct Dimensions(Double)
+pub fn Dimensions::service_id() -> String
+pub impl @Effect.ServiceTag for Dimensions
+
+#external
+pub type Dynamic
+
+#external
+pub type EmbeddingModel
+pub fn[E, RIn] EmbeddingModel::mock_layer((Array[String]) -> Array[Array[Double]], tokens_per_input? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn EmbeddingModel::service_id() -> String
+pub impl @Effect.ServiceTag for EmbeddingModel
+
+pub(all) struct FailureOrigin(String)
+pub fn FailureOrigin::default_value() -> Self
+pub fn FailureOrigin::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] FailureOrigin::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn FailureOrigin::reference_id() -> String
+pub fn FailureOrigin::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for FailureOrigin
+
+#external
+pub type FilePart
+pub fn FilePart::file_name(Self) -> String?
+pub fn FilePart::media_type(Self) -> String
+pub fn FilePart::type_(Self) -> String
+
+#external
+pub type GenAITelemetryAttributeOptions
+pub fn GenAITelemetryAttributeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type HttpApiEndpoint
+
+#external
+pub type IdGenerator
+pub fn[E, R] IdGenerator::generate_id(Self) -> @Effect.Effect[String, E, R]
+pub fn IdGenerator::service_id() -> String
+pub impl @Effect.ServiceTag for IdGenerator
+
+#external
+pub type IdGeneratorMakeResult
+
+pub(all) struct Idempotent(Bool)
+pub fn Idempotent::default_value() -> Self
+pub fn Idempotent::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] Idempotent::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn Idempotent::reference_id() -> String
+pub fn Idempotent::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Idempotent
+
+#external
+pub type JsonSchema
+
+#external
+pub type LanguageModel
+pub fn[E, RIn] LanguageModel::mock_layer((Array[String]) -> Array[MockPart], on_stream? : () -> Array[String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn LanguageModel::service_id() -> String
+pub impl @Effect.ServiceTag for LanguageModel
+
+#external
+pub type LanguageModelDefaultCodecTransformerOut
+pub fn LanguageModelDefaultCodecTransformerOut::codec(Self) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn LanguageModelDefaultCodecTransformerOut::json_schema(Self) -> JsonSchema
+
+#external
+pub type MakeOptions
+pub fn MakeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Message
+
+#external
+pub type MessageConstructorParams
+
+#external
+pub type Meta
+pub fn Meta::service_id() -> String
+pub impl @Effect.ServiceTag for Meta
+
+pub(all) enum MockPart {
+  Text(String)
+  ToolCallJson(id~ : String, name~ : String, params_json~ : String)
+}
+
+pub(all) struct ModelName(String)
+pub fn ModelName::service_id() -> String
+pub impl @Effect.ServiceTag for ModelName
+
+pub(all) struct OpenWorld(Bool)
+pub fn OpenWorld::default_value() -> Self
+pub fn OpenWorld::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] OpenWorld::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn OpenWorld::reference_id() -> String
+pub fn OpenWorld::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for OpenWorld
+
+#external
+pub type PartConstructorParams
+
+#external
+pub type Persisted
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PreliminaryBuffer {
+  Unbounded
+  Bounded(Int32)
+}
+pub fn PreliminaryBuffer::bounded(Int32) -> Self?
+pub fn PreliminaryBuffer::default_value() -> Self
+pub fn PreliminaryBuffer::equal(Self, Self) -> Bool
+pub fn PreliminaryBuffer::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[E, R] PreliminaryBuffer::get() -> @Effect.Effect[Self, E, R]
+pub fn[E, RIn] PreliminaryBuffer::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn PreliminaryBuffer::not_equal(Self, Self) -> Bool
+pub fn PreliminaryBuffer::output(Self, &Logger) -> Unit
+pub fn[A, E, R] PreliminaryBuffer::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn PreliminaryBuffer::reference_id() -> String
+pub fn PreliminaryBuffer::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub fn PreliminaryBuffer::to_repr(Self) -> @debug.Repr
+pub fn PreliminaryBuffer::to_string(Self) -> String
+pub impl Show for PreliminaryBuffer
+pub impl @Effect.UpstreamReference for PreliminaryBuffer
+
+#external
+pub type Prompt
+pub fn Prompt::append_system(Self, String) -> Self
+pub fn Prompt::assistant(String) -> Self
+pub fn Prompt::concat(Self, Self) -> Self
+pub fn Prompt::from_text(String) -> Self
+pub fn Prompt::prepend_system(Self, String) -> Self
+pub fn Prompt::set_system(Self, String) -> Self
+pub fn Prompt::system(String) -> Self
+pub fn Prompt::user(String) -> Self
+
+#external
+pub type PromptMakeMessageOut
+
+#external
+pub type PromptMakePartOut
+
+#external
+pub type PromptParams
+
+#external
+pub type Provider
+
+pub(all) struct ProviderName(String)
+pub fn ProviderName::service_id() -> String
+pub impl @Effect.ServiceTag for ProviderName
+
+#external
+pub type Provides
+
+pub(all) struct Readonly(Bool)
+pub fn Readonly::default_value() -> Self
+pub fn Readonly::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] Readonly::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn Readonly::reference_id() -> String
+pub fn Readonly::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Readonly
+
+#external
+pub type ReasoningPart
+pub fn ReasoningPart::text(Self) -> String
+pub fn ReasoningPart::type_(Self) -> String
+
+pub(all) struct RecordToolArguments(Bool)
+pub fn RecordToolArguments::default_value() -> Self
+pub fn RecordToolArguments::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] RecordToolArguments::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn RecordToolArguments::reference_id() -> String
+pub fn RecordToolArguments::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for RecordToolArguments
+
+#external
+pub type Requires
+
+#external
+pub type RunInput
+pub fn RunInput::service_id() -> String
+pub impl @Effect.ServiceTag for RunInput
+
+#external
+pub type Service
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StreamChunk {
+  TextDelta(String)
+  ToolCall(id~ : String, name~ : String)
+  Finish(String)
+  Other(String)
+}
+pub fn StreamChunk::equal(Self, Self) -> Bool
+pub fn StreamChunk::not_equal(Self, Self) -> Bool
+pub fn StreamChunk::to_repr(Self) -> @debug.Repr
+
+#external
+pub type Strict
+pub fn Strict::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Strict::reference_id() -> String
+pub fn Strict::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Strict
+
+#external
+pub type TelemetryAddSpanAttributesOut
+
+pub(all) struct TextResponse {
+  text : String
+  tool_calls : Array[(String, String)]
+  finish_reason : String
+}
+
+pub(all) struct Title(String)
+pub fn Title::service_id() -> String
+pub impl @Effect.ServiceTag for Title
+
+#external
+pub type Tokenizer
+pub fn Tokenizer::service_id() -> String
+pub fn[R] Tokenizer::tokenize(Self, Prompt) -> @Effect.Effect[Array[Double], AiError, R]
+pub fn[R] Tokenizer::truncate(Self, Prompt, Double) -> @Effect.Effect[Prompt, AiError, R]
+pub impl @Effect.ServiceTag for Tokenizer
+
+#external
+pub type Tool[Params, Out, Err]
+pub fn[Params, Out, Err] Tool::handler(Self[Params, Out, Err], (Params) -> @Effect.Effect[Out, Err, @Effect.NoEnv]) -> ToolHandler
+pub fn[Params, PEnc, Out, SEnc] Tool::make(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc]) -> Self[Params, Out, @Effect.NoError]
+pub fn[Params, PEnc, Out, SEnc, Err, EEnc] Tool::make_fallible(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc], failure~ : @Schema.Schema[Err, EEnc]) -> Self[Params, Out, Err]
+pub fn[P, O, E] Tool::name(Self[P, O, E]) -> String
+
+#external
+pub type ToolApprovalRequestPart
+pub fn ToolApprovalRequestPart::approval_id(Self) -> String
+pub fn ToolApprovalRequestPart::tool_call_id(Self) -> String
+pub fn ToolApprovalRequestPart::type_(Self) -> String
+
+#external
+pub type ToolApprovalResponsePart
+pub fn ToolApprovalResponsePart::approval_id(Self) -> String
+pub fn ToolApprovalResponsePart::approved(Self) -> Bool
+pub fn ToolApprovalResponsePart::reason(Self) -> String?
+pub fn ToolApprovalResponsePart::type_(Self) -> String
+
+#external
+pub type ToolCallPart
+pub fn ToolCallPart::id(Self) -> String
+pub fn ToolCallPart::name(Self) -> String
+pub fn ToolCallPart::provider_executed(Self) -> Bool
+pub fn ToolCallPart::type_(Self) -> String
+
+pub struct ToolHandler {
+  // private fields
+}
+
+#external
+pub type ToolHandlers
+
+#external
+pub type ToolMessage
+pub fn ToolMessage::role(Self) -> String
+
+#external
+pub type ToolModelOutputPart
+
+#external
+pub type ToolOptionsHandle
+
+#external
+pub type ToolProviderDefinedOut
+
+#external
+pub type ToolResultPart
+pub fn ToolResultPart::id(Self) -> String
+pub fn ToolResultPart::is_failure(Self) -> Bool
+pub fn ToolResultPart::model_output(Self) -> Array[ToolModelOutputPart]?
+pub fn ToolResultPart::name(Self) -> String
+pub fn ToolResultPart::provider_executed(Self) -> Bool
+pub fn ToolResultPart::type_(Self) -> String
+
+#external
+pub type Toolkit
+pub fn[P, O, E] Toolkit::add(Self, Tool[P, O, E]) -> Self
+pub fn Toolkit::empty() -> Self
+pub fn[E, RIn] Toolkit::to_layer(Self, Array[ToolHandler]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
+
+#external
+pub type Union
+
+#external
+pub type WorkloadIdentityMakeResult
+
+#external
+pub type WorkloadIdentityOptionsHandle
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAiChat {
+  fn ai_chat_cap(Self) -> @Effect.Provided[AiChat]
+}
+pub impl HasAiChat for @Effect.Provided[AiChat]
+
+pub(open) trait HasAiPersistence {
+  fn ai_persistence_cap(Self) -> @Effect.Provided[AiPersistence]
+}
+pub impl HasAiPersistence for @Effect.Provided[AiPersistence]
+
+pub(open) trait HasCurrentSpanTransformer {
+  fn current_span_transformer_cap(Self) -> @Effect.Provided[CurrentSpanTransformer]
+}
+pub impl HasCurrentSpanTransformer for @Effect.Provided[CurrentSpanTransformer]
+
+pub(open) trait HasDecisionModel {
+  fn decision_model_cap(Self) -> @Effect.Provided[DecisionModel]
+}
+pub impl HasDecisionModel for @Effect.Provided[DecisionModel]
+
+pub(open) trait HasDimensions {
+  fn dimensions_cap(Self) -> @Effect.Provided[Dimensions]
+}
+pub impl HasDimensions for @Effect.Provided[Dimensions]
+
+pub(open) trait HasEmbeddingModel {
+  fn embedding_model_cap(Self) -> @Effect.Provided[EmbeddingModel]
+}
+pub impl HasEmbeddingModel for @Effect.Provided[EmbeddingModel]
+
+pub(open) trait HasIdGenerator {
+  fn id_generator_cap(Self) -> @Effect.Provided[IdGenerator]
+}
+pub impl HasIdGenerator for @Effect.Provided[IdGenerator]
+
+pub(open) trait HasLanguageModel {
+  fn language_model_cap(Self) -> @Effect.Provided[LanguageModel]
+}
+pub impl HasLanguageModel for @Effect.Provided[LanguageModel]
+
+pub(open) trait HasMeta {
+  fn meta_cap(Self) -> @Effect.Provided[Meta]
+}
+pub impl HasMeta for @Effect.Provided[Meta]
+
+pub(open) trait HasModelName {
+  fn model_name_cap(Self) -> @Effect.Provided[ModelName]
+}
+pub impl HasModelName for @Effect.Provided[ModelName]
+
+pub(open) trait HasProviderName {
+  fn provider_name_cap(Self) -> @Effect.Provided[ProviderName]
+}
+pub impl HasProviderName for @Effect.Provided[ProviderName]
+
+pub(open) trait HasRunInput {
+  fn run_input_cap(Self) -> @Effect.Provided[RunInput]
+}
+pub impl HasRunInput for @Effect.Provided[RunInput]
+
+pub(open) trait HasTitle {
+  fn title_cap(Self) -> @Effect.Provided[Title]
+}
+pub impl HasTitle for @Effect.Provided[Title]
+
+pub(open) trait HasTokenizer {
+  fn tokenizer_cap(Self) -> @Effect.Provided[Tokenizer]
+}
+pub impl HasTokenizer for @Effect.Provided[Tokenizer]
+
+pub(open) trait HasToolHandlers {
+  fn tool_handlers_cap(Self) -> @Effect.Provided[ToolHandlers]
+}
+pub impl HasToolHandlers for @Effect.Provided[ToolHandlers]

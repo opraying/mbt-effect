@@ -1,0 +1,120 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Schedule"
+
+import {
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[E, R] current_metadata_override() -> @Effect.Effect[CurrentMetadata?, E, R]
+
+pub fn[D : @Effect.ToDuration] duration(D) -> Schedule[@Effect.Duration, ScheduleDurationOut, @Effect.NoError, @Effect.NoEnv]
+
+pub fn[D : @Effect.ToDuration] during(D) -> Schedule[@Effect.Duration, ScheduleDuringOut, @Effect.NoError, @Effect.NoEnv]
+
+pub fn[D : @Effect.ToDuration] fibonacci(D) -> Schedule[@Effect.Duration, ScheduleFibonacciOut, @Effect.NoError, @Effect.NoEnv]
+
+pub fn[A] is_schedule(A) -> Bool
+
+pub fn[A, E, R, Out] repeat(@Effect.Effect[A, E, R], Schedule[Out, A, E, R]) -> @Effect.Effect[Out, E, R]
+
+pub fn[A, E, R, Out] retry(@Effect.Effect[A, E, R], Schedule[Out, E, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[ROut, E, RIn, Out] retry_layer(@Effect.Layer[ROut, E, RIn], Schedule[Out, E, E, RIn]) -> @Effect.Layer[ROut, E, RIn]
+
+pub fn[A, E, E2, R, Out] retry_or_else(@Effect.Effect[A, E, R], Schedule[Out, E, E2, R], (E, Out) -> @Effect.Effect[A, E2, R]) -> @Effect.Effect[A, E2, R]
+
+pub fn[A, A2, E, E2, R, Out] retry_or_else_either(@Effect.Effect[A, E, R], Schedule[Out, E, E2, R], (E, Out) -> @Effect.Effect[A2, E2, R]) -> @Effect.Effect[Result[A, A2], E2, R]
+
+pub fn[A, E, R] retry_times(@Effect.Effect[A, E, R], Int32, while_? : (E) -> Bool) -> @Effect.Effect[A, E, R]
+
+pub fn set_input_type() -> ScheduleSetInputTypeOut
+
+pub fn[Out, In, E2, E, R] to_step_with_metadata(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, R]
+
+pub fn[Out, In, E2, E, R] to_step_with_sleep(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, R]
+
+pub fn[D : @Effect.ToDuration] windowed(D) -> Schedule[Double, ScheduleWindowedOut, @Effect.NoError, @Effect.NoEnv]
+
+// Errors
+
+// Types and methods
+#external
+pub type CurrentMetadata
+pub fn CurrentMetadata::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CurrentMetadata::reference_id() -> String
+pub fn CurrentMetadata::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentMetadata
+
+#external
+pub type Metadata
+
+#external
+pub type Schedule[Out, In, E, R]
+pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::add_delay(Self[Out, In, E, R], (Out) -> D) -> Self[Out, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::as_(Self[Out, In, E, R], Out2) -> Self[Out2, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::both(Self[Out, In, E, R], Self[Out2, In, E, R]) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::both_pair(Self[Out, In, E, R], Self[Out2, In, E, R]) -> Self[(Out, Out2), In, E, R]
+pub fn[In, E, R] Schedule::count() -> Self[Int32, In, E, R]
+pub fn[In, E, R] Schedule::cron(String, tz? : String) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, In, E, R] Schedule::delays(Self[Out, In, E, R]) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::either(Self[Out, In, E, R], Self[Out2, In, E, R]) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::either_pair(Self[Out, In, E, R], Self[Out2, In, E, R]) -> Self[(Out?, Out2?), In, E, R]
+pub fn[In, E, R] Schedule::elapsed() -> Self[@Effect.Duration, In, E, R]
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::exponential(D, factor? : Double) -> Self[@Effect.Duration, In, E, R]
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::fixed(D) -> Self[Int32, In, E, R]
+pub fn[In, E, R] Schedule::forever() -> Self[Int32, In, E, R]
+pub fn[Out, In, E, R] Schedule::jittered(Self[Out, In, E, R]) -> Self[Out, In, E, R]
+pub fn[Out, Out2, In, E, R] Schedule::map(Self[Out, In, E, R], (Out) -> Out2) -> Self[Out2, In, E, R]
+pub fn[Out, In, E, R] Schedule::max(ArrayView[Self[Out, In, E, R]]) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, In, E, R] Schedule::min(ArrayView[Self[Out, In, E, R]]) -> Self[@Effect.Duration, In, E, R]
+pub fn[Out, In : Error, E, R] Schedule::narrow_input(Self[Out, Error, E, R]) -> Self[Out, In, E, R]
+pub fn[In, E, R] Schedule::once() -> Self[Unit, In, E, R]
+pub fn[In, E, R] Schedule::passthrough() -> Self[In, In, E, R]
+pub fn[Out, In, E, R] Schedule::passthrough_of(Self[Out, In, E, R]) -> Self[In, In, E, R]
+pub fn[In, E, R] Schedule::recurs(Int32) -> Self[Int32, In, E, R]
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::spaced(D) -> Self[Int32, In, E, R]
+pub fn[Out, In, E, R] Schedule::tap(Self[Out, In, E, R], (ScheduleMetadata[Out, In]) -> @Effect.Effect[Unit, E, R]) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R] Schedule::tap_input(Self[Out, In, E, R], (In) -> @Effect.Effect[Unit, E, R]) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R] Schedule::tap_input_output(Self[Out, In, E, R], (In, Out) -> @Effect.Effect[Unit, E, R]) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R] Schedule::tap_output(Self[Out, In, E, R], (Out) -> @Effect.Effect[Unit, E, R]) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::up_to(Self[Out, In, E, R], D) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R] Schedule::while_input(Self[Out, In, E, R], (In) -> Bool) -> Self[Out, In, E, R]
+pub fn[Out, In, E, R] Schedule::while_output(Self[Out, In, E, R], (Out) -> Bool) -> Self[Out, In, E, R]
+
+#external
+pub type ScheduleDurationOut
+
+#external
+pub type ScheduleDuringOut
+
+#external
+pub type ScheduleFibonacciOut
+
+pub(all) struct ScheduleMetadata[Out, In] {
+  input : In
+  output : Out
+  attempt : Int32
+  start : Double
+  now : Double
+  elapsed : Double
+  elapsed_since_previous : Double
+  duration : @Effect.Duration
+}
+
+#external
+pub type ScheduleSetInputTypeOut
+
+#external
+pub type ScheduleToStepWithMetadataResult
+
+#external
+pub type ScheduleToStepWithSleepResult
+
+#external
+pub type ScheduleWindowedOut
+
+// Type aliases
+pub using @Effect {type Duration}
+
+// Traits

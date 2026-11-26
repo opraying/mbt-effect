@@ -1,0 +1,186 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Socket"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[E, R : HasDatagramSocket] datagram_socket() -> @Effect.Effect[DatagramSocket, E, R]
+
+pub fn[A] datagram_socket_is_datagram_socket_error(A) -> Bool
+
+pub fn datagram_socket_make(DatagramSocketOptionsHandle) -> DatagramSocket
+
+pub fn[E, R] datagram_socket_make_from_backing_socket((BackingEvents) -> @Effect.Effect[BackingSocket, DatagramSocketError, R], options? : DatagramSocketOptions) -> @Effect.Effect[DatagramSocket, E, R]
+
+pub fn[A, R2, E, R] from_web_socket(@Effect.Effect[A, SocketError, R2], open_timeout? : @Effect.Duration, high_water_mark? : Double, disable_reconnects? : Bool) -> @Effect.Effect[Socket, E, R]
+
+pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[@Effect.Provided[WebSocketConstructor], E, RIn]
+
+pub fn[A] is_close_event(A) -> Bool
+
+pub fn[A] is_socket(A) -> Bool
+
+pub fn[A] is_socket_error(A) -> Bool
+
+pub fn make(SocketOptionsHandle) -> Socket
+
+pub fn make_channel() -> Channel
+
+pub fn[E, R : HasWebSocketConstructor] make_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Effect[Socket, E, R]
+
+pub fn make_web_socket_channel(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> Channel
+
+pub fn[E, R : HasSocket] socket() -> @Effect.Effect[Socket, E, R]
+
+pub fn[E, R : HasSocketServer] socket_server() -> @Effect.Effect[SocketServer, E, R]
+
+pub fn to_channel_with() -> SocketToChannelWithOut
+
+pub fn[E, R : HasWebSocket] web_socket() -> @Effect.Effect[WebSocket, E, R]
+
+pub fn[E, RIn : HasWebSocketConstructor] websocket_layer(String) -> @Effect.Layer[@Effect.Provided[Socket], E, RIn]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SocketError {
+  SocketError(reason~ : SocketErrorReason, message~ : String)
+}
+pub fn SocketError::equal(Self, Self) -> Bool
+pub fn SocketError::from_raw(@Effect.RawError) -> Self
+pub fn SocketError::from_upstream(String, String?, String) -> Self
+pub fn SocketError::message(Self) -> String
+pub fn SocketError::not_equal(Self, Self) -> Bool
+pub fn SocketError::output(Self, &Logger) -> Unit
+pub fn SocketError::reason(Self) -> SocketErrorReason
+pub fn SocketError::to_repr(Self) -> @debug.Repr
+pub fn SocketError::to_string(Self) -> String
+pub impl Show for SocketError
+
+// Types and methods
+#external
+pub type BackingEvents
+
+#external
+pub type BackingSocket
+
+#external
+pub type Channel
+
+#external
+pub type DatagramSocket
+pub fn DatagramSocket::service_id() -> String
+pub impl @Effect.ServiceTag for DatagramSocket
+
+#external
+pub type DatagramSocketError
+
+#external
+pub type DatagramSocketOptions
+pub fn DatagramSocketOptions::from_json(@json.Json) -> Self
+
+#external
+pub type DatagramSocketOptionsHandle
+
+#external
+pub type Socket
+pub fn[E, R] Socket::mock_duplex(Array[String], (String) -> Unit) -> @Effect.Effect[Self, E, R]
+pub fn[R : @Effect.HasScope] Socket::reader(Self) -> @Effect.Effect[SocketReader, SocketError, R]
+pub fn[R : @Effect.HasScope] Socket::reader_bytes(Self) -> @Effect.Effect[@Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv], SocketError, R]
+pub fn[R : @Effect.HasScope] Socket::reader_string(Self, encoding? : String) -> @Effect.Effect[@Effect.Effect[Array[String], SocketError, @Effect.NoEnv], SocketError, R]
+pub fn Socket::service_id() -> String
+pub fn Socket::to_channel(Self) -> Channel
+pub fn Socket::to_channel_string(Self, encoding? : String) -> Channel
+pub fn Socket::to_stream(Self) -> SocketStream
+pub fn[E, R : @Effect.HasScope] Socket::writer(Self) -> @Effect.Effect[SocketWriter, E, R]
+pub impl @Effect.ServiceTag for Socket
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SocketErrorReason {
+  Read
+  Write
+  Open
+  OpenTimeout
+  Upgrade
+  Close(code~ : Int32, close_reason~ : String?)
+  Unknown(String)
+}
+pub fn SocketErrorReason::equal(Self, Self) -> Bool
+pub fn SocketErrorReason::not_equal(Self, Self) -> Bool
+pub fn SocketErrorReason::output(Self, &Logger) -> Unit
+pub fn SocketErrorReason::to_repr(Self) -> @debug.Repr
+pub fn SocketErrorReason::to_string(Self) -> String
+pub impl Show for SocketErrorReason
+
+#external
+pub type SocketOptionsHandle
+
+#external
+pub type SocketReader
+pub fn[R] SocketReader::pull_bytes(Self) -> @Effect.Effect[Array[Bytes], SocketError, R]
+pub fn[R] SocketReader::pull_strings(Self) -> @Effect.Effect[Array[String], SocketError, R]
+
+#external
+pub type SocketServer
+pub fn[E, R] SocketServer::run(Self, (Socket) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn SocketServer::service_id() -> String
+pub impl @Effect.ServiceTag for SocketServer
+
+#external
+pub type SocketStream
+
+#external
+pub type SocketToChannelWithOut
+
+#external
+pub type SocketWriter
+pub fn[R] SocketWriter::write_bytes(Self, Bytes) -> @Effect.Effect[Unit, SocketError, R]
+pub fn[R] SocketWriter::write_string(Self, String) -> @Effect.Effect[Unit, SocketError, R]
+
+#external
+pub type WebSocket
+pub fn WebSocket::add_event_listener(Self, String, (WebSocketEvent) -> Unit, once? : Bool) -> Unit
+pub fn WebSocket::close(Self, code? : Double, reason? : String) -> Unit
+pub fn WebSocket::remove_event_listener(Self, String, (WebSocketEvent) -> Unit) -> Unit
+pub fn WebSocket::send(Self, String) -> Unit
+pub fn WebSocket::service_id() -> String
+pub impl @Effect.ServiceTag for WebSocket
+
+#external
+pub type WebSocketConstructor
+pub fn WebSocketConstructor::service_id() -> String
+pub impl @Effect.ServiceTag for WebSocketConstructor
+
+#external
+pub type WebSocketEvent
+
+// Type aliases
+
+// Traits
+pub(open) trait HasDatagramSocket {
+  fn datagram_socket_cap(Self) -> @Effect.Provided[DatagramSocket]
+}
+pub impl HasDatagramSocket for @Effect.Provided[DatagramSocket]
+
+pub(open) trait HasSocket {
+  fn socket_cap(Self) -> @Effect.Provided[Socket]
+}
+pub impl HasSocket for @Effect.Provided[Socket]
+
+pub(open) trait HasSocketServer {
+  fn socket_server_cap(Self) -> @Effect.Provided[SocketServer]
+}
+pub impl HasSocketServer for @Effect.Provided[SocketServer]
+
+pub(open) trait HasWebSocket {
+  fn web_socket_cap(Self) -> @Effect.Provided[WebSocket]
+}
+pub impl HasWebSocket for @Effect.Provided[WebSocket]
+
+pub(open) trait HasWebSocketConstructor {
+  fn web_socket_constructor_cap(Self) -> @Effect.Provided[WebSocketConstructor]
+}
+pub impl HasWebSocketConstructor for @Effect.Provided[WebSocketConstructor]

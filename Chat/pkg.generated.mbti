@@ -1,0 +1,454 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Chat"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Process",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[R] adapter_check_message_length(Descriptor, String, String, actions? : ArrayView[ChatAdapterActionsItem]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R, E, RIn] adapter_layer(@Effect.Effect[ChatAdapter, E, R]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, R] adapter_retry_safe(@Effect.Effect[A, ChatError, R]) -> @Effect.Effect[A, @Effect.UpstreamError, R]
+
+pub fn[E, R : HasChatHandler] chat_handler() -> @Effect.Effect[ChatHandler, E, R]
+
+pub fn[E, R : HasChatService] chat_service() -> @Effect.Effect[ChatService, E, R]
+
+pub fn[E, R : HasChatTest] chat_test() -> @Effect.Effect[ChatTest, E, R]
+
+pub fn[A] error_is_chat_error(A) -> Bool
+
+pub fn event_dedupe_key(event? : ChatEventEvent) -> String
+
+pub fn[E, R : HasHandler] handler() -> @Effect.Effect[Handler, E, R]
+
+pub fn[E, RIn] handler_layer(handle? : ChatHandlerHandle, deliver_self? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V] interaction_button(String, label~ : String, style? : String, value? : V) -> Button
+
+pub fn interaction_choice(options? : ChatInteractionOptionsHandle) -> Choice
+
+pub fn interaction_command(String, options? : ChatInteractionOptions) -> @Process.Command
+
+pub fn[S] interaction_decode_value(S, String) -> ChatInteractionDecodeValueOutValue?
+
+pub fn interaction_defer_(ChatInteractionCommand, visibility? : String) -> ChatInteractionDeferOut
+
+pub fn[S] interaction_encode_value(S, ChatInteractionValue) -> String
+
+pub fn[E] interaction_errors(E) -> FieldErrors
+
+pub fn[E, R, D : @Effect.ToDuration] interaction_handle(event? : ChatInteractionEvent, D) -> @Effect.Effect[ChatInteractionHandleResult, E, R]
+
+pub fn[E, RIn] interaction_layer(options? : ChatInteractionOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn interaction_modal(String, options? : ChatInteractionOptionsHandle) -> Modal
+
+pub fn interaction_respond(options? : ChatInteractionOptions) -> ChatInteractionRespondOut
+
+pub fn interaction_select(String, placeholder? : String, value? : @Schema.Unknown) -> Select
+
+pub fn interaction_select_input(options? : ChatInteractionOptions) -> SelectInput
+
+pub fn interaction_text(String) -> Text
+
+pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput
+
+pub fn[E, RIn] layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[R] markdown_post(platform~ : String, id~ : String, String, options? : ChatMarkdownOptions) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
+
+pub fn[E, R] markdown_stream(platform~ : String, id~ : String, @Stream.Stream[String, E, R], max_parts? : Double, min_write_interval? : @Effect.Duration, recipient? : String) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
+
+pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool
+
+pub fn message_replies_to_self(message? : ChatMessageMessage) -> Bool
+
+pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R]
+
+pub fn[R] test_check_event(event? : ChatTestEvent, ChatTestOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] test_check_interaction(interaction? : ChatTestInteraction, platform~ : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] test_check_message(message? : ChatTestMessage, ChatTestOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn test_conformance(options? : ChatTestOptionsHandle) -> ChatTestConformanceOut
+
+pub fn[E, RIn] test_layer(platform? : String, self_id? : String, capabilities? : ArrayView[String], interaction_deadline? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool
+
+pub fn thread_equals(platform~ : String, id~ : String, ChatThreadThat) -> Bool
+
+pub fn thread_from_string(String) -> ChatThreadFromStringOutValue?
+
+pub fn thread_make(String, String) -> ChatThreadMakeOut
+
+pub fn thread_to_string(platform~ : String, id~ : String) -> String
+
+pub fn ui_link_button(label~ : String, url~ : String) -> ChatUiLinkButtonOut
+
+pub fn[A, E, R] without_retries(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Button
+
+#external
+pub type ChatAdapter
+
+#external
+pub type ChatAdapterActionsItem
+
+#external
+pub type ChatError
+
+#external
+pub type ChatErrorReason
+
+#external
+pub type ChatEventEvent
+
+#external
+pub type ChatHandler
+pub fn[R] ChatHandler::handle(Self, event? : ChatHandlerEvent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn ChatHandler::service_id() -> String
+pub impl @Effect.ServiceTag for ChatHandler
+
+#external
+pub type ChatHandlerEvent
+
+#external
+pub type ChatHandlerHandle
+
+#external
+pub type ChatInteractionCommand
+pub fn ChatInteractionCommand::from_json(@json.Json) -> Self
+
+#external
+pub type ChatInteractionDecodeValueOutValue
+
+#external
+pub type ChatInteractionDeferOut
+pub fn ChatInteractionDeferOut::tag(Self) -> String
+pub fn ChatInteractionDeferOut::visibility(Self) -> String
+
+#external
+pub type ChatInteractionEvent
+pub fn ChatInteractionEvent::from_json(@json.Json) -> Self
+
+#external
+pub type ChatInteractionHandleResult
+
+#external
+pub type ChatInteractionOptions
+pub fn ChatInteractionOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ChatInteractionOptionsHandle
+
+#external
+pub type ChatInteractionRespondOut
+pub fn ChatInteractionRespondOut::markdown(Self) -> String
+pub fn ChatInteractionRespondOut::tag(Self) -> String
+pub fn ChatInteractionRespondOut::visibility(Self) -> String
+
+#external
+pub type ChatInteractionValue
+
+#external
+pub type ChatMarkdownOptions
+pub fn ChatMarkdownOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ChatMessageMessage
+
+#external
+pub type ChatResult
+pub fn ChatResult::stopped(Self) -> Bool
+
+#external
+pub type ChatService
+pub fn[R] ChatService::delete_(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] ChatService::descriptor(Self, String) -> @Effect.Effect[Descriptor, @Effect.UpstreamError, R]
+pub fn[R] ChatService::download(Self, platform~ : String, id~ : String, attachment? : ChatServiceAttachment, max_bytes~ : Double) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R]
+pub fn[R] ChatService::edit(Self, platform~ : String, id~ : String, String, content? : ChatServiceContent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] ChatService::fetch_message(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[ChatServiceFetchMessageResult, @Effect.UpstreamError, R]
+pub fn[R] ChatService::follow_up(Self, ChatServiceDeferred, content? : ChatServiceContent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] ChatService::get_thread(Self, platform~ : String, id~ : String) -> @Effect.Effect[ThreadInfo, @Effect.UpstreamError, R]
+pub fn[R] ChatService::get_user(Self, String, String, options? : ChatServiceOptions) -> @Effect.Effect[User, @Effect.UpstreamError, R]
+pub fn[R] ChatService::history(Self, platform~ : String, id~ : String, direction~ : String, from? : String) -> @Stream.Stream[ChatServiceHistoryElem, @Effect.UpstreamError, R]
+pub fn[R] ChatService::opener(Self, platform~ : String, id~ : String) -> @Effect.Effect[ChatServiceOpenerResultValue?, @Effect.UpstreamError, R]
+pub fn[R] ChatService::post(Self, platform~ : String, id~ : String, content? : ChatServiceContent) -> @Effect.Effect[Posted, @Effect.UpstreamError, R]
+pub fn ChatService::service_id() -> String
+pub fn[R] ChatService::start_thread(Self, platform~ : String, id~ : String, String, name? : String) -> @Effect.Effect[ChatServiceStartThreadResult, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for ChatService
+
+#external
+pub type ChatServiceAttachment
+pub fn ChatServiceAttachment::from_json(@json.Json) -> Self
+
+#external
+pub type ChatServiceContent
+pub fn ChatServiceContent::from_json(@json.Json) -> Self
+
+#external
+pub type ChatServiceDeferred
+pub fn ChatServiceDeferred::from_json(@json.Json) -> Self
+
+#external
+pub type ChatServiceFetchMessageResult
+pub fn ChatServiceFetchMessageResult::id(Self) -> String
+pub fn ChatServiceFetchMessageResult::text(Self) -> String
+pub fn ChatServiceFetchMessageResult::timestamp(Self) -> @Data.Utc
+
+#external
+pub type ChatServiceHistoryElem
+pub fn ChatServiceHistoryElem::id(Self) -> String
+pub fn ChatServiceHistoryElem::text(Self) -> String
+pub fn ChatServiceHistoryElem::timestamp(Self) -> @Data.Utc
+
+#external
+pub type ChatServiceOpenerResultValue
+pub fn ChatServiceOpenerResultValue::id(Self) -> String
+pub fn ChatServiceOpenerResultValue::text(Self) -> String
+pub fn ChatServiceOpenerResultValue::timestamp(Self) -> @Data.Utc
+
+#external
+pub type ChatServiceOptions
+pub fn ChatServiceOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ChatServiceStartThreadResult
+pub fn ChatServiceStartThreadResult::id(Self) -> String
+pub fn ChatServiceStartThreadResult::platform(Self) -> String
+
+#external
+pub type ChatTest
+pub fn[R] ChatTest::click(Self, String, String, user_id? : String, option? : String) -> @Effect.Effect[ChatTestClickResult, @Effect.UpstreamError, R]
+pub fn[E, R] ChatTest::click_stop(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ChatTest::close_stream(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ChatTest::command(Self, platform~ : String, id~ : String, String, text? : String, user_id? : String) -> @Effect.Effect[ChatTestCommandResult, E, R]
+pub fn[R] ChatTest::deliver(Self, event? : ChatTestEvent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[E, R] ChatTest::fail_next(Self, String, ChatErrorReason, times? : Double, landed? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ChatTest::interact(Self, event? : ChatTestEvent) -> @Effect.Effect[ChatTestInteractResult, E, R]
+pub fn[E, R] ChatTest::make_thread(Self, kind? : String) -> @Effect.Effect[ChatTestMakeThreadResult, E, R]
+pub fn[E, R] ChatTest::messages(Self, platform~ : String, id~ : String) -> @Effect.Effect[ChatTestMessagesResult, E, R]
+pub fn[E, R] ChatTest::refuse_files(Self, times? : Double) -> @Effect.Effect[Unit, E, R]
+pub fn ChatTest::service_id() -> String
+pub fn[E, R] ChatTest::submit(Self, from? : ChatTestFrom, opened? : ChatTestOpened, ChatTestValues, user_id? : String) -> @Effect.Effect[ChatTestSubmitResult, E, R]
+pub fn[E, R] ChatTest::user_posts(Self, platform~ : String, id~ : String, message? : ChatTestMessage) -> @Effect.Effect[ChatTestUserPostsResult, E, R]
+pub impl @Effect.ServiceTag for ChatTest
+
+#external
+pub type ChatTestA
+
+#external
+pub type ChatTestB
+
+#external
+pub type ChatTestClickResult
+
+#external
+pub type ChatTestCommandResult
+pub fn ChatTestCommandResult::id(Self) -> String
+pub fn ChatTestCommandResult::tag(Self) -> String
+pub fn ChatTestCommandResult::text(Self) -> String
+pub fn ChatTestCommandResult::user_id(Self) -> String
+
+#external
+pub type ChatTestConformanceOut
+
+#external
+pub type ChatTestEvent
+
+#external
+pub type ChatTestFrom
+pub fn ChatTestFrom::from_json(@json.Json) -> Self
+
+#external
+pub type ChatTestInteractResult
+
+#external
+pub type ChatTestInteraction
+pub fn ChatTestInteraction::from_json(@json.Json) -> Self
+
+#external
+pub type ChatTestMakeThreadResult
+pub fn ChatTestMakeThreadResult::id(Self) -> String
+pub fn ChatTestMakeThreadResult::platform(Self) -> String
+
+#external
+pub type ChatTestMessage
+
+#external
+pub type ChatTestMessagesResult
+
+#external
+pub type ChatTestOpened
+pub fn ChatTestOpened::from_json(@json.Json) -> Self
+
+#external
+pub type ChatTestOptionsHandle
+
+#external
+pub type ChatTestSubmitResult
+pub fn ChatTestSubmitResult::id(Self) -> String
+pub fn ChatTestSubmitResult::message_id(Self) -> String?
+pub fn ChatTestSubmitResult::metadata(Self) -> String?
+pub fn ChatTestSubmitResult::tag(Self) -> String
+pub fn ChatTestSubmitResult::user_id(Self) -> String
+
+#external
+pub type ChatTestUserPostsResult
+
+#external
+pub type ChatTestValues
+pub fn ChatTestValues::from_json(@json.Json) -> Self
+
+#external
+pub type ChatThreadFromStringOutValue
+pub fn ChatThreadFromStringOutValue::id(Self) -> String
+pub fn ChatThreadFromStringOutValue::platform(Self) -> String
+
+#external
+pub type ChatThreadMakeOut
+pub fn ChatThreadMakeOut::id(Self) -> String
+pub fn ChatThreadMakeOut::platform(Self) -> String
+
+#external
+pub type ChatThreadThat
+pub fn ChatThreadThat::from_json(@json.Json) -> Self
+
+#external
+pub type ChatUiLinkButtonOut
+pub fn ChatUiLinkButtonOut::label(Self) -> String
+pub fn ChatUiLinkButtonOut::tag(Self) -> String
+pub fn ChatUiLinkButtonOut::url(Self) -> String
+
+#external
+pub type Choice
+pub fn Choice::kind(Self) -> String
+pub fn Choice::label(Self) -> String
+pub fn Choice::placeholder(Self) -> String?
+
+#external
+pub type ClickReply
+
+#external
+pub type CommandReply
+
+#external
+pub type Descriptor
+
+#external
+pub type FieldErrors
+pub fn FieldErrors::tag(Self) -> String
+
+#external
+pub type Handler
+pub fn[E, R] Handler::click(Self, event? : HandlerEvent) -> @Effect.Effect[ClickReply, E, R]
+pub fn[E, R] Handler::command(Self, HandlerEvent) -> @Effect.Effect[CommandReply, E, R]
+pub fn[E, R] Handler::refused(Self, event? : HandlerEvent, ChatError) -> @Effect.Effect[Unit, E, R]
+pub fn Handler::service_id() -> String
+pub fn[E, R] Handler::submit(Self, event? : HandlerEvent) -> @Effect.Effect[SubmitReply, E, R]
+pub impl @Effect.ServiceTag for Handler
+
+#external
+pub type HandlerEvent
+pub fn HandlerEvent::from_json(@json.Json) -> Self
+
+#external
+pub type Modal
+
+#external
+pub type NotAccepted
+
+#external
+pub type Posted
+pub fn Posted::id(Self) -> String
+pub fn Posted::timestamp(Self) -> @Data.Utc
+
+#external
+pub type Registry
+pub fn[R] Registry::get(Self, String) -> @Effect.Effect[ChatAdapter, @Effect.UpstreamError, R]
+pub fn[E, R] Registry::register(Self, ChatAdapter) -> @Effect.Effect[Unit, E, R]
+pub fn Registry::service_id() -> String
+pub impl @Effect.ServiceTag for Registry
+
+#external
+pub type Select
+
+#external
+pub type SelectInput
+pub fn SelectInput::kind(Self) -> String
+pub fn SelectInput::label(Self) -> String
+pub fn SelectInput::placeholder(Self) -> String?
+
+#external
+pub type SubmitReply
+
+#external
+pub type Text
+pub fn Text::kind(Self) -> String
+pub fn Text::text(Self) -> String
+
+#external
+pub type TextInput
+pub fn TextInput::kind(Self) -> String
+pub fn TextInput::label(Self) -> String
+pub fn TextInput::max_length(Self) -> Int32?
+pub fn TextInput::min_length(Self) -> Int32?
+pub fn TextInput::multiline(Self) -> Bool
+pub fn TextInput::placeholder(Self) -> String?
+
+#external
+pub type ThreadInfo
+pub fn ThreadInfo::created_at(Self) -> @Data.Utc?
+pub fn ThreadInfo::kind(Self) -> String
+pub fn ThreadInfo::name(Self) -> String?
+pub fn ThreadInfo::topic(Self) -> String?
+
+#external
+pub type User
+pub fn User::id(Self) -> String
+pub fn User::is_bot(Self) -> Bool
+pub fn User::is_self(Self) -> Bool
+pub fn User::name(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait HasChatHandler {
+  fn chat_handler_cap(Self) -> @Effect.Provided[ChatHandler]
+}
+pub impl HasChatHandler for @Effect.Provided[ChatHandler]
+
+pub(open) trait HasChatService {
+  fn chat_service_cap(Self) -> @Effect.Provided[ChatService]
+}
+pub impl HasChatService for @Effect.Provided[ChatService]
+
+pub(open) trait HasChatTest {
+  fn chat_test_cap(Self) -> @Effect.Provided[ChatTest]
+}
+pub impl HasChatTest for @Effect.Provided[ChatTest]
+
+pub(open) trait HasHandler {
+  fn handler_cap(Self) -> @Effect.Provided[Handler]
+}
+pub impl HasHandler for @Effect.Provided[Handler]
+
+pub(open) trait HasRegistry {
+  fn registry_cap(Self) -> @Effect.Provided[Registry]
+}
+pub impl HasRegistry for @Effect.Provided[Registry]

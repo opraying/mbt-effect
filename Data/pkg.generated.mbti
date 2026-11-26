@@ -1,0 +1,489 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Data"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[A] cron_is_cron(A) -> Bool
+
+pub fn[A] cron_is_cron_parse_error(A) -> Bool
+
+pub fn cron_make(values? : CronValues) -> Cron
+
+pub fn cron_parse_unsafe(String, tz? : String, on_dst_overlap? : DstOverlapPolicy) -> Cron
+
+pub fn cron_prev(Cron, now? : DateTimeInput) -> Utc
+
+pub fn cron_sequence(Cron, now? : DateTimeInput) -> IterableIterator
+
+pub fn[E, R : HasCurrentTimeZone] current_time_zone() -> @Effect.Effect[CurrentTimeZone, E, R]
+
+pub fn[A, D : @Effect.ToDuration] date_time_add_duration(A, D) -> A
+
+pub fn[A, T, U] date_time_clamp(A, minimum~ : T, maximum~ : U) -> DateTimeClampOut
+
+pub fn[A] date_time_end_of(A, UnitSingular, week_starts_on? : Int32) -> A
+
+pub fn date_time_from_date_unsafe(Utc) -> Utc
+
+pub fn date_time_from_epoch_seconds(Double) -> Utc
+
+pub fn[A] date_time_is_date_time(A) -> Bool
+
+pub fn[A] date_time_is_time_zone(A) -> Bool
+
+pub fn[A] date_time_is_time_zone_named(A) -> Bool
+
+pub fn[A] date_time_is_time_zone_offset(A) -> Bool
+
+pub fn[E, RIn] date_time_layer_current_zone(TimeZone) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] date_time_layer_current_zone_local() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] date_time_layer_current_zone_named(String) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, RIn] date_time_layer_current_zone_offset(Double) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[DT : ToDateTimeInput] date_time_make_zoned(DT, time_zone? : String, adjust_for_time_zone? : Bool, disambiguation? : Disambiguation) -> Zoned?
+
+pub fn date_time_make_zoned_from_string(String) -> Zoned?
+
+pub fn[DT : ToDateTimeInput] date_time_make_zoned_unsafe(DT, time_zone? : String, adjust_for_time_zone? : Bool, disambiguation? : Disambiguation) -> Zoned
+
+pub fn[A] date_time_map_epoch_millis(A, (Double) -> Double) -> A
+
+pub fn[T, U] date_time_max(T, U) -> DateTimeMaxOut
+
+pub fn[T, U] date_time_min(T, U) -> DateTimeMinOut
+
+pub fn[A] date_time_mutate(A, (Utc) -> Unit, disambiguation? : Disambiguation) -> A
+
+pub fn[A] date_time_mutate_utc(A, (Utc) -> Unit) -> A
+
+pub fn[A] date_time_nearest(A, UnitSingular, week_starts_on? : Int32) -> A
+
+pub fn date_time_now_unsafe() -> Utc
+
+pub fn[A] date_time_set_parts(A, DateTimePartsRaw) -> A
+
+pub fn[A] date_time_set_parts_utc(A, DateTimePartsRaw) -> A
+
+pub fn[A] date_time_start_of(A, UnitSingular, week_starts_on? : Int32) -> A
+
+pub fn[A] date_time_subtract(A, DateTimePartsRaw) -> A
+
+pub fn[A, D : @Effect.ToDuration] date_time_subtract_duration(A, D) -> A
+
+pub fn[A, E, R] date_time_with_current_zone(@Effect.Effect[A, E, R], TimeZone) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] date_time_with_current_zone_local(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E : Error, R] date_time_with_current_zone_named(@Effect.Effect[A, E, R], String) -> @Effect.Effect[A, Error, R]
+
+pub fn[A, E, R] date_time_with_current_zone_offset(@Effect.Effect[A, E, R], Double) -> @Effect.Effect[A, E, R]
+
+pub fn date_time_zone_from_string(String) -> TimeZone?
+
+pub fn date_time_zone_make_local() -> Named
+
+pub fn[R] date_time_zone_make_named_effect(String) -> @Effect.Effect[Named, @Effect.UpstreamError, R]
+
+pub fn date_time_zone_make_named_unsafe(String) -> Named
+
+pub fn json_diff(String, String) -> JsonPatch raise DataError
+
+pub fn json_pointer_escape(String) -> String
+
+pub fn json_pointer_format(Array[String]) -> String
+
+pub fn json_pointer_parse(String) -> Array[String] raise DataError
+
+pub fn json_pointer_unescape(String) -> String
+
+pub fn sem_ver_from_input(String) -> Result[SemVer, SemVerError]
+
+pub fn sem_ver_from_input_unsafe(String) -> SemVer
+
+pub fn[A] sem_ver_is_sem_ver(A) -> Bool
+
+pub fn[A] sem_ver_is_sem_ver_error(A) -> Bool
+
+pub fn sem_ver_make(Components) -> SemVer
+
+pub fn sem_ver_parse_unsafe(String) -> SemVer
+
+pub fn sem_ver_range_between(minimum~ : String, maximum~ : String) -> SemVerRange
+
+pub fn sem_ver_range_caret(String) -> SemVerRange
+
+pub fn sem_ver_range_exact(String) -> SemVerRange
+
+pub fn sem_ver_range_from_input(String) -> Result[SemVerRange, SemVerError]
+
+pub fn sem_ver_range_from_input_unsafe(String) -> SemVerRange
+
+pub fn sem_ver_range_greater_than(String) -> SemVerRange
+
+pub fn sem_ver_range_greater_than_or_equal_to(String) -> SemVerRange
+
+pub fn[A] sem_ver_range_is_sem_ver_range(A) -> Bool
+
+pub fn sem_ver_range_less_than(String) -> SemVerRange
+
+pub fn sem_ver_range_less_than_or_equal_to(String) -> SemVerRange
+
+pub fn sem_ver_range_parse_unsafe(String) -> SemVerRange
+
+pub fn sem_ver_range_tilde(String) -> SemVerRange
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror DataError {
+  DataError(message~ : String)
+}
+pub fn DataError::equal(Self, Self) -> Bool
+pub fn DataError::from_raw(@Effect.RawError) -> Self
+pub fn DataError::message(Self) -> String
+pub fn DataError::not_equal(Self, Self) -> Bool
+pub fn DataError::output(Self, &Logger) -> Unit
+pub fn DataError::to_repr(Self) -> @debug.Repr
+pub fn DataError::to_string(Self) -> String
+pub impl Show for DataError
+
+// Types and methods
+#external
+pub type Components
+pub fn Components::from_json(@json.Json) -> Self
+
+#external
+pub type Cron
+pub fn Cron::equal(Self, Self) -> Bool
+pub fn Cron::equals(Self, Self) -> Bool
+pub fn Cron::equivalence(Self, Self) -> Bool
+pub fn Cron::format(Self) -> String
+pub fn Cron::matches_millis(Self, Double) -> Bool
+pub fn Cron::next_millis(Self, Double) -> Double
+pub fn Cron::not_equal(Self, Self) -> Bool
+pub fn Cron::output(Self, &Logger) -> Unit
+pub fn Cron::parse(String, tz? : TimeZone) -> Self raise DataError
+pub fn Cron::to_string(Self) -> String
+pub impl Eq for Cron
+pub impl Show for Cron
+
+#external
+pub type CronValues
+
+#external
+pub type CurrentTimeZone
+pub fn CurrentTimeZone::service_id() -> String
+pub impl @Effect.ServiceTag for CurrentTimeZone
+
+#external
+pub type DateTime
+pub fn DateTime::between(Self, minimum~ : Self, maximum~ : Self) -> Bool
+pub fn DateTime::distance(Self, Self) -> @Effect.Duration
+pub fn DateTime::equivalence(Self, Self) -> Bool
+pub fn DateTime::format(Self, locale_matcher? : String, weekday? : String, era? : String, year? : String, month? : String, day? : String, hour? : String, minute? : String, second? : String, time_zone_name? : String, format_matcher? : String, hour12? : Bool, time_zone? : String, calendar? : String, day_period? : String, numbering_system? : String, date_style? : String, time_style? : String, hour_cycle? : String, fractional_second_digits? : Int32, locale? : String) -> String
+pub fn DateTime::format_intl(Self, DateTimeFormat) -> String
+pub fn DateTime::format_local(Self, locale_matcher? : String, weekday? : String, era? : String, year? : String, month? : String, day? : String, hour? : String, minute? : String, second? : String, time_zone_name? : String, format_matcher? : String, hour12? : Bool, time_zone? : String, calendar? : String, day_period? : String, numbering_system? : String, date_style? : String, time_style? : String, hour_cycle? : String, fractional_second_digits? : Int32, locale? : String) -> String
+pub fn DateTime::format_utc(Self, locale_matcher? : String, weekday? : String, era? : String, year? : String, month? : String, day? : String, hour? : String, minute? : String, second? : String, time_zone_name? : String, format_matcher? : String, hour12? : Bool, time_zone? : String, calendar? : String, day_period? : String, numbering_system? : String, date_style? : String, time_style? : String, hour_cycle? : String, fractional_second_digits? : Int32, locale? : String) -> String
+pub fn DateTime::from_utc(Utc) -> Self
+pub fn DateTime::from_zoned(Zoned) -> Self
+pub fn DateTime::get_part(Self, String) -> Double
+pub fn DateTime::get_part_utc(Self, String) -> Double
+pub fn[E, R] DateTime::is_future(Self) -> @Effect.Effect[Bool, E, R]
+pub fn DateTime::is_future_unsafe(Self) -> Bool
+pub fn DateTime::is_greater_than(Self, Self) -> Bool
+pub fn DateTime::is_greater_than_or_equal_to(Self, Self) -> Bool
+pub fn DateTime::is_less_than(Self, Self) -> Bool
+pub fn DateTime::is_less_than_or_equal_to(Self, Self) -> Bool
+pub fn[E, R] DateTime::is_past(Self) -> @Effect.Effect[Bool, E, R]
+pub fn DateTime::is_past_unsafe(Self) -> Bool
+pub fn DateTime::is_utc(Self) -> Bool
+pub fn DateTime::is_zoned(Self) -> Bool
+pub fn[A, B] DateTime::match_(Self, on_utc~ : (Utc) -> A, on_zoned~ : (Zoned) -> B) -> DateTimeMatchOut
+pub fn[E, R] DateTime::now() -> @Effect.Effect[Utc, E, R]
+pub fn DateTime::order(Self, Self) -> Ordering
+pub fn DateTime::remove_time(Self) -> Utc
+pub fn[E, R] DateTime::set_zone_current(Self) -> @Effect.Effect[Zoned, E, R]
+pub fn DateTime::set_zone_named(Self, String, adjust_for_time_zone? : Bool, disambiguation? : Disambiguation) -> Zoned?
+pub fn DateTime::set_zone_named_unsafe(Self, String, adjust_for_time_zone? : Bool, disambiguation? : Disambiguation) -> Zoned
+pub fn DateTime::set_zone_offset(Self, Double, adjust_for_time_zone? : Bool, disambiguation? : Disambiguation) -> Zoned
+pub fn DateTime::to_date(Self) -> Utc
+pub fn DateTime::to_date_time_input(Self) -> DateTimeInput
+pub fn DateTime::to_date_utc(Self) -> Utc
+pub fn DateTime::to_epoch_seconds(Self) -> Double
+pub fn DateTime::to_parts(Self) -> PartsWithWeekday
+pub fn DateTime::to_parts_utc(Self) -> PartsWithWeekday
+pub fn[A] DateTime::with_date(Self, (Utc) -> A) -> A
+pub fn[A] DateTime::with_date_utc(Self, (Utc) -> A) -> A
+pub impl ToDateTimeInput for DateTime
+
+#external
+pub type DateTimeClampOut
+
+#external
+pub type DateTimeFormat
+
+#external
+pub type DateTimeInput
+pub fn[T : ToDateTimeInput] DateTimeInput::from(T) -> Self
+pub fn DateTimeInput::to_date_time_input(Self) -> Self
+pub impl ToDateTimeInput for DateTimeInput
+
+#external
+pub type DateTimeMatchOut
+
+#external
+pub type DateTimeMaxOut
+
+#external
+pub type DateTimeMinOut
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DateTimeParts {
+  year : Int32?
+  month : Int32?
+  day : Int32?
+  hours : Int32?
+  minutes : Int32?
+  seconds : Int32?
+  millis : Int32?
+}
+pub fn DateTimeParts::equal(Self, Self) -> Bool
+pub fn DateTimeParts::new(year? : Int32, month? : Int32, day? : Int32, hours? : Int32, minutes? : Int32, seconds? : Int32, millis? : Int32) -> Self
+pub fn DateTimeParts::not_equal(Self, Self) -> Bool
+pub fn DateTimeParts::to_date_time_input(Self) -> DateTimeInput
+pub fn DateTimeParts::to_repr(Self) -> @debug.Repr
+pub impl ToDateTimeInput for DateTimeParts
+
+#external
+pub type DateTimePartsRaw
+pub fn DateTimePartsRaw::from_json(@json.Json) -> Self
+
+#derive(Eq)
+pub(all) enum Disambiguation {
+  Compatible
+  Earlier
+  Later
+  Reject
+}
+pub fn Disambiguation::equal(Self, Self) -> Bool
+pub fn Disambiguation::from_string(String) -> Self?
+pub fn Disambiguation::not_equal(Self, Self) -> Bool
+pub fn Disambiguation::output(Self, &Logger) -> Unit
+pub fn Disambiguation::to_string(Self) -> String
+pub impl Show for Disambiguation
+
+#derive(Eq)
+pub(all) enum DstOverlapPolicy {
+  Both
+  Earlier
+  Later
+}
+pub fn DstOverlapPolicy::equal(Self, Self) -> Bool
+pub fn DstOverlapPolicy::from_string(String) -> Self?
+pub fn DstOverlapPolicy::not_equal(Self, Self) -> Bool
+pub fn DstOverlapPolicy::output(Self, &Logger) -> Unit
+pub fn DstOverlapPolicy::to_string(Self) -> String
+pub impl Show for DstOverlapPolicy
+
+#external
+pub type IterableIterator
+
+#external
+pub type JsonPatch
+pub fn JsonPatch::apply_json(Self, String) -> String raise DataError
+pub fn[T, Enc, R] JsonPatch::apply_schema(Self, @Schema.Schema[T, Enc], T) -> @Effect.Effect[T, Error, R]
+pub fn JsonPatch::apply_value(Self, @json.Json) -> @json.Json raise DataError
+pub fn[T, Enc, R] JsonPatch::diff_schema(@Schema.Schema[T, Enc], T, T) -> @Effect.Effect[Self, Error, R]
+pub fn JsonPatch::diff_value(@json.Json, @json.Json) -> Self
+pub fn JsonPatch::from_json(String) -> Self raise DataError
+pub fn JsonPatch::from_json_value(@json.Json) -> Self raise DataError
+pub fn JsonPatch::is_empty(Self) -> Bool
+pub fn JsonPatch::length(Self) -> Int32
+pub fn JsonPatch::to_json(Self) -> String
+pub fn JsonPatch::to_json_value(Self) -> @json.Json
+
+#external
+pub type Named
+pub fn Named::id(Self) -> String
+pub fn Named::tag(Self) -> String
+
+#external
+pub type Ordering
+
+#external
+pub type PartsWithWeekday
+pub fn PartsWithWeekday::day(Self) -> Int32
+pub fn PartsWithWeekday::hour(Self) -> Int32
+pub fn PartsWithWeekday::millisecond(Self) -> Int32
+pub fn PartsWithWeekday::minute(Self) -> Int32
+pub fn PartsWithWeekday::month(Self) -> Int32
+pub fn PartsWithWeekday::second(Self) -> Int32
+pub fn PartsWithWeekday::week_day(Self) -> Int32
+pub fn PartsWithWeekday::year(Self) -> Int32
+
+#derive(Eq)
+pub(all) enum ReleaseType {
+  Major
+  Minor
+  Patch
+  Premajor
+  Preminor
+  Prepatch
+  Prerelease
+}
+pub fn ReleaseType::equal(Self, Self) -> Bool
+pub fn ReleaseType::from_string(String) -> Self?
+pub fn ReleaseType::not_equal(Self, Self) -> Bool
+pub fn ReleaseType::output(Self, &Logger) -> Unit
+pub fn ReleaseType::to_string(Self) -> String
+pub impl Show for ReleaseType
+
+#external
+pub type SemVer
+pub fn SemVer::between(Self, minimum~ : Self, maximum~ : Self) -> Bool
+pub fn SemVer::bump(Self, ReleaseType, identifier? : String) -> Self
+pub fn SemVer::bump_major(Self) -> Self
+pub fn SemVer::bump_minor(Self) -> Self
+pub fn SemVer::bump_patch(Self) -> Self
+pub fn SemVer::bump_premajor(Self, identifier? : String) -> Self
+pub fn SemVer::bump_preminor(Self, identifier? : String) -> Self
+pub fn SemVer::bump_prepatch(Self, identifier? : String) -> Self
+pub fn SemVer::bump_prerelease(Self, identifier? : String) -> Self
+pub fn SemVer::clamp(Self, minimum~ : Self, maximum~ : Self) -> Self
+pub fn SemVer::compare(Self, Self) -> Int32
+pub fn SemVer::compare_to(Self, Self) -> Int32
+pub fn SemVer::difference(Self, Self) -> ReleaseType?
+pub fn SemVer::equal(Self, Self) -> Bool
+pub fn SemVer::equals(Self, Self) -> Bool
+pub fn SemVer::equivalence(Self, Self) -> Bool
+pub fn SemVer::format(Self) -> String
+pub fn SemVer::has_build(Self) -> Bool
+pub fn SemVer::is_greater_than(Self, Self) -> Bool
+pub fn SemVer::is_greater_than_or_equal_to(Self, Self) -> Bool
+pub fn SemVer::is_initial_development(Self) -> Bool
+pub fn SemVer::is_less_than(Self, Self) -> Bool
+pub fn SemVer::is_less_than_or_equal_to(Self, Self) -> Bool
+pub fn SemVer::is_prerelease(Self) -> Bool
+pub fn SemVer::major(Self) -> Int32
+pub fn SemVer::max(Self, Self) -> Self
+pub fn SemVer::min(Self, Self) -> Self
+pub fn SemVer::minor(Self) -> Int32
+pub fn SemVer::not_equal(Self, Self) -> Bool
+pub fn SemVer::op_ge(Self, Self) -> Bool
+pub fn SemVer::op_gt(Self, Self) -> Bool
+pub fn SemVer::op_le(Self, Self) -> Bool
+pub fn SemVer::op_lt(Self, Self) -> Bool
+pub fn SemVer::output(Self, &Logger) -> Unit
+pub fn SemVer::parse(String) -> Self raise DataError
+pub fn SemVer::patch(Self) -> Int32
+pub fn SemVer::release(Self) -> Self
+pub fn SemVer::to_string(Self) -> String
+pub fn SemVer::with_build(Self, ArrayView[String]) -> Self
+pub fn SemVer::with_prerelease(Self, ArrayView[String]) -> Self
+pub impl Compare for SemVer
+pub impl Eq for SemVer
+pub impl Show for SemVer
+
+#external
+pub type SemVerError
+
+#external
+pub type SemVerRange
+pub fn SemVerRange::format(Self) -> String
+pub fn SemVerRange::matches(Self, SemVer) -> Bool
+pub fn SemVerRange::max_satisfying(Self, ArrayView[String], include_prerelease? : Bool) -> SemVer?
+pub fn SemVerRange::min_satisfying(Self, ArrayView[String], include_prerelease? : Bool) -> SemVer?
+pub fn SemVerRange::output(Self, &Logger) -> Unit
+pub fn SemVerRange::parse(String) -> Self raise DataError
+pub fn SemVerRange::to_string(Self) -> String
+pub impl Show for SemVerRange
+
+#external
+pub type TimeZone
+pub fn TimeZone::named(String) -> Self raise DataError
+pub fn TimeZone::output(Self, &Logger) -> Unit
+pub fn TimeZone::to_string(Self) -> String
+pub fn TimeZone::utc() -> Self
+pub impl Show for TimeZone
+
+#derive(Eq)
+pub(all) enum UnitSingular {
+  Day
+  Hour
+  Millisecond
+  Minute
+  Month
+  Second
+  Week
+  Year
+}
+pub fn UnitSingular::equal(Self, Self) -> Bool
+pub fn UnitSingular::from_string(String) -> Self?
+pub fn UnitSingular::not_equal(Self, Self) -> Bool
+pub fn UnitSingular::output(Self, &Logger) -> Unit
+pub fn UnitSingular::to_string(Self) -> String
+pub impl Show for UnitSingular
+
+#external
+pub type Utc
+pub fn Utc::add_millis(Self, Double) -> Self
+pub fn Utc::compare(Self, Self) -> Int32
+pub fn Utc::equal(Self, Self) -> Bool
+pub fn Utc::format_iso(Self) -> String
+pub fn Utc::format_iso_date(Self) -> String
+pub fn Utc::from_epoch_millis(Double) -> Self
+pub fn Utc::from_iso(String) -> Self raise DataError
+pub fn Utc::not_equal(Self, Self) -> Bool
+pub fn Utc::op_ge(Self, Self) -> Bool
+pub fn Utc::op_gt(Self, Self) -> Bool
+pub fn Utc::op_le(Self, Self) -> Bool
+pub fn Utc::op_lt(Self, Self) -> Bool
+pub fn Utc::output(Self, &Logger) -> Unit
+pub fn Utc::to_date_time(Self) -> DateTime
+pub fn Utc::to_date_time_input(Self) -> DateTimeInput
+pub fn Utc::to_epoch_millis(Self) -> Double
+pub fn Utc::to_string(Self) -> String
+pub fn Utc::to_zoned(Self, TimeZone) -> Zoned
+pub impl Compare for Utc
+pub impl Eq for Utc
+pub impl Show for Utc
+pub impl ToDateTimeInput for Utc
+
+#external
+pub type Zoned
+pub fn Zoned::format_iso(Self) -> String
+pub fn Zoned::format_iso_date(Self) -> String
+pub fn Zoned::format_iso_offset(Self) -> String
+pub fn Zoned::output(Self, &Logger) -> Unit
+pub fn Zoned::to_date_time(Self) -> DateTime
+pub fn Zoned::to_date_time_input(Self) -> DateTimeInput
+pub fn Zoned::to_epoch_millis(Self) -> Double
+pub fn Zoned::to_string(Self) -> String
+pub fn Zoned::to_utc(Self) -> Utc
+pub fn Zoned::zoned_offset(Self) -> Double
+pub fn Zoned::zoned_offset_iso(Self) -> String
+pub impl Show for Zoned
+pub impl ToDateTimeInput for Zoned
+
+// Type aliases
+
+// Traits
+pub(open) trait HasCurrentTimeZone {
+  fn current_time_zone_cap(Self) -> @Effect.Provided[CurrentTimeZone]
+}
+pub impl HasCurrentTimeZone for @Effect.Provided[CurrentTimeZone]
+
+pub(open) trait ToDateTimeInput {
+  fn to_date_time_input(Self) -> DateTimeInput
+}
+pub impl ToDateTimeInput for Int64
+pub impl ToDateTimeInput for Double
+pub impl ToDateTimeInput for String

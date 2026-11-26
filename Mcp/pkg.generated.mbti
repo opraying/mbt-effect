@@ -1,0 +1,176 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Mcp"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Ai",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Process",
+  "opraying/effect/Providers",
+}
+
+// Values
+pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(options? : McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
+
+pub fn[A] client_is_mcp_client(A) -> Bool
+
+pub fn[RIn : @Http.HasHttpClient] client_layer_http(options? : McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
+
+pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(options? : McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
+
+pub fn[R : @Effect.HasScope] client_make(options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
+
+pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(options? : McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
+
+pub fn[R] client_toolkit(McpClient, prefix? : String) -> @Effect.Effect[WithHandler, McpError, R]
+
+pub fn[E, R, ROut : @Effect.HasScope] make_test_client(@Effect.Layer[@Effect.NoEnv, E, R], (ROut, @Effect.Provided[McpServer]) -> R) -> @Effect.Effect[McpClient, Error, ROut]
+
+pub fn[E, R : HasMcpServer] mcp_server() -> @Effect.Effect[McpServer, E, R]
+
+pub fn[E, RIn : HasMcpServer] resource_layer(uri~ : String, name~ : String, description? : String, @Effect.Effect[String, E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn server_decode_name_header(String) -> String?
+
+pub fn[S, R] server_elicit(message~ : String, schema~ : S) -> @Effect.Effect[McpServerElicitResult, @Effect.UpstreamError, R]
+
+pub fn[RIn] server_layer(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+
+pub fn[RIn] server_layer_http(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+
+pub fn[RIn] server_layer_http_request_scoped(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+
+pub fn[RIn : @Providers.HasStdio] server_layer_stdio(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+
+pub fn[E, R] server_middleware(@Effect.Effect[Fn, E, R], global? : Bool) -> Made
+
+pub fn[E, RIn] server_prompt(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] server_register_prompt(options? : McpServerOptionsHandle) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] server_register_resource(uri~ : String, name~ : String, description? : String, mime_type? : String, audience? : ArrayView[String], priority? : Double, content~ : @Effect.Effect[String, E, R], annotations? : @Effect.Context) -> @Effect.Effect[Unit, E, R]
+
+pub fn[R : HasMcpServer] server_register_skill(SkillOptions) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[E, R] server_register_toolkit(@Ai.Toolkit, ToolkitOptions) -> @Effect.Effect[Unit, E, R]
+
+pub fn[R : HasMcpServer] server_run(options? : McpServerOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
+
+pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(@Effect.Layer[A, E, R2], options? : McpTestOptionsHandle) -> @Effect.Effect[Client, Error, R]
+
+pub fn[E, R : HasToolDescriptor] tool_descriptor() -> @Effect.Effect[ToolDescriptor, E, R]
+
+pub fn[E, RIn : HasMcpServer] toolkit_layer(@Ai.Toolkit, @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasTransport] transport() -> @Effect.Effect[Transport, E, R]
+
+// Errors
+pub(all) suberror McpError {
+  McpError(message~ : String)
+}
+pub fn McpError::from_raw(@Effect.RawError) -> Self
+pub fn McpError::message(Self) -> String
+pub fn McpError::output(Self, &Logger) -> Unit
+pub fn McpError::to_string(Self) -> String
+pub impl Show for McpError
+
+// Types and methods
+#external
+pub type Check
+
+#external
+pub type Client
+
+#external
+pub type Fn
+
+#external
+pub type JsonRpcNotification
+pub fn JsonRpcNotification::from_json(@json.Json) -> Self
+
+#external
+pub type JsonRpcResponse
+
+#external
+pub type Made
+
+#external
+pub type McpClient
+pub fn[R] McpClient::call_tool_text(Self, name~ : String, arguments_json~ : String) -> @Effect.Effect[(Array[String], Bool), McpError, R]
+pub fn[R] McpClient::list_resource_uris(Self) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::list_tool_names(Self) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::ping(Self) -> @Effect.Effect[Unit, McpError, R]
+pub fn[R] McpClient::read_resource_text(Self, String) -> @Effect.Effect[Array[String], McpError, R]
+
+#external
+pub type McpClientOptions
+pub fn McpClientOptions::from_json(@json.Json) -> Self
+
+#external
+pub type McpClientOptionsHandle
+
+#external
+pub type McpServer
+pub fn McpServer::service_id() -> String
+pub impl @Effect.ServiceTag for McpServer
+
+#external
+pub type McpServerElicitResult
+
+#external
+pub type McpServerOptionsHandle
+
+#external
+pub type McpTestOptionsHandle
+
+#external
+pub type SkillOptions
+
+#external
+pub type Tool
+
+#external
+pub type ToolDescriptor
+pub fn ToolDescriptor::service_id() -> String
+pub impl @Effect.ServiceTag for ToolDescriptor
+
+#external
+pub type ToolkitOptions
+
+#external
+pub type Transport
+pub fn Transport::is_callable(Self, Tool) -> Bool
+pub fn[R] Transport::notify(Self, JsonRpcNotification) -> @Effect.Effect[Unit, McpError, R]
+pub fn[R] Transport::request(Self, message? : TransportMessage, tool? : Tool) -> @Effect.Effect[JsonRpcResponse, McpError, R]
+pub fn Transport::service_id() -> String
+pub impl @Effect.ServiceTag for Transport
+
+#external
+pub type TransportMessage
+pub fn TransportMessage::from_json(@json.Json) -> Self
+
+#external
+pub type WithHandler
+
+// Type aliases
+
+// Traits
+pub(open) trait HasMcpServer {
+  fn mcp_server_cap(Self) -> @Effect.Provided[McpServer]
+}
+pub impl HasMcpServer for @Effect.Provided[McpServer]
+
+pub(open) trait HasToolDescriptor {
+  fn tool_descriptor_cap(Self) -> @Effect.Provided[ToolDescriptor]
+}
+pub impl HasToolDescriptor for @Effect.Provided[ToolDescriptor]
+
+pub(open) trait HasTransport {
+  fn transport_cap(Self) -> @Effect.Provided[Transport]
+}
+pub impl HasTransport for @Effect.Provided[Transport]

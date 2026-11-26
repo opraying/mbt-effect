@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/examples/app"
+
+// Values
+
+// Errors
+type AppError
+
+// Types and methods
+type App
+
+type Change
+
+type Deps
+
+type Filter
+
+type Frames
+
+type Host
+
+type Note
+
+type Opening
+
+type Saved
+
+type Store
+
+// Type aliases
+
+// Traits
+trait HasStore

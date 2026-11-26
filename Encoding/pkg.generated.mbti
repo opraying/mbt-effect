@@ -1,0 +1,318 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Encoding"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn base64_decode(String) -> Bytes raise EncodingError
+
+pub fn base64_decode_lenient(String) -> Bytes raise EncodingError
+
+pub fn base64_decode_string(String) -> String raise EncodingError
+
+pub fn base64_encode(Bytes) -> String
+
+pub fn base64_encode_string(String) -> String
+
+pub fn base64_encode_unpadded(String) -> String
+
+pub fn base64_url_encode_padded(String) -> String
+
+pub fn base64url_decode(String) -> Bytes raise EncodingError
+
+pub fn base64url_decode_string(String) -> String raise EncodingError
+
+pub fn base64url_encode(Bytes) -> String
+
+pub fn base64url_encode_string(String) -> String
+
+pub fn csv_decode(CsvOptions) -> Channel
+
+pub fn[E, R] csv_decode_rows(@Stream.Stream[String, E, R], delimiter? : String, ignore_empty_lines? : Bool) -> @Stream.Stream[Array[String], Error, R]
+
+pub fn[T, Enc, E, R] csv_decode_schema(@Stream.Stream[String, E, R], @Schema.Schema[T, Enc], headers? : Bool, delimiter? : String, ignore_empty_lines? : Bool) -> @Stream.Stream[T, Error, R]
+
+pub fn[S] csv_decode_schema_channel(S) -> CsvDecodeSchemaOut
+
+pub fn csv_encode(CsvOptions) -> Channel
+
+pub fn[E, R] csv_encode_rows(@Stream.Stream[Array[String], E, R], delimiter? : String, newline? : String) -> @Stream.Stream[String, Error, R]
+
+pub fn[T, Enc, E, R] csv_encode_schema(@Stream.Stream[T, E, R], @Schema.Schema[T, Enc], headers? : Bool, delimiter? : String, newline? : String) -> @Stream.Stream[String, Error, R]
+
+pub fn[S] csv_encode_schema_channel(S) -> CsvEncodeSchemaOut
+
+pub fn[A] csv_is_csv_error(A) -> Bool
+
+pub fn[T, Enc, R] decode_ini(String, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
+
+pub fn[T, Enc] decode_ini_sync(String, @Schema.Schema[T, Enc]) -> T raise EncodingError
+
+pub fn[T, Enc, R] decode_json5(String, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
+
+pub fn[T, Enc] decode_json5_sync(String, @Schema.Schema[T, Enc]) -> T raise EncodingError
+
+pub fn[T, Enc, R] decode_jsonc(String, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
+
+pub fn[T, Enc] decode_jsonc_sync(String, @Schema.Schema[T, Enc]) -> T raise EncodingError
+
+pub fn[T, Enc, R] decode_toml(String, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
+
+pub fn[T, Enc] decode_toml_sync(String, @Schema.Schema[T, Enc]) -> T raise EncodingError
+
+pub fn[T, Enc, R] decode_yaml(String, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
+
+pub fn[T, Enc] decode_yaml_sync(String, @Schema.Schema[T, Enc]) -> T raise EncodingError
+
+pub fn hex_decode(String) -> Bytes raise EncodingError
+
+pub fn hex_decode_string(String) -> String raise EncodingError
+
+pub fn hex_encode(Bytes) -> String
+
+pub fn hex_random(Int32) -> String
+
+pub fn json_array_decode(pointer? : String, max_depth? : Int32, max_element_size? : Double) -> Channel
+
+pub fn[S] json_array_decode_schema(S) -> JsonArrayDecodeSchemaOut
+
+pub fn[S] json_array_decode_schema_string(S) -> JsonArrayDecodeSchemaStringOut
+
+pub fn json_array_decode_string(pointer? : String, max_depth? : Int32, max_element_size? : Double) -> Channel
+
+pub fn json_array_encode() -> Channel
+
+pub fn[S] json_array_encode_schema(S) -> JsonArrayEncodeSchemaOut
+
+pub fn[S] json_array_encode_schema_string(S) -> JsonArrayEncodeSchemaStringOut
+
+pub fn json_array_encode_string() -> Channel
+
+pub fn[A] json_array_is_json_array_error(A) -> Bool
+
+pub fn[T, Enc, E, R] ndjson_decode(@Stream.Stream[String, E, R], @Schema.Schema[T, Enc]) -> @Stream.Stream[T, Error, R]
+
+pub fn ndjson_decode_bytes(ignore_empty_lines? : Bool, max_line_bytes? : Double) -> Channel
+
+pub fn[S] ndjson_decode_schema(S) -> NdjsonDecodeSchemaOut
+
+pub fn ndjson_decode_string(ignore_empty_lines? : Bool) -> Channel
+
+pub fn ndjson_duplex(Channel, ignore_empty_lines? : Bool, max_line_bytes? : Double) -> Channel
+
+pub fn[T, U] ndjson_duplex_schema(Channel, input_schema~ : T, output_schema~ : U, ignore_empty_lines? : Bool, max_line_bytes? : Double) -> Channel
+
+pub fn[T, U] ndjson_duplex_schema_string(Channel, input_schema~ : T, output_schema~ : U, ignore_empty_lines? : Bool) -> Channel
+
+pub fn ndjson_duplex_string(Channel, ignore_empty_lines? : Bool) -> Channel
+
+pub fn[T, Enc, E, R] ndjson_encode(@Stream.Stream[T, E, R], @Schema.Schema[T, Enc]) -> @Stream.Stream[String, Error, R]
+
+pub fn ndjson_encode_bytes() -> Channel
+
+pub fn[S] ndjson_encode_schema(S) -> NdjsonEncodeSchemaOut
+
+pub fn ndjson_encode_string() -> Channel
+
+pub fn[A] ndjson_is_ndjson_error(A) -> Bool
+
+pub fn parse_ini(String) -> @Schema.Unknown raise EncodingError
+
+pub fn parse_ini_json(String) -> @json.Json raise EncodingError
+
+pub fn parse_json5(String) -> @Schema.Unknown raise EncodingError
+
+pub fn parse_json5_json(String) -> @json.Json raise EncodingError
+
+pub fn parse_jsonc(String) -> @Schema.Unknown raise EncodingError
+
+pub fn parse_jsonc_json(String) -> @json.Json raise EncodingError
+
+pub fn parse_sse(Array[String]) -> Array[SseEvent]
+
+pub fn parse_toml(String) -> @Schema.Unknown raise EncodingError
+
+pub fn parse_toml_json(String) -> @json.Json raise EncodingError
+
+pub fn parse_yaml(String) -> @Schema.Unknown raise EncodingError
+
+pub fn parse_yaml_json(String) -> @json.Json raise EncodingError
+
+pub fn[S] schema_binary_decode(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool, fingerprint? : Bool, max_frame_size? : Double) -> SchemaBinaryDecodeOut
+
+pub fn schema_binary_duplex(Channel, options? : SchemaBinaryOptionsHandle) -> Channel
+
+pub fn[S] schema_binary_encode(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool, fingerprint? : Bool, max_frame_size? : Double) -> SchemaBinaryEncodeOut
+
+pub fn[S] schema_binary_encoder(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool, fingerprint? : Bool, dictionary? : Bool) -> Encoder
+
+pub fn schema_binary_field_id(Int32) -> SchemaBinaryFieldIdOut
+
+pub fn[S] schema_binary_parser(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool, fingerprint? : Bool, dictionary? : Bool, max_frame_size? : Double) -> Parser
+
+pub fn[S] schema_binary_to_codec(S, fingerprint? : Bool) -> ToCodec
+
+pub fn sse_decode(max_event_size? : Double, dispatch_empty_named_events? : Bool) -> Channel
+
+pub fn[A] sse_decode_data_schema(@Schema.Schema[A, @Schema.Unknown], max_event_size? : Double, dispatch_empty_named_events? : Bool) -> Channel
+
+pub fn[S] sse_decode_schema(S, max_event_size? : Double, dispatch_empty_named_events? : Bool, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> Channel
+
+pub fn sse_encode() -> Channel
+
+pub fn[S] sse_encode_schema(S) -> Channel
+
+pub fn tar_decode() -> Channel
+
+pub fn tar_directory(String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+
+pub fn tar_encode() -> Channel
+
+pub fn tar_file(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+
+pub fn[E, R] tar_file_stream(String, Double, @Stream.Stream[Bytes, E, R], mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+
+pub fn tar_hardlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+
+pub fn[A] tar_is_tar_error(A) -> Bool
+
+pub fn tar_symlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+
+pub fn xml_decode(max_token_size? : Double, max_depth? : Int32, positions? : Bool, namespaces? : String) -> Channel
+
+pub fn xml_decode_string(max_token_size? : Double, max_depth? : Int32, positions? : Bool, namespaces? : String) -> Channel
+
+pub fn xml_elements(ArrayView[String], max_element_size? : Double) -> Channel
+
+pub fn xml_encode() -> Channel
+
+pub fn xml_encode_string() -> Channel
+
+pub fn[A] xml_is_xml_error(A) -> Bool
+
+pub fn xml_to_events(Element) -> Array[Event]
+
+pub fn zip_decode() -> Channel
+
+pub fn zip_directory(String, mtime? : Double, mode? : Int32) -> ContentEntry
+
+pub fn zip_encode() -> Channel
+
+pub fn zip_file(String, String, method_? : Method, mtime? : Double, mode? : Int32) -> ContentEntry
+
+pub fn[E, R] zip_file_stream(String, @Stream.Stream[Bytes, E, R], mtime? : Double, mode? : Int32, method_? : String, size? : Double) -> Entry
+
+pub fn[A] zip_is_zip_error(A) -> Bool
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror EncodingError {
+  EncodingError(message~ : String)
+}
+pub fn EncodingError::equal(Self, Self) -> Bool
+pub fn EncodingError::from_raw(@Effect.RawError) -> Self
+pub fn EncodingError::message(Self) -> String
+pub fn EncodingError::not_equal(Self, Self) -> Bool
+pub fn EncodingError::output(Self, &Logger) -> Unit
+pub fn EncodingError::to_repr(Self) -> @debug.Repr
+pub fn EncodingError::to_string(Self) -> String
+pub impl Show for EncodingError
+
+// Types and methods
+#external
+pub type Channel
+
+#external
+pub type ContentEntry
+pub fn ContentEntry::content(Self) -> Bytes
+
+#external
+pub type CsvDecodeSchemaOut
+
+#external
+pub type CsvEncodeSchemaOut
+
+#external
+pub type CsvOptions
+pub fn CsvOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Element
+pub fn Element::from_json(@json.Json) -> Self
+
+#external
+pub type Encoder
+
+#external
+pub type Entry
+
+#external
+pub type Event
+
+#external
+pub type JsonArrayDecodeSchemaOut
+
+#external
+pub type JsonArrayDecodeSchemaStringOut
+
+#external
+pub type JsonArrayEncodeSchemaOut
+
+#external
+pub type JsonArrayEncodeSchemaStringOut
+
+#derive(Eq)
+pub(all) enum Method {
+  Deflate
+  Store
+}
+pub fn Method::equal(Self, Self) -> Bool
+pub fn Method::from_string(String) -> Self?
+pub fn Method::not_equal(Self, Self) -> Bool
+pub fn Method::output(Self, &Logger) -> Unit
+pub fn Method::to_string(Self) -> String
+pub impl Show for Method
+
+#external
+pub type NdjsonDecodeSchemaOut
+
+#external
+pub type NdjsonEncodeSchemaOut
+
+#external
+pub type Parser
+
+#external
+pub type SchemaBinaryDecodeOut
+
+#external
+pub type SchemaBinaryEncodeOut
+
+#external
+pub type SchemaBinaryFieldIdOut
+
+#external
+pub type SchemaBinaryOptionsHandle
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SseEvent {
+  event : String
+  data : String
+  id : String?
+}
+pub fn SseEvent::equal(Self, Self) -> Bool
+pub fn SseEvent::not_equal(Self, Self) -> Bool
+pub fn SseEvent::to_repr(Self) -> @debug.Repr
+
+#external
+pub type ToCodec
+
+// Type aliases
+
+// Traits

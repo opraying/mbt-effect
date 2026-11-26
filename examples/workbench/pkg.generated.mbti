@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/examples/workbench"
+
+// Values
+
+// Errors
+type ConnectorFault
+
+// Types and methods
+type AiEnv
+
+type Frames
+
+type FsPathEnv
+
+#derive(Eq, Hash)
+type PaneKey
+
+type RpcSessionEnv
+
+type SearchQuery
+
+type TaskItem
+
+type TaskRow
+
+type WorkspaceCatalog
+
+type WorkspaceEvent
+
+type WorkspaceManifest
+
+type WorkspacePrefs
+
+// Type aliases
+
+// Traits
+trait HasWorkspaceCatalog

@@ -1,0 +1,298 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/PlatformBrowser"
+
+import {
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Persistence",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasClipboard] clipboard() -> @Effect.Effect[Clipboard, E, R]
+
+pub fn[E, RIn] clipboard_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn clipboard_make(ClipboardImpl) -> Clipboard
+
+pub fn[E, RIn] crypto_layer() -> @Effect.Layer[BrowserCrypto, E, RIn]
+
+pub fn[E, RIn] crypto_layer_aead() -> @Effect.Layer[@Effect.Provided[@Crypto.Aead], E, RIn]
+
+pub fn[E, RIn] crypto_layer_cipher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_digest() -> @Effect.Layer[@Effect.Provided[@Crypto.Digest], E, RIn]
+
+pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_mac() -> @Effect.Layer[@Effect.Provided[@Crypto.Mac], E, RIn]
+
+pub fn[E, RIn] crypto_layer_secure_random() -> @Effect.Layer[@Effect.Provided[@Crypto.SecureRandom], E, RIn]
+
+pub fn[E, RIn] crypto_layer_signature() -> @Effect.Layer[@Effect.Provided[@Crypto.Signature], E, RIn]
+
+pub fn[E, R] current_xhr_response_type() -> @Effect.Effect[CurrentXHRResponseType, E, R]
+
+pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R]
+
+pub fn[E, R : HasGeolocation] geolocation() -> @Effect.Effect[Geolocation, E, R]
+
+pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[R] geolocation_watch_position(enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double, buffer_size? : Double) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R]
+
+pub fn[E, RIn] http_client_layer_fetch() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, RIn] http_client_layer_xml_http_request() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[A, E, R] http_client_with_xhr_array_buffer(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasIndexedDb] indexed_db() -> @Effect.Effect[IndexedDb, E, R]
+
+pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[IndexedDbDatabase, E, R]
+
+pub fn[E, R] indexed_db_database_make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
+
+pub fn[E, RIn] indexed_db_layer_window() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn indexed_db_make(IndexedDbImpl) -> IndexedDb
+
+pub fn indexed_db_query_builder_make(p_0? : IndexedDbQueryBuilderT0) -> IndexedDbQueryBuilder
+
+pub fn indexed_db_table_make(options? : IndexedDbTableOptionsHandle) -> IndexedDbTable
+
+pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
+
+pub fn[E, RIn] key_value_store_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
+
+pub fn[E, RIn] key_value_store_layer_local_storage() -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
+
+pub fn[E, RIn] key_value_store_layer_session_storage() -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
+
+pub fn[E, R : HasPermissions] permissions() -> @Effect.Effect[Permissions, E, R]
+
+pub fn[E, RIn] permissions_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] persistence_layer_backing_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] persistence_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
+
+pub fn[A, E] runtime_run_main(@Effect.Effect[A, E, @Effect.NoEnv], disable_error_reporting? : Bool) -> Unit
+
+pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn]
+
+pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[@Effect.Provided[@Socket.WebSocketConstructor], E, RIn]
+
+pub fn[K, E, R] stream_from_event_listener_document(K, options? : BrowserStreamOptionsHandle) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R]
+
+pub fn[K, E, R] stream_from_event_listener_window(K, options? : BrowserStreamOptionsHandle) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R]
+
+pub fn[E, RIn] worker_layer(BrowserWorkerSpawn) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] worker_runner_layer_message_port(BrowserWorkerRunnerPort) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn worker_runner_make(BrowserWorkerRunnerSelf) -> BrowserWorkerRunnerMakeOut
+
+pub fn[E, R : HasXMLHttpRequest] xml_http_request() -> @Effect.Effect[XMLHttpRequest, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Blob
+
+#external
+pub type BrowserCrypto
+
+#external
+pub type BrowserStreamFromEventListenerDocumentElem
+
+#external
+pub type BrowserStreamFromEventListenerWindowElem
+
+#external
+pub type BrowserStreamOptionsHandle
+
+#external
+pub type BrowserWorkerRunnerMakeOut
+
+#external
+pub type BrowserWorkerRunnerPort
+
+#external
+pub type BrowserWorkerRunnerSelf
+
+#external
+pub type BrowserWorkerSpawn
+
+#external
+pub type Clipboard
+pub fn Clipboard::service_id() -> String
+pub fn[R] Clipboard::write(Self, ClipboardItems) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] Clipboard::write_blob(Self, Blob) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] Clipboard::write_string(Self, String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for Clipboard
+
+#external
+pub type ClipboardImpl
+
+#external
+pub type ClipboardItems
+
+pub(all) struct CurrentXHRResponseType(String)
+pub fn CurrentXHRResponseType::default_value() -> Self
+pub fn CurrentXHRResponseType::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CurrentXHRResponseType::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CurrentXHRResponseType::reference_id() -> String
+pub fn CurrentXHRResponseType::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentXHRResponseType
+
+#external
+pub type Event
+
+#external
+pub type Fetch
+pub fn Fetch::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Fetch::reference_id() -> String
+pub fn Fetch::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Fetch
+
+#external
+pub type Geolocation
+pub fn[R] Geolocation::get_current_position(Self, enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double) -> @Effect.Effect[GeolocationPosition, @Effect.UpstreamError, R]
+pub fn Geolocation::service_id() -> String
+pub fn[R] Geolocation::watch_position(Self, enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double, buffer_size? : Double) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for Geolocation
+
+#external
+pub type GeolocationPosition
+pub fn GeolocationPosition::timestamp(Self) -> Double
+
+#external
+pub type IDBObjectStore
+
+#external
+pub type IDBTransaction
+
+#external
+pub type IndexedDb
+pub fn IndexedDb::service_id() -> String
+pub impl @Effect.ServiceTag for IndexedDb
+
+#external
+pub type IndexedDbDatabase
+pub fn IndexedDbDatabase::service_id() -> String
+pub impl @Effect.ServiceTag for IndexedDbDatabase
+
+#external
+pub type IndexedDbImpl
+
+#external
+pub type IndexedDbQueryBuilder
+
+#external
+pub type IndexedDbQueryBuilderT0
+
+#external
+pub type IndexedDbTable
+
+#external
+pub type IndexedDbTableOptionsHandle
+
+#external
+pub type IndexedDbTransaction
+pub fn IndexedDbTransaction::abort(Self) -> Unit
+pub fn[K] IndexedDbTransaction::add_event_listener(Self, K, IndexedDbTransactionListener, options? : IndexedDbTransactionOptionsHandle) -> Unit
+pub fn IndexedDbTransaction::commit(Self) -> Unit
+pub fn IndexedDbTransaction::dispatch_event(Self, Event) -> Bool
+pub fn IndexedDbTransaction::object_store(Self, String) -> IDBObjectStore
+pub fn[K] IndexedDbTransaction::remove_event_listener(Self, K, IndexedDbTransactionListener, options? : IndexedDbTransactionOptionsHandle) -> Unit
+pub fn IndexedDbTransaction::service_id() -> String
+pub impl @Effect.ServiceTag for IndexedDbTransaction
+
+#external
+pub type IndexedDbTransactionListener
+
+#external
+pub type IndexedDbTransactionOptionsHandle
+
+#external
+pub type InitialVersion
+
+#external
+pub type Permissions
+pub fn[T, R] Permissions::query(Self, T) -> @Effect.Effect[PermissionsQueryResult, @Effect.UpstreamError, R]
+pub fn Permissions::service_id() -> String
+pub impl @Effect.ServiceTag for Permissions
+
+#external
+pub type PermissionsQueryResult
+
+#external
+pub type RequestInit
+pub fn RequestInit::service_id() -> String
+pub impl @Effect.ServiceTag for RequestInit
+
+#external
+pub type Transaction
+
+#external
+pub type XMLHttpRequest
+pub fn XMLHttpRequest::service_id() -> String
+pub impl @Effect.ServiceTag for XMLHttpRequest
+
+// Type aliases
+
+// Traits
+pub(open) trait HasClipboard {
+  fn clipboard_cap(Self) -> @Effect.Provided[Clipboard]
+}
+pub impl HasClipboard for @Effect.Provided[Clipboard]
+
+pub(open) trait HasGeolocation {
+  fn geolocation_cap(Self) -> @Effect.Provided[Geolocation]
+}
+pub impl HasGeolocation for @Effect.Provided[Geolocation]
+
+pub(open) trait HasIndexedDb {
+  fn indexed_db_cap(Self) -> @Effect.Provided[IndexedDb]
+}
+pub impl HasIndexedDb for @Effect.Provided[IndexedDb]
+
+pub(open) trait HasIndexedDbDatabase {
+  fn indexed_db_database_cap(Self) -> @Effect.Provided[IndexedDbDatabase]
+}
+pub impl HasIndexedDbDatabase for @Effect.Provided[IndexedDbDatabase]
+
+pub(open) trait HasIndexedDbTransaction {
+  fn indexed_db_transaction_cap(Self) -> @Effect.Provided[IndexedDbTransaction]
+}
+pub impl HasIndexedDbTransaction for @Effect.Provided[IndexedDbTransaction]
+
+pub(open) trait HasPermissions {
+  fn permissions_cap(Self) -> @Effect.Provided[Permissions]
+}
+pub impl HasPermissions for @Effect.Provided[Permissions]
+
+pub(open) trait HasRequestInit {
+  fn request_init_cap(Self) -> @Effect.Provided[RequestInit]
+}
+pub impl HasRequestInit for @Effect.Provided[RequestInit]
+
+pub(open) trait HasXMLHttpRequest {
+  fn xml_http_request_cap(Self) -> @Effect.Provided[XMLHttpRequest]
+}
+pub impl HasXMLHttpRequest for @Effect.Provided[XMLHttpRequest]

@@ -1,0 +1,696 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AiOpenai"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Ai",
+  "opraying/effect/Config",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasAiOpenaiConfig] ai_openai_config() -> @Effect.Effect[AiOpenaiConfig, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] client_layer(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[OpenAiClient], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn generated_make(@Http.HttpClient, options? : GeneratedOptionsHandle) -> OpenAiClient
+
+pub fn[E] generated_open_ai_client_error(String, E, @Http.HttpClientResponse) -> OpenAiClientError
+
+pub fn[E, RIn : HasOpenAiClient] language_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] model_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R : HasOpenAiClient] open_ai_client() -> @Effect.Effect[OpenAiClient, E, R]
+
+pub fn[E, R : HasOpenAiClientGenerated] open_ai_client_generated() -> @Effect.Effect[OpenAiClientGenerated, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(OpenAiClientGeneratedOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_ai_client_generated_make(OpenAiClientGeneratedOptions) -> @Effect.Effect[OpenAiClient, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(OpenAiClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] open_ai_client_layer_web_socket_mode() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(OpenAiClientOptions) -> @Effect.Effect[Service, E, R]
+
+pub fn[A, E, R : @Socket.HasWebSocketConstructor] open_ai_client_with_web_socket_mode(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasOpenAiConfig] open_ai_config() -> @Effect.Effect[OpenAiConfig, E, R]
+
+pub fn[A, E, R] open_ai_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] open_ai_decision_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, R] open_ai_decision_model_make(model~ : String) -> @Effect.Effect[@Ai.DecisionModel, E, R]
+
+pub fn[E, RIn] open_ai_decision_model_model(String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, RIn] open_ai_embedding_model_layer(options? : OpenAiEmbeddingModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[E, R] open_ai_embedding_model_make(args_0? : OpenAiEmbeddingModelArgs0) -> @Effect.Effect[@Ai.EmbeddingModel, E, R]
+
+pub fn[E, RIn] open_ai_embedding_model_model(OpenAiEmbeddingModelModel, options? : OpenAiEmbeddingModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[A, E, R] open_ai_embedding_model_with_config_override(@Effect.Effect[A, E, R], model? : String, encoding_format? : String, dimensions? : Int32, user? : String) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] open_ai_language_model_layer(options? : OpenAiLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R] open_ai_language_model_make(args_0? : OpenAiLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+
+pub fn[E, RIn] open_ai_language_model_model(OpenAiLanguageModelModel, top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, service_tier? : String, previous_response_id? : String, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool, use_item_references? : Bool, reasoning_model? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[A, E, R] open_ai_language_model_with_config_override(@Effect.Effect[A, E, R], top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, service_tier? : String, previous_response_id? : String, model? : String, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool, use_item_references? : Bool, reasoning_model? : Bool) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasOpenAiSocket] open_ai_socket() -> @Effect.Effect[OpenAiSocket, E, R]
+
+pub fn open_ai_telemetry_add_gen_ai_annotations(@Effect.Span, OpenAiTelemetryAttributeOptions) -> Unit
+
+pub fn open_ai_tool_apply_patch(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn open_ai_tool_code_interpreter(args? : OpenAiToolArgs) -> ProviderDefined
+
+pub fn open_ai_tool_file_search(args? : OpenAiToolArgs) -> ProviderDefined
+
+pub fn open_ai_tool_image_generation(background? : String, input_fidelity? : String, model? : String, moderation? : String, output_compression? : Int32, output_format? : String, partial_images? : Int32, quality? : String, size? : String) -> ProviderDefined
+
+pub fn open_ai_tool_local_shell(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn open_ai_tool_mcp(args? : OpenAiToolArgs) -> ProviderDefined
+
+pub fn open_ai_tool_shell(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn open_ai_tool_web_search(search_context_size? : @Http.CookiePriority) -> ProviderDefined
+
+pub fn open_ai_tool_web_search_preview(search_context_size? : @Http.CookiePriority) -> ProviderDefined
+
+pub fn[E, RIn : @Http.HasHttpClient] open_ai_workload_identity_layer(OpenAiWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_ai_workload_identity_make(OpenAiWorkloadIdentityOptionsHandle) -> @Effect.Effect[OpenAiWorkloadIdentityMakeResult, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type AiOpenaiConfig
+pub fn AiOpenaiConfig::service_id() -> String
+pub impl @Effect.ServiceTag for AiOpenaiConfig
+
+#external
+pub type GeneratedOptionsHandle
+
+#external
+pub type OpenAiClient
+pub fn[E, R] OpenAiClient::create_decisions(Self, OpenAiClientCreateDecisionsOptions) -> @Effect.Effect[OpenAiClientCreateDecisionsResult, E, R]
+pub fn[E, R] OpenAiClient::create_embedding(Self, options? : OpenAiClientCreateEmbeddingOptions) -> @Effect.Effect[OpenAiClientCreateEmbeddingResult, E, R]
+pub fn[E, R] OpenAiClient::create_response(Self, options? : OpenAiClientCreateResponseOptions) -> @Effect.Effect[OpenAiClientCreateResponseResult, E, R]
+pub fn[E, R] OpenAiClient::create_response_stream(Self, options? : OpenAiClientCreateResponseStreamOptions) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, E, R]
+pub fn OpenAiClient::service_id() -> String
+pub impl @Effect.ServiceTag for OpenAiClient
+
+#external
+pub type OpenAiClientCreateDecisionsOptions
+
+#external
+pub type OpenAiClientCreateDecisionsResult
+
+#external
+pub type OpenAiClientCreateEmbeddingOptions
+
+#external
+pub type OpenAiClientCreateEmbeddingResult
+
+#external
+pub type OpenAiClientCreateResponseOptions
+
+#external
+pub type OpenAiClientCreateResponseResult
+
+#external
+pub type OpenAiClientCreateResponseStreamOptions
+
+#external
+pub type OpenAiClientCreateResponseStreamResult
+
+#external
+pub type OpenAiClientError
+pub fn OpenAiClientError::request(Self) -> @Http.HttpClientRequest
+pub fn OpenAiClientError::response(Self) -> @Http.HttpClientResponse
+
+#external
+pub type OpenAiClientGenerated
+pub fn[R] OpenAiClientGenerated::accept_live_session(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::accept_realtime_call(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::activate_organization_certificates(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::activate_project_certificates(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::add_group_user(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::add_project_group(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::add_upload_part(Self, String, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::admin_api_keys_create(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::admin_api_keys_delete(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::admin_api_keys_get(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::admin_api_keys_list(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::archive_project(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::assign_group_role(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::assign_project_group_role(Self, String, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::assign_project_user_role(Self, String, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::assign_user_role(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_cancel_response(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_compactconversation(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_create_response(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_create_response_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedBetaCreateResponseSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_delete_response(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_get_response(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_getinputtokencounts(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::beta_list_input_items(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_batch(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_chat_session_method(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_eval_run(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_fine_tuning_job(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_response(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_run(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_upload(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::cancel_vector_store_file_batch(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::compactconversation(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::complete_upload(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_environment(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_environment_file(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_environment_template(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_session(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_session_events(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_agent_session_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateAgentSessionSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_assistant(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_batch(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_chat_completion(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_chat_completion_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateChatCompletionSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_chat_session_method(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_completion(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_container(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_container_file(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_conversation(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_conversation_items(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_decision(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_embedding(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_eval(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_eval_run(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_file(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_fine_tuning_job(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_group(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_image(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_image_edit(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_image_edit_sse(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Stream.Stream[OpenAiClientGeneratedCreateImageEditSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_image_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateImageSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_image_variation(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_live(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_message(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_moderation(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_organization_spend_alert(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_project(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_project_role(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_project_service_account(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_project_spend_alert(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_project_user(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_realtime_call(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_realtime_client_secret(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_realtime_session(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_realtime_transcription_session(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_realtime_translation_client_secret(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_response(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_response_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateResponseSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_role(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_run(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_run_sse(Self, String, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateRunSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_skill(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_skill_version(Self, String, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_speech(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_speech_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateSpeechSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_speech_stream(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[R] OpenAiClientGenerated::create_thread(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_thread_and_run(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_thread_and_run_sse(Self, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedCreateThreadAndRunSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_transcription(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_transcription_sse(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Stream.Stream[OpenAiClientGeneratedCreateTranscriptionSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::create_translation(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_upload(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_vault(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_vault_credential(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_vector_store(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_vector_store_file(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_vector_store_file_batch(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_video(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_video_character(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_video_edit(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_video_extend(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_video_remix(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_voice(Self, options? : OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_voice_consent(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::create_webhook_endpoint(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::createanexternalstorageconfiguration(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::createcontentprovenancecheck(Self, OpenAiClientGeneratedOptionsHandle) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::deactivate_organization_certificates(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::deactivate_project_certificates(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_agent(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_agent_environment_template(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_agent_session(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_agent_session_artifact(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_assistant(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_certificate(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_chat_completion(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_container(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_container_file(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_conversation(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_conversation_item(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_eval(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_eval_run(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_file(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_group(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_invite(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_message(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_model(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_organization_spend_alert(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_api_key(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_model_permissions(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_service_account(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_spend_alert(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_project_user(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_response(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_role(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_skill(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_skill_version(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_thread(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_thread_method(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_user(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_vault(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_vault_credential(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_vector_store(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_vector_store_file(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_video(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_voice_consent(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::delete_webhook_endpoint(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::deleteorganizationspendlimit(Self, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::deleteprojectspendlimit(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::download_file(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::download_file_stream(Self, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::download_live_recording(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::download_live_recording_stream(Self, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[R] OpenAiClientGenerated::fork_live_session(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_assistant(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_certificate(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_chat_completion(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_chat_completion_messages(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_conversation(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_conversation_item(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_eval(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_eval_run(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_eval_run_output_item(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_eval_run_output_items(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_eval_runs(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_message(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_response(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_run(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_run_step(Self, String, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_skill(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_skill_content(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_skill_content_stream(Self, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::get_skill_version(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_skill_version_content(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::get_skill_version_content_stream(Self, String, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::get_thread(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_thread_method(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_vector_store(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_vector_store_file(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_vector_store_file_batch(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_video(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_video_character(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::get_voice_consent(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::getanexternalstorageconfiguration(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::getinputtokencounts(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::getorganizationspendlimit(Self, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::getprojectsafetyalert(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::getprojectspendlimit(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::getsafetycase(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::hangup_live_session(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::hangup_realtime_call(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::invite_user(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_environment_files(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_environment_templates(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_environments(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_artifacts(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::list_agent_session_events(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_events_sse(Self, String) -> @Stream.Stream[OpenAiClientGeneratedListAgentSessionEventsSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_items(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_items(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(Self, String, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_turns(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_subagents(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_traces(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_turn_items(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_session_turns(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agent_sessions(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_agents(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_assistants(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_audit_logs(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_batches(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_chat_completions(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_container_files(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_containers(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_conversation_items(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_evals(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_files(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_files_in_vector_store_batch(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_events(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_group_role_assignments(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_group_users(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_groups(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_input_items(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_invites(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_messages(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::list_models(Self, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_organization_certificates(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_organization_spend_alerts(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_api_keys(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_certificates(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_group_role_assignments(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_groups(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_rate_limits(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_roles(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_service_accounts(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_spend_alerts(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_user_role_assignments(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_project_users(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_projects(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_roles(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_run_steps(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_runs(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_skill_versions(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_skills(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_thread_items_method(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_threads_method(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_user_role_assignments(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_users(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_vault_credentials(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_vaults(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_vector_store_files(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_vector_stores(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_videos(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_voice_consents(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::list_webhook_endpoints(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::list_webhook_event_types(Self, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::listexternalstorageconfigurations(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_assistant(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_certificate(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_message(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_project(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_project_user(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_run(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_thread(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_user(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::modify_vector_store(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::organization_decisionsusage(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::pause_fine_tuning_job(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::refer_live_session(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::refer_realtime_call(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::reject_live_session(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::reject_realtime_call(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::remove_group_user(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::remove_project_group(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::resume_fine_tuning_job(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_environment(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_environment_template(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_artifact(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(Self, String, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_subagent(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_turn(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_batch(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_container(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_container_file(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_container_file_content(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::retrieve_container_file_content_stream(Self, String, String) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_file(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_fine_tuning_job(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_group(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_group_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_group_user(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_invite(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_model(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_organization_data_retention(Self, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_organization_spend_alert(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_api_key(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_data_retention(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::retrieve_project_group(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_group_role(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_model_permissions(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_service_account(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_spend_alert(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_user(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_user_role(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_role(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_user(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_user_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_vault(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_vault_credential(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_vector_store_file_content(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::retrieve_video_content(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::retrieve_video_content_stream(Self, String, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[Bytes, @Http.HttpClientError, R]
+pub fn[T, R] OpenAiClientGenerated::retrieve_webhook_endpoint(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::rotate_vault_credential(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::run_grader(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::search_vector_store(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn OpenAiClientGenerated::service_id() -> String
+pub fn[R] OpenAiClientGenerated::submit_tool_ouputs_to_run(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Stream.Stream[OpenAiClientGeneratedSubmitToolOuputsToRunSseElem, Error, R]
+pub fn[R] OpenAiClientGenerated::test_webhook_endpoint(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::unassign_group_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::unassign_project_group_role(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::unassign_project_user_role(Self, String, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::unassign_user_role(Self, String, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_agent(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_agent_environment_template(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_agent_session(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_chat_completion(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_conversation(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_eval(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_group(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_organization_data_retention(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_organization_spend_alert(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_data_retention(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_hosted_tool_permissions(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_model_permissions(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_rate_limits(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_role(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_service_account(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_project_spend_alert(Self, String, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_role(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_skill_default_version(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_vault(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_vector_store_file_attributes(Self, String, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_voice_consent(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::update_webhook_endpoint(Self, String, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::updateorganizationspendlimit(Self, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::updateprojectspendlimit(Self, String, OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::upload_certificate(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_audio_speeches(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_audio_transcriptions(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_code_interpreter_sessions(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_completions(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_costs(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_embeddings(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_file_search_calls(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_images(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_moderations(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_vector_stores(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::usage_web_search_calls(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[R] OpenAiClientGenerated::validate_grader(Self, options? : OpenAiClientGeneratedOptions) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::validateanexternalstorageconfiguration(Self, String, config~ : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub impl @Effect.ServiceTag for OpenAiClientGenerated
+
+#external
+pub type OpenAiClientGeneratedBetaCreateResponseSseElem
+pub fn OpenAiClientGeneratedBetaCreateResponseSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedBetaCreateResponseSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateAgentSessionSseElem
+pub fn OpenAiClientGeneratedCreateAgentSessionSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateAgentSessionSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateChatCompletionSseElem
+pub fn OpenAiClientGeneratedCreateChatCompletionSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateChatCompletionSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateImageEditSseElem
+pub fn OpenAiClientGeneratedCreateImageEditSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateImageEditSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateImageSseElem
+pub fn OpenAiClientGeneratedCreateImageSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateImageSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateResponseSseElem
+pub fn OpenAiClientGeneratedCreateResponseSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateResponseSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateRunSseElem
+pub fn OpenAiClientGeneratedCreateRunSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateRunSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateSpeechSseElem
+pub fn OpenAiClientGeneratedCreateSpeechSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateSpeechSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateThreadAndRunSseElem
+pub fn OpenAiClientGeneratedCreateThreadAndRunSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateThreadAndRunSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedCreateTranscriptionSseElem
+pub fn OpenAiClientGeneratedCreateTranscriptionSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedCreateTranscriptionSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedListAgentSessionEventsSseElem
+pub fn OpenAiClientGeneratedListAgentSessionEventsSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedListAgentSessionEventsSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientGeneratedOptions
+pub fn OpenAiClientGeneratedOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiClientGeneratedOptionsHandle
+
+#external
+pub type OpenAiClientGeneratedSubmitToolOuputsToRunSseElem
+pub fn OpenAiClientGeneratedSubmitToolOuputsToRunSseElem::event(Self) -> String
+pub fn OpenAiClientGeneratedSubmitToolOuputsToRunSseElem::id(Self) -> String?
+
+#external
+pub type OpenAiClientOptions
+pub fn OpenAiClientOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiConfig
+pub fn OpenAiConfig::service_id() -> String
+pub impl @Effect.ServiceTag for OpenAiConfig
+
+#external
+pub type OpenAiEmbeddingModelArgs0
+pub fn OpenAiEmbeddingModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiEmbeddingModelModel
+
+#external
+pub type OpenAiEmbeddingModelOptions
+pub fn OpenAiEmbeddingModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiLanguageModelArgs0
+pub fn OpenAiLanguageModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiLanguageModelModel
+
+#external
+pub type OpenAiLanguageModelOptions
+pub fn OpenAiLanguageModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiSocket
+pub fn[R] OpenAiSocket::create_response_stream(Self, top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, service_tier? : String, previous_response_id? : String, model? : String, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double) -> @Effect.Effect[OpenAiSocketCreateResponseStreamResult, @Ai.AiError, R]
+pub fn OpenAiSocket::service_id() -> String
+pub impl @Effect.ServiceTag for OpenAiSocket
+
+#external
+pub type OpenAiSocketCreateResponseStreamResult
+
+#external
+pub type OpenAiTelemetryAttributeOptions
+pub fn OpenAiTelemetryAttributeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiToolArgs
+pub fn OpenAiToolArgs::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiWorkloadIdentityMakeResult
+
+#external
+pub type OpenAiWorkloadIdentityOptionsHandle
+
+#external
+pub type ProviderDefined
+
+#external
+pub type Service
+
+#external
+pub type WithOptionalResponse
+
+// Type aliases
+#deprecated
+pub using @Ai {type DecisionModel}
+
+// Traits
+pub(open) trait HasAiOpenaiConfig {
+  fn ai_openai_config_cap(Self) -> @Effect.Provided[AiOpenaiConfig]
+}
+pub impl HasAiOpenaiConfig for @Effect.Provided[AiOpenaiConfig]
+
+pub(open) trait HasOpenAiClient {
+  fn open_ai_client_cap(Self) -> @Effect.Provided[OpenAiClient]
+}
+pub impl HasOpenAiClient for @Effect.Provided[OpenAiClient]
+
+pub(open) trait HasOpenAiClientGenerated {
+  fn open_ai_client_generated_cap(Self) -> @Effect.Provided[OpenAiClientGenerated]
+}
+pub impl HasOpenAiClientGenerated for @Effect.Provided[OpenAiClientGenerated]
+
+pub(open) trait HasOpenAiConfig {
+  fn open_ai_config_cap(Self) -> @Effect.Provided[OpenAiConfig]
+}
+pub impl HasOpenAiConfig for @Effect.Provided[OpenAiConfig]
+
+pub(open) trait HasOpenAiSocket {
+  fn open_ai_socket_cap(Self) -> @Effect.Provided[OpenAiSocket]
+}
+pub impl HasOpenAiSocket for @Effect.Provided[OpenAiSocket]

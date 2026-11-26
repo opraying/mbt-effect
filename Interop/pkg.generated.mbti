@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Interop"
+
+import {
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[A, E, R] decode_error(@Effect.Effect[A, JsError, R], (JsError) -> E?) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] encode_error(@Effect.Effect[A, E, R], (E) -> JsError) -> @Effect.Effect[A, JsError, R]
+
+pub fn[A, E : TaggedError, R] tagged(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, Tagged[E], R]
+
+pub fn[A, E : TaggedError, R] tagged_plain(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, TaggedPlain[E], R]
+
+pub fn[A, E, R] untag(@Effect.Effect[A, Tagged[E], R]) -> @Effect.Effect[A, E, R]
+
+// Errors
+
+// Types and methods
+pub struct ErrorTag {
+  tag : String
+  fields : Array[String]
+}
+pub fn ErrorTag::new(String, fields? : Array[String]) -> Self
+
+#external
+pub type JsError
+pub fn JsError::from_raw(@Effect.RawError) -> Self
+pub fn JsError::is_same(Self, Self) -> Bool
+pub fn JsError::message(Self) -> String
+pub fn JsError::output(Self, &Logger) -> Unit
+pub fn JsError::reason(Self) -> Self?
+pub fn JsError::reason_tag(Self) -> String?
+pub fn JsError::tag(Self) -> String?
+pub fn JsError::to_string(Self) -> String
+pub fn[T] JsError::unsafe_get(Self, String) -> T
+pub impl Show for JsError
+
+#external
+pub type Tagged[E]
+pub fn[E] Tagged::inner(Self[E]) -> E
+
+#external
+pub type TaggedPlain[E]
+
+// Type aliases
+
+// Traits
+pub(open) trait TaggedError {
+  fn error_tag(Self) -> ErrorTag
+}

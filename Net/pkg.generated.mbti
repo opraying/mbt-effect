@@ -1,0 +1,500 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Net"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn address_family_of(NetAddressSelf) -> IpFamily
+
+pub fn address_format_multicast_interface(NetAddressNetworkInterface, ReadonlyMap, platform? : String) -> String
+
+pub fn address_format_url(NetAddressSelf, scheme? : String) -> Result[String, NetAddressError]
+
+pub fn address_format_url_host_string(String) -> String
+
+pub fn address_format_url_unsafe(NetAddressSelf, scheme? : String) -> String
+
+pub fn address_inet_address(IpAddress, Int32) -> Result[InetAddress, NetAddressError]
+
+pub fn address_inet_address_from_host_string(String, Int32, scope_ids? : ReadonlyMap) -> Result[InetAddress, NetAddressError]
+
+pub fn address_inet_address_from_input(String) -> Result[InetAddress, NetAddressError]
+
+pub fn address_inet_address_from_input_unsafe(String) -> InetAddress
+
+pub fn address_inet_address_from_ip_string(String, Int32) -> Result[InetAddress, NetAddressError]
+
+pub fn address_inet_address_from_ip_string_unsafe(String, Int32) -> InetAddress
+
+pub fn address_inet_address_from_native_unsafe(String, Int32, scope_ids? : ReadonlyMap) -> InetAddress
+
+pub fn address_inet_address_from_string(String) -> Result[InetAddress, NetAddressError]
+
+pub fn address_inet_address_from_string_unsafe(String) -> InetAddress
+
+pub fn address_inet_address_unsafe(IpAddress, Int32) -> InetAddress
+
+pub fn address_inet_address_v4(Ipv4Address, Int32) -> Result[InetAddressV4, NetAddressError]
+
+pub fn address_inet_address_v6(Ipv6Address, Int32, scope_id? : Int32) -> Result[InetAddressV6, NetAddressError]
+
+pub fn address_ip_from_input(String) -> Result[IpAddress, NetAddressError]
+
+pub fn address_ip_from_input_unsafe(String) -> IpAddress
+
+pub fn address_ip_from_string(String) -> Result[IpAddress, NetAddressError]
+
+pub fn address_ip_from_string_unsafe(String) -> IpAddress
+
+pub fn address_ipv4_from_bytes_unsafe(Bytes) -> Ipv4Address
+
+pub fn address_ipv4_from_input(String) -> Result[Ipv4Address, NetAddressError]
+
+pub fn address_ipv4_from_octets(ArrayView[Double]) -> Result[Ipv4Address, NetAddressError]
+
+pub fn address_ipv4_from_string(String) -> Result[Ipv4Address, NetAddressError]
+
+pub fn address_ipv6_from_bytes_unsafe(Bytes) -> Ipv6Address
+
+pub fn address_ipv6_from_input(String) -> Result[Ipv6Address, NetAddressError]
+
+pub fn address_ipv6_from_segments(ArrayView[Double]) -> Result[Ipv6Address, NetAddressError]
+
+pub fn address_ipv6_from_string(String) -> Result[Ipv6Address, NetAddressError]
+
+pub fn[A] address_is_broadcast(A) -> Bool
+
+pub fn[A] address_is_family(A, String) -> Bool
+
+pub fn[A] address_is_inet_address(A) -> Bool
+
+pub fn[A] address_is_inet_address_v4(A) -> Bool
+
+pub fn[A] address_is_inet_address_v6(A) -> Bool
+
+pub fn[A] address_is_ip_address(A) -> Bool
+
+pub fn[A] address_is_ipv4_address(A) -> Bool
+
+pub fn[A] address_is_ipv6_address(A) -> Bool
+
+pub fn[A] address_is_link_local(A) -> Bool
+
+pub fn[A] address_is_loopback(A) -> Bool
+
+pub fn[A] address_is_mac_address(A) -> Bool
+
+pub fn[A] address_is_mac_broadcast(A) -> Bool
+
+pub fn[A] address_is_mac_locally_administered(A) -> Bool
+
+pub fn[A] address_is_mac_multicast(A) -> Bool
+
+pub fn[A] address_is_mac_unicast(A) -> Bool
+
+pub fn[A] address_is_mac_universally_administered(A) -> Bool
+
+pub fn[A] address_is_multicast(A) -> Bool
+
+pub fn[A] address_is_private(A) -> Bool
+
+pub fn[A] address_is_scoped_ipv6_literal(A) -> Bool
+
+pub fn[A] address_is_socket_address(A) -> Bool
+
+pub fn[A] address_is_unicast(A) -> Bool
+
+pub fn[A] address_is_unique_local(A) -> Bool
+
+pub fn[A] address_is_unix_path_address(A) -> Bool
+
+pub fn[A] address_is_unspecified(A) -> Bool
+
+pub fn address_mac_address_from_input(String) -> Result[MacAddress, NetAddressError]
+
+pub fn address_mac_address_from_input_unsafe(String) -> MacAddress
+
+pub fn address_mac_address_from_octets(ArrayView[Double]) -> Result[MacAddress, NetAddressError]
+
+pub fn address_mac_address_from_string(String) -> Result[MacAddress, NetAddressError]
+
+pub fn address_mac_address_from_string_unsafe(String) -> MacAddress
+
+pub fn[E, R : HasAddressResolver] address_resolver() -> @Effect.Effect[AddressResolver, E, R]
+
+pub fn[E, RIn] address_resolver_layer(scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn address_resolver_make(dns? : AddressResolverDns, scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> AddressResolverMakeOut
+
+pub fn address_scope_id_from_interface(addresses? : ArrayView[NetworkInterfaceAddress]) -> Double?
+
+pub fn address_scope_ids_from_interfaces(interfaces? : ArrayView[NetAddressInterfacesItem]) -> NetMap
+
+pub fn address_scoped_ipv6_literal_from_input(String) -> Result[ScopedIpv6Literal, NetAddressError]
+
+pub fn address_scoped_ipv6_literal_from_string(String) -> Result[ScopedIpv6Literal, NetAddressError]
+
+pub fn address_socket_address_from_input(String) -> Result[SocketAddress, NetAddressError]
+
+pub fn address_socket_address_from_input_unsafe(String) -> SocketAddress
+
+pub fn address_to_url(NetAddressSelf, scheme? : String) -> Result[String, NetAddressError]
+
+pub fn address_unix_path_address(String) -> UnixPathAddress
+
+pub fn address_width(IpAddress) -> Int32
+
+pub fn[E, R : HasDns] dns() -> @Effect.Effect[Dns, E, R]
+
+pub fn[A] dns_is_dns_record(A) -> Bool
+
+pub fn[A] dns_is_record_type(A) -> Bool
+
+pub fn[RIn] dns_layer_static(StaticZone) -> @Effect.Layer[@Effect.NoEnv, NetAddressError, RIn]
+
+pub fn dns_make(impl_? : DnsImpl) -> DnsMakeOut
+
+pub fn[T] dns_make_record(T, RecordFields) -> Result[RecordFor, NetAddressError]
+
+pub fn[T] dns_make_record_unsafe(T, RecordFields) -> RecordFor
+
+pub fn dns_make_static(StaticZone) -> Result[DnsMakeStaticOutOk, NetAddressError]
+
+pub fn dns_name_server_from_input(String) -> Result[InetAddress, NetAddressError]
+
+pub fn dns_name_server_from_string(String) -> Result[InetAddress, NetAddressError]
+
+pub fn dns_reverse_name(IpAddress) -> DomainName
+
+pub fn host_domain_name_from_input(String) -> Result[DomainName, NetAddressError]
+
+pub fn host_domain_name_from_input_unsafe(String) -> DomainName
+
+pub fn host_domain_name_from_string(String) -> Result[DomainName, NetAddressError]
+
+pub fn host_domain_name_from_string_unsafe(String) -> DomainName
+
+pub fn host_from_input(String) -> Result[Host, NetAddressError]
+
+pub fn host_from_input_unsafe(String) -> Host
+
+pub fn host_from_string(String) -> Result[Host, NetAddressError]
+
+pub fn host_from_string_unsafe(String) -> Host
+
+pub fn[A] host_is_domain_name(A) -> Bool
+
+pub fn[A] host_is_host(A) -> Bool
+
+pub fn[A] host_is_host_port(A) -> Bool
+
+pub fn host_parse_hosts_file(String) -> HostsTable
+
+pub fn host_port(Host, Int32) -> Result[HostPort, NetAddressError]
+
+pub fn host_port_from_input(String) -> Result[HostPort, NetAddressError]
+
+pub fn host_port_from_input_unsafe(String) -> HostPort
+
+pub fn host_port_from_string(String) -> Result[HostPort, NetAddressError]
+
+pub fn host_port_from_string_unsafe(String) -> HostPort
+
+pub fn host_port_unsafe(Host, Int32) -> HostPort
+
+pub fn ip_interface_from_input(String, prefix? : String) -> Result[IpInterface, NetAddressError]
+
+pub fn ip_interface_from_input_unsafe(String, prefix? : String) -> IpInterface
+
+pub fn ip_interface_from_string(String, prefix? : String) -> Result[IpInterface, NetAddressError]
+
+pub fn ip_interface_from_string_unsafe(String, prefix? : String) -> IpInterface
+
+pub fn ip_interface_ipv4_from_input(String, prefix? : String) -> Result[Ipv4Interface, NetAddressError]
+
+pub fn ip_interface_ipv4_from_string(String, prefix? : String) -> Result[Ipv4Interface, NetAddressError]
+
+pub fn ip_interface_ipv6_from_input(String, prefix? : String) -> Result[Ipv6Interface, NetAddressError]
+
+pub fn ip_interface_ipv6_from_string(String, prefix? : String) -> Result[Ipv6Interface, NetAddressError]
+
+pub fn[A] ip_interface_is_ip_interface(A) -> Bool
+
+pub fn[A] ip_interface_is_ipv4_interface(A) -> Bool
+
+pub fn[A] ip_interface_is_ipv6_interface(A) -> Bool
+
+pub fn[A] ip_interface_make(A, Int32) -> Result[IpInterface, NetAddressError]
+
+pub fn[A] ip_interface_make_unsafe(A, Int32) -> IpInterface
+
+pub fn[A] ip_network_from_address(A, Int32) -> Result[IpNetwork, NetAddressError]
+
+pub fn[A] ip_network_from_address_unsafe(A, Int32) -> IpNetwork
+
+pub fn ip_network_from_input(String) -> Result[IpNetwork, NetAddressError]
+
+pub fn ip_network_from_input_unsafe(String) -> IpNetwork
+
+pub fn ip_network_from_string(String) -> Result[IpNetwork, NetAddressError]
+
+pub fn ip_network_from_string_unsafe(String) -> IpNetwork
+
+pub fn ip_network_ipv4_from_input(String) -> Result[Ipv4Network, NetAddressError]
+
+pub fn ip_network_ipv4_from_string(String) -> Result[Ipv4Network, NetAddressError]
+
+pub fn ip_network_ipv6_from_input(String) -> Result[Ipv6Network, NetAddressError]
+
+pub fn ip_network_ipv6_from_string(String) -> Result[Ipv6Network, NetAddressError]
+
+pub fn[A] ip_network_is_ip_network(A) -> Bool
+
+pub fn[A] ip_network_is_ipv4_network(A) -> Bool
+
+pub fn[A] ip_network_is_ipv6_network(A) -> Bool
+
+pub fn[A] ip_network_make(A, Int32) -> Result[IpNetwork, NetAddressError]
+
+pub fn[A] ip_network_make_unsafe(A, Int32) -> IpNetwork
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror NetAddressError {
+  NetAddressError(tag~ : String, message~ : String)
+}
+pub fn NetAddressError::equal(Self, Self) -> Bool
+pub fn NetAddressError::from_raw(@Effect.RawError) -> Self
+pub fn NetAddressError::from_upstream(String, String?, String) -> Self
+pub fn NetAddressError::message(Self) -> String
+pub fn NetAddressError::not_equal(Self, Self) -> Bool
+pub fn NetAddressError::output(Self, &Logger) -> Unit
+pub fn NetAddressError::tag(Self) -> String
+pub fn NetAddressError::to_repr(Self) -> @debug.Repr
+pub fn NetAddressError::to_string(Self) -> String
+pub impl Show for NetAddressError
+
+// Types and methods
+#external
+pub type AddressResolver
+pub fn[R] AddressResolver::resolve(Self, AddressResolverTarget, AddressResolverOptionsHandle) -> @Effect.Effect[Array[Inet], Error, R]
+pub fn AddressResolver::service_id() -> String
+pub impl @Effect.ServiceTag for AddressResolver
+
+#external
+pub type AddressResolverDns
+
+#external
+pub type AddressResolverMakeOut
+
+#external
+pub type AddressResolverOptionsHandle
+
+#external
+pub type AddressResolverTarget
+
+#external
+pub type Dns
+pub fn[F, R] Dns::lookup(Self, String, family~ : F) -> @Effect.Effect[Array[FamilyAddress], @Effect.UpstreamError, R]
+pub fn[T, R] Dns::resolve(Self, String, T) -> @Effect.Effect[Array[RecordFor], @Effect.UpstreamError, R]
+pub fn[R] Dns::reverse(Self, String) -> @Effect.Effect[Array[DomainName], @Effect.UpstreamError, R]
+pub fn Dns::service_id() -> String
+pub impl @Effect.ServiceTag for Dns
+
+#external
+pub type DnsImpl
+
+#external
+pub type DnsMakeOut
+
+#external
+pub type DnsMakeStaticOutOk
+
+#external
+pub type DnsRecord
+pub fn DnsRecord::format_record(Self) -> String
+
+#external
+pub type DomainName
+pub fn DomainName::is_fully_qualified(Self) -> Bool
+pub fn DomainName::to_fully_qualified(Self) -> Self
+pub fn DomainName::to_relative(Self) -> Self
+
+#external
+pub type Family
+
+#external
+pub type FamilyAddress
+
+#external
+pub type Host
+pub fn Host::format_host(Self) -> String
+
+#external
+pub type HostPort
+pub fn HostPort::format_host_port(Self) -> String
+pub fn HostPort::host(Self) -> Host
+pub fn HostPort::port(Self) -> Int32
+pub fn HostPort::tag(Self) -> String
+
+#external
+pub type HostsTable
+
+#external
+pub type Inet
+
+#external
+pub type InetAddress
+pub fn InetAddress::format_host(Self) -> String
+pub fn InetAddress::format_inet(Self) -> String
+pub fn InetAddress::format_native_host(Self, ReadonlyMap, platform? : String) -> String
+
+#external
+pub type InetAddressV4
+
+#external
+pub type InetAddressV6
+
+#external
+pub type IpAddress
+pub fn IpAddress::format_ip(Self) -> String
+pub fn IpAddress::format_url_host(Self) -> String
+pub fn IpAddress::match_(Self, NetAddressOptionsHandle) -> NetAddressMatchOut
+pub fn IpAddress::to_canonical(Self) -> Self
+
+#derive(Eq)
+pub(all) enum IpFamily {
+  IPv4
+  IPv6
+}
+pub fn IpFamily::equal(Self, Self) -> Bool
+pub fn IpFamily::from_string(String) -> Self?
+pub fn IpFamily::not_equal(Self, Self) -> Bool
+pub fn IpFamily::output(Self, &Logger) -> Unit
+pub fn IpFamily::to_string(Self) -> String
+pub impl Show for IpFamily
+
+#external
+pub type IpInterface
+pub fn IpInterface::address(Self) -> IpAddress
+pub fn IpInterface::format(Self) -> String
+pub fn IpInterface::prefix_length(Self) -> Int32
+pub fn IpInterface::tag(Self) -> String
+
+#external
+pub type IpNetwork
+pub fn IpNetwork::address(Self) -> Family
+pub fn IpNetwork::address_count(Self) -> Int64
+pub fn IpNetwork::contains(Self, IpAddress) -> Bool
+pub fn IpNetwork::contains_network(Self, Self) -> Bool
+pub fn IpNetwork::first_address(Self) -> @Schema.Unknown
+pub fn IpNetwork::format(Self) -> String
+pub fn IpNetwork::from_interface(IpInterface) -> Self
+pub fn IpNetwork::last_address(Self) -> Family
+pub fn IpNetwork::overlaps(Self, Self) -> Bool
+pub fn IpNetwork::prefix_length(Self) -> Int32
+pub fn IpNetwork::tag(Self) -> String
+
+#external
+pub type Ipv4Address
+pub fn Ipv4Address::ipv4_to_octets(Self) -> NetAddressIpv4ToOctetsOut
+pub fn Ipv4Address::tag(Self) -> String
+pub fn Ipv4Address::to_ipv4_mapped(Self) -> Ipv6Address
+
+#external
+pub type Ipv4Interface
+
+#external
+pub type Ipv4Network
+
+#external
+pub type Ipv6Address
+pub fn Ipv6Address::from_ipv4_mapped(Self) -> Ipv4Address?
+pub fn Ipv6Address::ipv6_to_octets(Self) -> Array[Double]
+pub fn Ipv6Address::ipv6_to_segments(Self) -> NetAddressIpv6ToSegmentsOut
+pub fn Ipv6Address::is_ipv4_mapped(Self) -> Bool
+pub fn Ipv6Address::tag(Self) -> String
+
+#external
+pub type Ipv6Interface
+
+#external
+pub type Ipv6Network
+
+#external
+pub type MacAddress
+pub fn MacAddress::format_mac_address(Self) -> String
+pub fn MacAddress::mac_address_to_octets(Self) -> NetAddressMacAddressToOctetsOut
+pub fn MacAddress::tag(Self) -> String
+
+#external
+pub type NetAddressInterfacesItem
+
+#external
+pub type NetAddressIpv4ToOctetsOut
+
+#external
+pub type NetAddressIpv6ToSegmentsOut
+
+#external
+pub type NetAddressMacAddressToOctetsOut
+
+#external
+pub type NetAddressMatchOut
+
+#external
+pub type NetAddressNetworkInterface
+
+#external
+pub type NetAddressOptionsHandle
+
+#external
+pub type NetAddressSelf
+
+#external
+pub type NetMap
+
+#external
+pub type NetworkInterfaceAddress
+
+#external
+pub type ReadonlyMap
+
+#external
+pub type RecordFields
+
+#external
+pub type RecordFor
+
+#external
+pub type ScopedIpv6Literal
+
+#external
+pub type SocketAddress
+pub fn SocketAddress::format_socket_address(Self) -> String
+
+#external
+pub type StaticZone
+
+#external
+pub type UnixPathAddress
+pub fn UnixPathAddress::format_unix_path(Self) -> String
+pub fn UnixPathAddress::path(Self) -> String
+pub fn UnixPathAddress::tag(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAddressResolver {
+  fn address_resolver_cap(Self) -> @Effect.Provided[AddressResolver]
+}
+pub impl HasAddressResolver for @Effect.Provided[AddressResolver]
+
+pub(open) trait HasDns {
+  fn dns_cap(Self) -> @Effect.Provided[Dns]
+}
+pub impl HasDns for @Effect.Provided[Dns]

@@ -1,0 +1,1807 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Effect"
+
+import {
+  "moonbitlang/core/builtin",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn[A, E, R : HasScope] acquire_disposable(Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[A, E, R : HasScope] acquire_release(Effect[A, E, R], (A) -> Effect[Unit, NoError, R]) -> Effect[A, E, R]
+
+pub fn[A, B, E, R] acquire_use_release(Effect[A, E, R], (A) -> Effect[B, E, R], (A, ExitRaw) -> Effect[Unit, E, R]) -> Effect[B, E, R]
+
+pub fn[E, R : HasScope] add_finalizer(Effect[Unit, NoError, R]) -> Effect[Unit, E, R]
+
+pub fn[E, R : HasScope] add_finalizer_exit((ExitRaw) -> Effect[Unit, NoError, R]) -> Effect[Unit, E, R]
+
+pub fn[A, E, R] all(ArrayView[Effect[A, E, R]], concurrency? : Int32) -> Effect[Array[A], E, R]
+
+pub fn[A, B, E, R] all2(Effect[A, E, R], Effect[B, E, R], concurrency? : Int32) -> Effect[(A, B), E, R]
+
+pub fn[A, B, C, E, R] all3(Effect[A, E, R], Effect[B, E, R], Effect[C, E, R], concurrency? : Int32) -> Effect[(A, B, C), E, R]
+
+pub fn[A, B, C, D, E, R] all4(Effect[A, E, R], Effect[B, E, R], Effect[C, E, R], Effect[D, E, R], concurrency? : Int32) -> Effect[(A, B, C, D), E, R]
+
+pub fn[A, E, R] all_discard(ArrayView[Effect[A, E, R]], concurrency? : Int32) -> Effect[Unit, E, R]
+
+pub fn[V, E, R] annotate_current_span(String, V) -> Effect[Unit, E, R]
+
+pub fn[A, V, E, R] annotate_logs(Effect[A, E, R], String, V) -> Effect[A, E, R]
+
+pub fn[V, E, R : HasScope] annotate_logs_scoped(String, V) -> Effect[Unit, E, R]
+
+pub fn[A, V, E, R] annotate_spans(Effect[A, E, R], String, V) -> Effect[A, E, R]
+
+pub fn[A, E : Error, R] attempt(() -> A raise E) -> Effect[A, E, R]
+
+pub async fn[A, E : Error, R] bind_exit(Exit[A, E], Gen[E, R]) -> A raise E
+
+pub fn[A] bind_opt(A?, OptionGen) -> A raise NoSuchElementError
+
+pub fn[A, E : Error, R] bind_option(A?, Gen[E, R], () -> E) -> A raise E
+
+pub fn[A, E : Error] bind_res(Result[A, E], ResultGen[E]) -> A raise E
+
+pub fn[A, E : Error, E2] bind_res_map(Result[A, E2], ResultGen[E], (E2) -> E) -> A raise E
+
+pub fn[A, E : Error, R] bind_result(Result[A, E], Gen[E, R]) -> A raise E
+
+pub fn[A, E : Error, E2, R] bind_result_map(Result[A, E2], Gen[E, R], (E2) -> E) -> A raise E
+
+pub fn[A, R] bind_some(A?, Gen[NoSuchElementError, R]) -> A raise NoSuchElementError
+
+pub fn[E, R] callback(EffectRegister) -> Effect[EffectCallbackResult, E, R]
+
+pub fn[V] cause_die(V) -> CauseRaw
+
+pub fn[A] cause_done(value? : A) -> Done
+
+pub fn[E] cause_fail(E) -> CauseRaw
+
+pub fn cause_from_reasons(ArrayView[Reason]) -> CauseRaw
+
+pub fn cause_interrupt(fiber_id? : Int32) -> CauseRaw
+
+pub fn[A] cause_is_async_fiber_error(A) -> Bool
+
+pub fn[A] cause_is_cause(A) -> Bool
+
+pub fn[A] cause_is_done(A) -> Bool
+
+pub fn[A] cause_is_exceeded_capacity_error(A) -> Bool
+
+pub fn[A] cause_is_illegal_argument_error(A) -> Bool
+
+pub fn[A] cause_is_no_such_element_error(A) -> Bool
+
+pub fn[A] cause_is_reason(A) -> Bool
+
+pub fn[A] cause_is_timeout_error(A) -> Bool
+
+pub fn[A] cause_is_unknown_error(A) -> Bool
+
+pub fn[V] cause_make_die_reason(V) -> Die
+
+pub fn[E] cause_make_fail_reason(E) -> Fail
+
+pub fn cause_make_interrupt_reason(fiber_id? : Int32) -> Interrupt
+
+pub fn[A, E, R] clock_with((Clock) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[E, R] context() -> Effect[Context, E, R]
+
+pub fn context_empty() -> Context
+
+pub fn[A] context_is_context(A) -> Bool
+
+pub fn[A] context_is_key(A) -> Bool
+
+pub fn context_is_reference(Key) -> Bool
+
+pub fn[S] context_make(Key, S) -> Context
+
+pub fn context_make_unsafe(ReadonlyMap, max_depth? : Int32) -> Context
+
+pub fn context_service(String, options? : ContextOptionsHandle) -> Service
+
+pub fn[A, E, R] context_with((Context) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[E, R] current_log_annotations_override() -> Effect[CurrentLogAnnotations?, E, R]
+
+pub fn[E, R] current_log_level() -> Effect[CurrentLogLevel, E, R]
+
+pub fn[E, R] current_log_spans_override() -> Effect[CurrentLogSpans?, E, R]
+
+pub fn[E, R] current_loggers_override() -> Effect[CurrentLoggers?, E, R]
+
+pub fn[E, R : HasCurrentMemoMap] current_memo_map() -> Effect[CurrentMemoMap, E, R]
+
+pub fn[E, R] current_metadata_override() -> Effect[CurrentMetadata?, E, R]
+
+pub fn[E, R] current_stack_frame_override() -> Effect[CurrentStackFrame?, E, R]
+
+pub fn[E, R] current_trace_level() -> Effect[CurrentTraceLevel, E, R]
+
+pub fn days(Int32) -> Duration
+
+pub fn[E] decode_raw_error(RawError, (RawError) -> E) -> E
+
+pub fn[A, E, R] defer_(() -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[A, E, R, D : ToDuration] delay(Effect[A, E, R], D) -> Effect[A, E, R]
+
+pub fn[A, E, R] die(String) -> Effect[A, E, R]
+
+pub fn[E, R] disable_propagation() -> Effect[DisablePropagation, E, R]
+
+pub fn[D : ToDuration] duration_from_input_unsafe(D) -> Duration
+
+pub fn[A] duration_is_duration(A) -> Bool
+
+pub fn[D : ToDuration] duration_to_hr_time(D) -> (Double, Double)
+
+pub fn[D : ToDuration] duration_to_micros(D) -> Double
+
+pub fn[D : ToDuration] duration_to_nanos(D) -> Int64?
+
+pub fn[D : ToDuration] duration_to_nanos_unsafe(D) -> Int64
+
+pub fn[D : ToDuration] duration_to_weeks(D) -> Double
+
+pub fn[F, E] effectify(F, (EffectifyError, EffectifyArgs) -> E, EffectOnSyncError) -> Effectify
+
+pub fn[V] error_or_upstream_from_js(V, (String, String?, String) -> Error?) -> Error
+
+pub fn[A] execution_plan_is_execution_plan(A) -> Bool
+
+pub fn[I, R] exit_as_void_all(I) -> Effect[Unit, Error, R]
+
+pub fn exit_find_defect(ExitRaw) -> Result[ExitFindDefectOutOk, ExitRaw]
+
+pub fn exit_find_error(ExitRaw) -> Result[ExitFindErrorOutOk, ExitRaw]
+
+pub fn[E, R] exit_interrupt(fiber_id? : Int32) -> Effect[Unit, E, R]
+
+pub fn[A] exit_is_exit(A) -> Bool
+
+pub fn[A, E, R] fail(E) -> Effect[A, E, R]
+
+pub fn[A, E, R] fail_cause(Cause[E]) -> Effect[A, E, R]
+
+pub fn[E, R] fail_cause_sync(() -> CauseRaw) -> Effect[Unit, E, R]
+
+pub fn[E, R] fail_sync(() -> E) -> Effect[Unit, E, R]
+
+pub fn[A, E, R] fiber_await_all(ArrayView[A]) -> Effect[Array[ExitRaw], E, R]
+
+pub fn fiber_get_current() -> EffectFiber?
+
+pub fn[A] fiber_handle_is_fiber_handle(A) -> Bool
+
+pub fn[E, R : HasScope] fiber_handle_make() -> Effect[FiberHandle, E, R]
+
+pub fn[E, R : HasScope] fiber_handle_make_runtime() -> Effect[FiberHandleMakeRuntimeResult, E, R]
+
+pub fn[E, R : HasScope] fiber_handle_make_runtime_promise() -> Effect[FiberHandleMakeRuntimePromiseResult, E, R]
+
+pub fn[A, E, R] fiber_interrupt_all(A) -> Effect[Unit, E, R]
+
+pub fn[A, E, R] fiber_interrupt_all_as(A, Int32) -> Effect[Unit, E, R]
+
+pub fn[A] fiber_is_fiber(A) -> Bool
+
+pub fn[A, R] fiber_join_all(A) -> Effect[With, Error, R]
+
+pub fn[A, E, R] filter(ArrayView[A], (A, Int32) -> Effect[Bool, E, R], concurrency? : Concurrency) -> Effect[Array[A], E, R]
+
+pub fn[A, B, E, R] filter_map(ArrayView[A], (A) -> Effect[B?, E, R], concurrency? : Concurrency) -> Effect[Array[B], E, R]
+
+pub fn[A, B, E, R] filter_map_sync(ArrayView[A], (A) -> B?) -> Effect[Array[B], E, R]
+
+pub fn[A, E, R] find_first(ArrayView[A], (A, Int32) -> Effect[Bool, E, R]) -> Effect[A?, E, R]
+
+pub fn[A, B, X, E, R] find_first_filter(ArrayView[A], (A, Int32) -> Effect[Result[B, X], E, R]) -> Effect[B?, E, R]
+
+pub fn[A, E, R] first_success_of(ArrayView[Effect[A, E, R]]) -> Effect[A, E, R]
+
+pub fn[A, E : Error, R] fn_traced(String, async (Gen[E, R]) -> A raise E) -> Effect[A, E, R]
+
+pub fn[Arg, A, E : Error, R] fn_traced1(String, async (Gen[E, R], Arg) -> A raise E) -> (Arg) -> Effect[A, E, R]
+
+pub fn[A, B, E, R] for_each(ArrayView[A], (A) -> Effect[B, E, R], concurrency? : Int32) -> Effect[Array[B], E, R]
+
+pub fn[A, B, E, R] for_each_discard(ArrayView[A], (A) -> Effect[B, E, R], concurrency? : Int32) -> Effect[Unit, E, R]
+
+pub fn[A, B, E, R] for_each_iter(Iter[A], (A) -> Effect[B, E, R], concurrency? : Int32) -> Effect[Array[B], E, R]
+
+pub fn[T] fork_detach(effect_or_options? : T, start_immediately? : Bool) -> EffectForkDetachOut
+
+pub fn[A, E, R] from_option(A?, () -> E) -> Effect[A, E, R]
+
+pub fn[A, E, R] from_result(Result[A, E]) -> Effect[A, E, R]
+
+pub fn[A, R] from_some(A?) -> Effect[A, NoSuchElementError, R]
+
+pub fn[A, E : Error, R] gen(async (Gen[E, R]) -> A raise E) -> Effect[A, E, R]
+
+pub fn hours(Int32) -> Duration
+
+pub fn[T] ignore_(effect_or_options? : T, message? : String) -> EffectIgnoreOut
+
+pub fn[E, R : HasInterruptExitCode] interrupt_exit_code() -> Effect[InterruptExitCode, E, R]
+
+pub fn[A, E, R] interruptible_mask((Restore) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[E, R : HasInterruptorStackTrace] interruptor_stack_trace() -> Effect[InterruptorStackTrace, E, R]
+
+pub fn[A] is_effect(A) -> Bool
+
+pub fn[R, E, RIn] layer_effect_context(Effect[Context, E, R]) -> Layer[NoEnv, E, RIn]
+
+pub fn layer_fork_memo_map_unsafe(MemoMap) -> MemoMap
+
+pub fn[A] layer_is_layer(A) -> Bool
+
+pub fn[T, R : HasScope] layer_map_from_record(T, options? : LayerMapOptions) -> Effect[LayerMap, Error, R]
+
+pub fn[K, L, R : HasScope] layer_map_make((K) -> L, options? : LayerMapOptions) -> Effect[LayerMap, Error, R]
+
+pub fn layer_map_service() -> LayerMapServiceOut
+
+pub fn[E, RIn] layer_parent_span(AnySpan) -> Layer[NoEnv, E, RIn]
+
+pub fn[A, E, R : HasScope] layer_ref_make(Layer[A, E, R], idle_time_to_live? : Duration) -> Effect[LayerRef, E, R]
+
+pub fn layer_ref_service() -> LayerRefServiceOut
+
+pub fn layer_satisfies_error_type() -> LayerSatisfiesErrorTypeOut
+
+pub fn layer_satisfies_services_type() -> LayerSatisfiesServicesTypeOut
+
+pub fn layer_satisfies_success_type() -> LayerSatisfiesSuccessTypeOut
+
+pub fn[E, RIn] layer_span(String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Layer[NoEnv, E, RIn]
+
+pub fn[E, RIn] layer_succeed_context(Context) -> Layer[NoEnv, E, RIn]
+
+pub fn[E, RIn] layer_sync_context(() -> Context) -> Layer[NoEnv, E, RIn]
+
+pub fn[A, E2, R, T, E, RIn] layer_update_service(Layer[A, E2, R], Key, (T) -> T) -> Layer[NoEnv, E, RIn]
+
+pub fn[E, R] log_to_stderr() -> Effect[LogToStderr, E, R]
+
+pub fn log_with_level(level? : String) -> EffectLogWithLevelOut
+
+pub fn[E, R] make_span(String, attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Effect[Span, E, R]
+
+pub fn[E, R : HasScope] make_span_scoped(String, attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Effect[Span, E, R]
+
+pub fn[A] managed_runtime_is_managed_runtime(A) -> Bool
+
+pub fn[E, R] max_ops_before_yield() -> Effect[MaxOpsBeforeYield, E, R]
+
+pub fn millis(Int32) -> Duration
+
+pub fn[E, R] minimum_log_level() -> Effect[MinimumLogLevel, E, R]
+
+pub fn[E, R] minimum_trace_level() -> Effect[MinimumTraceLevel, E, R]
+
+pub fn minutes(Int32) -> Duration
+
+pub fn[V, A] option_from_js(V) -> A?
+
+pub fn[A] option_gen((OptionGen) -> A raise NoSuchElementError) -> A?
+
+pub fn[A, V] option_to_js(A?) -> V
+
+pub fn[A, B, E2, E, R] partition(ArrayView[A], (A, Int32) -> Effect[B, E2, R], concurrency? : Concurrency) -> Effect[(Array[B], Array[E2]), E, R]
+
+pub fn[E, R] prevent_scheduler_yield() -> Effect[PreventSchedulerYield, E, R]
+
+pub fn[E, R] promise((AbortSignal) -> PromiseLike) -> Effect[EffectPromiseResult, E, R]
+
+pub fn[A, E, R0, S : ServiceTag] provide_one(Effect[A, E, Provided[S]], S) -> Effect[A, E, R0]
+
+pub fn[A, E, R, S : ReferenceTag] provide_reference(Effect[A, E, R], S) -> Effect[A, E, R]
+
+pub fn[S : UpstreamReference, A, E, R] provide_upstream_reference(Effect[A, E, R], S) -> Effect[A, E, R]
+
+pub fn[A, E, R] race(Effect[A, E, R], Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[A, E, R] race_all(ArrayView[Effect[A, E, R]]) -> Effect[A, E, R]
+
+pub fn[A, E, R] race_all_first(ArrayView[Effect[A, E, R]]) -> Effect[A, E, R]
+
+pub fn raw_error_or_upstream(RawError, (RawError) -> Error?) -> Error
+
+pub fn[K, A, E, E2, R : HasScope] rc_map_make(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live? : Duration) -> Effect[TypedRcMap[K, A, E], E2, R]
+
+pub fn[K, A, E, E2, R : HasScope, D : ToDuration] rc_map_make_with(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live_fn~ : (K) -> D) -> Effect[TypedRcMap[K, A, E], E2, R]
+
+pub fn[E, R : HasScope] rc_ref_make(options? : RcRefOptionsHandle) -> Effect[RcRef, E, R]
+
+pub fn[V] reason_tag_of(V) -> String?
+
+pub fn[A, Z, E, R] reduce(ArrayView[A], Z, (Z, A, Int32) -> Effect[Z, E, R]) -> Effect[Z, E, R]
+
+pub fn[S : ReferenceTag, E, R] reference() -> Effect[S, E, R]
+
+pub fn[Req, Res, E, R] request(BatchRequest[Req, Res, E], BatchResolver[Req, Res, E, R]) -> Effect[Res, E, R]
+
+pub fn[A] request_is_request(A) -> Bool
+
+pub fn request_make_entry(RequestOptionsHandle) -> Entry
+
+pub fn request_of() -> Constructor
+
+pub fn request_resolver_from_effect_tagged() -> RequestResolverFromEffectTaggedOut
+
+pub fn[A] request_resolver_is_request_resolver(A) -> Bool
+
+pub fn request_resolver_make_grouped(RequestResolverOptionsHandle) -> RequestResolver
+
+pub fn request_resolver_make_with(options? : RequestResolverOptionsHandle) -> RequestResolver
+
+pub fn request_tagged_class(String) -> RequestTaggedClassOut
+
+pub fn[A] request_unsafe(A, EffectOptionsHandle) -> EffectRequestUnsafeOut
+
+pub fn[A, E, R : HasScope] resource_auto(Effect[A, E, R], EffectSchedule) -> Effect[Resource, E, R]
+
+pub fn[A] resource_is_resource(A) -> Bool
+
+pub fn[A, E, R : HasScope] resource_manual(Effect[A, E, R]) -> Effect[Resource, E, R]
+
+pub fn[V, A, E] result_from_js(V) -> Result[A, E]
+
+pub fn[A, E : Error] result_gen((ResultGen[E]) -> A raise E) -> Result[A, E]
+
+pub fn[A, E, V] result_to_js(Result[A, E]) -> V
+
+pub fn[A, E] run_callback(Effect[A, E, NoEnv], options? : EffectOptionsHandle) -> EffectRunCallbackOut
+
+pub fn run_callback_with(Context) -> EffectRunCallbackWithOut
+
+pub fn run_fork_with(Context) -> EffectRunForkWithOut
+
+pub fn[A, E] run_promise(Effect[A, E, NoEnv], scheduler? : Scheduler, uninterruptible? : Bool) -> EffectRunPromiseOut
+
+pub fn[A, E] run_promise_exit(Effect[A, E, NoEnv], scheduler? : Scheduler, uninterruptible? : Bool) -> EffectRunPromiseExitOut
+
+pub fn run_promise_exit_with(Context) -> EffectRunPromiseExitWithOut
+
+pub fn run_promise_with(Context) -> EffectRunPromiseWithOut
+
+pub fn run_sync_exit_with(Context) -> EffectRunSyncExitWithOut
+
+pub fn run_sync_with(Context) -> EffectRunSyncWithOut
+
+pub fn runtime_default_teardown(ExitRaw, (Double) -> Unit) -> Unit
+
+pub fn[V] runtime_get_error_exit_code(V) -> Double
+
+pub fn[V] runtime_get_error_reported(V) -> Bool
+
+pub fn runtime_make_run_main(RuntimeF) -> RuntimeMakeRunMainOut
+
+pub fn satisfies_error_type() -> EffectSatisfiesErrorTypeOut
+
+pub fn satisfies_services_type() -> EffectSatisfiesServicesTypeOut
+
+pub fn satisfies_success_type() -> EffectSatisfiesSuccessTypeOut
+
+pub fn[E, R] scheduler_override() -> Effect[Scheduler?, E, R]
+
+pub fn[E, R] scope_add_finalizer_exit(Scope, ScopeFinalizer) -> Effect[Unit, E, R]
+
+pub fn[E, R] scope_fork(Scope, finalizer_strategy? : String) -> Effect[Closeable, E, R]
+
+pub fn scope_fork_unsafe(Scope, finalizer_strategy? : String) -> Closeable
+
+pub fn[E, R] scope_make(finalizer_strategy? : String) -> Effect[Closeable, E, R]
+
+pub fn scope_make_unsafe(finalizer_strategy? : String) -> Closeable
+
+pub fn[A, E, R] scope_provide(Effect[A, E, R], Scope) -> Effect[A, E, R]
+
+pub fn[A, E, R0] scoped(Effect[A, E, ScopeOnly]) -> Effect[A, E, R0]
+
+pub fn[A, E, R : HasScope] scoped_ref_from_acquire(Effect[A, E, R]) -> Effect[ScopedRef, E, R]
+
+pub fn[A, E, R : HasScope] scoped_ref_make(() -> A) -> Effect[ScopedRef, E, R]
+
+pub fn[A, E, R] scoped_with((Scope) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn seconds(Int32) -> Duration
+
+pub fn[S : ServiceTag, E, R] service((R) -> Provided[S]) -> Effect[S, E, R]
+
+pub fn[E, R] service_option(Key) -> Effect[EffectServiceOptionResultValue?, E, R]
+
+pub fn[D : ToDuration, E, R] sleep(D) -> Effect[Unit, E, R]
+
+pub fn[E, R : HasStackTrace] stack_trace() -> Effect[StackTrace, E, R]
+
+pub fn[A, E, R] succeed(A) -> Effect[A, E, R]
+
+pub fn[A, E, R] succeed_some(A) -> Effect[A?, E, R]
+
+pub fn[A, E, R] sync(() -> A) -> Effect[A, E, R]
+
+pub fn[V] tag_of(V) -> String?
+
+pub fn[A, E, R, D : ToDuration] timeout(Effect[A, E, R], D) -> Effect[A?, E, R]
+
+pub fn[A, E : Error, R, D : ToDuration] timeout_or_fail(Effect[A, E, R], D) -> Effect[A, Error, R]
+
+pub fn[E, R] tracer_enabled() -> Effect[TracerEnabled, E, R]
+
+pub fn[E, R] tracer_override() -> Effect[Tracer?, E, R]
+
+pub fn[E, R] tracer_span_annotations_override() -> Effect[TracerSpanAnnotations?, E, R]
+
+pub fn[E, R] tracer_span_links_override() -> Effect[TracerSpanLinks?, E, R]
+
+pub fn[E, R] tracer_timing_enabled() -> Effect[TracerTimingEnabled, E, R]
+
+pub fn[E, R : HasTransaction] transaction() -> Effect[Transaction, E, R]
+
+pub fn[A, E, R] transpose_option(Effect[A, E, R]?) -> Effect[A?, E, R]
+
+pub fn[R] try_promise((AbortSignal) -> PromiseLike) -> Effect[EffectTryPromiseResult, UpstreamError, R]
+
+pub fn[A, E, R] tx_retry() -> Effect[A, E, R]
+
+pub fn[E, R] unhandled_log_level() -> Effect[UnhandledLogLevel, E, R]
+
+pub fn[A, E, R] uninterruptible_mask((Restore) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[E, R] unit() -> Effect[Unit, E, R]
+
+pub fn[A, E, R] unless(Bool, () -> Effect[A, E, R]) -> Effect[A?, E, R]
+
+pub fn[V, A, E] unsafe_exit_from_js(V) -> Exit[A, E]
+
+pub fn[T, A, E, R] unsafe_from_js(T) -> Effect[A, E, R]
+
+pub fn[V, ROut, E, RIn] unsafe_layer_from_js(V) -> Layer[ROut, E, RIn]
+
+pub fn[A, E, R : HasScope] update_service_scoped(Key, (A) -> A, options? : EffectOptionsHandle) -> Effect[Unit, E, R]
+
+pub fn[V] upstream_error_from_js(V) -> UpstreamError
+
+pub fn[S : UpstreamReference, E, R] upstream_reference_get(S) -> Effect[S, E, R]
+
+pub fn[S : UpstreamReference, E, R] upstream_reference_override() -> Effect[S?, E, R]
+
+pub fn[A, E, R] use_span(String, (Span) -> Effect[A, E, R]) -> Effect[A, E, R]
+
+pub fn[A, B, E, R] validate(ArrayView[A], (A, Int32) -> Effect[B, E, R], concurrency? : Concurrency) -> Effect[Array[B], Array[E], R]
+
+pub fn[A, B, E, R] validate_discard(ArrayView[A], (A, Int32) -> Effect[B, E, R], concurrency? : Concurrency) -> Effect[Unit, Array[E], R]
+
+pub fn[A, E, R] when(Bool, () -> Effect[A, E, R]) -> Effect[A?, E, R]
+
+pub fn[A, E, R] while_loop(while_~ : () -> Bool, body~ : () -> Effect[A, E, R], step~ : (A) -> Unit) -> Effect[Unit, E, R]
+
+pub fn[T] with_error_reporting(T, defects_only? : Bool) -> EffectWithErrorReportingOut
+
+pub fn[A, E, R] with_execution_plan(Effect[A, E, R], ExecutionPlan, options? : EffectOptionsHandle) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_log_span(Effect[A, E, R], String) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_logger(Effect[A, E, R], Logger) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_span(Effect[A, E, R], String) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_tracer(Effect[A, E, R], Tracer) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_tracer_enabled(Effect[A, E, R], Bool) -> Effect[A, E, R]
+
+pub fn[A, E, R] with_tracer_timing(Effect[A, E, R], Bool) -> Effect[A, E, R]
+
+pub async fn[A, E : Error, R] yield_in(Effect[A, E, R], Gen[E, R]) -> A raise E
+
+pub fn[E, R] yield_now_with(priority? : Int32) -> Effect[Unit, E, R]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror FiberFailure {
+  Died(String)
+  Interrupted
+}
+pub fn FiberFailure::equal(Self, Self) -> Bool
+pub fn FiberFailure::not_equal(Self, Self) -> Bool
+pub fn FiberFailure::output(Self, &@builtin.Logger) -> Unit
+pub fn FiberFailure::to_repr(Self) -> @debug.Repr
+pub fn FiberFailure::to_string(Self) -> String
+pub impl Show for FiberFailure
+
+pub suberror NoError {
+  NoError
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror NoSuchElementError {
+  NoSuchElementError
+}
+pub fn NoSuchElementError::equal(Self, Self) -> Bool
+pub fn NoSuchElementError::from_raw(RawError) -> Self
+pub fn NoSuchElementError::not_equal(Self, Self) -> Bool
+pub fn NoSuchElementError::output(Self, &@builtin.Logger) -> Unit
+pub fn NoSuchElementError::to_repr(Self) -> @debug.Repr
+pub fn NoSuchElementError::to_string(Self) -> String
+pub impl Show for NoSuchElementError
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror TimeoutError {
+  TimeoutError(message~ : String)
+}
+pub fn TimeoutError::equal(Self, Self) -> Bool
+pub fn TimeoutError::from_raw(RawError) -> Self
+pub fn TimeoutError::not_equal(Self, Self) -> Bool
+pub fn TimeoutError::to_repr(Self) -> @debug.Repr
+pub impl Show for TimeoutError
+
+pub(all) suberror UpstreamError {
+  UpstreamError(tag~ : String, reason~ : String?, message~ : String, raw~ : RawError)
+}
+pub fn UpstreamError::equal(Self, Self) -> Bool
+pub fn UpstreamError::from_raw(RawError) -> Self
+pub fn UpstreamError::message(Self) -> String
+pub fn UpstreamError::not_equal(Self, Self) -> Bool
+pub fn UpstreamError::output(Self, &@builtin.Logger) -> Unit
+pub fn UpstreamError::raw(Self) -> RawError
+pub fn UpstreamError::reason(Self) -> String?
+pub fn UpstreamError::tag(Self) -> String
+pub fn UpstreamError::to_repr(Self) -> @debug.Repr
+pub fn UpstreamError::to_string(Self) -> String
+pub impl Eq for UpstreamError
+pub impl Show for UpstreamError
+pub impl @debug.Debug for UpstreamError
+
+// Types and methods
+#external
+pub type AbortSignal
+
+#external
+pub type AnySpan
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BackpressureStrategy {
+  Dropping
+  Sliding
+  Suspend
+}
+pub fn BackpressureStrategy::equal(Self, Self) -> Bool
+pub fn BackpressureStrategy::from_string(String) -> Self?
+pub fn BackpressureStrategy::not_equal(Self, Self) -> Bool
+pub fn BackpressureStrategy::output(Self, &@builtin.Logger) -> Unit
+pub fn BackpressureStrategy::to_repr(Self) -> @debug.Repr
+pub fn BackpressureStrategy::to_string(Self) -> String
+pub impl Show for BackpressureStrategy
+
+#external
+pub type BatchRequest[Req, Res, E]
+pub fn[Req, Res, E] BatchRequest::make(String, Req, key? : String) -> Self[Req, Res, E]
+
+#external
+pub type BatchResolver[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::batch_n(Self[Req, Res, E, R], Int32) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::from_effect((Req) -> Effect[Res, E, R]) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::from_function((Req) -> Res) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::from_function_batched((Array[Req]) -> Array[Res]) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::make((Array[RequestEntry[Req, Res, E]]) -> Effect[Unit, E, R]) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R] BatchResolver::make_batched((Array[Req]) -> Effect[Array[Res], E, R]) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R, D : ToDuration] BatchResolver::set_delay(Self[Req, Res, E, R], D) -> Self[Req, Res, E, R]
+pub fn[Req, Res, E, R, E2, R2] BatchResolver::with_cache(Self[Req, Res, E, R], capacity~ : Int32, strategy? : CacheStrategy) -> Effect[Self[Req, Res, E, R], E2, R2]
+pub fn[Req, Res, E, R] BatchResolver::with_span(Self[Req, Res, E, R], String) -> Self[Req, Res, E, R]
+
+#external
+pub type Cache
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CacheStrategy {
+  Lru
+  Fifo
+}
+pub fn CacheStrategy::equal(Self, Self) -> Bool
+pub fn CacheStrategy::not_equal(Self, Self) -> Bool
+pub fn CacheStrategy::to_repr(Self) -> @debug.Repr
+
+pub(all) enum Cause[E] {
+  Fail(E)
+  Die(Defect)
+  Interrupt
+}
+pub fn[E] Cause::defects(Self[E]) -> Array[Defect]
+pub fn[E] Cause::die_option(Self[E]) -> Defect?
+pub fn[E] Cause::failure_option(Self[E]) -> E?
+pub fn[E] Cause::failures(Self[E]) -> Array[E]
+pub fn[E] Cause::has_die(Self[E]) -> Bool
+pub fn[E] Cause::has_fail(Self[E]) -> Bool
+pub fn[E] Cause::has_interrupt(Self[E]) -> Bool
+pub fn[E] Cause::is_die(Self[E]) -> Bool
+pub fn[E] Cause::is_fail(Self[E]) -> Bool
+pub fn[E] Cause::is_interrupted(Self[E]) -> Bool
+pub fn[E] Cause::is_interrupted_only(Self[E]) -> Bool
+pub fn[E, E2] Cause::map(Self[E], (E) -> E2) -> Self[E2]
+pub fn[E, B] Cause::match_(Self[E], on_fail~ : (E) -> B, on_die~ : (Defect) -> B, on_interrupt~ : () -> B) -> B
+pub fn[E] Cause::pretty(Self[E]) -> String
+pub fn[E] Cause::reasons(Self[E]) -> Array[CauseReason[E]]
+
+#external
+pub type CauseFindErrorOutOk
+
+#external
+pub type CauseRaw
+pub fn CauseRaw::annotate(Self, Context, overwrite? : Bool) -> Self
+pub fn CauseRaw::annotations(Self) -> Context
+pub fn CauseRaw::combine(Self, Self) -> Self
+pub fn CauseRaw::filter_interruptors(Self) -> Result[EffectSet, Self]
+pub fn CauseRaw::find_die(Self) -> Result[Die, Self]
+pub fn CauseRaw::find_error(Self) -> Result[CauseFindErrorOutOk, Self]
+pub fn CauseRaw::find_fail(Self) -> Result[Fail, Self]
+pub fn CauseRaw::find_interrupt(Self) -> Result[Interrupt, Self]
+pub fn CauseRaw::interruptors(Self) -> ReadonlySet
+pub fn CauseRaw::pretty_errors(Self, include_cause_in_stack? : Bool) -> Array[EffectError]
+pub fn CauseRaw::squash(Self) -> CauseSquashOut
+
+pub(all) enum CauseReason[E] {
+  FailReason(E)
+  DieReason(Defect)
+  InterruptReason
+}
+pub fn[E] CauseReason::die_option(Self[E]) -> Defect?
+pub fn[E] CauseReason::failure_option(Self[E]) -> E?
+pub fn[E] CauseReason::is_die(Self[E]) -> Bool
+pub fn[E] CauseReason::is_fail(Self[E]) -> Bool
+pub fn[E] CauseReason::is_interrupt(Self[E]) -> Bool
+pub fn[E, E2] CauseReason::map(Self[E], (E) -> E2) -> Self[E2]
+
+#external
+pub type CauseSquashOut
+
+#external
+pub type Clock
+
+#external
+pub type Closeable
+pub fn[E, R] Closeable::close(Self, ExitRaw) -> Effect[Unit, E, R]
+pub fn Closeable::close_unsafe(Self, ExitRaw) -> Effect[Unit, NoError, NoEnv]?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Concurrency {
+  Bounded(Int32)
+  Unbounded
+  Inherit
+}
+pub fn Concurrency::equal(Self, Self) -> Bool
+pub fn Concurrency::from_string(String) -> Self?
+pub fn Concurrency::not_equal(Self, Self) -> Bool
+pub fn Concurrency::output(Self, &@builtin.Logger) -> Unit
+pub fn Concurrency::to_repr(Self) -> @debug.Repr
+pub fn Concurrency::to_string(Self) -> String
+pub impl Show for Concurrency
+
+#external
+pub type Constructor
+
+#external
+pub type Context
+pub fn[S] Context::add(Self, Key, S) -> Self
+pub fn[S] Context::add_or_omit(Self, Key, S?) -> Self
+pub fn[S] Context::add_unsafe(Self, String, S) -> Self
+pub fn Context::get(Self, Key) -> ContextGetOut
+pub fn Context::get_option(Self, Key) -> ContextGetOptionOutValue?
+pub fn[B] Context::get_or_else(Self, Key, () -> B) -> ContextGetOrElseOut
+pub fn Context::get_or_undefined(Self, Key) -> ContextGetOrUndefinedOut?
+pub fn Context::get_unsafe(Self, Key) -> ContextGetUnsafeOut
+pub fn Context::merge(Self, Self) -> Self
+
+#external
+pub type ContextGetOptionOutValue
+
+#external
+pub type ContextGetOrElseOut
+
+#external
+pub type ContextGetOrUndefinedOut
+
+#external
+pub type ContextGetOut
+
+#external
+pub type ContextGetUnsafeOut
+
+#external
+pub type ContextOptionsHandle
+
+#external
+pub type CurrentLogAnnotations
+pub fn CurrentLogAnnotations::from_map(Map[String, @json.Json]) -> Self
+pub fn CurrentLogAnnotations::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] CurrentLogAnnotations::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn CurrentLogAnnotations::reference_id() -> String
+pub fn CurrentLogAnnotations::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentLogAnnotations
+
+pub(all) struct CurrentLogLevel(LogLevel)
+pub fn CurrentLogLevel::default_value() -> Self
+pub fn CurrentLogLevel::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[E, RIn] CurrentLogLevel::layer(Self) -> Layer[NoEnv, E, RIn]
+pub fn[A, E, R] CurrentLogLevel::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn CurrentLogLevel::reference_id() -> String
+pub fn CurrentLogLevel::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentLogLevel
+
+#external
+pub type CurrentLogSpans
+pub fn CurrentLogSpans::from_pairs(ArrayView[(String, Double)]) -> Self
+pub fn CurrentLogSpans::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] CurrentLogSpans::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn CurrentLogSpans::reference_id() -> String
+pub fn CurrentLogSpans::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentLogSpans
+
+#external
+pub type CurrentLoggers
+pub fn CurrentLoggers::from_raw_ref_value(RawRefValue) -> Self?
+pub fn CurrentLoggers::reference_id() -> String
+pub fn CurrentLoggers::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentLoggers
+
+#external
+pub type CurrentMemoMap
+pub fn[A, E, R] CurrentMemoMap::get(Self, Layer[A, E, R], Scope) -> Effect[Context, E, R]?
+pub fn[A, E, R] CurrentMemoMap::get_or_else_memoize(Self, Layer[A, E, R], Scope, (MemoMap, Scope) -> Effect[Context, E, R]) -> Effect[Context, E, R]
+pub fn CurrentMemoMap::service_id() -> String
+pub impl ServiceTag for CurrentMemoMap
+
+#external
+pub type CurrentMetadata
+pub fn CurrentMetadata::from_raw_ref_value(RawRefValue) -> Self?
+pub fn CurrentMetadata::reference_id() -> String
+pub fn CurrentMetadata::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentMetadata
+
+#external
+pub type CurrentStackFrame
+pub fn CurrentStackFrame::from_raw_ref_value(RawRefValue) -> Self?
+pub fn CurrentStackFrame::reference_id() -> String
+pub fn CurrentStackFrame::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentStackFrame
+
+pub(all) struct CurrentTraceLevel(LogLevel)
+pub fn CurrentTraceLevel::default_value() -> Self
+pub fn CurrentTraceLevel::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[E, RIn] CurrentTraceLevel::layer(Self) -> Layer[NoEnv, E, RIn]
+pub fn[A, E, R] CurrentTraceLevel::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn CurrentTraceLevel::reference_id() -> String
+pub fn CurrentTraceLevel::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for CurrentTraceLevel
+
+#external
+pub type Defect
+pub fn Defect::from_string(String) -> Self
+pub fn Defect::message(Self) -> String
+pub fn Defect::output(Self, &@builtin.Logger) -> Unit
+pub fn Defect::to_string(Self) -> String
+pub impl Show for Defect
+
+#external
+pub type Die
+
+pub(all) struct DisablePropagation(Bool)
+pub fn DisablePropagation::default_value() -> Self
+pub fn DisablePropagation::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] DisablePropagation::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn DisablePropagation::reference_id() -> String
+pub fn DisablePropagation::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for DisablePropagation
+
+#external
+pub type Done
+pub fn Done::tag(Self) -> String
+
+#external
+pub type Duration
+pub fn Duration::abs(Self) -> Self
+pub fn Duration::add(Self, Self) -> Self
+pub fn Duration::between(Self, minimum~ : Self, maximum~ : Self) -> Bool
+pub fn Duration::clamp(Self, minimum~ : Self, maximum~ : Self) -> Self
+pub fn Duration::compare_to(Self, Self) -> Int32
+pub fn Duration::days(Int32) -> Self
+pub fn Duration::divide(Self, Double) -> Self?
+pub fn Duration::divide_unsafe(Self, Double) -> Self
+pub fn Duration::equal(Self, Self) -> Bool
+pub fn[D : ToDuration] Duration::equals(Self, D) -> Bool
+pub fn[D : ToDuration] Duration::equivalence(Self, D) -> Bool
+pub fn Duration::format(Self) -> String
+pub fn Duration::format_iso(Self) -> String?
+pub fn Duration::from_iso(String) -> Self?
+pub fn Duration::hours(Int32) -> Self
+pub fn Duration::infinity() -> Self
+pub fn Duration::is_finite(Self) -> Bool
+pub fn[D : ToDuration] Duration::is_greater_than(Self, D) -> Bool
+pub fn[D : ToDuration] Duration::is_greater_than_or_equal_to(Self, D) -> Bool
+pub fn[D : ToDuration] Duration::is_less_than_or_equal_to(Self, D) -> Bool
+pub fn Duration::is_negative(Self) -> Bool
+pub fn Duration::is_positive(Self) -> Bool
+pub fn Duration::is_zero(Self) -> Bool
+pub fn[A, B, C, T] Duration::match_(Self, on_millis~ : (Double) -> A, on_nanos~ : (Int64) -> B, on_infinity~ : () -> C, on_negative_infinity? : () -> T) -> DurationMatchOut
+pub fn[A, B, C, D : ToDuration] Duration::match_pair(Self, D, on_millis~ : (Double, Double) -> A, on_nanos~ : (Int64, Int64) -> B, on_infinity~ : (Self, Self) -> C) -> DurationMatchPairOut
+pub fn Duration::max(Self, Self) -> Self
+pub fn Duration::micros(Int64) -> Self
+pub fn Duration::millis(Int32) -> Self
+pub fn Duration::millis_f(Double) -> Self
+pub fn Duration::min(Self, Self) -> Self
+pub fn Duration::minutes(Int32) -> Self
+pub fn Duration::nanos(Int64) -> Self
+pub fn Duration::negate(Self) -> Self
+pub fn Duration::not_equal(Self, Self) -> Bool
+pub fn[D : ToDuration] Duration::order(Self, D) -> Ordering
+pub fn Duration::output(Self, &@builtin.Logger) -> Unit
+pub fn Duration::parse(String) -> Self?
+pub fn Duration::parts(Self) -> DurationPartsOut
+pub fn Duration::seconds(Int32) -> Self
+pub fn Duration::subtract(Self, Self) -> Self
+pub fn Duration::times(Self, Double) -> Self
+pub fn Duration::to_days(Self) -> Double
+pub fn Duration::to_duration(Self) -> Self
+pub fn Duration::to_hours(Self) -> Double
+pub fn Duration::to_millis(Self) -> Double
+pub fn Duration::to_millis_int(Self) -> Int32
+pub fn Duration::to_minutes(Self) -> Double
+pub fn Duration::to_repr(Self) -> @debug.Repr
+pub fn Duration::to_seconds(Self) -> Double
+pub fn Duration::to_string(Self) -> String
+pub fn Duration::weeks(Int32) -> Self
+pub fn Duration::zero() -> Self
+pub impl Add for Duration
+pub impl Eq for Duration
+pub impl Show for Duration
+pub impl @debug.Debug for Duration
+pub impl ToDuration for Duration
+
+#external
+pub type DurationMatchOut
+
+#external
+pub type DurationMatchPairOut
+
+#external
+pub type DurationPartsOut
+pub fn DurationPartsOut::days(Self) -> Int32
+pub fn DurationPartsOut::hours(Self) -> Int32
+pub fn DurationPartsOut::millis(Self) -> Int32
+pub fn DurationPartsOut::minutes(Self) -> Int32
+pub fn DurationPartsOut::nanos(Self) -> Int32
+pub fn DurationPartsOut::seconds(Self) -> Int32
+
+#external
+pub type Effect[A, E, R]
+pub fn[A, B, E, R] Effect::and_then(Self[A, E, R], Self[B, E, R]) -> Self[B, E, R]
+pub fn[A, B, E, R] Effect::as_(Self[A, E, R], B) -> Self[B, E, R]
+pub fn[A, E, R] Effect::as_some(Self[A, E, R]) -> Self[A?, E, R]
+pub fn[A, E, R] Effect::as_unit(Self[A, E, R]) -> Self[Unit, E, R]
+pub fn[A, E, R] Effect::await_all_children(Self[A, E, R]) -> Self[A, E, R]
+pub async fn[A, E : Error, R] Effect::bind(Self[A, E, R], Gen[E, R]) -> A raise E
+pub async fn[A, E : Error, E2, R] Effect::bind_map(Self[A, E2, R], Gen[E, R], (E2) -> E) -> A raise E
+pub async fn[A, E, R] Effect::bind_ok(Self[A, NoError, R], Gen[E, R]) -> A noraise
+pub async fn[A, E, E2 : Error, R] Effect::bind_other(Self[A, E2, R], Gen[E, R]) -> A raise E2
+pub fn[A, E, R] Effect::bind_to(Self[A, E, R], String) -> Self[EffectBindToResult, E, R]
+pub fn[A, E, R] Effect::cached(Self[A, E, R]) -> Self[Self[A, E, R], E, R]
+pub fn[A, E, R, D : ToDuration] Effect::cached_invalidate_with_ttl(Self[A, E, R], D) -> Self[(Self[A, E, R], Self[Unit, NoError, NoEnv]), E, R]
+pub fn[A, E, R, D : ToDuration] Effect::cached_with_ttl(Self[A, E, R], D) -> Self[Self[A, E, R], E, R]
+pub fn[A, E, E2, R] Effect::catch_(Self[A, E, R], (E) -> Self[A, E2, R]) -> Self[A, E2, R]
+pub fn[A, E, E2, R] Effect::catch_all_succeed(Self[A, E, R], (E) -> A) -> Self[A, E2, R]
+pub fn[A, E, E2, R] Effect::catch_cause(Self[A, E, R], (Cause[E]) -> Self[A, E2, R]) -> Self[A, E2, R]
+pub fn[A, B, E, R] Effect::catch_cause_if(Self[A, E, R], (CauseRaw) -> Bool, (CauseRaw) -> Self[B, E, R]) -> Self[EffectCatchCauseIfResult, E, R]
+pub fn[A, E, R] Effect::catch_defect(Self[A, E, R], (Defect) -> Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::catch_eager(Self[A, E, R], (E) -> Self[B, E, R]) -> Self[EffectCatchEagerResult, E, R]
+pub fn[A, E, R] Effect::catch_if(Self[A, E, R], (E) -> Bool, (E) -> Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E2, R] Effect::catch_no_such_element(Self[A, NoSuchElementError, R]) -> Self[A?, E2, R]
+pub fn[A, E, Reason, R] Effect::catch_reason(Self[A, E, R], String, String, (Reason) -> Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::catch_some(Self[A, E, R], (E) -> Self[A, E, R]?) -> Self[A, E, R]
+pub fn[A, E, R] Effect::catch_tag(Self[A, E, R], String, (E) -> Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::catch_tags(Self[A, E, R], Array[(String, (E) -> Self[A, E, R])]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::decode_error(Self[A, E, R], (String, String?, String) -> E) -> Self[A, E, R]
+pub fn[A, R] Effect::decode_error_or_upstream(Self[A, Error, R], (String, String?, String) -> Error?) -> Self[A, Error, R]
+pub fn[A, R] Effect::decode_error_or_upstream_raw(Self[A, Error, R], (RawError) -> Error?) -> Self[A, Error, R]
+pub fn[A, E, R] Effect::decode_error_raw(Self[A, E, R], (RawError) -> E) -> Self[A, E, R]
+pub fn[A, R] Effect::decode_upstream(Self[A, UpstreamError, R]) -> Self[A, UpstreamError, R]
+pub fn[A, E, R, D : ToDuration] Effect::delay(Self[A, E, R], D) -> Self[A, E, R]
+pub fn[A, E, R] Effect::ensuring(Self[A, E, R], Self[Unit, NoError, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::eventually(Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, E2, R] Effect::exit(Self[A, E, R]) -> Self[Exit[A, E], E2, R]
+pub fn[A, X, C, E, R] Effect::filter_map_or_else(Self[A, E, R], Filter, (X) -> Self[C, E, R]) -> Self[EffectFilterMapOrElseResult, E, R]
+pub fn[A, X, E2, E, R] Effect::filter_map_or_fail(Self[A, E, R], Filter, (X) -> E2) -> Self[EffectFilterMapOrFailResult, E, R]
+pub fn[A, E2, E, R] Effect::filter_or_fail(Self[A, E, R], (A) -> Bool, (A) -> E2) -> Self[EffectFilterOrFailResult, E, R]
+pub fn[A, B, E, R] Effect::flat_map(Self[A, E, R], (A) -> Self[B, E, R]) -> Self[B, E, R]
+pub fn[A, B, E, R] Effect::flat_map_eager(Self[A, E, R], (A) -> Self[B, E, R]) -> Self[B, E, R]
+pub fn[A, E, R] Effect::flatten(Self[Self[A, E, R], E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::flip(Self[A, E, R]) -> Self[E, A, R]
+pub fn[A, B, E, R] Effect::forever(Self[A, E, R]) -> Self[B, E, R]
+pub fn[A, E, E2, R] Effect::fork(Self[A, E, R]) -> Self[Fiber[A, E], E2, R]
+pub fn[A, E, R] Effect::fork_in(Self[A, E, R], Scope, start_immediately? : Bool) -> Self[Fiber[A, E], E, R]
+pub fn[A, E, E2, R : HasScope] Effect::fork_scoped(Self[A, E, R]) -> Self[Fiber[A, E], E2, R]
+pub fn[A, E, R] Effect::from_infallible(Self[A, NoError, R]) -> Self[A, E, R]
+pub fn[A, E : Error, R] Effect::head(Self[Array[A], E, R]) -> Self[A, Error, R]
+pub fn[A, E, E2, R] Effect::ignore(Self[A, E, R]) -> Self[Unit, E2, R]
+pub fn[A, E, E2, R] Effect::ignore_cause(Self[A, E, R]) -> Self[Unit, E2, R]
+pub fn[A, E, R] Effect::interruptible(Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::is_failure(Self[A, E, R]) -> Self[Bool, E, R]
+pub fn[A, E, R] Effect::is_success(Self[A, E, R]) -> Self[Bool, E, R]
+pub fn[A, B, E, R] Effect::let_(Self[A, E, R], String, (A) -> B) -> Self[Simplify, E, R]
+pub fn[A, E, R] Effect::link_spans(Self[A, E, R], ArrayView[AnySpan], attributes? : Map[String, @json.Json]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::map(Self[A, E, R], (A) -> B) -> Self[B, E, R]
+pub fn[A, E2, A2, E, R] Effect::map_both(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E, R]
+pub fn[A, E2, A2, E, R] Effect::map_both_eager(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E, R]
+pub fn[A, B, E, R] Effect::map_eager(Self[A, E, R], (A) -> B) -> Self[B, E, R]
+pub fn[A, E, E2, R] Effect::map_error(Self[A, E, R], (E) -> E2) -> Self[A, E2, R]
+pub fn[A, E2, E, R] Effect::map_error_eager(Self[A, E, R], (E) -> E2) -> Self[A, E, R]
+pub fn[A, B, E, E2, R] Effect::match_(Self[A, E, R], on_failure~ : (E) -> B, on_success~ : (A) -> B) -> Self[B, E2, R]
+pub fn[A, B, E, E2, R] Effect::match_cause(Self[A, E, R], on_failure~ : (Cause[E]) -> B, on_success~ : (A) -> B) -> Self[B, E2, R]
+pub fn[A, E, R] Effect::match_cause_eager(Self[A, E, R], EffectOptionsHandle) -> Self[EffectMatchCauseEagerResult, E, R]
+pub fn[A, B, E, E2, R] Effect::match_cause_effect(Self[A, E, R], on_failure~ : (Cause[E]) -> Self[B, E2, R], on_success~ : (A) -> Self[B, E2, R]) -> Self[B, E2, R]
+pub fn[A, E, R] Effect::match_cause_effect_eager(Self[A, E, R], EffectOptionsHandle) -> Self[EffectMatchCauseEffectEagerResult, E, R]
+pub fn[A, A2, A3, E, R] Effect::match_eager(Self[A, E, R], on_failure~ : (E) -> A2, on_success~ : (A) -> A3) -> Self[EffectMatchEagerResult, E, R]
+pub fn[A, B, E, E2, R] Effect::match_effect(Self[A, E, R], on_failure~ : (E) -> Self[B, E2, R], on_success~ : (A) -> Self[B, E2, R]) -> Self[B, E2, R]
+pub fn[A, X, E, R] Effect::on_error(Self[A, E, R], (CauseRaw) -> Self[X, NoError, R]) -> Self[A, E, R]
+pub fn[A, E2, E, R] Effect::on_error_filter(Self[A, E, R], Filter, (E2, CauseRaw) -> Self[Unit, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_error_if(Self[A, E, R], (CauseRaw) -> Bool, (CauseRaw) -> Self[Unit, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_exit(Self[A, E, R], (ExitRaw) -> Self[Unit, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_exit_filter(Self[A, E, R], Filter, EffectF) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_exit_if(Self[A, E, R], (ExitRaw) -> Bool, EffectF) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_exit_primitive(Self[A, E, R], f? : (ExitRaw) -> Self[Unit, E, R], interruptible? : Bool) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_interrupt(Self[A, E, R], Self[Unit, NoError, R]) -> Self[A, E, R]
+pub fn[A, E, E2, R] Effect::option(Self[A, E, R]) -> Self[A?, E2, R]
+pub fn[A, E : Show, E2, R] Effect::or_die(Self[A, E, R]) -> Self[A, E2, R]
+pub fn[A, E, E2, R] Effect::or_die_with(Self[A, E, R], (E) -> String) -> Self[A, E2, R]
+pub fn[A, E, E2, R] Effect::or_else(Self[A, E, R], () -> Self[A, E2, R]) -> Self[A, E2, R]
+pub fn[A, E, E2, R] Effect::or_else_succeed(Self[A, E, R], () -> A) -> Self[A, E2, R]
+pub fn[A, E, R] Effect::provide_context(Self[A, E, R], Context) -> Self[A, E, R]
+pub fn[A, E, R, RIn] Effect::provide_layer(Self[A, E, R], Layer[R, E, RIn]) -> Self[A, E, RIn]
+pub fn[A, E, R, P, R2] Effect::provide_layer_some(Self[A, E, R], Layer[P, E, R2], (R2, P) -> R) -> Self[A, E, R2]
+pub fn[A, E, R0, S : ServiceTag] Effect::provide_one(Self[A, E, Provided[S]], S) -> Self[A, E, R0]
+pub fn[A, E, R, S : ReferenceTag] Effect::provide_reference(Self[A, E, R], S) -> Self[A, E, R]
+pub fn[A, E, R, R0, S : ServiceTag] Effect::provide_service(Self[A, E, R], S, (Provided[S]) -> R) -> Self[A, E, R0]
+pub fn[A, S, E, R] Effect::provide_service_effect(Self[A, E, R], Key, Self[S, E, R]) -> Self[A, E, R]
+pub fn[A, E, R, R2, S : ServiceTag] Effect::provide_service_some(Self[A, E, R], S, (R2, Provided[S]) -> R) -> Self[A, E, R2]
+pub fn[S : UpstreamReference, A, E, R] Effect::provide_upstream_reference(Self[A, E, R], S) -> Self[A, E, R]
+pub fn[A, E, R] Effect::race(Self[A, E, R], Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, A2, E, R] Effect::race_first(Self[A, E, R], Self[A2, E, R], options? : EffectOptionsHandle) -> Self[EffectRaceFirstResult, E, R]
+pub fn[A, E, R] Effect::relax(Self[A, E, NoEnv]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::repeat_n(Self[A, E, R], Int32) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::repeat_or_else(Self[A, E, R], EffectSchedule, EffectOrElse) -> Self[B, E, R]
+pub fn[A, E, R] Effect::replicate(Self[A, E, R], Int32) -> Array[Self[A, E, R]]
+pub fn[A, E, R] Effect::replicate_effect(Self[A, E, R], Int32, concurrency? : Concurrency) -> Self[Array[A], E, R]
+pub fn[A, E, R, S] Effect::requiring(Self[A, E, R], (R) -> Provided[S]) -> Self[A, E, R]
+pub fn[A, E, E2, R] Effect::result(Self[A, E, R]) -> Self[Result[A, E], E2, R]
+pub fn[A, E, R] Effect::retry_n(Self[A, E, R], Int32, while_? : (E) -> Bool) -> Self[A, E, R]
+pub fn[A, E] Effect::run_fork(Self[A, E, NoEnv]) -> Fiber[A, E]
+pub fn[A, E : Error] Effect::run_sync(Self[A, E, NoEnv]) -> A raise
+pub fn[A, E] Effect::run_sync_exit(Self[A, E, NoEnv]) -> Exit[A, E]
+pub fn[A, E, R] Effect::sandbox(Self[A, E, R]) -> Self[A, Cause[E], R]
+pub fn[A, E, R] Effect::schedule(Self[A, E, R], EffectSchedule) -> Self[EffectScheduleResult, E, R]
+pub fn[A, E, R] Effect::schedule_from(Self[A, E, R], A, EffectSchedule) -> Self[EffectScheduleFromResult, E, R]
+pub fn[A, E, R0] Effect::scoped(Self[A, E, ScopeOnly]) -> Self[A, E, R0]
+pub fn[A, E, R0] Effect::scoped_one(Self[A, E, Provided[Scope]]) -> Self[A, E, R0]
+pub fn[A, E, R, R2] Effect::scoped_some(Self[A, E, R], (R2, Provided[Scope]) -> R) -> Self[A, E, R2]
+pub fn[A, E, R] Effect::scoped_with_env(Self[A, E, WithScope[R]]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::set_context(Self[A, E, R], Context) -> Self[A, E, R]
+pub fn[A, E, R] Effect::some_or_fail(Self[A?, E, R], () -> E) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap(Self[A, E, R], (A) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap_cause(Self[A, E, R], (Cause[E]) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, E2, B, E, R] Effect::tap_cause_filter(Self[A, E, R], Filter, (E2, CauseRaw) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap_cause_if(Self[A, E, R], (CauseRaw) -> Bool, (CauseRaw) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap_defect(Self[A, E, R], (Defect) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap_error(Self[A, E, R], (E) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, B, E, R] Effect::tap_error_tag(Self[A, E, R], String, (E) -> Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::timed(Self[A, E, R]) -> Self[(Duration, A), E, R]
+pub fn[A, E, R, D : ToDuration] Effect::timeout(Self[A, E, R], D) -> Self[A?, E, R]
+pub fn[A, E, R, D : ToDuration] Effect::timeout_or_else(Self[A, E, R], D, () -> Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E : Error, R, D : ToDuration] Effect::timeout_or_fail(Self[A, E, R], D) -> Self[A, Error, R]
+pub fn[A, T, E, R] Effect::track(Self[A, E, R], Metric, (ExitRaw) -> T) -> Self[A, E, R]
+pub fn[A, E, R] Effect::track_defects(Self[A, E, R], Metric, EffectF) -> Self[A, E, R]
+pub fn[A, T, E, R] Effect::track_duration(Self[A, E, R], Metric, (Duration) -> T) -> Self[A, E, R]
+pub fn[A, T, E, R] Effect::track_errors(Self[A, E, R], Metric, (E) -> T) -> Self[A, E, R]
+pub fn[A, T, E, R] Effect::track_successes(Self[A, E, R], Metric, (A) -> T) -> Self[A, E, R]
+pub fn[A, E, R] Effect::tx(Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::uninterruptible(Self[A, E, R]) -> Self[A, E, R]
+pub fn[A, E, Reason, R] Effect::unwrap_reason(Self[A, E, R], String) -> Self[A, Reason, R]
+pub fn[A, E, R] Effect::update_context(Self[A, E, R], (Context) -> Context) -> Self[A, E, R]
+pub fn[A, T, E, R] Effect::update_service(Self[A, E, R], Key, (T) -> T) -> Self[A, E, R]
+pub fn[A, E : Error, R] Effect::widen(Self[A, E, R]) -> Self[A, Error, R]
+pub fn[A, E : Error, R] Effect::widen_error(Self[A, E, R]) -> Self[A, Error, R]
+pub fn[A, E, R] Effect::with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[A, E, R]
+pub fn[A, E, R : HasScope] Effect::with_span_scoped(Self[A, E, R], String, attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[A, E, R]
+#alias("_[_]")
+pub async fn[A, E : Error, R] Effect::yield_(Self[A, E, R], Gen[E, R]) -> A raise E
+pub fn[A, B, E, R] Effect::zip(Self[A, E, R], Self[B, E, R]) -> Self[(A, B), E, R]
+pub fn[A, B, E, R] Effect::zip_left(Self[A, E, R], Self[B, E, R]) -> Self[A, E, R]
+pub fn[A, A2, B, E, R] Effect::zip_with(Self[A, E, R], Self[A2, E, R], (A, A2) -> B, concurrent? : Bool) -> Self[B, E, R]
+
+#external
+pub type EffectBindToResult
+
+#external
+pub type EffectCallbackResult
+
+#external
+pub type EffectCatchCauseIfResult
+
+#external
+pub type EffectCatchEagerResult
+
+#external
+pub type EffectError
+
+#external
+pub type EffectF
+
+#external
+pub type EffectFailure
+
+#external
+pub type EffectFiber
+
+#external
+pub type EffectFilterMapOrElseResult
+
+#external
+pub type EffectFilterMapOrFailResult
+
+#external
+pub type EffectFilterOrFailResult
+
+#external
+pub type EffectForkDetachOut
+
+#external
+pub type EffectIgnoreOut
+
+#external
+pub type EffectLogWithLevelOut
+
+#external
+pub type EffectMatchCauseEagerResult
+
+#external
+pub type EffectMatchCauseEffectEagerResult
+
+#external
+pub type EffectMatchEagerResult
+
+#external
+pub type EffectOnSyncError
+
+#external
+pub type EffectOptionsHandle
+
+#external
+pub type EffectOrElse
+
+#external
+pub type EffectPromiseResult
+
+#external
+pub type EffectRaceFirstResult
+
+#external
+pub type EffectRegister
+
+#external
+pub type EffectRequestUnsafeOut
+
+#external
+pub type EffectRunCallbackOut
+
+#external
+pub type EffectRunCallbackWithOut
+
+#external
+pub type EffectRunForkWithOut
+
+#external
+pub type EffectRunPromiseExitOut
+
+#external
+pub type EffectRunPromiseExitWithOut
+
+#external
+pub type EffectRunPromiseOut
+
+#external
+pub type EffectRunPromiseWithOut
+
+#external
+pub type EffectRunSyncExitWithOut
+
+#external
+pub type EffectRunSyncWithOut
+
+#external
+pub type EffectSatisfiesErrorTypeOut
+
+#external
+pub type EffectSatisfiesServicesTypeOut
+
+#external
+pub type EffectSatisfiesSuccessTypeOut
+
+#external
+pub type EffectSchedule
+
+#external
+pub type EffectScheduleFromResult
+
+#external
+pub type EffectScheduleResult
+
+#external
+pub type EffectServiceOptionResultValue
+
+#external
+pub type EffectSet
+
+#external
+pub type EffectTryPromiseResult
+
+#external
+pub type EffectWithErrorReportingOut
+
+#external
+pub type Effectify
+
+#external
+pub type EffectifyArgs
+
+#external
+pub type EffectifyError
+
+#external
+pub type Entry
+pub fn[E, R] Entry::complete_effect(Self, Effect[Success, EffectError, R]) -> Effect[Unit, E, R]
+pub fn[E, R] Entry::fail_cause(Self, CauseRaw) -> Effect[Unit, E, R]
+
+#external
+pub type ExecutionPlan
+
+pub(all) enum Exit[A, E] {
+  Success(A)
+  Failure(Cause[E])
+}
+pub fn[A, E] Exit::cause_option(Self[A, E]) -> Cause[E]?
+pub fn[A, E] Exit::die(Defect) -> Self[A, E]
+pub fn[A, E] Exit::fail(E) -> Self[A, E]
+pub fn[A, E] Exit::fail_cause(Cause[E]) -> Self[A, E]
+pub fn[A, B, E] Exit::flat_map(Self[A, E], (A) -> Self[B, E]) -> Self[B, E]
+pub fn[A, E] Exit::is_failure(Self[A, E]) -> Bool
+pub fn[A, E] Exit::is_success(Self[A, E]) -> Bool
+pub fn[A, B, E] Exit::map(Self[A, E], (A) -> B) -> Self[B, E]
+pub fn[A, E, E2] Exit::map_error(Self[A, E], (E) -> E2) -> Self[A, E2]
+pub fn[A, E, B] Exit::match_(Self[A, E], on_failure~ : (Cause[E]) -> B, on_success~ : (A) -> B) -> B
+pub fn[A, E : Error] Exit::or_raise(Self[A, E]) -> A raise
+pub fn[A, E] Exit::succeed(A) -> Self[A, E]
+pub fn[A, E] Exit::to_option(Self[A, E]) -> A?
+pub fn[A, E] Exit::to_result(Self[A, E]) -> Result[A, Cause[E]]
+
+#external
+pub type ExitFilterValueOutOk
+
+#external
+pub type ExitFindDefectOutOk
+
+#external
+pub type ExitFindErrorOptionOutValue
+
+#external
+pub type ExitFindErrorOutOk
+
+#external
+pub type ExitGetSuccessOutValue
+
+#external
+pub type ExitRaw
+pub fn[E, R] ExitRaw::as_void(Self) -> Effect[Unit, E, R]
+pub fn ExitRaw::filter_cause(Self) -> Result[CauseRaw, Success]
+pub fn ExitRaw::filter_failure(Self) -> Result[EffectFailure, Success]
+pub fn ExitRaw::filter_success(Self) -> Result[Success, EffectFailure]
+pub fn ExitRaw::filter_value(Self) -> Result[ExitFilterValueOutOk, EffectFailure]
+pub fn ExitRaw::find_error_option(Self) -> ExitFindErrorOptionOutValue?
+pub fn ExitRaw::get_cause(Self) -> CauseRaw?
+pub fn ExitRaw::get_success(Self) -> ExitGetSuccessOutValue?
+pub fn ExitRaw::has_dies(Self) -> Bool
+pub fn ExitRaw::has_fails(Self) -> Bool
+pub fn ExitRaw::has_interrupts(Self) -> Bool
+pub fn[E2, A, A2, E, R] ExitRaw::map_both(Self, on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Effect[A2, E, R]
+
+#external
+pub type Fail
+
+#external
+pub type Fiber[A, E]
+pub fn[A, E, R] Fiber::await_(Self[A, E]) -> Effect[ExitRaw, E, R]
+pub fn[A, E, E2, R] Fiber::interrupt(Self[A, E]) -> Effect[Unit, E2, R]
+pub fn[A, E, R] Fiber::interrupt_as(Self[A, E], fiber_id? : Int32, annotations? : Context) -> Effect[Unit, E, R]
+pub fn[A, E, R] Fiber::join(Self[A, E]) -> Effect[A, E, R]
+pub fn[A, E] Fiber::run_in(Self[A, E], Scope) -> Self[A, E]
+
+#external
+pub type FiberHandle
+pub fn[E, R] FiberHandle::await_empty(Self) -> Effect[Unit, E, R]
+pub fn[E, R] FiberHandle::clear(Self) -> Effect[Unit, E, R]
+pub fn[E, R] FiberHandle::get(Self) -> Effect[Fiber[FiberHandleGetResultValue, E]?, E, R]
+pub fn[E, R] FiberHandle::join(Self) -> Effect[Unit, E, R]
+pub fn[A, E2, E, R] FiberHandle::run(Self, Effect[A, E2, R], only_if_missing? : Bool, propagate_interruption? : Bool, start_immediately? : Bool) -> Effect[Fiber[A, E2], E, R]
+pub fn FiberHandle::runtime(Self) -> FiberHandleRuntimeOut
+pub fn FiberHandle::runtime_promise(Self) -> FiberHandleRuntimePromiseOut
+pub fn[A, E2, E, R] FiberHandle::set(Self, Fiber[A, E2], only_if_missing? : Bool, propagate_interruption? : Bool) -> Effect[Unit, E, R]
+pub fn[A, E] FiberHandle::set_unsafe(Self, Fiber[A, E], only_if_missing? : Bool, propagate_interruption? : Bool) -> Unit
+
+#external
+pub type FiberHandleGetResultValue
+
+#external
+pub type FiberHandleMakeRuntimePromiseResult
+
+#external
+pub type FiberHandleMakeRuntimeResult
+
+#external
+pub type FiberHandleRuntimeOut
+
+#external
+pub type FiberHandleRuntimePromiseOut
+
+#external
+pub type Filter
+
+#external
+pub type Gen[E, R]
+#alias("_[_]")
+pub async fn[A, E : Error, R] Gen::bind(Self[E, R], Effect[A, E, R]) -> A raise E
+pub async fn[A, E : Error, E2, R] Gen::bind_map(Self[E, R], Effect[A, E2, R], (E2) -> E) -> A raise E
+pub async fn[A, E, R] Gen::bind_ok(Self[E, R], Effect[A, NoError, R]) -> A noraise
+pub async fn[A, E, E2 : Error, R] Gen::bind_other(Self[E, R], Effect[A, E2, R]) -> A raise E2
+pub fn[A, E : Error, E2 : Error, R] Gen::try_sync(Self[E, R], () -> A raise E2, (E2) -> E) -> A raise E
+pub fn[A, E2 : Error, R] Gen::try_widen(Self[Error, R], () -> A raise E2) -> A raise
+pub async fn[A, E : Error, R] Gen::unwrap_exit(Self[E, R], Exit[A, E]) -> A raise E
+pub fn[A, E : Error, R] Gen::unwrap_option(Self[E, R], A?, () -> E) -> A raise E
+pub fn[A, E : Error, R] Gen::unwrap_result(Self[E, R], Result[A, E]) -> A raise E
+pub fn[A, E : Error, E2, R] Gen::unwrap_result_map(Self[E, R], Result[A, E2], (E2) -> E) -> A raise E
+pub fn[A, R] Gen::unwrap_some(Self[NoSuchElementError, R], A?) -> A raise NoSuchElementError
+pub async fn[A, E2 : Error, R] Gen::widen(Self[Error, R], Effect[A, E2, R]) -> A
+
+#external
+pub type Interrupt
+
+pub(all) struct InterruptExitCode(Double)
+pub fn InterruptExitCode::service_id() -> String
+pub impl ServiceTag for InterruptExitCode
+
+#external
+pub type InterruptorStackTrace
+pub fn InterruptorStackTrace::service_id() -> String
+pub fn InterruptorStackTrace::stack(Self) -> String?
+pub impl ServiceTag for InterruptorStackTrace
+
+#external
+pub type Iterable
+
+#external
+pub type Key
+
+#external
+pub type Layer[ROut, E, RIn]
+pub fn[A, E, R : HasScope] Layer::build(Self[A, E, R]) -> Effect[Context, E, R]
+pub fn[S : ServiceTag, E, R : HasScope] Layer::build_with_memo_map(Self[Provided[S], E, NoEnv], MemoMap) -> Effect[S, E, R]
+pub fn[A, E, R] Layer::build_with_scope(Self[A, E, R], Scope) -> Effect[Context, E, R]
+pub fn[ROut, E, E2, RIn] Layer::catch_(Self[ROut, E, RIn], (E) -> Self[ROut, E2, RIn]) -> Self[ROut, E2, RIn]
+pub fn[ROut, E, E2, RIn] Layer::catch_cause(Self[ROut, E, RIn], (Cause[E]) -> Self[ROut, E2, RIn]) -> Self[ROut, E2, RIn]
+pub fn[ROut, E, RIn] Layer::catch_tag(Self[ROut, E, RIn], String, (E) -> Self[ROut, E, RIn]) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RIn] Layer::decode_error(Self[ROut, E, RIn], (String, String?, String) -> E) -> Self[ROut, E, RIn]
+pub fn[ROut, RIn] Layer::decode_error_or_upstream(Self[ROut, Error, RIn], (String, String?, String) -> Error?) -> Self[ROut, Error, RIn]
+pub fn[ROut, RIn] Layer::decode_error_or_upstream_raw(Self[ROut, Error, RIn], (RawError) -> Error?) -> Self[ROut, Error, RIn]
+pub fn[ROut, E, RIn] Layer::decode_error_raw(Self[ROut, E, RIn], (RawError) -> E) -> Self[ROut, E, RIn]
+pub fn[ROut, RIn] Layer::decode_upstream(Self[ROut, UpstreamError, RIn]) -> Self[ROut, UpstreamError, RIn]
+pub fn[ROut, E, RIn] Layer::die(String) -> Self[ROut, E, RIn]
+pub fn[S : ServiceTag, E, RIn] Layer::effect(Effect[S, E, RIn]) -> Self[Provided[S], E, RIn]
+pub fn[A, E, RIn] Layer::effect_discard(Effect[A, E, RIn]) -> Self[NoEnv, E, RIn]
+pub fn[E, RIn] Layer::empty() -> Self[NoEnv, E, RIn]
+pub fn[ROut, E, RIn] Layer::fail(E) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RIn] Layer::fail_cause(Cause[E]) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RIn] Layer::fresh(Self[ROut, E, RIn]) -> Self[ROut, E, RIn]
+pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(async (Gen[E, RIn]) -> S raise E) -> Self[Provided[S], E, RIn]
+pub fn[ROut, B, E, RIn] Layer::launch(Self[ROut, E, RIn]) -> Effect[B, E, RIn]
+pub fn[ROut, E2, R, ROut2, R2, E, RIn] Layer::layer_merge(Self[ROut, E2, R], Self[ROut2, E, R2]) -> Self[NoEnv, E, RIn]
+pub fn[A, R, E, RIn] Layer::layer_with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[NoEnv, E, RIn]
+pub fn[A, R, E, RIn] Layer::layer_with_span(Self[A, E, R], String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[NoEnv, E, RIn]
+pub fn[ROut, E, E2, RIn] Layer::map_error(Self[ROut, E, RIn], (E) -> E2) -> Self[ROut, E2, RIn]
+pub fn[A, B, ROut, E, RIn] Layer::merge2(Self[A, E, RIn], Self[B, E, RIn], (A, B) -> ROut) -> Self[ROut, E, RIn]
+pub fn[A, B, C, ROut, E, RIn] Layer::merge3(Self[A, E, RIn], Self[B, E, RIn], Self[C, E, RIn], (A, B, C) -> ROut) -> Self[ROut, E, RIn]
+pub fn[A, B, C, D, ROut, E, RIn] Layer::merge4(Self[A, E, RIn], Self[B, E, RIn], Self[C, E, RIn], Self[D, E, RIn], (A, B, C, D) -> ROut) -> Self[ROut, E, RIn]
+pub fn[A, B, C, D, F, ROut, E, RIn] Layer::merge5(Self[A, E, RIn], Self[B, E, RIn], Self[C, E, RIn], Self[D, E, RIn], Self[F, E, RIn], (A, B, C, D, F) -> ROut) -> Self[ROut, E, RIn]
+pub fn[S : ServiceTag, Partial, E, RIn] Layer::mock(Partial) -> Self[Provided[S], E, RIn]
+pub fn[ROut, E, E2, RIn] Layer::or_die(Self[ROut, E, RIn]) -> Self[ROut, E2, RIn]
+pub fn[ROut, E, E2, RIn] Layer::or_else(Self[ROut, E, RIn], () -> Self[ROut, E2, RIn]) -> Self[ROut, E2, RIn]
+pub fn[A, ROut, E, RIn] Layer::prove(Self[A, E, RIn], (A) -> ROut) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RMid, RIn] Layer::provide(Self[ROut, E, RMid], Self[RMid, E, RIn]) -> Self[ROut, E, RIn]
+pub fn[A, B, ROut, E, RIn] Layer::provide_merge(Self[A, E, B], Self[B, E, RIn], (A, B) -> ROut) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RMid, P, RIn] Layer::provide_some(Self[ROut, E, RMid], Self[P, E, RIn], (RIn, P) -> RMid) -> Self[ROut, E, RIn]
+pub fn[S : ReferenceTag, E, RIn] Layer::reference(S) -> Self[NoEnv, E, RIn]
+pub fn[ROut, E, RIn] Layer::relax(Self[ROut, E, NoEnv]) -> Self[ROut, E, RIn]
+pub fn[S : ServiceTag, E, R, RIn] Layer::scoped(Effect[S, E, R], (RIn, Provided[Scope]) -> R) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, E : Error, R, RIn] Layer::scoped_gen(async (Gen[E, R]) -> S raise E, (RIn, Provided[Scope]) -> R) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_one(async (Gen[E, Provided[Scope]]) -> S raise E) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, E, RIn] Layer::scoped_one(Effect[S, E, Provided[Scope]]) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, E, RIn] Layer::succeed(S) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, E, RIn] Layer::sync(() -> S) -> Self[Provided[S], E, RIn]
+pub fn[S : ServiceTag, X, E, RIn] Layer::tap(Self[Provided[S], E, RIn], (S) -> Effect[X, E, RIn]) -> Self[Provided[S], E, RIn]
+pub fn[ROut, X, E, RIn] Layer::tap_cause(Self[ROut, E, RIn], (Cause[E]) -> Effect[X, E, RIn]) -> Self[ROut, E, RIn]
+pub fn[ROut, X, E, RIn] Layer::tap_error(Self[ROut, E, RIn], (E) -> Effect[X, E, RIn]) -> Self[ROut, E, RIn]
+pub fn[V, ROut, E, RIn] Layer::unsafe_from_promise(() -> V) -> Self[ROut, E, RIn]
+pub fn[ROut, E, RIn] Layer::unwrap(Effect[Self[ROut, E, RIn], E, RIn]) -> Self[ROut, E, RIn]
+pub fn[S : UpstreamReference, E, RIn] Layer::upstream_reference(S) -> Self[NoEnv, E, RIn]
+pub fn[ROut, E : Error, RIn] Layer::widen(Self[ROut, E, RIn]) -> Self[ROut, Error, RIn]
+
+#external
+pub type LayerMap
+pub fn[K, E, R] LayerMap::invalidate(Self, K) -> Effect[Unit, E, R]
+pub fn[K, ROut, E, RIn] LayerMap::unsafe_get(Self, K) -> Layer[ROut, E, RIn]
+
+#external
+pub type LayerMapOptions
+pub fn LayerMapOptions::empty() -> Self
+pub fn[K, D : ToDuration] LayerMapOptions::with_idle_time_to_live_fn(Self, (K) -> D) -> Self
+
+#external
+pub type LayerMapServiceOut
+
+#external
+pub type LayerRef
+pub fn[E, R] LayerRef::invalidate(Self) -> Effect[Unit, E, R]
+pub fn[E, R] LayerRef::refresh(Self) -> Effect[Unit, E, R]
+pub fn[ROut, E, RIn] LayerRef::unsafe_get(Self) -> Layer[ROut, E, RIn]
+
+#external
+pub type LayerRefServiceOut
+
+#external
+pub type LayerSatisfiesErrorTypeOut
+
+#external
+pub type LayerSatisfiesServicesTypeOut
+
+#external
+pub type LayerSatisfiesSuccessTypeOut
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LogLevel {
+  All
+  Fatal
+  Error
+  Warn
+  Info
+  Debug
+  Trace
+  None_
+}
+pub fn LogLevel::equal(Self, Self) -> Bool
+pub fn LogLevel::from_string(String) -> Self?
+pub fn LogLevel::not_equal(Self, Self) -> Bool
+pub fn LogLevel::output(Self, &@builtin.Logger) -> Unit
+pub fn LogLevel::to_repr(Self) -> @debug.Repr
+pub fn LogLevel::to_string(Self) -> String
+pub impl Show for LogLevel
+
+pub(all) struct LogToStderr(Bool)
+pub fn LogToStderr::default_value() -> Self
+pub fn LogToStderr::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] LogToStderr::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn LogToStderr::reference_id() -> String
+pub fn LogToStderr::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for LogToStderr
+
+#external
+pub type Logger
+
+#external
+pub type ManagedRuntime[R, ER]
+pub fn[R, ER, E, R0] ManagedRuntime::dispose_effect(Self[R, ER]) -> Effect[Unit, E, R0]
+pub fn[R, ER] ManagedRuntime::make(Layer[R, ER, NoEnv]) -> Self[R, ER]
+pub fn[R, ER, R0] ManagedRuntime::ready_effect(Self[R, ER]) -> Effect[Runtime[R], ER, R0]
+pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_sync(Self[R, ER], Effect[A, E, R]) -> A raise
+
+pub(all) struct MaxOpsBeforeYield(Double)
+pub fn MaxOpsBeforeYield::default_value() -> Self
+pub fn MaxOpsBeforeYield::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] MaxOpsBeforeYield::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn MaxOpsBeforeYield::reference_id() -> String
+pub fn MaxOpsBeforeYield::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for MaxOpsBeforeYield
+
+#external
+pub type MemoMap
+pub fn[E, R] MemoMap::fork(Self) -> Effect[Self, E, R]
+pub fn[E, R] MemoMap::make() -> Effect[Self, E, R]
+pub fn MemoMap::make_unsafe() -> Self
+
+#external
+pub type Metadata
+
+#external
+pub type Metric
+
+pub(all) struct MinimumLogLevel(LogLevel)
+pub fn MinimumLogLevel::default_value() -> Self
+pub fn MinimumLogLevel::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[E, RIn] MinimumLogLevel::layer(Self) -> Layer[NoEnv, E, RIn]
+pub fn[A, E, R] MinimumLogLevel::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn MinimumLogLevel::reference_id() -> String
+pub fn MinimumLogLevel::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for MinimumLogLevel
+
+pub(all) struct MinimumTraceLevel(LogLevel)
+pub fn MinimumTraceLevel::default_value() -> Self
+pub fn MinimumTraceLevel::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[E, RIn] MinimumTraceLevel::layer(Self) -> Layer[NoEnv, E, RIn]
+pub fn[A, E, R] MinimumTraceLevel::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn MinimumTraceLevel::reference_id() -> String
+pub fn MinimumTraceLevel::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for MinimumTraceLevel
+
+pub(all) struct NoEnv {
+}
+
+pub struct OptionGen {
+}
+#alias("_[_]")
+pub fn[A] OptionGen::bind(Self, A?) -> A raise NoSuchElementError
+pub fn[A, E] OptionGen::bind_result(Self, Result[A, E]) -> A raise NoSuchElementError
+
+#external
+pub type Ordering
+
+pub(all) struct PreventSchedulerYield(Bool)
+pub fn PreventSchedulerYield::default_value() -> Self
+pub fn PreventSchedulerYield::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] PreventSchedulerYield::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn PreventSchedulerYield::reference_id() -> String
+pub fn PreventSchedulerYield::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for PreventSchedulerYield
+
+#external
+pub type PromiseLike
+
+#external
+pub type Provided[S]
+pub fn Provided::current_memo_map_cap(Self[CurrentMemoMap]) -> Self[CurrentMemoMap]
+pub fn Provided::interrupt_exit_code_cap(Self[InterruptExitCode]) -> Self[InterruptExitCode]
+pub fn Provided::interruptor_stack_trace_cap(Self[InterruptorStackTrace]) -> Self[InterruptorStackTrace]
+pub fn Provided::scope_cap(Self[Scope]) -> Self[Scope]
+pub fn Provided::stack_trace_cap(Self[StackTrace]) -> Self[StackTrace]
+pub fn Provided::transaction_cap(Self[Transaction]) -> Self[Transaction]
+pub impl HasCurrentMemoMap for Provided[CurrentMemoMap]
+pub impl HasInterruptExitCode for Provided[InterruptExitCode]
+pub impl HasInterruptorStackTrace for Provided[InterruptorStackTrace]
+pub impl HasScope for Provided[Scope]
+pub impl HasStackTrace for Provided[StackTrace]
+pub impl HasTransaction for Provided[Transaction]
+
+#external
+pub type RawError
+pub fn RawError::cause(Self) -> Self?
+pub fn RawError::empty() -> Self
+pub fn RawError::get(Self, String) -> @json.Json?
+pub fn RawError::message(Self) -> String
+pub fn RawError::reason_tag(Self) -> String?
+pub fn RawError::tag(Self) -> String
+
+#external
+pub type RawRefValue
+pub fn RawRefValue::from_int32(Int32) -> Self
+pub fn RawRefValue::from_string(String) -> Self
+pub fn RawRefValue::to_int32(Self) -> Int32?
+pub fn RawRefValue::to_string(Self) -> String?
+
+#external
+pub type RcMap
+pub fn[K, E, R : HasScope] RcMap::get(Self, K) -> Effect[RcMapGetResult, E, R]
+pub fn[K, E, R : HasScope] RcMap::get_option(Self, K) -> Effect[RcMapGetOptionResultValue?, E, R]
+pub fn[K, E, R] RcMap::has(Self, K) -> Effect[Bool, E, R]
+pub fn[K, E, R] RcMap::invalidate(Self, K) -> Effect[Unit, E, R]
+pub fn[E, R] RcMap::keys(Self) -> Effect[Iterable, E, R]
+pub fn[K, E, R] RcMap::touch(Self, K) -> Effect[Unit, E, R]
+
+#external
+pub type RcMapGetOptionResultValue
+
+#external
+pub type RcMapGetResult
+
+#external
+pub type RcRef
+pub fn[E, R : HasScope] RcRef::get(Self) -> Effect[RcRefGetResult, E, R]
+pub fn[E, R] RcRef::invalidate(Self) -> Effect[Unit, E, R]
+
+#external
+pub type RcRefGetResult
+
+#external
+pub type RcRefOptionsHandle
+
+#external
+pub type ReadonlyMap
+
+#external
+pub type ReadonlySet
+
+#external
+pub type Reason
+pub fn Reason::is_die_reason(Self) -> Bool
+pub fn Reason::is_fail_reason(Self) -> Bool
+pub fn Reason::is_interrupt_reason(Self) -> Bool
+pub fn Reason::reason_annotations(Self) -> Context
+
+#external
+pub type RequestEntry[Req, Res, E]
+pub fn[Req, Res, E] RequestEntry::complete(Self[Req, Res, E], Exit[Res, E]) -> Unit
+pub fn[Req, Res, E] RequestEntry::fail(Self[Req, Res, E], E) -> Unit
+pub fn[Req, Res, E] RequestEntry::request(Self[Req, Res, E]) -> Req
+pub fn[Req, Res, E] RequestEntry::succeed(Self[Req, Res, E], Res) -> Unit
+
+#external
+pub type RequestOptionsHandle
+
+#external
+pub type RequestResolver
+pub fn[A2, X] RequestResolver::around(Self, (Array[Entry]) -> Effect[A2, EffectError, NoEnv], (Array[Entry], A2) -> Effect[X, EffectError, NoEnv]) -> Self
+pub fn[E, R] RequestResolver::as_cache(Self, options? : RequestResolverOptions) -> Effect[Cache, E, R]
+pub fn[K] RequestResolver::grouped(Self, (Entry) -> K) -> Self
+pub fn[E, R : HasScope] RequestResolver::persisted(Self, options? : RequestResolverOptions) -> Effect[Self, E, R]
+pub fn RequestResolver::race(Self, Self) -> Self
+pub fn RequestResolver::set_delay_effect(Self, Effect[Unit, NoError, NoEnv]) -> Self
+
+#external
+pub type RequestResolverFromEffectTaggedOut
+
+#external
+pub type RequestResolverOptions
+pub fn RequestResolverOptions::from_json(@json.Json) -> Self
+pub fn[Req, A, E, D : ToDuration] RequestResolverOptions::with_time_to_live(Self, (Exit[A, E], Req) -> D) -> Self
+
+#external
+pub type RequestResolverOptionsHandle
+
+#external
+pub type RequestTaggedClassOut
+
+#external
+pub type Resource
+pub fn[E, R] Resource::get(Self) -> Effect[ResourceGetResult, E, R]
+pub fn[E, R] Resource::refresh(Self) -> Effect[Unit, E, R]
+
+#external
+pub type ResourceGetResult
+
+#external
+pub type Restore
+pub fn[A, E, R] Restore::apply(Self, Effect[A, E, R]) -> Effect[A, E, R]
+
+#external
+pub type ResultGen[E]
+#alias("_[_]")
+pub fn[A, E : Error] ResultGen::bind(Self[E], Result[A, E]) -> A raise E
+pub fn[A, E : Error, E2] ResultGen::bind_map(Self[E], Result[A, E2], (E2) -> E) -> A raise E
+pub fn[A, E : Error] ResultGen::bind_option(Self[E], A?, () -> E) -> A raise E
+
+#external
+pub type Runtime[R]
+pub fn[A, E, R] Runtime::run_fork(Self[R], Effect[A, E, R]) -> Fiber[A, E]
+pub fn[A, E : Error, R] Runtime::run_sync(Self[R], Effect[A, E, R]) -> A raise
+pub fn[A, E, R] Runtime::run_sync_exit(Self[R], Effect[A, E, R]) -> Exit[A, E]
+
+#external
+pub type RuntimeF
+
+#external
+pub type RuntimeMakeRunMainOut
+
+#external
+pub type Scheduler
+pub fn Scheduler::from_raw_ref_value(RawRefValue) -> Self?
+pub fn Scheduler::make_async() -> Self
+pub fn Scheduler::make_mixed(execution_mode? : String) -> Self
+pub fn Scheduler::make_sync() -> Self
+pub fn[A, E, R] Scheduler::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn Scheduler::reference_id() -> String
+pub fn Scheduler::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for Scheduler
+
+#external
+pub type Scope
+pub fn Scope::service_id() -> String
+pub impl ServiceTag for Scope
+
+#external
+pub type ScopeFinalizer
+
+pub struct ScopeOnly {
+  scope : Provided[Scope]
+}
+pub fn ScopeOnly::new(Provided[Scope]) -> Self
+pub fn ScopeOnly::scope_cap(Self) -> Provided[Scope]
+pub impl HasScope for ScopeOnly
+
+#external
+pub type ScopedRef
+pub fn[E, R] ScopedRef::get(Self) -> Effect[ScopedRefGetResult, E, R]
+pub fn ScopedRef::get_unsafe(Self) -> ScopedRefGetUnsafeOut
+pub fn[A, E, R] ScopedRef::set(Self, Effect[A, E, R]) -> Effect[Unit, E, R]
+
+#external
+pub type ScopedRefGetResult
+
+#external
+pub type ScopedRefGetUnsafeOut
+
+#external
+pub type Service
+
+#external
+pub type Simplify
+
+#external
+pub type Span
+pub fn[V] Span::attribute(Self, String, V) -> Unit
+pub fn Span::attribute_json(Self, String, @json.Json) -> Unit
+pub fn[A, E] Span::end(Self, Int64, Exit[A, E]) -> Unit
+pub fn Span::event(Self, String, Int64, attributes? : Map[String, @json.Json]) -> Unit
+pub fn Span::get_attribute_json(Self, String) -> @json.Json?
+pub fn Span::is_ended(Self) -> Bool
+pub fn Span::name(Self) -> String
+pub fn Span::sampled(Self) -> Bool
+pub fn Span::span_id(Self) -> String
+pub fn Span::trace_id(Self) -> String
+
+#external
+pub type StackTrace
+pub fn StackTrace::service_id() -> String
+pub fn StackTrace::stack(Self) -> String?
+pub impl ServiceTag for StackTrace
+
+#external
+pub type Success
+
+#external
+pub type TraceOptions
+pub fn TraceOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Tracer
+pub fn Tracer::from_raw_ref_value(RawRefValue) -> Self?
+pub fn Tracer::reference_id() -> String
+pub fn Tracer::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for Tracer
+
+pub(all) struct TracerEnabled(Bool)
+pub fn TracerEnabled::default_value() -> Self
+pub fn TracerEnabled::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] TracerEnabled::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn TracerEnabled::reference_id() -> String
+pub fn TracerEnabled::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for TracerEnabled
+
+#external
+pub type TracerSpanAnnotations
+pub fn TracerSpanAnnotations::from_map(Map[String, @json.Json]) -> Self
+pub fn TracerSpanAnnotations::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] TracerSpanAnnotations::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn TracerSpanAnnotations::reference_id() -> String
+pub fn TracerSpanAnnotations::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for TracerSpanAnnotations
+
+#external
+pub type TracerSpanLinks
+pub fn TracerSpanLinks::from_raw_ref_value(RawRefValue) -> Self?
+pub fn TracerSpanLinks::reference_id() -> String
+pub fn TracerSpanLinks::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for TracerSpanLinks
+
+pub(all) struct TracerTimingEnabled(Bool)
+pub fn TracerTimingEnabled::default_value() -> Self
+pub fn TracerTimingEnabled::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[A, E, R] TracerTimingEnabled::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn TracerTimingEnabled::reference_id() -> String
+pub fn TracerTimingEnabled::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for TracerTimingEnabled
+
+#external
+pub type Transaction
+pub fn Transaction::service_id() -> String
+pub impl ServiceTag for Transaction
+
+#external
+pub type TypedRcMap[K, A, E]
+pub fn[K, A, E] TypedRcMap::as_raw(Self[K, A, E]) -> RcMap
+pub fn[K, A, E, R : HasScope] TypedRcMap::get(Self[K, A, E], K) -> Effect[A, E, R]
+pub fn[K, A, E, R : HasScope] TypedRcMap::get_option(Self[K, A, E], K) -> Effect[A?, E, R]
+pub fn[K, A, E, E2, R] TypedRcMap::has(Self[K, A, E], K) -> Effect[Bool, E2, R]
+pub fn[K, A, E, E2, R] TypedRcMap::invalidate(Self[K, A, E], K) -> Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R] TypedRcMap::touch(Self[K, A, E], K) -> Effect[Unit, E2, R]
+
+pub(all) struct UnhandledLogLevel(LogLevel)
+pub fn UnhandledLogLevel::default_value() -> Self
+pub fn UnhandledLogLevel::from_raw_ref_value(RawRefValue) -> Self?
+pub fn[E, RIn] UnhandledLogLevel::layer(Self) -> Layer[NoEnv, E, RIn]
+pub fn[A, E, R] UnhandledLogLevel::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn UnhandledLogLevel::reference_id() -> String
+pub fn UnhandledLogLevel::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for UnhandledLogLevel
+
+#external
+pub type With
+
+pub(all) struct WithScope[R] {
+  inner : R
+  scope : Provided[Scope]
+}
+pub fn[R] WithScope::scope_cap(Self[R]) -> Provided[Scope]
+pub impl[R] HasScope for WithScope[R]
+
+// Type aliases
+
+// Traits
+pub(open) trait HasCurrentMemoMap {
+  fn current_memo_map_cap(Self) -> Provided[CurrentMemoMap]
+}
+
+pub(open) trait HasInterruptExitCode {
+  fn interrupt_exit_code_cap(Self) -> Provided[InterruptExitCode]
+}
+
+pub(open) trait HasInterruptorStackTrace {
+  fn interruptor_stack_trace_cap(Self) -> Provided[InterruptorStackTrace]
+}
+
+pub(open) trait HasScope {
+  fn scope_cap(Self) -> Provided[Scope]
+}
+
+pub(open) trait HasStackTrace {
+  fn stack_trace_cap(Self) -> Provided[StackTrace]
+}
+
+pub(open) trait HasTransaction {
+  fn transaction_cap(Self) -> Provided[Transaction]
+}
+
+pub(open) trait ReferenceTag {
+  fn reference_id() -> String
+  fn default_value() -> Self
+}
+
+pub(open) trait ServiceTag {
+  fn service_id() -> String
+}
+
+pub(open) trait ToDuration {
+  fn to_duration(Self) -> Duration
+}
+pub impl ToDuration for Int32
+pub impl ToDuration for Int64
+pub impl ToDuration for Double
+pub impl ToDuration for String
+
+pub(open) trait UpstreamReference {
+  fn reference_id() -> String
+  fn to_raw_ref_value(Self) -> RawRefValue = _
+  fn from_raw_ref_value(RawRefValue) -> Self? = _
+}

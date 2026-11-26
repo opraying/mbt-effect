@@ -1,0 +1,791 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Cluster"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Config",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+  "opraying/effect/HttpApi",
+  "opraying/effect/Rpc",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Sql",
+  "opraying/effect/State",
+  "opraying/effect/Workflow",
+}
+
+// Values
+pub fn[E, R : HasAbandon] abandon() -> @Effect.Effect[Abandon, E, R]
+
+pub fn[E, R] client_tracing_enabled() -> @Effect.Effect[ClientTracingEnabled, E, R]
+
+pub fn[E, R : HasCloseScope] close_scope() -> @Effect.Effect[CloseScope, E, R]
+
+pub fn[E, RIn : HasSharding] cron_make(options? : ClusterCronOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasCronSchedule] cron_schedule() -> @Effect.Effect[CronSchedule, E, R]
+
+pub fn[E, R : HasCurrentAddress] current_address() -> @Effect.Effect[CurrentAddress, E, R]
+
+pub fn[E, R : HasCurrentRunnerAddress] current_runner_address() -> @Effect.Effect[CurrentRunnerAddress, E, R]
+
+pub fn[E, R : HasCurrentScheduledTime] current_scheduled_time() -> @Effect.Effect[CurrentScheduledTime, E, R]
+
+pub fn[A] deliver_at_is_deliver_at(A) -> Bool
+
+pub fn[V] deliver_at_to_millis(V) -> Double?
+
+pub fn[E, R] dynamic_override() -> @Effect.Effect[Dynamic?, E, R]
+
+pub fn entity_address_make(EntityAddressOptionsHandle) -> EntityAddress
+
+pub fn[Req, Res, Err] entity_handler(@Rpc.Rpc[Req, Res, Err], (String, Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> EntityHandlerEntry
+
+pub fn entity_id_make(String) -> String
+
+pub fn[A] entity_is_entity(A) -> Bool
+
+pub fn[E, R : HasSharding] entity_keep_alive(Bool) -> @Effect.Effect[Unit, E, R]
+
+pub fn[T] entity_make(String, T) -> Entity
+
+pub fn[E, RIn : HasSharding] entity_proxy_server_layer_http_api(@HttpApi.HttpApi, String, Entity) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : HasSharding] entity_proxy_server_layer_rpc_handlers(Entity) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn entity_proxy_to_http_api_group(String, Entity) -> HttpApiGroup
+
+pub fn entity_proxy_to_rpc_group(Entity) -> RpcGroup
+
+pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make(options? : EntityResourceOptionsHandle) -> @Effect.Effect[EntityResource, E, R]
+
+pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(Pod, idle_time_to_live? : @Effect.Duration) -> @Effect.Effect[EntityResource, E, R]
+
+pub fn entity_type_make(String) -> String
+
+pub fn[A] envelope_is_envelope(A) -> Bool
+
+pub fn envelope_make_request(options? : EnvelopeOptionsHandle) -> Request
+
+pub fn envelope_primary_key(Envelope) -> String?
+
+pub fn envelope_primary_key_by_address(EnvelopeOptionsHandle) -> String
+
+pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R]
+
+pub fn[E, RIn] http_runner_layer_client() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_client_protocol_http(path~ : String, https? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_client_protocol_http_default() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protocol_websocket(path~ : String, https? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protocol_websocket_default() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_http() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_http_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn] http_runner_layer_http_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_websocket() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_websocket_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn] http_runner_layer_websocket_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, R] interrupt_on_termination() -> @Effect.Effect[InterruptOnTermination, E, R]
+
+pub fn[E, R : HasK8sHttpClient] k8s_http_client() -> @Effect.Effect[K8sHttpClient, E, R]
+
+pub fn[E, RIn : @FileSystem.HasFileSystem + @Http.HasHttpClient] k8s_http_client_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasKeepAliveHandler] keep_alive_handler() -> @Effect.Effect[KeepAliveHandler, E, R]
+
+pub fn[E, R : HasKeepAliveLatch] keep_alive_latch() -> @Effect.Effect[KeepAliveLatch, E, R]
+
+pub fn machine_id_make(Int32) -> Double
+
+pub fn[E, R : HasMemoryDriver] memory_driver() -> @Effect.Effect[MemoryDriver, E, R]
+
+pub fn[E, R] memory_transaction() -> @Effect.Effect[MemoryTransaction, E, R]
+
+pub fn[E, RIn : HasSharding] message_retention_make(options? : MessageRetentionOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[R] message_serialize(Outgoing, CodecFor) -> @Effect.Effect[MessageSerializeResult, @Effect.UpstreamError, R]
+
+pub fn[R] message_serialize_envelope(Outgoing) -> @Effect.Effect[Encoded, @Effect.UpstreamError, R]
+
+pub fn[E, R : HasMessageStorage] message_storage() -> @Effect.Effect[MessageStorage, E, R]
+
+pub fn[E, RIn] message_storage_layer_memory() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] message_storage_layer_noop() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] message_storage_make(storage? : MessageStorageStorage) -> @Effect.Effect[MessageStorageMakeResult, E, R]
+
+pub fn[E, R] message_storage_make_encoded(Encoded) -> @Effect.Effect[MessageStorageMakeEncodedResult, E, R]
+
+pub fn[E, R] persisted() -> @Effect.Effect[Persisted, E, R]
+
+pub fn[R] reply(R, CodecFor) -> @Schema.Schema[@State.Chunk, Encoded]
+
+pub fn[A] reply_is_reply(A) -> Bool
+
+pub fn[R] reply_serialize_last_received(OutgoingRequest, CodecFor) -> @Effect.Effect[Encoded?, @Effect.UpstreamError, R]
+
+pub fn[E, R : HasRpcClientProtocol] rpc_client_protocol() -> @Effect.Effect[RpcClientProtocol, E, R]
+
+pub fn runner_address_make(String, Int32) -> RunnerAddress
+
+pub fn[E, R : HasRunnerHealth] runner_health() -> @Effect.Effect[RunnerHealth, E, R]
+
+pub fn[E, RIn] runner_health_layer_k8s(namespace_? : String, label_selector? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] runner_health_layer_noop() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] runner_health_layer_ping() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] runner_health_make_k8s(namespace_? : String, label_selector? : String) -> @Effect.Effect[RunnerHealthMakeK8sResult, E, R]
+
+pub fn runner_make(RunnerProps) -> Runner
+
+pub fn[E, RIn : HasSharding] runner_server_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] runner_server_layer_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : HasSharding] runner_server_layer_handlers() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] runner_server_layer_with_clients() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, R : HasRunnerStorage] runner_storage() -> @Effect.Effect[RunnerStorage, E, R]
+
+pub fn[E, RIn] runner_storage_layer_memory() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn runner_storage_make_encoded(Encoded) -> RunnerStorageMakeEncodedOut
+
+pub fn[E, R : HasRunners] runners() -> @Effect.Effect[Runners, E, R]
+
+pub fn[E, RIn] runners_layer_noop() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] runners_layer_rpc() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Effect.HasScope] runners_make(options? : RunnersOptionsHandle) -> @Effect.Effect[RunnersMakeResult, E, R]
+
+pub fn schema_is_uninterruptible_for_client(@Effect.Context) -> Bool
+
+pub fn schema_is_uninterruptible_for_server(@Effect.Context) -> Bool
+
+pub fn[E, R] shard_group_override() -> @Effect.Effect[ShardGroup?, E, R]
+
+pub fn shard_id_from_string(String) -> ShardId
+
+pub fn shard_id_from_string_encoded(String) -> ShardIdFromStringEncodedOut
+
+pub fn[A] shard_id_is_shard_id(A) -> Bool
+
+pub fn shard_id_make(String, Int32) -> ShardId
+
+pub fn shard_id_to_string(group~ : String, id~ : Double) -> String
+
+pub fn[E, R : HasSharding] sharding() -> @Effect.Effect[Sharding, E, R]
+
+pub fn[E, R : HasShardingConfig] sharding_config() -> @Effect.Effect[ShardingConfig, E, R]
+
+pub fn[E, RIn] sharding_config_layer_defaults() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] sharding_config_layer_from_env(runner_shard_weight? : Double, available_shard_groups? : ArrayView[String], assigned_shard_groups? : ArrayView[String], shards_per_group? : Double, shard_lock_refresh_interval? : @Effect.Duration, shard_lock_expiration? : @Effect.Duration, shard_lock_disable_advisory? : Bool, preemptive_shutdown? : Bool, entity_mailbox_metrics? : Bool, unprocessed_message_batch_size? : Double, entity_max_idle_time? : @Effect.Duration, entity_registration_timeout? : @Effect.Duration, entity_termination_timeout? : @Effect.Duration, entity_message_poll_interval? : @Effect.Duration, entity_reply_poll_interval? : @Effect.Duration, refresh_assignments_interval? : @Effect.Duration, runner_join_debounce? : @Effect.Duration, send_retry_interval? : @Effect.Duration, runner_health_check_interval? : @Effect.Duration, simulate_remote_serialization? : Bool) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn sharding_config_shard_group_config(ShardingConfigConfig) -> ShardingConfigShardGroupConfigOut
+
+pub fn[E, RIn] sharding_layer() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn sharding_registration_event_entity_registered(entity~ : Entity) -> EntityRegistered
+
+pub fn[T] sharding_registration_event_match_(ShardingRegistrationEvent, T) -> Unify
+
+pub fn sharding_registration_event_singleton_registered(ShardingRegistrationEventArgs) -> SingletonRegistered
+
+pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(runner_storage? : String) -> @Effect.Layer[@Effect.Provided[Sharding], @Config.ConfigError, RIn]
+
+pub fn[R, E, RIn : HasSharding] singleton_make(String, @Effect.Effect[Unit, E, R], shard_group? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn snowflake(SnowflakeInput) -> Snowflake
+
+pub fn snowflake_date_time(Snowflake) -> @Data.Utc
+
+pub fn[E, RIn] snowflake_layer_generator() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn snowflake_machine_id(Snowflake) -> Double
+
+pub fn snowflake_make(machine_id~ : Double, sequence~ : Double, timestamp~ : Double) -> Snowflake
+
+pub fn snowflake_sequence(Snowflake) -> Double
+
+pub fn snowflake_timestamp(Snowflake) -> Double
+
+pub fn snowflake_to_parts(Snowflake) -> Parts
+
+pub fn[E, RIn] socket_runner_layer() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn] socket_runner_layer_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_migrations(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_storage(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_with(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make(prefix? : String) -> @Effect.Effect[SqlMessageStorageMakeResult, E, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(prefix? : String) -> @Effect.Effect[Encoded, E, R]
+
+pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(prefix? : String) -> @Effect.Effect[Encoded, E, R]
+
+pub fn[R] sql_message_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer() -> @Effect.Layer[@Effect.NoEnv, @Sql.SqlError, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_migrations(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_storage(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer_with(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, @Sql.SqlError, RIn]
+
+pub fn[R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(prefix? : String) -> @Effect.Effect[SqlRunnerStorageMakeResult, @Sql.SqlError, R]
+
+pub fn[R] sql_runner_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[E, RIn] test_runner_layer() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, RIn] test_runner_layer_async() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[E, R] uninterruptible() -> @Effect.Effect[Uninterruptible, E, R]
+
+pub fn[E, R] with_transaction() -> @Effect.Effect[WithTransaction, E, R]
+
+pub fn[E, RIn : HasSharding] workflow_engine_layer() -> @Effect.Layer[@Effect.Provided[@Workflow.WorkflowEngine], E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type Abandon
+pub fn Abandon::service_id() -> String
+pub impl @Effect.ServiceTag for Abandon
+
+pub(all) struct ClientTracingEnabled(Bool)
+pub fn ClientTracingEnabled::default_value() -> Self
+pub fn ClientTracingEnabled::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] ClientTracingEnabled::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn ClientTracingEnabled::reference_id() -> String
+pub fn ClientTracingEnabled::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ClientTracingEnabled
+
+#external
+pub type CloseScope
+pub fn CloseScope::service_id() -> String
+pub impl @Effect.ServiceTag for CloseScope
+
+#external
+pub type ClusterCronOptionsHandle
+
+#external
+pub type CodecFor
+
+#external
+pub type CronSchedule
+pub fn CronSchedule::service_id() -> String
+pub impl @Effect.ServiceTag for CronSchedule
+
+#external
+pub type CurrentAddress
+pub fn CurrentAddress::service_id() -> String
+pub fn CurrentAddress::to_string(Self) -> String
+pub impl @Effect.ServiceTag for CurrentAddress
+
+#external
+pub type CurrentRunnerAddress
+pub fn CurrentRunnerAddress::service_id() -> String
+pub fn CurrentRunnerAddress::to_string(Self) -> String
+pub impl @Effect.ServiceTag for CurrentRunnerAddress
+
+#external
+pub type CurrentScheduledTime
+pub fn CurrentScheduledTime::pipe(Self) -> @Schema.Unknown
+pub fn CurrentScheduledTime::service_id() -> String
+pub fn CurrentScheduledTime::to_json(Self) -> @Schema.Unknown
+pub fn CurrentScheduledTime::to_string(Self) -> String
+pub impl @Effect.ServiceTag for CurrentScheduledTime
+
+#external
+pub type Dynamic
+pub fn Dynamic::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Dynamic::reference_id() -> String
+pub fn Dynamic::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Dynamic
+
+#external
+pub type Encoded
+
+#external
+pub type Entity
+pub fn Entity::from_rpc_group(String, @Rpc.RpcGroup) -> Self
+pub fn[E, R : @Effect.HasScope + HasSharding] Entity::make_test_client(Self, @Effect.Layer[@Effect.NoEnv, E, R]) -> @Effect.Effect[(String) -> @Effect.Effect[EntityClient, E, R], E, R]
+pub fn[E, RIn : HasSharding] Entity::stateful_layer(Self, () -> @Effect.Effect[Array[EntityHandlerEntry], E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasSharding] Entity::stateless_layer(Self, Array[EntityHandlerEntry]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+#external
+pub type EntityAddress
+pub fn EntityAddress::entity_id(Self) -> String
+pub fn EntityAddress::entity_type(Self) -> String
+pub fn EntityAddress::shard_id(Self) -> ShardId
+
+#external
+pub type EntityAddressOptionsHandle
+
+#external
+pub type EntityClient
+pub fn[Req, Res, Err, R] EntityClient::call(Self, @Rpc.Rpc[Req, Res, Err], Req) -> @Effect.Effect[Res, Error, R]
+pub fn[Req, Res, R] EntityClient::call_infallible(Self, @Rpc.Rpc[Req, Res, @Effect.NoError], Req) -> @Effect.Effect[Res, Error, R]
+
+pub struct EntityHandlerEntry {
+  // private fields
+}
+
+#external
+pub type EntityRegistered
+pub fn EntityRegistered::entity(Self) -> Entity
+pub fn EntityRegistered::tag(Self) -> String
+
+#external
+pub type EntityResource
+
+#external
+pub type EntityResourceOptionsHandle
+
+#external
+pub type Envelope
+
+#external
+pub type EnvelopeOptionsHandle
+
+#external
+pub type Generator
+pub fn Generator::next_unsafe(Self) -> Snowflake
+pub fn Generator::service_id() -> String
+pub fn[E, R] Generator::set_machine_id(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub impl @Effect.ServiceTag for Generator
+
+#external
+pub type HttpApiGroup
+
+#external
+pub type HttpRunnerOptions
+pub fn HttpRunnerOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Incoming
+
+#external
+pub type IncomingLocal
+
+#external
+pub type IncomingRequest
+
+pub(all) struct InterruptOnTermination(Bool)
+pub fn InterruptOnTermination::default_value() -> Self
+pub fn InterruptOnTermination::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] InterruptOnTermination::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn InterruptOnTermination::reference_id() -> String
+pub fn InterruptOnTermination::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for InterruptOnTermination
+
+#external
+pub type K8sHttpClient
+pub fn[R] K8sHttpClient::del(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::execute(Self, @Http.HttpClientRequest) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::get(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::head(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::options(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::patch(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn K8sHttpClient::pipe(Self) -> @Schema.Unknown
+pub fn[R] K8sHttpClient::post(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::postprocess(Self, @Effect.Effect[@Http.HttpClientRequest, @Http.HttpClientError, @Effect.NoEnv]) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::preprocess(Self, @Http.HttpClientRequest) -> @Effect.Effect[@Http.HttpClientRequest, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::put(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn[R] K8sHttpClient::query(Self, String, url_params? : @Http.UrlParams, hash? : String, headers? : @Http.Headers, body? : @Http.HttpBody, accept? : String, accept_json? : Bool) -> @Effect.Effect[@Http.HttpClientResponse, @Http.HttpClientError, R]
+pub fn K8sHttpClient::service_id() -> String
+pub fn K8sHttpClient::to_json(Self) -> @Schema.Unknown
+pub fn K8sHttpClient::to_string(Self) -> String
+pub impl @Effect.ServiceTag for K8sHttpClient
+
+#external
+pub type KeepAliveHandler
+pub fn KeepAliveHandler::service_id() -> String
+pub impl @Effect.ServiceTag for KeepAliveHandler
+
+#external
+pub type KeepAliveLatch
+pub fn KeepAliveLatch::close_unsafe(Self) -> Bool
+pub fn KeepAliveLatch::is_open(Self) -> Bool
+pub fn KeepAliveLatch::open_unsafe(Self) -> Bool
+pub fn KeepAliveLatch::service_id() -> String
+pub fn[A, E, R] KeepAliveLatch::when_open(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub impl @Effect.ServiceTag for KeepAliveLatch
+
+#external
+pub type MemoryDriver
+pub fn MemoryDriver::service_id() -> String
+pub impl @Effect.ServiceTag for MemoryDriver
+
+pub(all) struct MemoryTransaction(Bool)
+pub fn MemoryTransaction::default_value() -> Self
+pub fn MemoryTransaction::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] MemoryTransaction::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn MemoryTransaction::reference_id() -> String
+pub fn MemoryTransaction::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for MemoryTransaction
+
+#external
+pub type MessageEncoded
+
+#external
+pub type MessageRetentionOptionsHandle
+
+#external
+pub type MessageSerializeResult
+
+#external
+pub type MessageStorage
+pub fn[R] MessageStorage::clear_address(Self, EntityAddress) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::clear_replies(Self, Snowflake, options? : MessageStorageOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::delete_processed(Self, entity_type~ : String, completed_before~ : Double, limit~ : Double) -> @Effect.Effect[Double, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::register_reply_handler(Self, IncomingRequest) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::replies_for(Self, ArrayView[OutgoingRequest]) -> @Effect.Effect[Array[Reply], Error, R]
+pub fn[R] MessageStorage::replies_for_unfiltered(Self, ArrayView[Snowflake]) -> @Effect.Effect[Array[Encoded], Error, R]
+pub fn[R] MessageStorage::request_id_for_primary_key(Self, MessageStorageOptionsHandle) -> @Effect.Effect[Snowflake?, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::reset_address(Self, EntityAddress) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::reset_addresses(Self, ArrayView[EntityAddress]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::reset_requests(Self, ArrayView[Snowflake]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::reset_shards(Self, ArrayView[ShardId]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::save_envelope(Self, OutgoingEnvelope) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] MessageStorage::save_reply(Self, ReplyWithContext) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] MessageStorage::save_request(Self, OutgoingRequest) -> @Effect.Effect[SaveResult, Error, R]
+pub fn MessageStorage::service_id() -> String
+pub fn[R] MessageStorage::unprocessed_messages(Self, ArrayView[ShardId], limit? : Double) -> @Effect.Effect[Array[Incoming], @Effect.UpstreamError, R]
+pub fn[R] MessageStorage::unprocessed_messages_by_id(Self, ArrayView[Snowflake]) -> @Effect.Effect[Array[Incoming], @Effect.UpstreamError, R]
+pub fn[E, R] MessageStorage::unregister_reply_handler(Self, Snowflake, interrupt? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(Self, ShardId, interrupt? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] MessageStorage::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub impl @Effect.ServiceTag for MessageStorage
+
+#external
+pub type MessageStorageMakeEncodedResult
+
+#external
+pub type MessageStorageMakeResult
+
+#external
+pub type MessageStorageOptionsHandle
+
+#external
+pub type MessageStorageStorage
+
+#external
+pub type Outgoing
+pub fn[R] Outgoing::deserialize_local(Self, MessageEncoded, CodecFor) -> @Effect.Effect[IncomingLocal, @Effect.UpstreamError, R]
+pub fn Outgoing::incoming_local_from_outgoing(Self) -> IncomingLocal
+
+#external
+pub type OutgoingEnvelope
+
+#external
+pub type OutgoingRequest
+pub fn[R] OutgoingRequest::serialize_request(Self, CodecFor) -> @Effect.Effect[PartialRequest, @Effect.UpstreamError, R]
+
+#external
+pub type PartialRequest
+pub fn PartialRequest::address(Self) -> EntityAddress
+pub fn PartialRequest::headers(Self) -> @Http.Headers
+pub fn PartialRequest::request_id(Self) -> Int64
+pub fn PartialRequest::sampled(Self) -> Bool?
+pub fn PartialRequest::span_id(Self) -> String?
+pub fn PartialRequest::tag(Self) -> String
+pub fn PartialRequest::trace_id(Self) -> String?
+
+#external
+pub type Parts
+pub fn Parts::machine_id(Self) -> Int32
+pub fn Parts::sequence(Self) -> Int32
+pub fn Parts::timestamp(Self) -> Double
+
+pub(all) struct Persisted(Bool)
+pub fn Persisted::default_value() -> Self
+pub fn Persisted::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] Persisted::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn Persisted::reference_id() -> String
+pub fn Persisted::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Persisted
+
+#external
+pub type Pod
+pub fn Pod::from_json(@json.Json) -> Self
+
+#external
+pub type Reply
+
+#external
+pub type ReplyWithContext
+pub fn[R] ReplyWithContext::serialize(Self, CodecFor) -> @Effect.Effect[Encoded, @Effect.UpstreamError, R]
+pub fn[E, R] ReplyWithContext::serialize_or_defect(Self, CodecFor) -> @Effect.Effect[Encoded, E, R]
+
+#external
+pub type Request
+
+#external
+pub type RpcClientProtocol
+pub fn[S] RpcClientProtocol::codec_for(Self, S) -> @Schema.Schema[RpcClientProtocolCodecForOut, @Schema.Unknown]
+pub fn[E, R : @Effect.HasScope] RpcClientProtocol::make(Self, RunnerAddress) -> @Effect.Effect[RpcClientProtocolMakeResult, E, R]
+pub fn RpcClientProtocol::service_id() -> String
+pub impl @Effect.ServiceTag for RpcClientProtocol
+
+#external
+pub type RpcClientProtocolCodecForOut
+
+#external
+pub type RpcClientProtocolMakeResult
+
+#external
+pub type RpcGroup
+
+#external
+pub type Runner
+pub fn Runner::address(Self) -> RunnerAddress
+pub fn Runner::groups(Self) -> Array[String]
+pub fn Runner::weight(Self) -> Double
+
+#external
+pub type RunnerAddress
+pub fn RunnerAddress::host(Self) -> String
+pub fn RunnerAddress::port(Self) -> Int32
+
+#external
+pub type RunnerHealth
+pub fn[E, R] RunnerHealth::is_alive(Self, RunnerAddress) -> @Effect.Effect[Bool, E, R]
+pub fn RunnerHealth::service_id() -> String
+pub impl @Effect.ServiceTag for RunnerHealth
+
+#external
+pub type RunnerHealthMakeK8sResult
+
+#external
+pub type RunnerProps
+
+#external
+pub type RunnerStorage
+pub fn[R] RunnerStorage::acquire(Self, RunnerAddress, ArrayView[ShardId]) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::refresh(Self, RunnerAddress, ArrayView[ShardId]) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::register(Self, Runner, Bool) -> @Effect.Effect[Double, @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::release(Self, RunnerAddress, ShardId) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::release_all(Self, RunnerAddress) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn RunnerStorage::service_id() -> String
+pub fn[R] RunnerStorage::set_runner_health(Self, RunnerAddress, Bool) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::unregister(Self, RunnerAddress) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for RunnerStorage
+
+#external
+pub type RunnerStorageMakeEncodedOut
+
+#external
+pub type Runners
+pub fn[R] Runners::notify(Self, RunnersOptionsHandle) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] Runners::notify_local(Self, options? : RunnersOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[E, R] Runners::on_runner_unavailable(Self, RunnerAddress) -> @Effect.Effect[Unit, E, R]
+pub fn[R] Runners::ping(Self, RunnerAddress) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] Runners::send(Self, RunnersOptionsHandle) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] Runners::send_local(Self, RunnersOptionsHandle) -> @Effect.Effect[Unit, Error, R]
+pub fn Runners::service_id() -> String
+pub impl @Effect.ServiceTag for Runners
+
+#external
+pub type RunnersMakeResult
+
+#external
+pub type RunnersOptionsHandle
+
+#external
+pub type SaveResult
+
+#external
+pub type ShardGroup
+pub fn ShardGroup::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn ShardGroup::reference_id() -> String
+pub fn ShardGroup::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ShardGroup
+
+#external
+pub type ShardId
+pub fn ShardId::group(Self) -> String
+pub fn ShardId::id(Self) -> Int32
+
+#external
+pub type ShardIdFromStringEncodedOut
+pub fn ShardIdFromStringEncodedOut::group(Self) -> String
+pub fn ShardIdFromStringEncodedOut::id(Self) -> Double
+
+#external
+pub type Sharding
+pub fn Sharding::service_id() -> String
+pub impl @Effect.ServiceTag for Sharding
+
+#external
+pub type ShardingConfig
+pub fn ShardingConfig::service_id() -> String
+pub impl @Effect.ServiceTag for ShardingConfig
+
+#external
+pub type ShardingConfigConfig
+
+#external
+pub type ShardingConfigShardGroupConfigOut
+
+#external
+pub type ShardingRegistrationEvent
+
+#external
+pub type ShardingRegistrationEventArgs
+
+#external
+pub type SingletonRegistered
+pub fn SingletonRegistered::tag(Self) -> String
+
+#external
+pub type Snowflake
+
+#external
+pub type SnowflakeInput
+
+#external
+pub type SqlMessageStorageMakeResult
+
+#external
+pub type SqlRunnerStorageMakeResult
+
+#external
+pub type Unify
+
+pub(all) struct Uninterruptible(Bool)
+pub fn Uninterruptible::default_value() -> Self
+pub fn Uninterruptible::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] Uninterruptible::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn Uninterruptible::reference_id() -> String
+pub fn Uninterruptible::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Uninterruptible
+
+pub(all) struct WithTransaction(Bool)
+pub fn WithTransaction::default_value() -> Self
+pub fn WithTransaction::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] WithTransaction::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn WithTransaction::reference_id() -> String
+pub fn WithTransaction::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for WithTransaction
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAbandon {
+  fn abandon_cap(Self) -> @Effect.Provided[Abandon]
+}
+pub impl HasAbandon for @Effect.Provided[Abandon]
+
+pub(open) trait HasCloseScope {
+  fn close_scope_cap(Self) -> @Effect.Provided[CloseScope]
+}
+pub impl HasCloseScope for @Effect.Provided[CloseScope]
+
+pub(open) trait HasCronSchedule {
+  fn cron_schedule_cap(Self) -> @Effect.Provided[CronSchedule]
+}
+pub impl HasCronSchedule for @Effect.Provided[CronSchedule]
+
+pub(open) trait HasCurrentAddress {
+  fn current_address_cap(Self) -> @Effect.Provided[CurrentAddress]
+}
+pub impl HasCurrentAddress for @Effect.Provided[CurrentAddress]
+
+pub(open) trait HasCurrentRunnerAddress {
+  fn current_runner_address_cap(Self) -> @Effect.Provided[CurrentRunnerAddress]
+}
+pub impl HasCurrentRunnerAddress for @Effect.Provided[CurrentRunnerAddress]
+
+pub(open) trait HasCurrentScheduledTime {
+  fn current_scheduled_time_cap(Self) -> @Effect.Provided[CurrentScheduledTime]
+}
+pub impl HasCurrentScheduledTime for @Effect.Provided[CurrentScheduledTime]
+
+pub(open) trait HasGenerator {
+  fn generator_cap(Self) -> @Effect.Provided[Generator]
+}
+pub impl HasGenerator for @Effect.Provided[Generator]
+
+pub(open) trait HasK8sHttpClient {
+  fn k8s_http_client_cap(Self) -> @Effect.Provided[K8sHttpClient]
+}
+pub impl HasK8sHttpClient for @Effect.Provided[K8sHttpClient]
+
+pub(open) trait HasKeepAliveHandler {
+  fn keep_alive_handler_cap(Self) -> @Effect.Provided[KeepAliveHandler]
+}
+pub impl HasKeepAliveHandler for @Effect.Provided[KeepAliveHandler]
+
+pub(open) trait HasKeepAliveLatch {
+  fn keep_alive_latch_cap(Self) -> @Effect.Provided[KeepAliveLatch]
+}
+pub impl HasKeepAliveLatch for @Effect.Provided[KeepAliveLatch]
+
+pub(open) trait HasMemoryDriver {
+  fn memory_driver_cap(Self) -> @Effect.Provided[MemoryDriver]
+}
+pub impl HasMemoryDriver for @Effect.Provided[MemoryDriver]
+
+pub(open) trait HasMessageStorage {
+  fn message_storage_cap(Self) -> @Effect.Provided[MessageStorage]
+}
+pub impl HasMessageStorage for @Effect.Provided[MessageStorage]
+
+pub(open) trait HasRpcClientProtocol {
+  fn rpc_client_protocol_cap(Self) -> @Effect.Provided[RpcClientProtocol]
+}
+pub impl HasRpcClientProtocol for @Effect.Provided[RpcClientProtocol]
+
+pub(open) trait HasRunnerHealth {
+  fn runner_health_cap(Self) -> @Effect.Provided[RunnerHealth]
+}
+pub impl HasRunnerHealth for @Effect.Provided[RunnerHealth]
+
+pub(open) trait HasRunnerStorage {
+  fn runner_storage_cap(Self) -> @Effect.Provided[RunnerStorage]
+}
+pub impl HasRunnerStorage for @Effect.Provided[RunnerStorage]
+
+pub(open) trait HasRunners {
+  fn runners_cap(Self) -> @Effect.Provided[Runners]
+}
+pub impl HasRunners for @Effect.Provided[Runners]
+
+pub(open) trait HasSharding {
+  fn sharding_cap(Self) -> @Effect.Provided[Sharding]
+}
+pub impl HasSharding for @Effect.Provided[Sharding]
+
+pub(open) trait HasShardingConfig {
+  fn sharding_config_cap(Self) -> @Effect.Provided[ShardingConfig]
+}
+pub impl HasShardingConfig for @Effect.Provided[ShardingConfig]

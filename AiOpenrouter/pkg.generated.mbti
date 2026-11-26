@@ -1,0 +1,154 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AiOpenrouter"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Ai",
+  "opraying/effect/Config",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+}
+
+// Values
+pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[AiOpenrouterConfig, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] client_layer(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], E, RIn]
+
+pub fn generated_make(@Http.HttpClient, options? : GeneratedOptionsHandle) -> OpenRouterClient
+
+pub fn[E] generated_open_router_client_error(String, E, @Http.HttpClientResponse) -> OpenRouterClientError
+
+pub fn[E, RIn : HasOpenRouterClient] language_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] model_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R : HasOpenRouterClient] open_router_client() -> @Effect.Effect[OpenRouterClient, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(OpenRouterClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_router_client_make(OpenRouterClientOptions) -> @Effect.Effect[Service, E, R]
+
+pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRouterConfig, E, R]
+
+pub fn[A, E, R] open_router_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] open_router_decision_model_layer(options? : OpenRouterDecisionModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, R] open_router_decision_model_make(options? : OpenRouterDecisionModelOptions) -> @Effect.Effect[@Ai.DecisionModel, E, R]
+
+pub fn[E, RIn] open_router_decision_model_model(String, session_id? : String, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, RIn] open_router_language_model_layer(options? : OpenRouterLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R] open_router_language_model_make(args_0? : OpenRouterLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+
+pub fn[E, RIn] open_router_language_model_model(String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[A, E, R] open_router_language_model_with_config_override(@Effect.Effect[A, E, R], overrides? : OpenRouterLanguageModelOverrides) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(OpenRouterWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(OpenRouterWorkloadIdentityOptionsHandle) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type AiOpenrouterConfig
+pub fn AiOpenrouterConfig::service_id() -> String
+pub impl @Effect.ServiceTag for AiOpenrouterConfig
+
+#external
+pub type GeneratedOptionsHandle
+
+#external
+pub type OpenRouterClient
+pub fn[E, R] OpenRouterClient::create_chat_completion(Self, options? : OpenRouterClientCreateChatCompletionOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionResult, E, R]
+pub fn[E, R] OpenRouterClient::create_chat_completion_stream(Self, options? : OpenRouterClientCreateChatCompletionStreamOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionStreamResult, E, R]
+pub fn[E, R] OpenRouterClient::create_decisions(Self, options? : OpenRouterClientCreateDecisionsOptions) -> @Effect.Effect[OpenRouterClientCreateDecisionsResult, E, R]
+pub fn OpenRouterClient::service_id() -> String
+pub impl @Effect.ServiceTag for OpenRouterClient
+
+#external
+pub type OpenRouterClientCreateChatCompletionOptions
+
+#external
+pub type OpenRouterClientCreateChatCompletionResult
+
+#external
+pub type OpenRouterClientCreateChatCompletionStreamOptions
+
+#external
+pub type OpenRouterClientCreateChatCompletionStreamResult
+
+#external
+pub type OpenRouterClientCreateDecisionsOptions
+
+#external
+pub type OpenRouterClientCreateDecisionsResult
+
+#external
+pub type OpenRouterClientError
+pub fn OpenRouterClientError::request(Self) -> @Http.HttpClientRequest
+pub fn OpenRouterClientError::response(Self) -> @Http.HttpClientResponse
+
+#external
+pub type OpenRouterClientOptions
+pub fn OpenRouterClientOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterConfig
+pub fn OpenRouterConfig::service_id() -> String
+pub impl @Effect.ServiceTag for OpenRouterConfig
+
+#external
+pub type OpenRouterDecisionModelOptions
+pub fn OpenRouterDecisionModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterLanguageModelArgs0
+pub fn OpenRouterLanguageModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterLanguageModelConfig
+pub fn OpenRouterLanguageModelConfig::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterLanguageModelOptions
+pub fn OpenRouterLanguageModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterLanguageModelOverrides
+pub fn OpenRouterLanguageModelOverrides::from_json(@json.Json) -> Self
+
+#external
+pub type OpenRouterWorkloadIdentityMakeResult
+
+#external
+pub type OpenRouterWorkloadIdentityOptionsHandle
+
+#external
+pub type Service
+
+// Type aliases
+#deprecated
+pub using @Ai {type DecisionModel}
+
+// Traits
+pub(open) trait HasAiOpenrouterConfig {
+  fn ai_openrouter_config_cap(Self) -> @Effect.Provided[AiOpenrouterConfig]
+}
+pub impl HasAiOpenrouterConfig for @Effect.Provided[AiOpenrouterConfig]
+
+pub(open) trait HasOpenRouterClient {
+  fn open_router_client_cap(Self) -> @Effect.Provided[OpenRouterClient]
+}
+pub impl HasOpenRouterClient for @Effect.Provided[OpenRouterClient]
+
+pub(open) trait HasOpenRouterConfig {
+  fn open_router_config_cap(Self) -> @Effect.Provided[OpenRouterConfig]
+}
+pub impl HasOpenRouterConfig for @Effect.Provided[OpenRouterConfig]

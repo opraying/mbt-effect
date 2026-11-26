@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/examples/combinators"
+
+// Values
+
+// Errors
+#derive(Eq)
+type DemoErr
+
+// Types and methods
+type AuditLog
+
+type ShowcaseEnv
+
+type UserDirectory
+
+// Type aliases
+
+// Traits
+trait HasAuditLog
+
+trait HasUserDirectory

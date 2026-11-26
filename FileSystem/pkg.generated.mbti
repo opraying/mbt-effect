@@ -1,0 +1,306 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/FileSystem"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn byte_size_exabytes(Int64) -> ByteSize
+
+pub fn byte_size_exbibytes(Int64) -> ByteSize
+
+pub fn[BS : ToByteSize] byte_size_from_input(BS) -> ByteSize?
+
+pub fn[BS : ToByteSize] byte_size_from_input_unsafe(BS) -> ByteSize
+
+pub fn byte_size_from_string(String) -> ByteSize?
+
+pub fn byte_size_from_string_unsafe(String) -> ByteSize
+
+pub fn byte_size_gibibytes(Int64) -> ByteSize
+
+pub fn byte_size_gigabytes(Int64) -> ByteSize
+
+pub fn[A] byte_size_is_byte_size(A) -> Bool
+
+pub fn byte_size_kibibytes(Int64) -> ByteSize
+
+pub fn byte_size_kilobytes(Int64) -> ByteSize
+
+pub fn byte_size_mebibytes(Int64) -> ByteSize
+
+pub fn byte_size_megabytes(Int64) -> ByteSize
+
+pub fn byte_size_pebibytes(Int64) -> ByteSize
+
+pub fn byte_size_petabytes(Int64) -> ByteSize
+
+pub fn byte_size_quettabytes(Int64) -> ByteSize
+
+pub fn byte_size_ronnabytes(Int64) -> ByteSize
+
+pub fn byte_size_tebibytes(Int64) -> ByteSize
+
+pub fn byte_size_terabytes(Int64) -> ByteSize
+
+pub fn byte_size_yobibytes(Int64) -> ByteSize
+
+pub fn byte_size_yottabytes(Int64) -> ByteSize
+
+pub fn byte_size_zebibytes(Int64) -> ByteSize
+
+pub fn byte_size_zettabytes(Int64) -> ByteSize
+
+pub fn[E, R : HasFileSystem] file_system() -> @Effect.Effect[FileSystem, E, R]
+
+pub fn[E, RIn] layer(FileSystem) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn]
+
+pub fn[E, RIn] layer_noop(FileSystemFileSystem) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn]
+
+pub fn make(FileSystemImpl) -> FileSystem
+
+pub fn memory(files? : Map[String, String], bytes? : Map[String, Bytes]) -> FileSystem
+
+pub fn[R] platform_error_bad_argument(options? : PlatformErrorOptions) -> @Effect.Effect[Unit, PlatformError, R]
+
+pub fn[A] platform_error_is_platform_error(A) -> Bool
+
+pub fn[E, R : HasWatchBackend] watch_backend() -> @Effect.Effect[WatchBackend, E, R]
+
+// Errors
+pub(all) suberror PlatformError {
+  PlatformError(reason~ : Reason, operation~ : String, path~ : String?, message~ : String)
+}
+pub fn PlatformError::from_raw(@Effect.RawError) -> Self
+pub fn PlatformError::message(Self) -> String
+pub fn PlatformError::operation(Self) -> String
+pub fn PlatformError::output(Self, &Logger) -> Unit
+pub fn PlatformError::path(Self) -> String?
+pub fn PlatformError::reason(Self) -> Reason
+pub fn PlatformError::to_string(Self) -> String
+pub impl Show for PlatformError
+
+// Types and methods
+#external
+pub type ByteSize
+pub fn ByteSize::between(Self, ByteSizeOptionsHandle) -> Bool
+pub fn ByteSize::clamp(Self, ByteSizeOptionsHandle) -> Self
+pub fn ByteSize::divide(Self, Int64) -> Self?
+pub fn ByteSize::equals(Self, Self) -> Bool
+pub fn ByteSize::equivalence(Self, Self) -> Bool
+pub fn ByteSize::format(Self, precision? : Int32, trailing_zeros? : Bool, system? : String, unit? : String) -> String
+pub fn[B : ToByteSize] ByteSize::from(B) -> Self
+pub fn ByteSize::is_greater_than(Self, Self) -> Bool
+pub fn ByteSize::is_greater_than_or_equal_to(Self, Self) -> Bool
+pub fn ByteSize::is_less_than(Self, Self) -> Bool
+pub fn ByteSize::is_less_than_or_equal_to(Self, Self) -> Bool
+pub fn ByteSize::is_zero(Self) -> Bool
+pub fn ByteSize::max(Self, Self) -> Self
+pub fn ByteSize::min(Self, Self) -> Self
+pub fn ByteSize::order(Self, Self) -> Ordering
+pub fn ByteSize::subtract(Self, Self) -> Self?
+pub fn ByteSize::subtract_unsafe(Self, Self) -> Self
+pub fn ByteSize::sum(Self, Self) -> Self
+pub fn ByteSize::times(Self, Int64) -> Self?
+pub fn ByteSize::to_byte_size_input(Self) -> ByteSizeInput
+pub fn ByteSize::to_number(Self) -> Double?
+pub fn ByteSize::to_number_unsafe(Self) -> Double
+pub fn ByteSize::to_unit(Self, String) -> Double
+pub impl ToByteSize for ByteSize
+
+#external
+pub type ByteSizeInput
+pub fn[B : ToByteSize] ByteSizeInput::from(B) -> Self
+pub fn ByteSizeInput::to_byte_size_input(Self) -> Self
+pub impl ToByteSize for ByteSizeInput
+
+#external
+pub type ByteSizeOptionsHandle
+
+#external
+pub type DirectoryEntry
+pub fn DirectoryEntry::is_directory(Self) -> Bool
+pub fn DirectoryEntry::is_file(Self) -> Bool
+pub fn DirectoryEntry::is_symlink(Self) -> Bool
+pub fn DirectoryEntry::kind(Self) -> Type
+pub fn DirectoryEntry::name(Self) -> String
+
+#external
+pub type File
+pub fn[R] File::read_alloc(Self, Int32, position? : Int64) -> @Effect.Effect[Bytes?, PlatformError, R]
+pub fn[R] File::read_bytes(Self, Int32, position? : Int64) -> @Effect.Effect[Bytes, PlatformError, R]
+pub fn[R] File::seek(Self, Int64, SeekMode) -> @Effect.Effect[Int64, PlatformError, R]
+pub fn[R] File::stat(Self) -> @Effect.Effect[FileInfo, PlatformError, R]
+pub fn[R] File::sync(Self) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] File::truncate(Self, length? : Int64) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] File::write(Self, Bytes) -> @Effect.Effect[Int32, PlatformError, R]
+pub fn[R] File::write_all(Self, Bytes) -> @Effect.Effect[Unit, PlatformError, R]
+
+#external
+pub type FileInfo
+pub fn FileInfo::atime(Self) -> Double?
+pub fn FileInfo::birthtime(Self) -> Double?
+pub fn FileInfo::blksize(Self) -> ByteSize?
+pub fn FileInfo::blocks(Self) -> Int64?
+pub fn FileInfo::dev(Self) -> Int64
+pub fn FileInfo::gid(Self) -> Double?
+pub fn FileInfo::ino(Self) -> Int64?
+pub fn FileInfo::is_directory(Self) -> Bool
+pub fn FileInfo::is_file(Self) -> Bool
+pub fn FileInfo::kind(Self) -> String
+pub fn FileInfo::mode(Self) -> Int32
+pub fn FileInfo::mtime(Self) -> Double?
+pub fn FileInfo::nlink(Self) -> Int64?
+pub fn FileInfo::rdev(Self) -> Int64?
+pub fn FileInfo::size(Self) -> Double
+pub fn FileInfo::type_(Self) -> Type
+pub fn FileInfo::uid(Self) -> Double?
+
+#external
+pub type FileSystem
+pub fn[R] FileSystem::access(Self, String, ok? : Bool, readable? : Bool, writable? : Bool) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::chmod(Self, String, Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::chown(Self, String, Int32, Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::copy(Self, String, String, overwrite? : Bool, preserve_timestamps? : Bool) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::copy_file(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::exists(Self, String) -> @Effect.Effect[Bool, PlatformError, R]
+pub fn[R] FileSystem::glob(Self, String, root? : String, exclude? : ArrayView[String], dot? : Bool) -> @Effect.Effect[Array[String], PlatformError, R]
+pub fn[R] FileSystem::link(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::lstat(Self, String) -> @Effect.Effect[FileInfo, PlatformError, R]
+pub fn[R] FileSystem::make_directory(Self, String, recursive? : Bool, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::make_temp_directory(Self, directory? : String, prefix? : String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R : @Effect.HasScope] FileSystem::make_temp_directory_scoped(Self, directory? : String, prefix? : String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R] FileSystem::make_temp_file(Self, directory? : String, prefix? : String, suffix? : String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R : @Effect.HasScope] FileSystem::make_temp_file_scoped(Self, directory? : String, prefix? : String, suffix? : String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R : @Effect.HasScope] FileSystem::open_(Self, String, flag? : String, mode? : Int32, no_follow? : Bool) -> @Effect.Effect[File, PlatformError, R]
+pub fn[R] FileSystem::read_directory(Self, String, recursive? : Bool) -> @Effect.Effect[Array[String], PlatformError, R]
+pub fn[R] FileSystem::read_directory_entries(Self, String) -> @Effect.Effect[Array[DirectoryEntry], PlatformError, R]
+pub fn[R] FileSystem::read_file(Self, String) -> @Effect.Effect[Bytes, PlatformError, R]
+pub fn[R] FileSystem::read_file_string(Self, String, encoding? : String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R] FileSystem::read_link(Self, String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R] FileSystem::real_path(Self, String) -> @Effect.Effect[String, PlatformError, R]
+pub fn[R] FileSystem::remove(Self, String, recursive? : Bool, force? : Bool) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::rename(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn FileSystem::service_id() -> String
+pub fn[R] FileSystem::sink(Self, String, flag? : String, mode? : Int32) -> @Stream.Sink[Unit, Bytes, PlatformError, R]
+pub fn[R] FileSystem::stat(Self, String) -> @Effect.Effect[FileInfo, PlatformError, R]
+pub fn[R] FileSystem::stream(Self, String, bytes_to_read? : ByteSizeInput, chunk_size? : Int32, offset? : ByteSizeInput) -> @Stream.Stream[Bytes, PlatformError, R]
+pub fn[R] FileSystem::symlink(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::truncate(Self, String, length? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::utimes(Self, String, Double, Double) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::watch(Self, String, recursive? : Bool, on_ready? : () -> Unit) -> @Stream.Stream[WatchEvent, PlatformError, R]
+pub fn[R] FileSystem::write_file(Self, String, Bytes, flag? : String, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::write_file_string(Self, String, String, flag? : String, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub impl @Effect.ServiceTag for FileSystem
+
+#external
+pub type FileSystemFileSystem
+
+#external
+pub type FileSystemImpl
+
+#external
+pub type Ordering
+
+#external
+pub type PlatformErrorOptions
+pub fn PlatformErrorOptions::from_json(@json.Json) -> Self
+
+pub(all) enum Reason {
+  AlreadyExists
+  BadResource
+  Busy
+  InvalidData
+  NotFound
+  PermissionDenied
+  TimedOut
+  UnexpectedEof
+  Unknown
+  WouldBlock
+  WriteZero
+  BadArgument
+}
+pub fn Reason::from_name(String) -> Self
+pub fn Reason::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SeekMode {
+  Start
+  Current
+}
+pub fn SeekMode::equal(Self, Self) -> Bool
+pub fn SeekMode::from_string(String) -> Self?
+pub fn SeekMode::not_equal(Self, Self) -> Bool
+pub fn SeekMode::output(Self, &Logger) -> Unit
+pub fn SeekMode::to_repr(Self) -> @debug.Repr
+pub fn SeekMode::to_string(Self) -> String
+pub impl Show for SeekMode
+
+#derive(Eq)
+pub(all) enum Type {
+  BlockDevice
+  CharacterDevice
+  Directory
+  FIFO
+  File
+  Socket
+  SymbolicLink
+  Unknown
+}
+pub fn Type::equal(Self, Self) -> Bool
+pub fn Type::from_string(String) -> Self?
+pub fn Type::not_equal(Self, Self) -> Bool
+pub fn Type::output(Self, &Logger) -> Unit
+pub fn Type::to_string(Self) -> String
+pub impl Show for Type
+
+#external
+pub type WatchBackend
+pub fn WatchBackend::register(Self, String, FileInfo, recursive? : Bool, on_ready? : () -> Unit) -> @Stream.Stream[WatchEvent, PlatformError, @Effect.NoEnv]?
+pub fn WatchBackend::service_id() -> String
+pub impl @Effect.ServiceTag for WatchBackend
+
+#external
+pub type WatchEvent
+pub fn WatchEvent::event_kind(Self) -> WatchEventKind
+pub fn WatchEvent::kind(Self) -> String
+pub fn WatchEvent::path(Self) -> String
+
+#derive(Eq)
+pub(all) enum WatchEventKind {
+  Create
+  Update
+  Remove
+  Unknown(String)
+}
+pub fn WatchEventKind::equal(Self, Self) -> Bool
+pub fn WatchEventKind::not_equal(Self, Self) -> Bool
+pub fn WatchEventKind::output(Self, &Logger) -> Unit
+pub fn WatchEventKind::to_string(Self) -> String
+pub impl Show for WatchEventKind
+
+// Type aliases
+
+// Traits
+pub(open) trait HasFileSystem {
+  fn file_system_cap(Self) -> @Effect.Provided[FileSystem]
+}
+pub impl HasFileSystem for @Effect.Provided[FileSystem]
+pub impl[R : HasFileSystem] HasFileSystem for @Effect.WithScope[R]
+
+pub(open) trait HasWatchBackend {
+  fn watch_backend_cap(Self) -> @Effect.Provided[WatchBackend]
+}
+pub impl HasWatchBackend for @Effect.Provided[WatchBackend]
+
+pub(open) trait ToByteSize {
+  fn to_byte_size_input(Self) -> ByteSizeInput
+}
+pub impl ToByteSize for Int32
+pub impl ToByteSize for Int64
+pub impl ToByteSize for Double
+pub impl ToByteSize for String

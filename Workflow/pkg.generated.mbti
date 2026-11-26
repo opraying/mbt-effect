@@ -1,0 +1,214 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Workflow"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[E, R] activity_idempotency_key(String, include_attempt? : Bool) -> @Effect.Effect[String, E, R]
+
+pub fn[R : HasWorkflowEngine] activity_race_all(String, Activities) -> @Effect.Effect[ActivityRaceAllResult, Error, R]
+
+pub fn[A, E : Error, O, R] activity_retry(@Effect.Effect[A, E, R], O) -> @Effect.Effect[A, Error, R]
+
+pub fn[E, R] add_finalizer((@Effect.ExitRaw) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] capture_defects() -> @Effect.Effect[CaptureDefects, E, R]
+
+pub fn[E, R] current_attempt() -> @Effect.Effect[CurrentAttempt, E, R]
+
+pub fn durable_clock_make(DurableClockOptionsHandle) -> DurableClock
+
+pub fn[R : HasWorkflowEngine] durable_deferred_race_all(DurableDeferredOptionsHandle) -> @Effect.Effect[Success, Error, R]
+
+pub fn durable_queue_make(options? : DurableQueueOptionsHandle) -> DurableQueue
+
+pub fn[E, R : HasWorkflowEngine] durable_sleep(name~ : String, millis~ : Int32) -> @Effect.Effect[Unit, E, R]
+
+pub fn engine_make_deferred_state() -> DeferredState
+
+pub fn engine_make_unsafe(Encoded) -> WorkflowEngineMakeUnsafeOut
+
+pub fn[E, R] in_memory_threshold_override() -> @Effect.Effect[InMemoryThreshold?, E, R]
+
+pub fn[A, E, R] into_result(@Effect.Effect[A, E, R]) -> @Effect.Effect[Result[A, E], E, R]
+
+pub fn[A] is_result(A) -> Bool
+
+pub fn[A, E, R] provide_scope(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_http_api(WorkflowHttpApi, String, Workflows) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_rpc_handlers(Workflows, prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn proxy_to_http_api_group(String, Workflows) -> HttpApiGroup
+
+pub fn proxy_to_rpc_group(Workflows, prefix? : String) -> RpcGroup
+
+pub fn result(WorkflowOptionsHandle) -> Union
+
+pub fn[Ok, SEnc, Err, EEnc, R] run_activity(name~ : String, success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc], @Effect.Effect[Ok, Err, R]) -> @Effect.Effect[Ok, Err, R]
+
+pub fn[Ok, SEnc, E, R] run_activity_infallible(name~ : String, success~ : @Schema.Schema[Ok, SEnc], @Effect.Effect[Ok, @Effect.NoError, R]) -> @Effect.Effect[Ok, E, R]
+
+pub fn[E, R] suspend(instance? : WorkflowInstance) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] suspend_on_failure() -> @Effect.Effect[SuspendOnFailure, E, R]
+
+pub fn[A, E, R : @Effect.HasScope] with_compensation(@Effect.Effect[A, E, R], (A, @Effect.CauseRaw) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasWorkflowEngine] workflow_engine() -> @Effect.Effect[WorkflowEngine, E, R]
+
+pub fn[E, R : HasWorkflowInstance] workflow_instance() -> @Effect.Effect[WorkflowInstance, E, R]
+
+pub fn[A, E, R] wrap_activity_result(@Effect.Effect[A, E, R], (A) -> Bool) -> @Effect.Effect[A, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Activities
+
+#external
+pub type ActivityRaceAllResult
+
+pub(all) struct CaptureDefects(Bool)
+pub fn CaptureDefects::default_value() -> Self
+pub fn CaptureDefects::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CaptureDefects::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CaptureDefects::reference_id() -> String
+pub fn CaptureDefects::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CaptureDefects
+
+pub(all) struct CurrentAttempt(Double)
+pub fn CurrentAttempt::default_value() -> Self
+pub fn CurrentAttempt::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CurrentAttempt::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn CurrentAttempt::reference_id() -> String
+pub fn CurrentAttempt::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentAttempt
+
+#external
+pub type DeferredState
+
+#external
+pub type DurableClock
+pub fn DurableClock::duration(Self) -> @Effect.Duration
+pub fn DurableClock::name(Self) -> String
+
+#external
+pub type DurableClockOptionsHandle
+
+#external
+pub type DurableDeferred[Ok, Err]
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::done(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail_cause(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, SEnc] DurableDeferred::infallible(String, success~ : @Schema.Schema[Ok, SEnc]) -> Self[Ok, @Effect.NoError]
+pub fn[Ok, SEnc, Err, EEnc] DurableDeferred::make(String, success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Ok, Err]
+pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::succeed(Self[Ok, Err], token~ : String, value~ : Ok) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::token(Self[Ok, Err]) -> @Effect.Effect[String, E, R]
+pub fn[E] DurableDeferred::token_from_execution_id(Self[Success, E], DurableDeferredOptionsHandle) -> Token
+pub fn[E2, E, R] DurableDeferred::token_from_payload(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Token, E, R]
+pub fn[Ok, Err, R : HasWorkflowEngine] DurableDeferred::wait(Self[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
+
+#external
+pub type DurableDeferredOptionsHandle
+
+#external
+pub type DurableQueue
+pub fn[E, RIn : HasWorkflowEngine] DurableQueue::durable_queue_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R : HasWorkflowEngine] DurableQueue::make_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[R : HasWorkflowEngine] DurableQueue::process(Self, DurableQueuePayload, options? : DurableQueueOptionsHandle) -> @Effect.Effect[DurableQueueProcessResult, Error, R]
+
+#external
+pub type DurableQueueF
+
+#external
+pub type DurableQueueOptionsHandle
+
+#external
+pub type DurableQueuePayload
+
+#external
+pub type DurableQueueProcessResult
+
+#external
+pub type Encoded
+
+#external
+pub type HttpApiGroup
+
+#external
+pub type InMemoryThreshold
+pub fn InMemoryThreshold::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn InMemoryThreshold::reference_id() -> String
+pub fn InMemoryThreshold::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for InMemoryThreshold
+
+#external
+pub type RpcGroup
+
+#external
+pub type Success
+
+pub(all) struct SuspendOnFailure(Bool)
+pub fn SuspendOnFailure::default_value() -> Self
+pub fn SuspendOnFailure::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] SuspendOnFailure::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn SuspendOnFailure::reference_id() -> String
+pub fn SuspendOnFailure::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SuspendOnFailure
+
+#external
+pub type Token
+
+#external
+pub type Union
+
+#external
+pub type Workflow[Payload, Ok, Err]
+pub fn[Payload, Ok, Err, R : HasWorkflowEngine] Workflow::execute(Self[Payload, Ok, Err], Payload) -> @Effect.Effect[Ok, Err, R]
+pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(Self[Payload, Ok, @Effect.NoError], Payload) -> @Effect.Effect[Ok, E, R]
+pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(String, payload~ : @Schema.Schema[Payload, PEnc], success~ : @Schema.Schema[Ok, SEnc], idempotency_key~ : (Payload) -> String) -> Self[Payload, Ok, @Effect.NoError]
+pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] Workflow::make(String, payload~ : @Schema.Schema[Payload, PEnc], success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc], idempotency_key~ : (Payload) -> String) -> Self[Payload, Ok, Err]
+pub fn[Payload, Ok, Err, E, RIn : HasWorkflowEngine] Workflow::to_layer(Self[Payload, Ok, Err], (Payload) -> @Effect.Effect[Ok, Err, @Effect.Provided[WorkflowEngine]]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Payload, Ok, Err, E, R, RIn : HasWorkflowEngine] Workflow::to_layer_in(Self[Payload, Ok, Err], (Payload) -> @Effect.Effect[Ok, Err, R], (RIn, @Effect.Provided[@Effect.Scope]) -> R) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+#external
+pub type WorkflowEngine
+pub fn[E, RIn] WorkflowEngine::memory_layer_async() -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn WorkflowEngine::service_id() -> String
+pub impl @Effect.ServiceTag for WorkflowEngine
+
+#external
+pub type WorkflowEngineMakeUnsafeOut
+
+#external
+pub type WorkflowHttpApi
+
+#external
+pub type WorkflowInstance
+pub fn WorkflowInstance::service_id() -> String
+pub impl @Effect.ServiceTag for WorkflowInstance
+
+#external
+pub type WorkflowOptionsHandle
+
+#external
+pub type Workflows
+
+// Type aliases
+
+// Traits
+pub(open) trait HasWorkflowEngine {
+  fn workflow_engine_cap(Self) -> @Effect.Provided[WorkflowEngine]
+}
+pub impl HasWorkflowEngine for @Effect.Provided[WorkflowEngine]
+
+pub(open) trait HasWorkflowInstance {
+  fn workflow_instance_cap(Self) -> @Effect.Provided[WorkflowInstance]
+}
+pub impl HasWorkflowInstance for @Effect.Provided[WorkflowInstance]

@@ -1,0 +1,116 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/SqlMysql2"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[RIn] layer_host(host? : String, port? : Int32, database? : String, username? : String, password? : @Providers.Redacted[String], max_connections? : Int32, connection_ttl? : @Effect.Duration, disable_prepared_statements? : Bool) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+
+pub fn[RIn] layer_url(@Providers.Redacted[String], max_connections? : Int32, connection_ttl? : @Effect.Duration, disable_prepared_statements? : Bool) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+
+pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[MysqlClient, E, R]
+
+pub fn[RIn] mysql_client_layer(MysqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+
+pub fn[RIn] mysql_client_layer_config(config? : MysqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+
+pub fn[R : @Effect.HasScope] mysql_client_make(MysqlClientConfig) -> @Effect.Effect[MysqlClientMakeResult, @Sql.SqlError, R]
+
+pub fn mysql_client_make_compiler(transform? : (String) -> String) -> Compiler
+
+pub fn mysql_config_url(@Providers.Redacted[String], max_connections? : Int32, connection_ttl? : @Effect.Duration, disable_prepared_statements? : Bool) -> MysqlClientConfig
+
+pub fn[V, R] mysql_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] mysql_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[E, R] mysql_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[RIn : @Sql.HasSqlClient] mysql_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Sql.HasSqlClient] mysql_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type ArrayHelper
+pub fn ArrayHelper::tag(Self) -> String
+
+#external
+pub type Compiler
+
+#external
+pub type Dequeue
+pub fn Dequeue::capacity(Self) -> Double
+pub fn Dequeue::schedule_running(Self) -> Bool
+pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
+
+#external
+pub type MigratorOptions
+
+#external
+pub type MysqlClient
+pub fn[E, R] MysqlClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
+pub fn MysqlClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn MysqlClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[V] MysqlClient::in_(Self, ArrayView[V]) -> ArrayHelper
+pub fn MysqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+pub fn MysqlClient::join(Self, String, add_parens? : Bool, fallback? : String) -> MysqlClientJoinOut
+pub fn MysqlClient::literal(Self, String) -> @Sql.Fragment
+pub fn[A, B, C, T, E] MysqlClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> MysqlClientOnDialectOut
+pub fn[A, B, C, T, E, F] MysqlClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> MysqlClientOnDialectOrElseOut
+pub fn MysqlClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[A, E, R] MysqlClient::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
+pub fn[A, E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn MysqlClient::service_id() -> String
+pub fn[R] MysqlClient::unsafe_(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R]
+pub fn[A] MysqlClient::update(Self, A, omit? : ArrayView[String]) -> RecordUpdateHelperSingle
+pub fn MysqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], String) -> RecordUpdateHelper
+pub fn[A, E : Error, R] MysqlClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub fn MysqlClient::without_transforms(Self) -> MysqlClientWithoutTransformsOut
+pub impl @Effect.ServiceTag for MysqlClient
+
+#external
+pub type MysqlClientConfig
+
+#external
+pub type MysqlClientJoinOut
+
+#external
+pub type MysqlClientMakeResult
+
+#external
+pub type MysqlClientOnDialectOrElseOut
+
+#external
+pub type MysqlClientOnDialectOut
+
+#external
+pub type MysqlClientWithoutTransformsOut
+
+#external
+pub type RecordInsertHelper
+
+#external
+pub type RecordUpdateHelper
+
+#external
+pub type RecordUpdateHelperSingle
+
+// Type aliases
+
+// Traits
+pub(open) trait HasMysqlClient {
+  fn mysql_client_cap(Self) -> @Effect.Provided[MysqlClient]
+}
+pub impl HasMysqlClient for @Effect.Provided[MysqlClient]

@@ -1,0 +1,148 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/OpenTelemetry"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Observe",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[E, RIn] node_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] node_sdk_layer_empty() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, E, RIn] node_sdk_layer_tracer_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_logger_layer(merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, E, RIn] otel_logger_layer_logger_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] otel_logger_log_level_to_severity_number(@Effect.LogLevel) -> @Effect.Effect[SeverityNumber, E, R]
+
+pub fn[E, R : HasOtelLoggerProvider] otel_logger_provider() -> @Effect.Effect[OtelLoggerProvider, E, R]
+
+pub fn[E, RIn] otel_metrics_layer(() -> @Schema.Unknown, shutdown_timeout? : @Effect.Duration, temporality? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] otel_metrics_make_producer(temporality? : String) -> @Effect.Effect[MetricProducer, E, R]
+
+pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(MetricProducer, () -> @Schema.Unknown, shutdown_timeout? : @Effect.Duration) -> @Effect.Effect[Array[@Schema.Unknown], E, R]
+
+pub fn[E, R : HasOtelTraceFlags] otel_trace_flags() -> @Effect.Effect[OtelTraceFlags, E, R]
+
+pub fn[E, R : HasOtelTraceState] otel_trace_state() -> @Effect.Effect[OtelTraceState, E, R]
+
+pub fn[E, R : HasOtelTracer] otel_tracer() -> @Effect.Effect[OtelTracer, E, R]
+
+pub fn[E, RIn] otel_tracer_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_tracer_layer_global() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_tracer_layer_global_provider() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_tracer_layer_global_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_tracer_layer_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] otel_tracer_layer_without_otel_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] otel_tracer_make_external_span(trace_id~ : String, span_id~ : String, trace_flags? : Double, trace_state? : @Schema.Unknown) -> @Effect.Effect[@Observe.ExternalSpan, E, R]
+
+pub fn[E, R : HasOtelTracerProvider] otel_tracer_provider() -> @Effect.Effect[OtelTracerProvider, E, R]
+
+pub fn[A, E, R] otel_tracer_with_span_context(@Effect.Effect[A, E, R], SpanContext) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasResource] resource() -> @Effect.Effect[Resource, E, R]
+
+pub fn[E, R] resource_config_to_attributes(service_name~ : String, service_version? : String, attributes? : @Schema.Unknown) -> @Effect.Effect[Map[String, String], E, R]
+
+pub fn[E, RIn] resource_layer(service_name~ : String, service_version? : String, attributes? : @Schema.Unknown) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] resource_layer_empty() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, E, RIn] resource_layer_from_env(V) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] web_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, E, RIn] web_sdk_layer_tracer_provider(V, config? : WebSdkConfig) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type Configuration
+
+#external
+pub type MetricProducer
+
+#external
+pub type OtelLoggerProvider
+pub fn OtelLoggerProvider::service_id() -> String
+pub impl @Effect.ServiceTag for OtelLoggerProvider
+
+#external
+pub type OtelTraceFlags
+pub fn OtelTraceFlags::service_id() -> String
+pub impl @Effect.ServiceTag for OtelTraceFlags
+
+#external
+pub type OtelTraceState
+pub fn OtelTraceState::service_id() -> String
+pub impl @Effect.ServiceTag for OtelTraceState
+
+#external
+pub type OtelTracer
+pub fn OtelTracer::service_id() -> String
+pub impl @Effect.ServiceTag for OtelTracer
+
+#external
+pub type OtelTracerProvider
+pub fn OtelTracerProvider::service_id() -> String
+pub impl @Effect.ServiceTag for OtelTracerProvider
+
+#external
+pub type Resource
+pub fn Resource::service_id() -> String
+pub impl @Effect.ServiceTag for Resource
+
+#external
+pub type SeverityNumber
+
+#external
+pub type SpanContext
+
+#external
+pub type WebSdkConfig
+
+// Type aliases
+
+// Traits
+pub(open) trait HasOtelLoggerProvider {
+  fn otel_logger_provider_cap(Self) -> @Effect.Provided[OtelLoggerProvider]
+}
+pub impl HasOtelLoggerProvider for @Effect.Provided[OtelLoggerProvider]
+
+pub(open) trait HasOtelTraceFlags {
+  fn otel_trace_flags_cap(Self) -> @Effect.Provided[OtelTraceFlags]
+}
+pub impl HasOtelTraceFlags for @Effect.Provided[OtelTraceFlags]
+
+pub(open) trait HasOtelTraceState {
+  fn otel_trace_state_cap(Self) -> @Effect.Provided[OtelTraceState]
+}
+pub impl HasOtelTraceState for @Effect.Provided[OtelTraceState]
+
+pub(open) trait HasOtelTracer {
+  fn otel_tracer_cap(Self) -> @Effect.Provided[OtelTracer]
+}
+pub impl HasOtelTracer for @Effect.Provided[OtelTracer]
+
+pub(open) trait HasOtelTracerProvider {
+  fn otel_tracer_provider_cap(Self) -> @Effect.Provided[OtelTracerProvider]
+}
+pub impl HasOtelTracerProvider for @Effect.Provided[OtelTracerProvider]
+
+pub(open) trait HasResource {
+  fn resource_cap(Self) -> @Effect.Provided[Resource]
+}
+pub impl HasResource for @Effect.Provided[Resource]

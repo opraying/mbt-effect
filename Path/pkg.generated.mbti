@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Path"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+}
+
+// Values
+pub fn[E, RIn] layer() -> @Effect.Layer[@Effect.Provided[Path], E, RIn]
+
+pub fn[E, R : HasPath] path() -> @Effect.Effect[Path, E, R]
+
+pub fn posix() -> Path
+
+pub fn[E, RIn] posix_layer() -> @Effect.Layer[@Effect.Provided[Path], E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type FileUrl
+pub fn FileUrl::href(Self) -> String
+pub fn FileUrl::pathname(Self) -> String
+
+#external
+pub type ParsedPath
+pub fn ParsedPath::base(Self) -> String
+pub fn ParsedPath::dir(Self) -> String
+pub fn ParsedPath::ext(Self) -> String
+pub fn ParsedPath::name(Self) -> String
+pub fn ParsedPath::root(Self) -> String
+
+#external
+pub type Path
+pub fn Path::basename(Self, String, suffix? : String) -> String
+pub fn Path::dirname(Self, String) -> String
+pub fn Path::extname(Self, String) -> String
+pub fn Path::format(Self, root? : String, dir? : String, base? : String, ext? : String, name? : String) -> String
+pub fn[R] Path::from_file_url(Self, FileUrl) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
+pub fn Path::is_absolute(Self, String) -> Bool
+pub fn Path::join(Self, ArrayView[String]) -> String
+pub fn Path::normalize(Self, String) -> String
+pub fn Path::parse(Self, String) -> ParsedPath
+pub fn Path::relative(Self, String, String) -> String
+pub fn Path::resolve(Self, ArrayView[String]) -> String
+pub fn Path::resolve_within(Self, String, String) -> String?
+pub fn Path::sep(Self) -> String
+pub fn Path::service_id() -> String
+pub fn[R] Path::to_file_url(Self, String) -> @Effect.Effect[FileUrl, @FileSystem.PlatformError, R]
+pub fn Path::to_namespaced_path(Self, String) -> String
+pub impl @Effect.ServiceTag for Path
+
+// Type aliases
+
+// Traits
+pub(open) trait HasPath {
+  fn path_cap(Self) -> @Effect.Provided[Path]
+}
+pub impl HasPath for @Effect.Provided[Path]
+pub impl[R : HasPath] HasPath for @Effect.WithScope[R]

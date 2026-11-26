@@ -1,0 +1,80 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AtomReact"
+
+import {
+  "opraying/effect/Atom",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[W, E, R] hooks_use_atom(@Atom.Atom[R, W], options? : HooksOptionsHandle) -> @Effect.Effect[HooksUseAtomOut, E, R]
+
+pub fn[E, R] hooks_use_atom_initial_values(ArrayView[HooksInitialValuesItem]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, W, E, R] hooks_use_atom_mount(@Atom.Atom[A, W]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] hooks_use_atom_ref(@Atom.AtomRef[A]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, K, E, R] hooks_use_atom_ref_prop(@Atom.AtomRef[A], K) -> @Effect.Effect[@Atom.AtomRef[HooksUseAtomRefPropOut], E, R]
+
+pub fn[A, K, E, R] hooks_use_atom_ref_prop_value(@Atom.AtomRef[A], K) -> @Effect.Effect[HooksUseAtomRefPropValueOut, E, R]
+
+pub fn[A, W, E, R] hooks_use_atom_refresh(@Atom.Atom[A, W]) -> @Effect.Effect[HooksUseAtomRefreshOut, E, R]
+
+pub fn[W, E, R] hooks_use_atom_set(@Atom.Atom[R, W], options? : HooksOptionsHandle) -> @Effect.Effect[HooksUseAtomSetOut, E, R]
+
+pub fn[A, W, E, R] hooks_use_atom_subscribe(@Atom.Atom[A, W], (A) -> Unit, immediate? : Bool) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, W, E, R] hooks_use_atom_suspense(@Atom.Atom[@Atom.AsyncResult[A, E], W], suspend_on_waiting? : Bool) -> @Effect.Effect[HooksUseAtomSuspenseOut, E, R]
+
+pub fn[A, W, E, R] hooks_use_atom_value(@Atom.Atom[A, W]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R] registry_context_registry_provider(children? : @Schema.Unknown, schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
+
+pub fn[E, R] registry_context_schedule_task(() -> Unit) -> @Effect.Effect[RegistryContextScheduleTaskOut, E, R]
+
+pub fn[E, R] scoped_atom_make(ScopedAtomF) -> @Effect.Effect[ScopedAtom, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type FunctionComponentElement
+
+#external
+pub type HooksInitialValuesItem
+
+#external
+pub type HooksOptionsHandle
+
+#external
+pub type HooksUseAtomOut
+
+#external
+pub type HooksUseAtomRefPropOut
+
+#external
+pub type HooksUseAtomRefPropValueOut
+
+#external
+pub type HooksUseAtomRefreshOut
+
+#external
+pub type HooksUseAtomSetOut
+
+#external
+pub type HooksUseAtomSuspenseOut
+
+#external
+pub type RegistryContextScheduleTaskOut
+
+#external
+pub type ScopedAtom
+
+#external
+pub type ScopedAtomF
+
+// Type aliases
+
+// Traits

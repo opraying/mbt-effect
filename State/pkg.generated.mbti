@@ -1,0 +1,856 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/State"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[K, A, E, R] cache_make_with((K) -> @Effect.Effect[A, E, R], options? : CacheOptions) -> @Effect.Effect[Cache[K, A, E], E, R]
+
+pub fn[K, A, E, E2, R, D : @Effect.ToDuration] cache_make_with_ttl(capacity~ : Int32, lookup~ : (K) -> @Effect.Effect[A, E, R], time_to_live~ : (@Effect.Exit[A, E], K) -> D) -> @Effect.Effect[Cache[K, A, E], E2, R]
+
+pub fn[A, E, R] deferred_into(@Effect.Effect[A, E, R], Deferred[A, E]) -> @Effect.Effect[Bool, E, R]
+
+pub fn[A] deferred_is_deferred(A) -> Bool
+
+pub fn[A] fiber_map_is_fiber_map(A) -> Bool
+
+pub fn[E, R : @Effect.HasScope] fiber_map_make_runtime() -> @Effect.Effect[FiberMapMakeRuntimeResult, E, R]
+
+pub fn[E, R : @Effect.HasScope] fiber_map_make_runtime_promise() -> @Effect.Effect[FiberMapMakeRuntimePromiseResult, E, R]
+
+pub fn[A] fiber_set_is_fiber_set(A) -> Bool
+
+pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime() -> @Effect.Effect[FiberSetMakeRuntimeResult, E, R]
+
+pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime_promise() -> @Effect.Effect[FiberSetMakeRuntimePromiseResult, E, R]
+
+pub fn latch_make_unsafe(open_? : Bool) -> Latch
+
+pub fn[E, R] partitioned_semaphore_make(permits~ : Double) -> @Effect.Effect[PartitionedSemaphore, E, R]
+
+pub fn partitioned_semaphore_make_unsafe(permits~ : Double) -> PartitionedSemaphore
+
+pub fn[A] pool_is_pool(A) -> Bool
+
+pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(options? : PoolOptionsHandle) -> @Effect.Effect[Pool[PoolMakeWithStrategyResult, E], E, R]
+
+pub fn[A] pub_sub_is_pub_sub(A) -> Bool
+
+pub fn[E, R] pub_sub_make(PubSubOptionsHandle) -> @Effect.Effect[PubSub[PubSubMakeResult], E, R]
+
+pub fn pub_sub_make_atomic_bounded(capacity? : Double) -> Atomic
+
+pub fn pub_sub_make_atomic_unbounded(replay? : Int32) -> Atomic
+
+pub fn[E, R] queue_dropping(Int32) -> @Effect.Effect[Queue[QueueDroppingResult], E, R]
+
+pub fn[A, E2, E, R] queue_into(@Effect.Effect[A, E2, R], Enqueue) -> @Effect.Effect[Bool, E, R]
+
+pub fn[A] queue_is_dequeue(A) -> Bool
+
+pub fn[A] queue_is_enqueue(A) -> Bool
+
+pub fn[A] queue_is_queue(A) -> Bool
+
+pub fn[E, R] queue_make(capacity? : Int32, strategy? : @Effect.BackpressureStrategy) -> @Effect.Effect[Queue[QueueMakeResult], E, R]
+
+pub fn[E, R] queue_sliding(Int32) -> @Effect.Effect[Queue[QueueSlidingResult], E, R]
+
+pub fn[A] ref_make_unsafe(A) -> Ref[A]
+
+pub fn[E, R : @Effect.HasScope] scoped_cache_make(options? : ScopedCacheOptionsHandle) -> @Effect.Effect[ScopedCache, E, R]
+
+pub fn[K, A, E, E2, R : @Effect.HasScope, D : @Effect.ToDuration] scoped_cache_make_with_ttl(capacity~ : Int32, lookup~ : (K) -> @Effect.Effect[A, E, R], time_to_live~ : (@Effect.Exit[A, E], K) -> D) -> @Effect.Effect[TypedScopedCache[K, A, E], E2, R]
+
+pub fn semaphore_make_unsafe(Int32) -> Semaphore
+
+pub fn[A] subscription_ref_is_subscription_ref(A) -> Bool
+
+pub fn[A] synchronized_ref_make_unsafe(A) -> SynchronizedRef[A]
+
+pub fn[E, R] tx_chunk_empty() -> @Effect.Effect[TxChunk, E, R]
+
+pub fn[A, E, R] tx_chunk_from_iterable(ArrayView[A]) -> @Effect.Effect[TxChunk, E, R]
+
+pub fn[A] tx_chunk_is_tx_chunk(A) -> Bool
+
+pub fn[E, R] tx_chunk_make(Chunk) -> @Effect.Effect[TxChunk, E, R]
+
+pub fn tx_chunk_make_unsafe(TxRef[Chunk]) -> TxChunk
+
+pub fn[A] tx_deferred_is_tx_deferred(A) -> Bool
+
+pub fn[E, R] tx_deferred_make() -> @Effect.Effect[TxDeferred, E, R]
+
+pub fn[E, R] tx_hash_map_empty() -> @Effect.Effect[TxHashMap, E, R]
+
+pub fn[K, V, E, R] tx_hash_map_from_iterable(ArrayView[(K, V)]) -> @Effect.Effect[TxHashMap, E, R]
+
+pub fn[A] tx_hash_map_is_tx_hash_map(A) -> Bool
+
+pub fn[E, R] tx_hash_set_empty() -> @Effect.Effect[TxHashSet, E, R]
+
+pub fn[E, R] tx_hash_set_from_hash_set(HashSet) -> @Effect.Effect[TxHashSet, E, R]
+
+pub fn[V, E, R] tx_hash_set_from_iterable(ArrayView[V]) -> @Effect.Effect[TxHashSet, E, R]
+
+pub fn[A] tx_hash_set_is_tx_hash_set(A) -> Bool
+
+pub fn[E, R] tx_priority_queue_empty(Order) -> @Effect.Effect[TxPriorityQueue, E, R]
+
+pub fn[A, E, R] tx_priority_queue_from_iterable(Order, ArrayView[A]) -> @Effect.Effect[TxPriorityQueue, E, R]
+
+pub fn[A] tx_priority_queue_is_tx_priority_queue(A) -> Bool
+
+pub fn tx_priority_queue_make(Order) -> TxPriorityQueueMakeOut
+
+pub fn[E, R] tx_pub_sub_bounded(Int32) -> @Effect.Effect[TxPubSub, E, R]
+
+pub fn[E, R] tx_pub_sub_dropping(Int32) -> @Effect.Effect[TxPubSub, E, R]
+
+pub fn[A] tx_pub_sub_is_tx_pub_sub(A) -> Bool
+
+pub fn[E, R] tx_pub_sub_sliding(Int32) -> @Effect.Effect[TxPubSub, E, R]
+
+pub fn[E, R] tx_pub_sub_unbounded() -> @Effect.Effect[TxPubSub, E, R]
+
+pub fn[E, R] tx_queue_bounded(Int32) -> @Effect.Effect[TxQueue, E, R]
+
+pub fn[E, R] tx_queue_dropping(Int32) -> @Effect.Effect[TxQueue, E, R]
+
+pub fn[A] tx_queue_is_tx_dequeue(A) -> Bool
+
+pub fn[A] tx_queue_is_tx_enqueue(A) -> Bool
+
+pub fn[A] tx_queue_is_tx_queue(A) -> Bool
+
+pub fn[E, R] tx_queue_sliding(Int32) -> @Effect.Effect[TxQueue, E, R]
+
+pub fn[E, R] tx_queue_unbounded() -> @Effect.Effect[TxQueue, E, R]
+
+pub fn[A] tx_reentrant_lock_is_tx_reentrant_lock(A) -> Bool
+
+pub fn[E, R] tx_reentrant_lock_make() -> @Effect.Effect[TxReentrantLock, E, R]
+
+pub fn[A] tx_ref_make_unsafe(A) -> TxRef[A]
+
+pub fn[A] tx_semaphore_is_tx_semaphore(A) -> Bool
+
+pub fn[E, R] tx_semaphore_make(Int32) -> @Effect.Effect[TxSemaphore, E, R]
+
+pub fn[A] tx_subscription_ref_is_tx_subscription_ref(A) -> Bool
+
+pub fn[A, E, R] tx_subscription_ref_make(A) -> @Effect.Effect[TxSubscriptionRef, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Atomic
+
+#external
+pub type Cache[K, V, E]
+pub fn[K, A, E, R] Cache::entries(Self[K, A, E]) -> @Effect.Effect[Iterable, E, R]
+pub fn[K, V, E, R] Cache::get(Self[K, V, E], K) -> @Effect.Effect[V, E, R]
+pub fn[K, A, E, R] Cache::get_option(Self[K, A, E], K) -> @Effect.Effect[A?, E, R]
+pub fn[K, A, E, R] Cache::get_success(Self[K, A, E], K) -> @Effect.Effect[A?, E, R]
+pub fn[K, V, E, E2, R] Cache::has(Self[K, V, E], K) -> @Effect.Effect[Bool, E2, R]
+pub fn[K, V, E, E2, R] Cache::invalidate(Self[K, V, E], K) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, V, E, E2, R] Cache::invalidate_all(Self[K, V, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, R] Cache::invalidate_when(Self[K, A, E], K, (A) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[K, A, E, R] Cache::keys(Self[K, A, E]) -> @Effect.Effect[Iterable, E, R]
+pub fn[K, V, E, E2, R] Cache::make(capacity~ : Int32, (K) -> @Effect.Effect[V, E, @Effect.NoEnv], ttl_millis? : Int32) -> @Effect.Effect[Self[K, V, E], E2, R]
+pub fn[K, V, E, E2, R, D : @Effect.ToDuration] Cache::make_with_ttl(capacity~ : Int32, ttl~ : D, (K) -> @Effect.Effect[V, E, @Effect.NoEnv]) -> @Effect.Effect[Self[K, V, E], E2, R]
+pub fn[K, A, E, R] Cache::refresh(Self[K, A, E], K) -> @Effect.Effect[A, E, R]
+pub fn[K, V, E, E2, R] Cache::set(Self[K, V, E], K, V) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, V, E, E2, R] Cache::size(Self[K, V, E]) -> @Effect.Effect[Int32, E2, R]
+pub fn[K, A, E, R] Cache::values(Self[K, A, E]) -> @Effect.Effect[Iterable, E, R]
+
+#external
+pub type CacheOptions
+pub fn CacheOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Chunk
+
+#external
+pub type Deferred[A, E]
+pub fn[A, E, R] Deferred::complete(Self[A, E], @Effect.Effect[A, E, R]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::complete_with(Self[A, E], @Effect.Effect[A, E, @Effect.NoEnv]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, V, E, R] Deferred::die(Self[A, E], V) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::die_sync(Self[A, E], LazyArg) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::done(Self[A, E], @Effect.ExitRaw) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E] Deferred::done_unsafe(Self[A, E], @Effect.Effect[A, E, @Effect.NoEnv]) -> Bool
+pub fn[A, E, E2, R] Deferred::fail(Self[A, E], E) -> @Effect.Effect[Bool, E2, R]
+pub fn[A, E, R] Deferred::fail_cause(Self[A, E], @Effect.CauseRaw) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::fail_cause_sync(Self[A, E], () -> @Effect.CauseRaw) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::fail_sync(Self[A, E], () -> E) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::interrupt(Self[A, E]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::interrupt_with(Self[A, E], Int32) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, E2, R] Deferred::is_done(Self[A, E]) -> @Effect.Effect[Bool, E2, R]
+pub fn[A, E] Deferred::is_done_unsafe(Self[A, E]) -> Bool
+pub fn[A, E, E2, R] Deferred::make() -> @Effect.Effect[Self[A, E], E2, R]
+pub fn[A, E, R] Deferred::poll(Self[A, E]) -> @Effect.Effect[@Effect.Effect[A, E, @Effect.NoEnv]?, E, R]
+pub fn[A, E, E2, R] Deferred::succeed(Self[A, E], A) -> @Effect.Effect[Bool, E2, R]
+pub fn[A, E, R] Deferred::sync(Self[A, E], () -> A) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Deferred::wait(Self[A, E]) -> @Effect.Effect[A, E, R]
+
+#external
+pub type Dequeue
+pub fn[E, R] Dequeue::await_(Self) -> @Effect.Effect[Unit, E, R]
+pub fn Dequeue::capacity(Self) -> Double
+pub fn[E, R] Dequeue::collect(Self) -> @Effect.Effect[Array[QueueCollectResultItem], E, R]
+pub fn Dequeue::is_full_unsafe(Self) -> Bool
+pub fn[E, R] Dequeue::peek(Self) -> @Effect.Effect[QueuePeekResult, E, R]
+pub fn[E, R] Dequeue::poll(Self) -> @Effect.Effect[QueuePollResultValue?, E, R]
+pub fn Dequeue::schedule_running(Self) -> Bool
+pub fn Dequeue::size_unsafe(Self) -> Double
+pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
+pub fn[E, R] Dequeue::take_all(Self) -> @Effect.Effect[Array[QueueTakeAllResultItem], E, R]
+pub fn[E, R] Dequeue::take_between(Self, Int32, Int32) -> @Effect.Effect[Array[QueueTakeBetweenResultItem], E, R]
+pub fn[E, R] Dequeue::take_n(Self, Int32) -> @Effect.Effect[Array[QueueTakeNResultItem], E, R]
+
+#external
+pub type Enqueue
+pub fn Enqueue::capacity(Self) -> Double
+pub fn Enqueue::end_unsafe(Self) -> Bool
+pub fn[E, R] Enqueue::fail(Self, E) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Enqueue::fail_cause(Self, @Effect.CauseRaw) -> @Effect.Effect[Bool, E, R]
+pub fn Enqueue::fail_cause_unsafe(Self, @Effect.CauseRaw) -> Bool
+pub fn[E, R] Enqueue::flush(Self) -> @Effect.Effect[Unit, E, R]
+pub fn Enqueue::flush_unsafe(Self) -> Unit
+pub fn[E, R] Enqueue::interrupt(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[A] Enqueue::offer_all_unsafe(Self, ArrayView[A]) -> Array[A]
+pub fn[A] Enqueue::offer_unsafe(Self, A) -> Bool
+pub fn Enqueue::schedule_running(Self) -> Bool
+pub fn[E, R] Enqueue::shutdown(Self) -> @Effect.Effect[Bool, E, R]
+pub fn Enqueue::shutdown_unsafe(Self) -> Bool
+pub fn Enqueue::strategy(Self) -> @Effect.BackpressureStrategy
+
+#external
+pub type FiberMap[K, A, E]
+pub fn[K, A, E, E2, R] FiberMap::await_empty(Self[K, A, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R] FiberMap::clear(Self[K, A, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, R] FiberMap::get(Self[K, A, E], K) -> @Effect.Effect[@Effect.Fiber[A, E]?, E, R]
+pub fn[K, A, E] FiberMap::get_unsafe(Self[K, A, E], K) -> @Effect.Fiber[A, E]?
+pub fn[K, A, E, E2, R] FiberMap::has(Self[K, A, E], K) -> @Effect.Effect[Bool, E2, R]
+pub fn[K, A, E] FiberMap::has_unsafe(Self[K, A, E], K) -> Bool
+pub fn[K, A, E, R] FiberMap::join(Self[K, A, E]) -> @Effect.Effect[Unit, E, R]
+pub fn[K, A, E, E2, R : @Effect.HasScope] FiberMap::make() -> @Effect.Effect[Self[K, A, E], E2, R]
+pub fn[K, A, E, E2, R] FiberMap::remove(Self[K, A, E], K) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R] FiberMap::run(Self[K, A, E], K, @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E] FiberMap::runtime(Self[K, A, E]) -> FiberMapRuntimeOut
+pub fn[K, A, E] FiberMap::runtime_promise(Self[K, A, E]) -> FiberMapRuntimePromiseOut
+pub fn[K, A, B, E2, E, R] FiberMap::set(Self[K, A, E], K, @Effect.Fiber[B, E2], only_if_missing? : Bool, propagate_interruption? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[K, A, E, B, E2] FiberMap::set_unsafe(Self[K, A, E], K, @Effect.Fiber[B, E2], only_if_missing? : Bool, propagate_interruption? : Bool) -> Unit
+pub fn[K, A, E, E2, R] FiberMap::size(Self[K, A, E]) -> @Effect.Effect[Int32, E2, R]
+
+#external
+pub type FiberMapMakeRuntimePromiseResult
+
+#external
+pub type FiberMapMakeRuntimeResult
+
+#external
+pub type FiberMapRuntimeOut
+
+#external
+pub type FiberMapRuntimePromiseOut
+
+#external
+pub type FiberSet[A, E]
+pub fn[A, B, E2, E, R] FiberSet::add(Self[A, E], @Effect.Fiber[B, E2], propagate_interruption? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, B, E2] FiberSet::add_unsafe(Self[A, E], @Effect.Fiber[B, E2], propagate_interruption? : Bool) -> Unit
+pub fn[A, E, E2, R] FiberSet::await_empty(Self[A, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[A, E, E2, R] FiberSet::clear(Self[A, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[A, E, R] FiberSet::join(Self[A, E]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, E2, R : @Effect.HasScope] FiberSet::make() -> @Effect.Effect[Self[A, E], E2, R]
+pub fn[A, E, E2, R] FiberSet::run(Self[A, E], @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, E2, R]
+pub fn[A, E] FiberSet::runtime(Self[A, E]) -> FiberSetRuntimeOut
+pub fn[A, E] FiberSet::runtime_promise(Self[A, E]) -> FiberSetRuntimePromiseOut
+pub fn[A, E, E2, R] FiberSet::size(Self[A, E]) -> @Effect.Effect[Int32, E2, R]
+
+#external
+pub type FiberSetMakeRuntimePromiseResult
+
+#external
+pub type FiberSetMakeRuntimeResult
+
+#external
+pub type FiberSetRuntimeOut
+
+#external
+pub type FiberSetRuntimePromiseOut
+
+#external
+pub type HashMap
+
+#external
+pub type HashSet
+
+#external
+pub type Iterable
+
+#external
+pub type Latch
+pub fn[E, R] Latch::close(Self) -> @Effect.Effect[Bool, E, R]
+pub fn Latch::close_unsafe(Self) -> Bool
+pub fn[E, R] Latch::is_open(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Latch::make(open? : Bool) -> @Effect.Effect[Self, E, R]
+pub fn[E, R] Latch::open(Self) -> @Effect.Effect[Bool, E, R]
+pub fn Latch::open_unsafe(Self) -> Bool
+pub fn[E, R] Latch::release(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Latch::wait(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Latch::when_open(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+#external
+pub type LazyArg
+
+#external
+pub type Order
+
+#external
+pub type PartitionedSemaphore
+pub fn[E, R] PartitionedSemaphore::available(Self) -> @Effect.Effect[Double, E, R]
+pub fn PartitionedSemaphore::capacity(Self) -> Double
+pub fn[E, R] PartitionedSemaphore::release(Self, Int32) -> @Effect.Effect[Double, E, R]
+pub fn[K, E, R] PartitionedSemaphore::take(Self, K, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[K, A, E, R] PartitionedSemaphore::with_permit(Self, K, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[K, A, E, R] PartitionedSemaphore::with_permits(Self, K, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] PartitionedSemaphore::with_permits_if_available(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A?, E, R]
+
+#external
+pub type Pool[A, E]
+pub fn[A, E, R : @Effect.HasScope] Pool::get(Self[A, E]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, E2, R] Pool::invalidate(Self[A, E], A) -> @Effect.Effect[Unit, E2, R]
+pub fn[A, E, E2, R : @Effect.HasScope] Pool::make(size~ : Int32, @Effect.Effect[A, E, @Effect.ScopeOnly]) -> @Effect.Effect[Self[A, E], E2, R]
+pub fn[A, E, E2, R : @Effect.HasScope, D : @Effect.ToDuration] Pool::make_with_ttl(acquire~ : @Effect.Effect[A, E, R], min~ : Int32, max~ : Int32, time_to_live~ : D, concurrency? : Int32, target_utilization? : Double, time_to_live_strategy? : PoolTtlStrategy) -> @Effect.Effect[Self[A, E], E2, R]
+pub fn[A, E, R : @Effect.HasScope] Pool::reserve(Self[A, E], A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Pool::stats(Self[A, E]) -> @Effect.Effect[Stats, E, R]
+pub fn[A, B, E, R] Pool::use_(Self[A, E], (A) -> @Effect.Effect[B, E, R]) -> @Effect.Effect[B, E, R]
+
+#external
+pub type PoolMakeWithStrategyResult
+
+#external
+pub type PoolOptionsHandle
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PoolTtlStrategy {
+  Creation
+  Usage
+}
+pub fn PoolTtlStrategy::equal(Self, Self) -> Bool
+pub fn PoolTtlStrategy::not_equal(Self, Self) -> Bool
+pub fn PoolTtlStrategy::output(Self, &Logger) -> Unit
+pub fn PoolTtlStrategy::to_repr(Self) -> @debug.Repr
+pub fn PoolTtlStrategy::to_string(Self) -> String
+pub impl Show for PoolTtlStrategy
+
+#external
+pub type PubSub[A]
+pub fn[A, E, R] PubSub::await_shutdown(Self[A]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] PubSub::bounded(Int32) -> @Effect.Effect[Self[A], E, R]
+pub fn[A] PubSub::capacity(Self[A]) -> Double
+pub fn[A, E, R] PubSub::dropping(Int32) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, E, R] PubSub::end(Self[A]) -> @Effect.Effect[Unit, E, R]
+pub fn[A] PubSub::end_unsafe(Self[A], A) -> Bool
+pub fn[A, E, R] PubSub::is_empty(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] PubSub::is_full(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] PubSub::is_shutdown(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A] PubSub::is_shutdown_unsafe(Self[A]) -> Bool
+pub fn[A, E, R] PubSub::publish(Self[A], A) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] PubSub::publish_all(Self[A], Array[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A] PubSub::publish_unsafe(Self[A], A) -> Bool
+pub fn[A, E, R] PubSub::shutdown(Self[A]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] PubSub::size(Self[A]) -> @Effect.Effect[Int32, E, R]
+pub fn[A] PubSub::size_unsafe(Self[A]) -> Double
+pub fn[A, E, R] PubSub::sliding(Int32) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, E, R : @Effect.HasScope] PubSub::subscribe(Self[A]) -> @Effect.Effect[Subscription[A], E, R]
+pub fn[A, E, R] PubSub::unbounded() -> @Effect.Effect[Self[A], E, R]
+
+#external
+pub type PubSubMakeResult
+
+#external
+pub type PubSubOptionsHandle
+
+#external
+pub type Queue[A]
+pub fn[A] Queue::as_dequeue(Self[A]) -> Dequeue
+pub fn[A] Queue::as_enqueue(Self[A]) -> Enqueue
+pub fn[A, E, R] Queue::bounded(Int32) -> @Effect.Effect[Self[A], E, R]
+pub fn[A] Queue::capacity(Self[A]) -> Int32?
+pub fn[A, E, R] Queue::end(Self[A]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Queue::is_empty(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Queue::is_full(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Queue::offer(Self[A], A) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Queue::offer_all(Self[A], Array[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] Queue::size(Self[A]) -> @Effect.Effect[Int32, E, R]
+pub fn[A, E, R] Queue::take(Self[A]) -> @Effect.Effect[A?, E, R]
+pub fn[A, E, R] Queue::take_all(Self[A]) -> @Effect.Effect[Array[A], E, R]
+pub fn[A, E, R] Queue::take_up_to(Self[A], Int32) -> @Effect.Effect[Array[A], E, R]
+pub fn[A, E, R] Queue::unbounded() -> @Effect.Effect[Self[A], E, R]
+
+#external
+pub type QueueCollectResultItem
+
+#external
+pub type QueueDroppingResult
+
+#external
+pub type QueueMakeResult
+
+#external
+pub type QueuePeekResult
+
+#external
+pub type QueuePollResultValue
+
+#external
+pub type QueueSlidingResult
+
+#external
+pub type QueueTakeAllResultItem
+
+#external
+pub type QueueTakeBetweenResultItem
+
+#external
+pub type QueueTakeNResultItem
+
+#external
+pub type Ref[A]
+pub fn[A, E, R] Ref::get(Self[A]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Ref::get_and_set(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Ref::get_and_update(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Ref::get_and_update_some(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+pub fn[A] Ref::get_unsafe(Self[A]) -> A
+pub fn[A, E, R] Ref::make(A) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, B, E, R] Ref::modify(Self[A], (A) -> (B, A)) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] Ref::modify_some(Self[A], (A) -> (B, A?)) -> @Effect.Effect[B, E, R]
+pub fn[A, E, R] Ref::set(Self[A], A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Ref::set_and_get(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Ref::update(Self[A], (A) -> A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Ref::update_and_get(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Ref::update_some(Self[A], (A) -> A?) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Ref::update_some_and_get(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+
+#external
+pub type ScopedCache
+pub fn[E, R] ScopedCache::entries(Self) -> @Effect.Effect[ScopedCacheEntriesResult, E, R]
+pub fn[K, E, R] ScopedCache::get(Self, K) -> @Effect.Effect[ScopedCacheGetResult, E, R]
+pub fn[K, E, R] ScopedCache::get_option(Self, K) -> @Effect.Effect[ScopedCacheGetOptionResultValue?, E, R]
+pub fn[K, E, R] ScopedCache::get_success(Self, K) -> @Effect.Effect[ScopedCacheGetSuccessResultValue?, E, R]
+pub fn[K, E, R] ScopedCache::has(Self, K) -> @Effect.Effect[Bool, E, R]
+pub fn[K, E, R] ScopedCache::invalidate(Self, K) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ScopedCache::invalidate_all(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[K, A, E, R] ScopedCache::invalidate_when(Self, K, (A) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] ScopedCache::keys(Self) -> @Effect.Effect[Array[ScopedCacheKeysResultItem], E, R]
+pub fn[K, E, R] ScopedCache::refresh(Self, K) -> @Effect.Effect[ScopedCacheRefreshResult, E, R]
+pub fn[K, A, E, R] ScopedCache::set(Self, K, A) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] ScopedCache::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] ScopedCache::values(Self) -> @Effect.Effect[Array[ScopedCacheValuesResultItem], E, R]
+
+#external
+pub type ScopedCacheEntriesResult
+
+#external
+pub type ScopedCacheGetOptionResultValue
+
+#external
+pub type ScopedCacheGetResult
+
+#external
+pub type ScopedCacheGetSuccessResultValue
+
+#external
+pub type ScopedCacheKeysResultItem
+
+#external
+pub type ScopedCacheOptionsHandle
+
+#external
+pub type ScopedCacheRefreshResult
+
+#external
+pub type ScopedCacheValuesResultItem
+
+#external
+pub type Semaphore
+pub fn[E, R] Semaphore::make(Int32) -> @Effect.Effect[Self, E, R]
+pub fn[E, R] Semaphore::release(Self, Int32) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] Semaphore::release_all(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] Semaphore::resize(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Semaphore::take(Self, Int32) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] Semaphore::take_if_available(Self, Int32) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R : @Effect.HasScope] Semaphore::take_scoped(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Semaphore::with_permit(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Semaphore::with_permits(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] Semaphore::with_permits_if_available(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A?, E, R]
+
+#external
+pub type StateStream
+
+#external
+pub type Stats
+pub fn Stats::idle(Self) -> Int32
+pub fn Stats::max(Self) -> Int32
+pub fn Stats::min(Self) -> Int32
+pub fn Stats::pending(Self) -> Int32
+pub fn Stats::used(Self) -> Int32
+
+#external
+pub type Subscription[A]
+pub fn[A, E, R] Subscription::remaining(Self[A]) -> @Effect.Effect[Double, E, R]
+pub fn[A] Subscription::remaining_unsafe(Self[A]) -> Double?
+pub fn[A, E, R] Subscription::take(Self[A]) -> @Effect.Effect[A?, E, R]
+pub fn[A, E, R] Subscription::take_all(Self[A]) -> @Effect.Effect[Array[A], E, R]
+pub fn[A, E, R] Subscription::take_between(Self[A], Int32, Int32) -> @Effect.Effect[Array[A], E, R]
+pub fn[A, E, R] Subscription::take_up_to(Self[A], Int32) -> @Effect.Effect[Array[A], E, R]
+
+#external
+pub type SubscriptionRef[A]
+pub fn[A] SubscriptionRef::changes(Self[A]) -> StateStream
+pub fn[A, E, R] SubscriptionRef::get(Self[A]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::get_and_set(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::get_and_update(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::get_and_update_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::get_and_update_some(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::get_and_update_some_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A] SubscriptionRef::get_unsafe(Self[A]) -> A
+pub fn[A, E, R] SubscriptionRef::make(A) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, B, E, R] SubscriptionRef::modify(Self[A], (A) -> (B, A)) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SubscriptionRef::modify_effect(Self[A], (A) -> @Effect.Effect[(B, A), E, R]) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SubscriptionRef::modify_some(Self[A], (A) -> (B, A?)) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SubscriptionRef::modify_some_effect(Self[A], (A) -> @Effect.Effect[(B, A?), E, R]) -> @Effect.Effect[B, E, R]
+pub fn[A, E, R] SubscriptionRef::set(Self[A], A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SubscriptionRef::set_and_get(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::update(Self[A], (A) -> A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SubscriptionRef::update_and_get(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::update_and_get_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::update_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SubscriptionRef::update_some(Self[A], (A) -> A?) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SubscriptionRef::update_some_and_get(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::update_some_and_get_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SubscriptionRef::update_some_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[Unit, E, R]
+
+#external
+pub type SynchronizedRef[A]
+pub fn[A, E, R] SynchronizedRef::get(Self[A]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::get_and_set(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::get_and_update(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::get_and_update_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::get_and_update_some(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::get_and_update_some_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A] SynchronizedRef::get_unsafe(Self[A]) -> A
+pub fn[A, E, R] SynchronizedRef::make(A) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, B, E, R] SynchronizedRef::modify(Self[A], (A) -> (B, A)) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SynchronizedRef::modify_effect(Self[A], (A) -> @Effect.Effect[(B, A), E, R]) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SynchronizedRef::modify_some(Self[A], (A) -> (B, A?)) -> @Effect.Effect[B, E, R]
+pub fn[A, B, E, R] SynchronizedRef::modify_some_effect(Self[A], (A) -> @Effect.Effect[(B, A?), E, R]) -> @Effect.Effect[B, E, R]
+pub fn[A, E, R] SynchronizedRef::set(Self[A], A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SynchronizedRef::set_and_get(Self[A], A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::update(Self[A], (A) -> A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SynchronizedRef::update_and_get(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::update_and_get_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::update_effect(Self[A], (A) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SynchronizedRef::update_some(Self[A], (A) -> A?) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] SynchronizedRef::update_some_and_get(Self[A], (A) -> A?) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::update_some_and_get_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] SynchronizedRef::update_some_effect(Self[A], (A) -> @Effect.Effect[A?, E, R]) -> @Effect.Effect[Unit, E, R]
+
+#external
+pub type TxChunk
+pub fn[A, E, R] TxChunk::append(Self, A) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::append_all(Self, Chunk) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::concat(Self, Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::drop(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxChunk::filter(Self, (A) -> Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::get(Self) -> @Effect.Effect[Chunk, E, R]
+pub fn[E, R] TxChunk::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxChunk::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxChunk::map(Self, (A) -> A) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::modify(Self, TxChunkF) -> @Effect.Effect[R, E, R]
+pub fn[A, E, R] TxChunk::prepend(Self, A) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::prepend_all(Self, Chunk) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::set(Self, Chunk) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxChunk::slice(Self, Int32, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::take(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxChunk::update(Self, (Chunk) -> Chunk) -> @Effect.Effect[Unit, E, R]
+
+#external
+pub type TxChunkF
+
+#external
+pub type TxDeferred
+pub fn[E, R] TxDeferred::await_(Self) -> @Effect.Effect[TxDeferredAwaitResult, E, R]
+pub fn[A, E, R] TxDeferred::done(Self, Result[A, E]) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxDeferred::fail(Self, E) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxDeferred::poll(Self) -> @Effect.Effect[Result[TxDeferredPollResultValueOk, E]?, E, R]
+pub fn[A, E, R] TxDeferred::succeed(Self, A) -> @Effect.Effect[Bool, E, R]
+
+#external
+pub type TxDeferredAwaitResult
+
+#external
+pub type TxDeferredPollResultValueOk
+
+#external
+pub type TxHashMap
+pub fn[E, R] TxHashMap::clear(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxHashMap::compact(Self) -> @Effect.Effect[Self, E, R]
+pub fn[E, R] TxHashMap::entries(Self) -> @Effect.Effect[Array[TxHashMapEntriesResultItem], E, R]
+pub fn[V, K, E, R] TxHashMap::every(Self, (V, K) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[V, K, E, R] TxHashMap::filter(Self, (V, K) -> Bool) -> @Effect.Effect[Self, E, R]
+pub fn[V, K, A, X, E, R] TxHashMap::filter_map(Self, (V, K) -> Result[A, X]) -> @Effect.Effect[Self, E, R]
+pub fn[V, K, E, R] TxHashMap::find_first(Self, (V, K) -> Bool) -> @Effect.Effect[(K, V)?, E, R]
+pub fn[V, K, E, R] TxHashMap::flat_map(Self, (V, K) -> @Effect.Effect[Self, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Self, E, R]
+pub fn[V, K, E, R] TxHashMap::for_each(Self, (V, K) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, E, R]
+pub fn[K1, E, R] TxHashMap::get(Self, K1) -> @Effect.Effect[TxHashMapGetResultValue?, E, R]
+pub fn[K1, E, R] TxHashMap::get_hash(Self, K1, Int32) -> @Effect.Effect[TxHashMapGetHashResultValue?, E, R]
+pub fn[K1, E, R] TxHashMap::has(Self, K1) -> @Effect.Effect[Bool, E, R]
+pub fn[V, K, E, R] TxHashMap::has_by(Self, (V, K) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[K1, E, R] TxHashMap::has_hash(Self, K1, Int32) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashMap::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashMap::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashMap::keys(Self) -> @Effect.Effect[Array[TxHashMapKeysResultItem], E, R]
+pub fn[V, K, A, E, R] TxHashMap::map(Self, (V, K) -> A) -> @Effect.Effect[Self, E, R]
+pub fn[K, V, E, R] TxHashMap::modify(Self, K, (V) -> V) -> @Effect.Effect[V?, E, R]
+pub fn[K, V, E, R] TxHashMap::modify_at(Self, K, (V?) -> V?) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxHashMap::reduce(Self, A, TxHashMapF) -> @Effect.Effect[A, E, R]
+pub fn[K1, E, R] TxHashMap::remove(Self, K1) -> @Effect.Effect[Bool, E, R]
+pub fn[K1, E, R] TxHashMap::remove_many(Self, ArrayView[K1]) -> @Effect.Effect[Unit, E, R]
+pub fn[K, V, E, R] TxHashMap::set(Self, K, V) -> @Effect.Effect[Unit, E, R]
+pub fn[K1, V1, E, R] TxHashMap::set_many(Self, ArrayView[(K1, V1)]) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxHashMap::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxHashMap::snapshot(Self) -> @Effect.Effect[HashMap, E, R]
+pub fn[V, K, E, R] TxHashMap::some(Self, (V, K) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashMap::to_entries(Self) -> @Effect.Effect[Array[TxHashMapToEntriesResultItem], E, R]
+pub fn[E, R] TxHashMap::to_values(Self) -> @Effect.Effect[Array[TxHashMapToValuesResultItem], E, R]
+pub fn[E, R] TxHashMap::union(Self, HashMap) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxHashMap::values(Self) -> @Effect.Effect[Array[TxHashMapValuesResultItem], E, R]
+
+#external
+pub type TxHashMapEntriesResultItem
+
+#external
+pub type TxHashMapF
+
+#external
+pub type TxHashMapGetHashResultValue
+
+#external
+pub type TxHashMapGetResultValue
+
+#external
+pub type TxHashMapKeysResultItem
+
+#external
+pub type TxHashMapToEntriesResultItem
+
+#external
+pub type TxHashMapToValuesResultItem
+
+#external
+pub type TxHashMapValuesResultItem
+
+#external
+pub type TxHashSet
+pub fn[V, E, R] TxHashSet::add(Self, V) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxHashSet::clear(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxHashSet::difference(Self, Self) -> @Effect.Effect[Self, E, R]
+pub fn[V, E, R] TxHashSet::every(Self, (V) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[V, E, R] TxHashSet::filter(Self, (V) -> Bool) -> @Effect.Effect[Self, E, R]
+pub fn[V, E, R] TxHashSet::has(Self, V) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashSet::intersection(Self, Self) -> @Effect.Effect[Self, E, R]
+pub fn[E, R] TxHashSet::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashSet::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashSet::is_subset(Self, Self) -> @Effect.Effect[Bool, E, R]
+pub fn[V, U, E, R] TxHashSet::map(Self, (V) -> U) -> @Effect.Effect[Self, E, R]
+pub fn[U, V, E, R] TxHashSet::reduce(Self, U, (U, V) -> U) -> @Effect.Effect[U, E, R]
+pub fn[V, E, R] TxHashSet::remove(Self, V) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashSet::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[V, E, R] TxHashSet::some(Self, (V) -> Bool) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxHashSet::to_hash_set(Self) -> @Effect.Effect[HashSet, E, R]
+pub fn[E, R] TxHashSet::union(Self, Self) -> @Effect.Effect[Self, E, R]
+
+#external
+pub type TxPriorityQueue
+pub fn[E, R] TxPriorityQueue::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxPriorityQueue::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxPriorityQueue::offer(Self, A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxPriorityQueue::offer_all(Self, ArrayView[A]) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxPriorityQueue::peek(Self) -> @Effect.Effect[TxPriorityQueuePeekResult, E, R]
+pub fn[E, R] TxPriorityQueue::peek_option(Self) -> @Effect.Effect[TxPriorityQueuePeekOptionResultValue?, E, R]
+pub fn[A, E, R] TxPriorityQueue::remove_if(Self, (A) -> Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxPriorityQueue::retain_if(Self, (A) -> Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxPriorityQueue::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxPriorityQueue::take(Self) -> @Effect.Effect[TxPriorityQueueTakeResult, E, R]
+pub fn[E, R] TxPriorityQueue::take_all(Self) -> @Effect.Effect[Array[TxPriorityQueueTakeAllResultItem], E, R]
+pub fn[E, R] TxPriorityQueue::take_option(Self) -> @Effect.Effect[TxPriorityQueueTakeOptionResultValue?, E, R]
+pub fn[E, R] TxPriorityQueue::take_up_to(Self, Int32) -> @Effect.Effect[Array[TxPriorityQueueTakeUpToResultItem], E, R]
+pub fn[E, R] TxPriorityQueue::to_array(Self) -> @Effect.Effect[Array[TxPriorityQueueToArrayResultItem], E, R]
+
+#external
+pub type TxPriorityQueueMakeOut
+
+#external
+pub type TxPriorityQueuePeekOptionResultValue
+
+#external
+pub type TxPriorityQueuePeekResult
+
+#external
+pub type TxPriorityQueueTakeAllResultItem
+
+#external
+pub type TxPriorityQueueTakeOptionResultValue
+
+#external
+pub type TxPriorityQueueTakeResult
+
+#external
+pub type TxPriorityQueueTakeUpToResultItem
+
+#external
+pub type TxPriorityQueueToArrayResultItem
+
+#external
+pub type TxPubSub
+pub fn[E, R] TxPubSub::acquire_subscriber(Self) -> @Effect.Effect[TxQueue, E, R]
+pub fn[E, R] TxPubSub::await_shutdown(Self) -> @Effect.Effect[Unit, E, R]
+pub fn TxPubSub::capacity(Self) -> Double
+pub fn[E, R] TxPubSub::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxPubSub::is_full(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxPubSub::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxPubSub::is_shutdown(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxPubSub::publish(Self, A) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxPubSub::publish_all(Self, ArrayView[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxPubSub::release_subscriber(Self, TxQueue) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxPubSub::shutdown(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxPubSub::size(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R : @Effect.HasScope] TxPubSub::subscribe(Self) -> @Effect.Effect[TxQueue, E, R]
+
+#external
+pub type TxQueue
+pub fn[E, R] TxQueue::clear(Self) -> @Effect.Effect[Array[TxQueueClearResultItem], E, R]
+pub fn[E, R] TxQueue::end(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueue::fail(Self, E) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueue::fail_cause(Self, @Effect.CauseRaw) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueue::interrupt(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxQueue::offer(Self, A) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxQueue::offer_all(Self, ArrayView[A]) -> @Effect.Effect[Array[A], E, R]
+pub fn[E, R] TxQueue::peek(Self) -> @Effect.Effect[TxQueuePeekResult, E, R]
+pub fn[E, R] TxQueue::poll(Self) -> @Effect.Effect[TxQueuePollResultValue?, E, R]
+pub fn[E, R] TxQueue::shutdown(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueue::take(Self) -> @Effect.Effect[TxQueueTakeResult, E, R]
+pub fn[E, R] TxQueue::take_all(Self) -> @Effect.Effect[Array[TxQueueTakeAllResultItem], E, R]
+pub fn[E, R] TxQueue::take_between(Self, Int32, Int32) -> @Effect.Effect[Array[TxQueueTakeBetweenResultItem], E, R]
+pub fn[E, R] TxQueue::take_n(Self, Int32) -> @Effect.Effect[Array[TxQueueTakeNResultItem], E, R]
+
+#external
+pub type TxQueueClearResultItem
+
+#external
+pub type TxQueuePeekResult
+
+#external
+pub type TxQueuePollResultValue
+
+#external
+pub type TxQueueState
+pub fn[E, R] TxQueueState::await_completion(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxQueueState::is_closing(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_done(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_full(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_open(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::is_shutdown(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxQueueState::size(Self) -> @Effect.Effect[Double, E, R]
+
+#external
+pub type TxQueueTakeAllResultItem
+
+#external
+pub type TxQueueTakeBetweenResultItem
+
+#external
+pub type TxQueueTakeNResultItem
+
+#external
+pub type TxQueueTakeResult
+
+#external
+pub type TxReentrantLock
+pub fn[E, R] TxReentrantLock::acquire_read(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::acquire_write(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::locked(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R : @Effect.HasScope] TxReentrantLock::read_lock(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::read_locked(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxReentrantLock::read_locks(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::release_read(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::release_write(Self) -> @Effect.Effect[Double, E, R]
+pub fn[A, E, R] TxReentrantLock::with_lock(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxReentrantLock::with_read_lock(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxReentrantLock::with_write_lock(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[E, R : @Effect.HasScope] TxReentrantLock::write_lock(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxReentrantLock::write_locked(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxReentrantLock::write_locks(Self) -> @Effect.Effect[Double, E, R]
+
+#external
+pub type TxRef[A]
+pub fn[A, E, R] TxRef::get(Self[A]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxRef::get_and_update(Self[A], (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxRef::make(A) -> @Effect.Effect[Self[A], E, R]
+pub fn[A, B, E, R] TxRef::modify(Self[A], (A) -> (B, A)) -> @Effect.Effect[B, E, R]
+pub fn[A, E, R] TxRef::set(Self[A], A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxRef::update(Self[A], (A) -> A) -> @Effect.Effect[Unit, E, R]
+
+#external
+pub type TxSemaphore
+pub fn[E, R] TxSemaphore::acquire(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxSemaphore::acquire_n(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxSemaphore::available(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxSemaphore::capacity(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxSemaphore::release(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxSemaphore::release_n(Self, Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TxSemaphore::try_acquire(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxSemaphore::try_acquire_n(Self, Int32) -> @Effect.Effect[Bool, E, R]
+pub fn[A, E, R] TxSemaphore::with_permit(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[E, R : @Effect.HasScope] TxSemaphore::with_permit_scoped(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxSemaphore::with_permits(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+#external
+pub type TxSubscriptionRef
+pub fn[E, R : @Effect.HasScope] TxSubscriptionRef::changes(Self) -> @Effect.Effect[TxQueue, E, R]
+pub fn TxSubscriptionRef::changes_stream(Self) -> StateStream
+pub fn[E, R] TxSubscriptionRef::get(Self) -> @Effect.Effect[TxSubscriptionRefGetResult, E, R]
+pub fn[A, E, R] TxSubscriptionRef::get_and_set(Self, A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxSubscriptionRef::get_and_update(Self, (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, B, E, R] TxSubscriptionRef::modify(Self, (A) -> (B, A)) -> @Effect.Effect[B, E, R]
+pub fn[A, E, R] TxSubscriptionRef::set(Self, A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxSubscriptionRef::update(Self, (A) -> A) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] TxSubscriptionRef::update_and_get(Self, (A) -> A) -> @Effect.Effect[A, E, R]
+
+#external
+pub type TxSubscriptionRefGetResult
+
+#external
+pub type TypedScopedCache[K, A, E]
+pub fn[K, A, E] TypedScopedCache::as_raw(Self[K, A, E]) -> ScopedCache
+pub fn[K, A, E, R] TypedScopedCache::get(Self[K, A, E], K) -> @Effect.Effect[A, E, R]
+pub fn[K, A, E, R] TypedScopedCache::get_option(Self[K, A, E], K) -> @Effect.Effect[A?, E, R]
+pub fn[K, A, E, E2, R] TypedScopedCache::invalidate(Self[K, A, E], K) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R] TypedScopedCache::invalidate_all(Self[K, A, E]) -> @Effect.Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R] TypedScopedCache::size(Self[K, A, E]) -> @Effect.Effect[Int32, E2, R]
+
+// Type aliases
+
+// Traits

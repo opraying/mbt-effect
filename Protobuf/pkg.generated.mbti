@@ -1,0 +1,178 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Protobuf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn message_get_extension(ProtobufObject, ExtensionDescriptor) -> Result[@Schema.Unknown, ProtobufMessageError]
+
+pub fn[A, V] message_set_extension(A, ExtensionDescriptor, V) -> Result[ProtobufMessageSetExtensionOutOk, ProtobufMessageError]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ProtobufError {
+  ProtobufError(message~ : String)
+}
+pub fn ProtobufError::equal(Self, Self) -> Bool
+pub fn ProtobufError::from_raw(@Effect.RawError) -> Self
+pub fn ProtobufError::message(Self) -> String
+pub fn ProtobufError::not_equal(Self, Self) -> Bool
+pub fn ProtobufError::output(Self, &Logger) -> Unit
+pub fn ProtobufError::to_repr(Self) -> @debug.Repr
+pub fn ProtobufError::to_string(Self) -> String
+pub impl Show for ProtobufError
+
+// Types and methods
+#external
+pub type DescriptorRegistry
+pub fn DescriptorRegistry::from_descriptor_set(Bytes) -> Self raise ProtobufError
+pub fn DescriptorRegistry::from_file_json(String) -> Self raise ProtobufError
+pub fn DescriptorRegistry::from_message_fields(String, Array[FieldSpec], package_name? : String) -> Self raise ProtobufError
+pub fn DescriptorRegistry::message(Self, String) -> MessageDescriptor raise ProtobufError
+
+#external
+pub type ExtensionDescriptor
+pub fn ExtensionDescriptor::from_json(@json.Json) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldLabel {
+  Optional
+  Repeated
+  Required
+}
+pub fn FieldLabel::equal(Self, Self) -> Bool
+pub fn FieldLabel::not_equal(Self, Self) -> Bool
+pub fn FieldLabel::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldSpec {
+  name : String
+  number : Int32
+  field_type : FieldType
+  label : FieldLabel
+}
+pub fn FieldSpec::equal(Self, Self) -> Bool
+pub fn FieldSpec::not_equal(Self, Self) -> Bool
+pub fn FieldSpec::optional(String, Int32, FieldType) -> Self
+pub fn FieldSpec::repeated(String, Int32, FieldType) -> Self
+pub fn FieldSpec::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldType {
+  Double
+  Float
+  Int64
+  UInt64
+  Int32
+  Fixed64
+  Fixed32
+  Bool
+  String
+  Bytes
+  UInt32
+  SFixed32
+  SFixed64
+  SInt32
+  SInt64
+  Message(String)
+  Enum(String)
+}
+pub fn FieldType::equal(Self, Self) -> Bool
+pub fn FieldType::not_equal(Self, Self) -> Bool
+pub fn FieldType::to_repr(Self) -> @debug.Repr
+
+#external
+pub type MessageDescriptor
+pub fn MessageDescriptor::field_names(Self) -> Array[String]
+pub fn MessageDescriptor::name(Self) -> String
+pub fn MessageDescriptor::type_name(Self) -> String
+
+#external
+pub type ProtobufMessage
+pub fn ProtobufMessage::decode_json(MessageDescriptor, Bytes) -> String raise ProtobufError
+pub fn[T, Enc, R] ProtobufMessage::decode_schema(MessageDescriptor, @Schema.Schema[T, Enc], Bytes) -> @Effect.Effect[T, Error, R]
+pub fn ProtobufMessage::decode_unknown(MessageDescriptor, Bytes, read_unknown_fields? : Bool) -> @Schema.Unknown raise ProtobufError
+pub fn ProtobufMessage::encode_json(MessageDescriptor, String) -> Bytes raise ProtobufError
+pub fn[T, Enc, R] ProtobufMessage::encode_schema(MessageDescriptor, @Schema.Schema[T, Enc], T) -> @Effect.Effect[Bytes, Error, R]
+pub fn ProtobufMessage::encode_unknown(MessageDescriptor, @Schema.Unknown, write_unknown_fields? : Bool) -> Bytes raise ProtobufError
+
+#external
+pub type ProtobufMessageError
+
+#external
+pub type ProtobufMessageSetExtensionOutOk
+
+#external
+pub type ProtobufObject
+
+#external
+pub type ProtobufReader
+pub fn ProtobufReader::bool(Self) -> Bool raise ProtobufError
+pub fn ProtobufReader::bytes(Self) -> Bytes raise ProtobufError
+pub fn ProtobufReader::delimited(Self) -> Self raise ProtobufError
+pub fn ProtobufReader::double(Self) -> Double raise ProtobufError
+pub fn ProtobufReader::fixed32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::float(Self) -> Double raise ProtobufError
+pub fn ProtobufReader::from_bytes(Bytes) -> Self
+pub fn ProtobufReader::int32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::int64_str(Self) -> String raise ProtobufError
+pub fn ProtobufReader::is_done(Self) -> Bool
+pub fn ProtobufReader::len(Self) -> Int32
+pub fn ProtobufReader::pos(Self) -> Int32
+pub fn ProtobufReader::read_tag(Self) -> (Int32, WireType) raise ProtobufError
+pub fn ProtobufReader::sfixed32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::sint32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::skip_type(Self, WireType) -> Unit raise ProtobufError
+pub fn ProtobufReader::string(Self) -> String raise ProtobufError
+pub fn ProtobufReader::uint32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::uint32_u(Self) -> UInt32 raise ProtobufError
+pub fn ProtobufReader::uint64_str(Self) -> String raise ProtobufError
+
+#external
+pub type ProtobufWriter
+pub fn ProtobufWriter::bool(Self, Bool) -> Unit
+pub fn ProtobufWriter::bytes(Self, Bytes) -> Unit
+pub fn ProtobufWriter::double(Self, Double) -> Unit
+pub fn ProtobufWriter::finish(Self) -> Bytes raise ProtobufError
+pub fn ProtobufWriter::fixed32(Self, Int32) -> Unit
+pub fn ProtobufWriter::float(Self, Double) -> Unit
+pub fn ProtobufWriter::fork(Self) -> Unit
+pub fn ProtobufWriter::int32(Self, Int32) -> Unit
+pub fn ProtobufWriter::int64_str(Self, String) -> Unit raise ProtobufError
+pub fn ProtobufWriter::join(Self) -> Unit raise ProtobufError
+pub fn ProtobufWriter::make() -> Self
+pub fn ProtobufWriter::raw(Self, Bytes) -> Unit
+pub fn ProtobufWriter::sfixed32(Self, Int32) -> Unit
+pub fn ProtobufWriter::sint32(Self, Int32) -> Unit
+pub fn ProtobufWriter::string(Self, String) -> Unit
+pub fn ProtobufWriter::uint32(Self, Int32) -> Unit
+pub fn ProtobufWriter::uint32_u(Self, UInt32) -> Unit
+pub fn ProtobufWriter::uint64_str(Self, String) -> Unit raise ProtobufError
+pub fn ProtobufWriter::write_tag(Self, Int32, WireType) -> Unit raise ProtobufError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WireType {
+  Varint
+  I64
+  Len
+  StartGroup
+  EndGroup
+  I32
+}
+pub fn WireType::equal(Self, Self) -> Bool
+pub fn WireType::from_int(Int32) -> Self raise ProtobufError
+pub fn WireType::not_equal(Self, Self) -> Bool
+pub fn WireType::output(Self, &Logger) -> Unit
+pub fn WireType::to_int(Self) -> Int32
+pub fn WireType::to_repr(Self) -> @debug.Repr
+pub fn WireType::to_string(Self) -> String
+pub impl Show for WireType
+
+// Type aliases
+
+// Traits

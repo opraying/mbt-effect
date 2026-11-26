@@ -1,0 +1,375 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Crypto"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Providers",
+}
+
+// Values
+pub fn[A, R] aead_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[A] aead_is_key(A) -> Bool
+
+pub fn[A, R] aead_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Aead], E, RIn]
+
+pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto_with(options? : AeadOptionsHandle) -> @Effect.Layer[@Effect.Provided[Aead], E, RIn]
+
+pub fn[R] aead_to_bytes(Key) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[R : HasAead] aes256_gcm_decrypt(AeadKey, ciphertext~ : Bytes, nonce~ : Bytes, aad? : Bytes) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[R : HasAead] aes256_gcm_encrypt(AeadKey, plaintext~ : Bytes, nonce~ : Bytes, aad? : Bytes) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[R : HasAead + HasSecureRandom] aes256_gcm_generate_key() -> @Effect.Effect[AeadKey, CryptoError, R]
+
+pub fn[R : HasMac + HasSecureRandom] hmac_sha256_generate_key() -> @Effect.Effect[HmacKey, CryptoError, R]
+
+pub fn[R : HasMac] hmac_sign(HmacKey, Bytes) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[R : HasMac] hmac_verify(HmacKey, Bytes, Bytes) -> @Effect.Effect[Bool, CryptoError, R]
+
+pub fn[E, R : HasKdf] kdf() -> @Effect.Effect[Kdf, E, R]
+
+pub fn kdf_argon2id(memory? : Double, passes? : Int32, parallelism? : Int32) -> Argon2id
+
+pub fn kdf_hkdf(String) -> Hkdf
+
+pub fn[E, RIn] kdf_layer_web_crypto() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn kdf_pbkdf2(hash~ : String, iterations~ : Double) -> Pbkdf2
+
+pub fn[E, R : HasKeyAgreement] key_agreement() -> @Effect.Effect[KeyAgreement, E, R]
+
+pub fn[A] key_agreement_is_private_key(A) -> Bool
+
+pub fn[A] key_agreement_is_public_key(A) -> Bool
+
+pub fn[E, RIn : HasSecureRandom] key_agreement_layer_web_crypto() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, R] key_agreement_private_key(A, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
+
+pub fn[A, R] key_agreement_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+
+pub fn[A, R] key_agreement_public_key(A, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
+
+pub fn[A, R] key_agreement_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+
+pub fn[R] key_agreement_to_bytes(PrivateKey) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[E, R : HasKeyWrap] key_wrap() -> @Effect.Effect[KeyWrap, E, R]
+
+pub fn[A, R] key_wrap_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[A] key_wrap_is_key(A) -> Bool
+
+pub fn[A] key_wrap_is_private_key(A) -> Bool
+
+pub fn[A] key_wrap_is_public_key(A) -> Bool
+
+pub fn[A, R] key_wrap_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[E, RIn : HasSecureRandom] key_wrap_layer_web_crypto() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, R] key_wrap_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+
+pub fn[A, R] key_wrap_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+
+pub fn key_wrap_rsa_oaep(hash~ : String, modulus_length~ : Double) -> RsaOaep
+
+pub fn[R] key_wrap_to_bytes(Key) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[A, R] mac_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[A] mac_is_key(A) -> Bool
+
+pub fn[A, R] mac_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+
+pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Mac], E, RIn]
+
+pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto_with(options? : MacOptionsHandle) -> @Effect.Layer[@Effect.Provided[Mac], E, RIn]
+
+pub fn mac_timing_safe_equal(Bytes, Bytes) -> Bool
+
+pub fn[R] mac_to_bytes(Key) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[E, R : HasPassword] password() -> @Effect.Effect[Password, E, R]
+
+pub fn[R] password_decode(String) -> @Effect.Effect[PasswordHash, CryptoError, R]
+
+pub fn password_encode(PasswordHash) -> String
+
+pub fn[E, RIn : HasSecureRandom] password_layer(algorithm~ : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[R : HasSecureRandom] random_bytes(Int32) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[E, RIn] secure_random_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[SecureRandom], E, RIn]
+
+pub fn secure_random_make((Double) -> Bytes) -> SecureRandomMakeOut
+
+pub fn secure_random_random_bytes_unsafe(Int32) -> Bytes
+
+pub fn secure_random_ulid_unsafe() -> String
+
+pub fn secure_random_uuid_v4_unsafe(format? : String) -> String
+
+pub fn secure_random_uuid_v7_unsafe(format? : String) -> String
+
+pub fn[R : HasDigest] sha256_bytes(Bytes) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[R : HasDigest] sha256_hex(Bytes) -> @Effect.Effect[String, CryptoError, R]
+
+pub fn[R : HasDigest] sha512_hex(Bytes) -> @Effect.Effect[String, CryptoError, R]
+
+pub fn[A] signature_is_private_key(A) -> Bool
+
+pub fn[A] signature_is_public_key(A) -> Bool
+
+pub fn[E, RIn : HasSecureRandom] signature_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Signature], E, RIn]
+
+pub fn[A, R] signature_private_key(A, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
+
+pub fn[A, R] signature_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+
+pub fn[A, R] signature_public_key(A, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
+
+pub fn[A, R] signature_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+
+pub fn signature_rsa_pkcs1v15(hash~ : String, modulus_length~ : Double) -> RsaPkcs1v15
+
+pub fn signature_rsa_pss(hash~ : String, modulus_length~ : Double, salt_length? : Double) -> RsaPss
+
+pub fn[R] signature_to_bytes(PrivateKey) -> @Effect.Effect[Bytes, CryptoError, R]
+
+pub fn[E, RIn] web_crypto_layer(CryptoHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] web_crypto_layer_async() -> @Effect.Layer[CryptoServices, E, RIn]
+
+pub fn[E, R] web_crypto_override() -> @Effect.Effect[WebCrypto?, E, R]
+
+// Errors
+pub(all) suberror CryptoError {
+  CryptoError(message~ : String)
+}
+pub fn CryptoError::from_raw(@Effect.RawError) -> Self
+pub fn CryptoError::message(Self) -> String
+pub fn CryptoError::output(Self, &Logger) -> Unit
+pub fn CryptoError::to_string(Self) -> String
+pub impl Show for CryptoError
+
+// Types and methods
+#external
+pub type Aead
+pub fn Aead::service_id() -> String
+pub impl @Effect.ServiceTag for Aead
+
+#external
+pub type AeadKey
+
+#external
+pub type AeadOptionsHandle
+
+#external
+pub type Argon2id
+pub fn Argon2id::memory(Self) -> Int32
+pub fn Argon2id::name(Self) -> String
+pub fn Argon2id::parallelism(Self) -> Int32
+pub fn Argon2id::passes(Self) -> Int32
+pub fn Argon2id::tag(Self) -> String
+
+#external
+pub type CryptoHandle
+
+#external
+pub type CryptoKey
+
+pub struct CryptoServices {
+  digest : @Effect.Provided[Digest]
+  mac : @Effect.Provided[Mac]
+  aead : @Effect.Provided[Aead]
+  signature : @Effect.Provided[Signature]
+  secure_random : @Effect.Provided[SecureRandom]
+}
+pub fn CryptoServices::aead_cap(Self) -> @Effect.Provided[Aead]
+pub fn CryptoServices::digest_cap(Self) -> @Effect.Provided[Digest]
+pub fn CryptoServices::mac_cap(Self) -> @Effect.Provided[Mac]
+pub fn CryptoServices::secure_random_cap(Self) -> @Effect.Provided[SecureRandom]
+pub fn CryptoServices::signature_cap(Self) -> @Effect.Provided[Signature]
+pub impl HasAead for CryptoServices
+pub impl HasDigest for CryptoServices
+pub impl HasMac for CryptoServices
+pub impl HasSecureRandom for CryptoServices
+pub impl HasSignature for CryptoServices
+
+#external
+pub type Digest
+pub fn Digest::service_id() -> String
+pub impl @Effect.ServiceTag for Digest
+
+#external
+pub type Hkdf
+pub fn Hkdf::name(Self) -> String
+pub fn Hkdf::tag(Self) -> String
+
+#external
+pub type HmacKey
+
+#external
+pub type Kdf
+pub fn[R] Kdf::derive_(Self, String, Bytes, salt~ : Bytes, length~ : Double, info? : Bytes) -> @Effect.Effect[Bytes, CryptoError, R]
+pub fn Kdf::service_id() -> String
+pub impl @Effect.ServiceTag for Kdf
+
+#external
+pub type Key
+
+#external
+pub type KeyAgreement
+pub fn[R] KeyAgreement::derive_shared_secret(Self, PrivateKey, PublicKey) -> @Effect.Effect[Bytes, CryptoError, R]
+pub fn[A, R] KeyAgreement::generate_key_pair(Self, A) -> @Effect.Effect[KeyPair, CryptoError, R]
+pub fn[R] KeyAgreement::public_key_of(Self, PrivateKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn KeyAgreement::service_id() -> String
+pub impl @Effect.ServiceTag for KeyAgreement
+
+#external
+pub type KeyPair
+
+#external
+pub type KeyWrap
+pub fn[A, R] KeyWrap::generate_key(Self, A) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[A, R] KeyWrap::generate_key_pair(Self, A) -> @Effect.Effect[KeyPair, CryptoError, R]
+pub fn KeyWrap::service_id() -> String
+pub fn[A, R] KeyWrap::unwrap(Self, UnwrapKey, A, Bytes) -> @Effect.Effect[SecretKey, CryptoError, R]
+pub fn[R] KeyWrap::wrap(Self, WrapKey, Key) -> @Effect.Effect[Bytes, CryptoError, R]
+pub impl @Effect.ServiceTag for KeyWrap
+
+#external
+pub type Mac
+pub fn Mac::service_id() -> String
+pub impl @Effect.ServiceTag for Mac
+
+#external
+pub type MacOptionsHandle
+
+#external
+pub type Password
+pub fn[R] Password::hash(Self, @Providers.Redacted[String]) -> @Effect.Effect[String, CryptoError, R]
+pub fn[R] Password::needs_rehash(Self, String) -> @Effect.Effect[Bool, CryptoError, R]
+pub fn Password::service_id() -> String
+pub fn[R] Password::verify(Self, @Providers.Redacted[String], String) -> @Effect.Effect[Bool, CryptoError, R]
+pub impl @Effect.ServiceTag for Password
+
+#external
+pub type PasswordHash
+pub fn PasswordHash::hash(Self) -> Bytes
+pub fn PasswordHash::salt(Self) -> Bytes
+
+#external
+pub type Pbkdf2
+pub fn Pbkdf2::iterations(Self) -> Int32
+pub fn Pbkdf2::name(Self) -> String
+pub fn Pbkdf2::tag(Self) -> String
+
+#external
+pub type PrivateKey
+
+#external
+pub type PublicKey
+
+#external
+pub type RsaOaep
+pub fn RsaOaep::modulus_length(Self) -> Int32
+pub fn RsaOaep::name(Self) -> String
+pub fn RsaOaep::tag(Self) -> String
+
+#external
+pub type RsaPkcs1v15
+pub fn RsaPkcs1v15::modulus_length(Self) -> Int32
+pub fn RsaPkcs1v15::name(Self) -> String
+pub fn RsaPkcs1v15::tag(Self) -> String
+
+#external
+pub type RsaPss
+pub fn RsaPss::modulus_length(Self) -> Int32
+pub fn RsaPss::name(Self) -> String
+pub fn RsaPss::salt_length(Self) -> Int32
+pub fn RsaPss::tag(Self) -> String
+
+#external
+pub type SecretKey
+
+#external
+pub type SecureRandom
+pub fn SecureRandom::service_id() -> String
+pub impl @Effect.ServiceTag for SecureRandom
+
+#external
+pub type SecureRandomMakeOut
+
+#external
+pub type Signature
+pub fn Signature::service_id() -> String
+pub impl @Effect.ServiceTag for Signature
+
+#external
+pub type UnwrapKey
+
+#external
+pub type WebCrypto
+pub fn WebCrypto::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn WebCrypto::reference_id() -> String
+pub fn WebCrypto::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for WebCrypto
+
+#external
+pub type WrapKey
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAead {
+  fn aead_cap(Self) -> @Effect.Provided[Aead]
+}
+pub impl HasAead for @Effect.Provided[Aead]
+
+pub(open) trait HasDigest {
+  fn digest_cap(Self) -> @Effect.Provided[Digest]
+}
+pub impl HasDigest for @Effect.Provided[Digest]
+
+pub(open) trait HasKdf {
+  fn kdf_cap(Self) -> @Effect.Provided[Kdf]
+}
+pub impl HasKdf for @Effect.Provided[Kdf]
+
+pub(open) trait HasKeyAgreement {
+  fn key_agreement_cap(Self) -> @Effect.Provided[KeyAgreement]
+}
+pub impl HasKeyAgreement for @Effect.Provided[KeyAgreement]
+
+pub(open) trait HasKeyWrap {
+  fn key_wrap_cap(Self) -> @Effect.Provided[KeyWrap]
+}
+pub impl HasKeyWrap for @Effect.Provided[KeyWrap]
+
+pub(open) trait HasMac {
+  fn mac_cap(Self) -> @Effect.Provided[Mac]
+}
+pub impl HasMac for @Effect.Provided[Mac]
+
+pub(open) trait HasPassword {
+  fn password_cap(Self) -> @Effect.Provided[Password]
+}
+pub impl HasPassword for @Effect.Provided[Password]
+
+pub(open) trait HasSecureRandom {
+  fn secure_random_cap(Self) -> @Effect.Provided[SecureRandom]
+}
+pub impl HasSecureRandom for @Effect.Provided[SecureRandom]
+
+pub(open) trait HasSignature {
+  fn signature_cap(Self) -> @Effect.Provided[Signature]
+}
+pub impl HasSignature for @Effect.Provided[Signature]

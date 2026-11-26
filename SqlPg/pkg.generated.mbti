@@ -1,0 +1,361 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/SqlPg"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
+  "opraying/effect/Process",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[RIn] layer_host(host? : String, port? : Int32, database? : String, username? : String, password? : @Providers.Redacted[String], ssl? : Bool, application_name? : String, max_connections? : Int32, min_connections? : Int32, connect_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration, transform_json? : Bool, prepare? : Bool) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+
+pub fn[RIn] layer_url(@Providers.Redacted[String], ssl? : Bool, application_name? : String, max_connections? : Int32, min_connections? : Int32, connect_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration, transform_json? : Bool, prepare? : Bool) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+
+pub fn pg_auth_md5_password(user~ : String, password~ : String, salt~ : Bytes) -> Result[String, AuthError]
+
+pub fn pg_auth_scram_continue(ScramFirst, Bytes) -> Result[PgAuthScramContinueOutOk, AuthError]
+
+pub fn pg_auth_scram_finish(ScramFinal, Bytes) -> Result[Unit, AuthError]
+
+pub fn pg_auth_scram_init(password~ : String, nonce~ : String) -> Result[PgAuthScramInitOutOk, AuthError]
+
+pub fn[E, R : HasPgClient] pg_client() -> @Effect.Effect[PgClient, E, R]
+
+pub fn[RIn] pg_client_layer(PgPoolConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+
+pub fn[RIn] pg_client_layer_config(config? : PgClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+
+pub fn[R, E, RIn] pg_client_layer_from(@Effect.Effect[PgClientAcquire, E, R]) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn]
+
+pub fn[R : @Effect.HasScope] pg_client_make(PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R]
+
+pub fn[R : @Effect.HasScope] pg_client_make_client(url? : @Providers.Redacted[String], host? : String, port? : Double, path? : String, database? : String, username? : String, connect_timeout? : @Effect.Duration, keep_alive? : @Effect.Duration, application_name? : String, startup_options? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String, transform_json? : Bool, multiplex? : Bool, multiplex_concurrency? : Double, prepare? : Bool, prepared_statement_cache_size? : Double, max_message_size? : Double, on_acquire? : @Effect.Effect[Unit, @Effect.NoError, R], acquire_for_stream? : Bool) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R]
+
+pub fn pg_client_make_compiler(transform? : (String) -> String, transform_json? : Bool) -> Compiler
+
+pub fn pg_config_url(@Providers.Redacted[String], ssl? : Bool, application_name? : String, max_connections? : Int32, min_connections? : Int32, connect_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration, transform_json? : Bool, prepare? : Bool) -> PgPoolConfig
+
+pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[PgConnection, E, R]
+
+pub fn[R : @Effect.HasScope] pg_connection_make(SqlPgConfig) -> @Effect.Effect[PgConnection, @Sql.SqlError, R]
+
+pub fn[V, R] pg_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[E, R] pg_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R]
+
+pub fn[R : @Effect.HasScope] pg_pool_make(SqlPgConfig) -> @Effect.Effect[PgPool, @Sql.SqlError, R]
+
+pub fn pg_protocol_decode_ssl_response(Int32) -> Result[String, ParseError]
+
+pub fn pg_protocol_encode(FrontendMessage) -> Result[Bytes, EncodeError]
+
+pub fn pg_protocol_encode_bind(PgProtocolOptionsHandle) -> Result[Bytes, EncodeError]
+
+pub fn pg_protocol_encode_cancel_request(pid~ : Double, secret~ : Double) -> Bytes
+
+pub fn pg_protocol_encode_close(PgProtocolOptions) -> Bytes
+
+pub fn pg_protocol_encode_describe(PgProtocolOptions) -> Bytes
+
+pub fn pg_protocol_encode_execute(PgProtocolOptions) -> Bytes
+
+pub fn pg_protocol_encode_flush() -> Bytes
+
+pub fn pg_protocol_encode_parse(PgProtocolOptions) -> Result[Bytes, EncodeError]
+
+pub fn pg_protocol_encode_password_message(PgProtocolOptions) -> Bytes
+
+pub fn pg_protocol_encode_sasl_initial_response(PgProtocolOptionsHandle) -> Bytes
+
+pub fn pg_protocol_encode_sasl_response(PgProtocolOptionsHandle) -> Bytes
+
+pub fn pg_protocol_encode_ssl_request() -> Bytes
+
+pub fn pg_protocol_encode_startup_message(StartupParameters) -> Bytes
+
+pub fn pg_protocol_encode_sync() -> Bytes
+
+pub fn pg_protocol_encode_terminate() -> Bytes
+
+pub fn[A, E] pg_protocol_make_bind_encoder((ValueSink, A) -> Result[Unit, E], text_format? : (A) -> Bool) -> PgProtocolMakeBindEncoderOut
+
+pub fn pg_protocol_make_parser(max_message_size? : Double) -> Parser
+
+pub fn[V] pg_types_array(ArrayView[V], Int32, registry? : Registry) -> Result[Parameter, CodecError]
+
+pub fn pg_types_array_oid_for(Int32, registry? : Registry) -> Double?
+
+pub fn pg_types_bool(Bool?) -> Parameter
+
+pub fn pg_types_bpchar(String?) -> Parameter
+
+pub fn pg_types_bytea(Bytes?) -> Parameter
+
+pub fn pg_types_cidr(String?) -> Parameter
+
+pub fn pg_types_date(String?) -> Parameter
+
+pub fn pg_types_decode(Bytes, Int32, Int32, registry? : Registry) -> Result[@Schema.Unknown, CodecError]
+
+pub fn[V] pg_types_encode(V, Int32, registry? : Registry) -> Result[Bytes, CodecError]
+
+pub fn pg_types_encode_parameter(Parameter, registry? : Registry) -> Result[PgTypesEncodeParameterOutOk, CodecError]
+
+pub fn pg_types_float4(Double?) -> Parameter
+
+pub fn pg_types_float8(Double?) -> Parameter
+
+pub fn pg_types_inet(String?) -> Parameter
+
+pub fn pg_types_int2(Double?) -> Parameter
+
+pub fn pg_types_int4(Double?) -> Parameter
+
+pub fn pg_types_int8(Int64?) -> Parameter
+
+pub fn pg_types_interval(Interval?) -> Parameter
+
+pub fn[A] pg_types_is_parameter(A) -> Bool
+
+pub fn pg_types_is_text_format(Parameter) -> Bool
+
+pub fn[V] pg_types_json(V) -> Parameter
+
+pub fn[V] pg_types_jsonb(V) -> Parameter
+
+pub fn pg_types_make_field_reader(ArrayView[Column], registry? : Registry) -> Result[FieldReader, CodecError]
+
+pub fn pg_types_make_registry() -> Registry
+
+pub fn pg_types_name(String?) -> Parameter
+
+pub fn pg_types_numeric(String?) -> Parameter
+
+pub fn pg_types_oid(Double?) -> Parameter
+
+pub fn[A] pg_types_register(Int32, @Schema.Schema[A, @Schema.Unknown]) -> Unit
+
+pub fn pg_types_text(String?) -> Parameter
+
+pub fn pg_types_time(Int64?) -> Parameter
+
+pub fn pg_types_timestamp(Double?) -> Parameter
+
+pub fn pg_types_timestamptz(Double?) -> Parameter
+
+pub fn pg_types_timetz(String?) -> Parameter
+
+pub fn pg_types_unregister(Int32) -> Unit
+
+pub fn pg_types_uuid(String?) -> Parameter
+
+pub fn pg_types_varchar(String?) -> Parameter
+
+pub fn pg_types_write_parameter(ValueSink, Parameter, registry? : Registry) -> Result[Unit, CodecError]
+
+// Errors
+
+// Types and methods
+#external
+pub type ArrayHelper
+pub fn ArrayHelper::tag(Self) -> String
+
+#external
+pub type AuthError
+
+#external
+pub type CodecError
+
+#external
+pub type Column
+
+#external
+pub type Compiler
+
+#external
+pub type Dequeue
+pub fn Dequeue::capacity(Self) -> Double
+pub fn Dequeue::schedule_running(Self) -> Bool
+pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
+
+#external
+pub type EncodeError
+
+#external
+pub type FieldReader
+
+#external
+pub type FrontendMessage
+
+#external
+pub type Interval
+
+#external
+pub type MigratorOptions
+
+#external
+pub type Parameter
+pub fn Parameter::oid(Self) -> Double
+
+#external
+pub type ParseError
+
+#external
+pub type Parser
+
+#external
+pub type PgAuthScramContinueOutOk
+
+#external
+pub type PgAuthScramInitOutOk
+
+#external
+pub type PgClient
+pub fn[E, R] PgClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
+pub fn PgClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn PgClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[V] PgClient::in_(Self, ArrayView[V]) -> ArrayHelper
+pub fn PgClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+pub fn PgClient::join(Self, String, add_parens? : Bool, fallback? : String) -> PgClientJoinOut
+pub fn[V] PgClient::json(Self, V) -> @Sql.Fragment
+pub fn[R : @Effect.HasScope] PgClient::listen(Self, String) -> @Effect.Effect[Dequeue, @Sql.SqlError, R]
+pub fn PgClient::literal(Self, String) -> @Sql.Fragment
+pub fn[R] PgClient::notify(Self, String, String) -> @Effect.Effect[Unit, @Sql.SqlError, R]
+pub fn[A, B, C, T, E] PgClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> PgClientOnDialectOut
+pub fn[A, B, C, T, E, F] PgClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> PgClientOnDialectOrElseOut
+pub fn PgClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[A, E, R] PgClient::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
+pub fn[A, E, R : @Effect.HasScope] PgClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn PgClient::service_id() -> String
+pub fn[R] PgClient::unsafe_(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R]
+pub fn[A] PgClient::update(Self, A, omit? : ArrayView[String]) -> RecordUpdateHelperSingle
+pub fn PgClient::update_values(Self, ArrayView[Map[String, @json.Json]], String) -> RecordUpdateHelper
+pub fn[A, E : Error, R] PgClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub fn PgClient::without_transforms(Self) -> PgClientWithoutTransformsOut
+pub impl @Effect.ServiceTag for PgClient
+
+#external
+pub type PgClientAcquire
+
+#external
+pub type PgClientConfig
+
+#external
+pub type PgClientJoinOut
+
+#external
+pub type PgClientMakeClientResult
+
+#external
+pub type PgClientMakeResult
+
+#external
+pub type PgClientOnDialectOrElseOut
+
+#external
+pub type PgClientOnDialectOut
+
+#external
+pub type PgClientWithoutTransformsOut
+
+#external
+pub type PgConnection
+pub fn[R : @Effect.HasScope] PgConnection::listen(Self, String) -> @Effect.Effect[Dequeue, @Sql.SqlError, R]
+pub fn[R] PgConnection::query(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[SqlPgResult, @Sql.SqlError, R]
+pub fn[R] PgConnection::query_values(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[Array[Array[@Schema.Unknown]], @Sql.SqlError, R]
+pub fn PgConnection::service_id() -> String
+pub fn[R] PgConnection::stream(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Stream.Stream[@Sql.Row, @Sql.SqlError, R]
+pub impl @Effect.ServiceTag for PgConnection
+
+#external
+pub type PgPool
+pub fn[E, R] PgPool::invalidate(Self, PgConnection) -> @Effect.Effect[Unit, E, R]
+pub fn PgPool::service_id() -> String
+pub fn[A, E : Error, R] PgPool::use_(Self, (PgConnection) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub impl @Effect.ServiceTag for PgPool
+
+#external
+pub type PgPoolConfig
+
+#external
+pub type PgProtocolMakeBindEncoderOut
+
+#external
+pub type PgProtocolOptions
+pub fn PgProtocolOptions::from_json(@json.Json) -> Self
+
+#external
+pub type PgProtocolOptionsHandle
+
+#external
+pub type PgTypesEncodeParameterOutOk
+
+#external
+pub type RecordInsertHelper
+
+#external
+pub type RecordUpdateHelper
+
+#external
+pub type RecordUpdateHelperSingle
+
+#external
+pub type Registry
+
+#external
+pub type ScramFinal
+
+#external
+pub type ScramFirst
+pub fn ScramFirst::from_json(@json.Json) -> Self
+
+#external
+pub type SqlPgConfig
+pub fn SqlPgConfig::from_json(@json.Json) -> Self
+
+#external
+pub type SqlPgResult
+pub fn SqlPgResult::command(Self) -> String
+pub fn SqlPgResult::oid(Self) -> Double?
+pub fn SqlPgResult::row_count(Self) -> Int32
+pub fn SqlPgResult::rows(Self) -> Array[@Sql.Row]
+
+#external
+pub type StartupParameters
+pub fn StartupParameters::from_json(@json.Json) -> Self
+
+#external
+pub type ValueSink
+
+// Type aliases
+
+// Traits
+pub(open) trait HasPgClient {
+  fn pg_client_cap(Self) -> @Effect.Provided[PgClient]
+}
+pub impl HasPgClient for @Effect.Provided[PgClient]
+
+pub(open) trait HasPgConnection {
+  fn pg_connection_cap(Self) -> @Effect.Provided[PgConnection]
+}
+pub impl HasPgConnection for @Effect.Provided[PgConnection]
+
+pub(open) trait HasPgPool {
+  fn pg_pool_cap(Self) -> @Effect.Provided[PgPool]
+}
+pub impl HasPgPool for @Effect.Provided[PgPool]

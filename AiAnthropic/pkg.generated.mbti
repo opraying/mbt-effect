@@ -1,0 +1,178 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AiAnthropic"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Ai",
+  "opraying/effect/Config",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[AiAnthropicConfig, E, R]
+
+pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[AnthropicClient, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(AnthropicClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(AnthropicClientOptions) -> @Effect.Effect[Service, E, R]
+
+pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[AnthropicConfig, E, R]
+
+pub fn[A, E, R] anthropic_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] anthropic_language_model_layer(options? : AnthropicLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R] anthropic_language_model_make(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+
+pub fn[E, RIn] anthropic_language_model_model(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[A, E, R] anthropic_language_model_with_config_override(@Effect.Effect[A, E, R], model? : String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Effect[A, E, R]
+
+pub fn anthropic_telemetry_add_gen_ai_annotations(@Effect.Span, AnthropicTelemetryAttributeOptions) -> Unit
+
+pub fn anthropic_tool_bash_20241022(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_bash_20250124(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_code_execution_20250522(Unit) -> ProviderDefined
+
+pub fn anthropic_tool_code_execution_20250825(Unit) -> ProviderDefined
+
+pub fn[T] anthropic_tool_computer_use_20241022(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double) -> ProviderDefined
+
+pub fn[T] anthropic_tool_computer_use_20250124(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double) -> ProviderDefined
+
+pub fn[T] anthropic_tool_computer_use_20251124(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double, enable_zoom? : Bool) -> ProviderDefined
+
+pub fn anthropic_tool_memory_20250818(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_text_editor_20241022(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_text_editor_20250124(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_text_editor_20250429(failure_mode? : @Schema.Unknown, max_characters? : Int32) -> ProviderDefined
+
+pub fn anthropic_tool_text_editor_20250728(failure_mode? : @Schema.Unknown, max_characters? : Int32) -> ProviderDefined
+
+pub fn anthropic_tool_tool_search_bm25_20251119(Unit) -> ProviderDefined
+
+pub fn anthropic_tool_tool_search_regex_20251119(Unit) -> ProviderDefined
+
+pub fn anthropic_tool_web_fetch_20250910(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String], max_content_tokens? : Int32) -> ProviderDefined
+
+pub fn anthropic_tool_web_search_20250305(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String]) -> ProviderDefined
+
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_workload_identity_layer(AnthropicWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] anthropic_workload_identity_make(AnthropicWorkloadIdentityOptionsHandle) -> @Effect.Effect[AnthropicWorkloadIdentityMakeResult, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] client_layer(api_key? : @Providers.Redacted[String], api_url? : String, api_version? : String) -> @Effect.Layer[@Effect.Provided[AnthropicClient], E, RIn]
+
+pub fn[E, R] defer_loading() -> @Effect.Effect[DeferLoading, E, R]
+
+pub fn[E] generated_anthropic_client_error(String, E, @Http.HttpClientResponse) -> AnthropicClientError
+
+pub fn generated_make(@Http.HttpClient, options? : GeneratedOptionsHandle) -> AnthropicClient
+
+pub fn[E, RIn : HasAnthropicClient] language_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] model_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, api_version? : String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type AiAnthropicConfig
+pub fn AiAnthropicConfig::service_id() -> String
+pub impl @Effect.ServiceTag for AiAnthropicConfig
+
+#external
+pub type AnthropicClient
+pub fn[R] AnthropicClient::create_message(Self, options? : AnthropicClientOptions) -> @Effect.Effect[AnthropicClientCreateMessageResult, @Ai.AiError, R]
+pub fn[R] AnthropicClient::create_message_stream(Self, options? : AnthropicClientOptions) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
+pub fn AnthropicClient::service_id() -> String
+pub fn[S] AnthropicClient::stream_request(Self, S) -> AnthropicClientStreamRequestOut
+pub impl @Effect.ServiceTag for AnthropicClient
+
+#external
+pub type AnthropicClientCreateMessageResult
+
+#external
+pub type AnthropicClientError
+pub fn AnthropicClientError::request(Self) -> @Http.HttpClientRequest
+pub fn AnthropicClientError::response(Self) -> @Http.HttpClientResponse
+
+#external
+pub type AnthropicClientOptions
+pub fn AnthropicClientOptions::from_json(@json.Json) -> Self
+
+#external
+pub type AnthropicClientStreamRequestOut
+
+#external
+pub type AnthropicConfig
+pub fn AnthropicConfig::service_id() -> String
+pub impl @Effect.ServiceTag for AnthropicConfig
+
+#external
+pub type AnthropicLanguageModelArgs0
+pub fn AnthropicLanguageModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type AnthropicLanguageModelOptions
+pub fn AnthropicLanguageModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type AnthropicTelemetryAttributeOptions
+pub fn AnthropicTelemetryAttributeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type AnthropicWorkloadIdentityMakeResult
+
+#external
+pub type AnthropicWorkloadIdentityOptionsHandle
+
+pub(all) struct DeferLoading(Bool)
+pub fn DeferLoading::default_value() -> Self
+pub fn DeferLoading::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] DeferLoading::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn DeferLoading::reference_id() -> String
+pub fn DeferLoading::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for DeferLoading
+
+#external
+pub type GeneratedOptionsHandle
+
+#external
+pub type MessageStreamEvent
+
+#external
+pub type ProviderDefined
+
+#external
+pub type Service
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAiAnthropicConfig {
+  fn ai_anthropic_config_cap(Self) -> @Effect.Provided[AiAnthropicConfig]
+}
+pub impl HasAiAnthropicConfig for @Effect.Provided[AiAnthropicConfig]
+
+pub(open) trait HasAnthropicClient {
+  fn anthropic_client_cap(Self) -> @Effect.Provided[AnthropicClient]
+}
+pub impl HasAnthropicClient for @Effect.Provided[AnthropicClient]
+
+pub(open) trait HasAnthropicConfig {
+  fn anthropic_config_cap(Self) -> @Effect.Provided[AnthropicConfig]
+}
+pub impl HasAnthropicConfig for @Effect.Provided[AnthropicConfig]

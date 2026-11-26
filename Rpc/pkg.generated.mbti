@@ -1,0 +1,466 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Rpc"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[ClientAbort, E, R]
+
+pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(retry_transient_errors? : Bool, on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] client_layer_protocol_worker(concurrency? : Double, target_utilization? : Double) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, R : @Effect.HasScope] client_make_no_serialization(RpcGroup, options? : RpcClientOptionsHandle) -> @Effect.Effect[RpcClientMakeNoSerializationResult, E, R]
+
+pub fn[E, R] client_make_protocol_http(@Http.HttpClient, options? : RpcClientOptionsHandle) -> @Effect.Effect[RpcClientMakeProtocolHttpResult, E, R]
+
+pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(retry_transient_errors? : Bool, on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[RpcClientMakeProtocolSocketResult, E, R]
+
+pub fn[R : @Effect.HasScope] client_make_protocol_worker(concurrency? : Double, target_utilization? : Double) -> @Effect.Effect[RpcClientMakeProtocolWorkerResult, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] client_with_headers(@Effect.Effect[A, E, R], @Http.Headers) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R : HasConnectionHooks] connection_hooks() -> @Effect.Effect[ConnectionHooks, E, R]
+
+pub fn[E, R] current_headers_override() -> @Effect.Effect[CurrentHeaders?, E, R]
+
+pub fn custom(RpcF) -> RpcCustomOut
+
+pub fn[E, R : HasDeprecated] deprecated() -> @Effect.Effect[Deprecated, E, R]
+
+pub fn[E, R : HasDescription] description() -> @Effect.Effect[Description, E, R]
+
+pub fn[E, R : HasErrors] errors() -> @Effect.Effect[Errors, E, R]
+
+pub fn[E, R : HasExamples] examples() -> @Effect.Effect[Examples, E, R]
+
+pub fn[R] exit_schema(R) -> @Effect.ExitRaw
+
+pub fn[E, R : HasExternalDocs] external_docs() -> @Effect.Effect[ExternalDocs, E, R]
+
+pub fn[A] fork(A) -> Wrapper
+
+pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer_async(String) -> @Effect.Layer[@Effect.Provided[RpcClientProtocol], E, RIn]
+
+pub fn[E, R : HasInitialMessage] initial_message() -> @Effect.Effect[InitialMessage, E, R]
+
+pub fn[A] is_rpc(A) -> Bool
+
+pub fn is_wrapper(RpcObject) -> Bool
+
+pub fn middleware_service() -> RpcMiddlewareServiceOut
+
+pub fn open_rpc_annotations(OpenRpcOptions) -> @Effect.Context
+
+pub fn open_rpc_from_rpc_group(RpcGroup, options? : OpenRpcOptions) -> OpenRPCSpec
+
+pub fn[E, R] parse_options_override() -> @Effect.Effect[ParseOptions?, E, R]
+
+pub fn[E, R : HasProtocol] protocol() -> @Effect.Effect[Protocol, E, R]
+
+pub fn[E, R : HasRpcSerialization] rpc_serialization() -> @Effect.Effect[RpcSerialization, E, R]
+
+pub fn schema_is_stream_schema(Constraint) -> Bool
+
+pub fn serialization_json_rpc(content_type? : String, control_messages? : Bool) -> RpcSerializationJsonRpcOut
+
+pub fn[E, RIn] serialization_layer_json() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] serialization_layer_json_rpc(content_type? : String, control_messages? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] serialization_layer_nd_json_rpc(content_type? : String, control_messages? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] serialization_layer_ndjson() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] serialization_layer_ndjson_with(options? : StreamOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] serialization_layer_schema_binary(fingerprint_payloads? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn serialization_make_ndjson(options? : StreamOptions) -> RpcSerializationMakeNdjsonOut
+
+pub fn serialization_nd_json_rpc(content_type? : String, control_messages? : Bool) -> RpcSerializationNdJsonRpcOut
+
+pub fn[E, RIn] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @Schema.Unknown], disable_fatal_defects? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] server_layer_http(options? : RpcServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] server_layer_protocol_http(options? : RpcServerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] server_layer_protocol_socket_server() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Providers.HasStdio] server_layer_protocol_stdio() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] server_layer_protocol_websocket(RpcServerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, R] server_make(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @Schema.Unknown], disable_fatal_defects? : Bool) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R : @Effect.HasScope] server_make_no_serialization(RpcGroup, options? : RpcServerOptionsHandle) -> @Effect.Effect[RpcServer, E, R]
+
+pub fn[E, R] server_make_protocol_http(options? : RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolHttpResult, E, R]
+
+pub fn[E, R] server_make_protocol_websocket(RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolWebsocketResult, E, R]
+
+pub fn[E, R] server_make_protocol_with_http_effect(options? : RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolWithHttpEffectResult, E, R]
+
+pub fn[E, R : HasSummary] summary() -> @Effect.Effect[Summary, E, R]
+
+pub fn[E, R : HasTags] tags() -> @Effect.Effect[Tags, E, R]
+
+pub fn[E, R] tracing_enabled() -> @Effect.Effect[TracingEnabled, E, R]
+
+pub fn[A] uninterruptible(A) -> Wrapper
+
+pub fn unwrap(WrapperOr) -> @Schema.Unknown
+
+pub fn[S, R] worker_initial_message(S) -> @Effect.Effect[RpcWorkerInitialMessageResult, Error, R]
+
+pub fn[S, R, E, RIn] worker_layer_initial_message(S, @Effect.Effect[RpcWorkerBuild, @Effect.NoError, R]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[S, E : Error, R] worker_make_initial_message(S, @Effect.Effect[RpcWorkerEffect, E, R]) -> @Effect.Effect[RpcWorkerMakeInitialMessageResult, Error, R]
+
+pub fn wrap(fork? : Bool, uninterruptible? : Bool) -> RpcWrapOut
+
+// Errors
+pub(all) suberror RpcTransportError {
+  RpcTransportError(message~ : String)
+}
+pub fn RpcTransportError::from_raw(@Effect.RawError) -> Self
+pub fn RpcTransportError::message(Self) -> String
+pub fn RpcTransportError::output(Self, &Logger) -> Unit
+pub fn RpcTransportError::to_string(Self) -> String
+pub impl Show for RpcTransportError
+
+// Types and methods
+#external
+pub type ClientAbort
+pub fn ClientAbort::service_id() -> String
+pub impl @Effect.ServiceTag for ClientAbort
+
+#external
+pub type ConnectionHooks
+pub fn ConnectionHooks::service_id() -> String
+pub impl @Effect.ServiceTag for ConnectionHooks
+
+#external
+pub type Constraint
+
+#external
+pub type CurrentHeaders
+pub fn CurrentHeaders::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CurrentHeaders::reference_id() -> String
+pub fn CurrentHeaders::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentHeaders
+
+pub(all) struct Deprecated(Bool)
+pub fn Deprecated::service_id() -> String
+pub impl @Effect.ServiceTag for Deprecated
+
+pub(all) struct Description(String)
+pub fn Description::service_id() -> String
+pub impl @Effect.ServiceTag for Description
+
+#external
+pub type Errors
+pub fn Errors::service_id() -> String
+pub impl @Effect.ServiceTag for Errors
+
+#external
+pub type Examples
+pub fn Examples::service_id() -> String
+pub impl @Effect.ServiceTag for Examples
+
+#external
+pub type ExternalDocs
+pub fn ExternalDocs::service_id() -> String
+pub impl @Effect.ServiceTag for ExternalDocs
+
+#external
+pub type FromClientEncoded
+
+#external
+pub type FromServerEncoded
+
+pub struct HandlerEntry {
+  // private fields
+}
+
+#external
+pub type InitialMessage
+pub fn InitialMessage::pipe(Self) -> @Schema.Unknown
+pub fn InitialMessage::service_id() -> String
+pub fn InitialMessage::to_json(Self) -> @Schema.Unknown
+pub fn InitialMessage::to_string(Self) -> String
+pub impl @Effect.ServiceTag for InitialMessage
+
+#external
+pub type OpenRPCSpec
+pub fn OpenRPCSpec::openrpc(Self) -> String
+
+#external
+pub type OpenRpcOptions
+pub fn OpenRpcOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OutDefault
+
+#external
+pub type ParseOptions
+pub fn ParseOptions::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn ParseOptions::reference_id() -> String
+pub fn ParseOptions::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for ParseOptions
+
+#external
+pub type Parser
+
+#external
+pub type Protocol
+pub fn[S] Protocol::codec_for(Self, S) -> @Schema.Schema[ProtocolCodecForOut, @Schema.Unknown]
+pub fn[E, R] Protocol::run(Self, Double, (FromServerEncoded) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, E, R]
+pub fn[R] Protocol::send(Self, Double, FromClientEncoded, transferables? : ArrayView[Transferable]) -> @Effect.Effect[Unit, RpcTransportError, R]
+pub fn Protocol::service_id() -> String
+pub impl @Effect.ServiceTag for Protocol
+
+#external
+pub type ProtocolCodecForOut
+
+#external
+pub type Rpc[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::handler(Self[Req, Res, Err], (Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Req, PEnc, Res, SEnc] Rpc::infallible(String, payload~ : @Schema.Schema[Req, PEnc], success~ : @Schema.Schema[Res, SEnc]) -> Self[Req, Res, @Effect.NoError]
+pub fn[Req, PEnc, Res, SEnc, Err, EEnc] Rpc::make(String, payload~ : @Schema.Schema[Req, PEnc], success~ : @Schema.Schema[Res, SEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::tag(Self[Req, Res, Err]) -> String
+
+#external
+pub type RpcClient
+pub fn[Req, Res, Err : Error, R] RpcClient::call(Self, Rpc[Req, Res, Err], Req) -> @Effect.Effect[Res, Error, R]
+pub fn[Req, Res, Err, E2, R] RpcClient::call_result(Self, Rpc[Req, Res, Err], Req) -> @Effect.Effect[Result[Res, RpcFailure[Err]], E2, R]
+pub fn[Req, Item, Err, R] RpcClient::call_stream(Self, RpcStream[Req, Item, Err], Req) -> @Stream.Stream[Item, Error, R]
+pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol] RpcClient::make(RpcGroup) -> @Effect.Effect[Self, E, R]
+pub fn[E, R : @Effect.HasScope + HasRpcHandlers] RpcClient::make_test(RpcGroup) -> @Effect.Effect[Self, E, R]
+
+#external
+pub type RpcClientMakeNoSerializationResult
+
+#external
+pub type RpcClientMakeProtocolHttpResult
+
+#external
+pub type RpcClientMakeProtocolSocketResult
+
+#external
+pub type RpcClientMakeProtocolWorkerResult
+
+#external
+pub type RpcClientOptionsHandle
+
+#external
+pub type RpcClientProtocol
+pub fn RpcClientProtocol::service_id() -> String
+pub impl @Effect.ServiceTag for RpcClientProtocol
+
+#external
+pub type RpcCustomOut
+
+#external
+pub type RpcF
+
+pub(all) enum RpcFailure[E] {
+  Domain(E)
+  Transport(String)
+}
+
+#external
+pub type RpcGroup
+pub fn[Req, Res, Err] RpcGroup::add(Self, Rpc[Req, Res, Err]) -> Self
+pub fn[Req, Item, Err] RpcGroup::add_stream(Self, RpcStream[Req, Item, Err]) -> Self
+pub fn RpcGroup::empty() -> Self
+pub fn RpcGroup::prefix(Self, String) -> Self
+pub fn[E, RIn] RpcGroup::to_layer(Self, Array[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
+
+#external
+pub type RpcHandlers
+
+#external
+pub type RpcMiddlewareServiceOut
+
+#external
+pub type RpcObject
+
+#external
+pub type RpcSerialization
+pub fn[S] RpcSerialization::codec_for(Self, S) -> @Schema.Schema[RpcSerializationCodecForOut, @Schema.Unknown]
+pub fn RpcSerialization::make_unsafe(Self, options? : RpcSerializationOptionsHandle) -> Parser
+pub fn RpcSerialization::service_id() -> String
+pub impl @Effect.ServiceTag for RpcSerialization
+
+#external
+pub type RpcSerializationCodecForOut
+
+#external
+pub type RpcSerializationJsonRpcOut
+
+#external
+pub type RpcSerializationMakeNdjsonOut
+
+#external
+pub type RpcSerializationNdJsonRpcOut
+
+#external
+pub type RpcSerializationOptionsHandle
+
+#external
+pub type RpcServer
+
+#external
+pub type RpcServerMakeProtocolHttpResult
+
+#external
+pub type RpcServerMakeProtocolWebsocketResult
+
+#external
+pub type RpcServerMakeProtocolWithHttpEffectResult
+
+#external
+pub type RpcServerOptions
+pub fn RpcServerOptions::from_json(@json.Json) -> Self
+
+#external
+pub type RpcServerOptionsHandle
+
+#external
+pub type RpcStream[Req, Item, Err]
+pub fn[Req, Item, Err] RpcStream::handler(Self[Req, Item, Err], (Req) -> @Stream.Stream[Item, Err, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(String, payload~ : @Schema.Schema[Req, PEnc], item~ : @Schema.Schema[Item, IEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Req, Item, Err]
+pub fn[Req, Item, Err] RpcStream::tag(Self[Req, Item, Err]) -> String
+
+#external
+pub type RpcWorkerBuild
+
+#external
+pub type RpcWorkerEffect
+
+#external
+pub type RpcWorkerInitialMessageResult
+
+#external
+pub type RpcWorkerMakeInitialMessageResult
+
+#external
+pub type RpcWrapOut
+
+#external
+pub type StreamOptions
+pub fn StreamOptions::from_json(@json.Json) -> Self
+
+pub(all) struct Summary(String)
+pub fn Summary::service_id() -> String
+pub impl @Effect.ServiceTag for Summary
+
+#external
+pub type Tags
+pub fn Tags::service_id() -> String
+pub impl @Effect.ServiceTag for Tags
+
+pub(all) struct TracingEnabled(String)
+pub fn TracingEnabled::default_value() -> Self
+pub fn TracingEnabled::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] TracingEnabled::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn TracingEnabled::reference_id() -> String
+pub fn TracingEnabled::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for TracingEnabled
+
+#external
+pub type Transferable
+
+#external
+pub type Wrapper
+pub fn Wrapper::fork(Self) -> Bool
+pub fn Wrapper::uninterruptible(Self) -> Bool
+
+#external
+pub type WrapperOr
+pub fn[A, B] WrapperOr::wrap_map(Self, (A) -> B) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait HasClientAbort {
+  fn client_abort_cap(Self) -> @Effect.Provided[ClientAbort]
+}
+pub impl HasClientAbort for @Effect.Provided[ClientAbort]
+
+pub(open) trait HasConnectionHooks {
+  fn connection_hooks_cap(Self) -> @Effect.Provided[ConnectionHooks]
+}
+pub impl HasConnectionHooks for @Effect.Provided[ConnectionHooks]
+
+pub(open) trait HasDeprecated {
+  fn deprecated_cap(Self) -> @Effect.Provided[Deprecated]
+}
+pub impl HasDeprecated for @Effect.Provided[Deprecated]
+
+pub(open) trait HasDescription {
+  fn description_cap(Self) -> @Effect.Provided[Description]
+}
+pub impl HasDescription for @Effect.Provided[Description]
+
+pub(open) trait HasErrors {
+  fn errors_cap(Self) -> @Effect.Provided[Errors]
+}
+pub impl HasErrors for @Effect.Provided[Errors]
+
+pub(open) trait HasExamples {
+  fn examples_cap(Self) -> @Effect.Provided[Examples]
+}
+pub impl HasExamples for @Effect.Provided[Examples]
+
+pub(open) trait HasExternalDocs {
+  fn external_docs_cap(Self) -> @Effect.Provided[ExternalDocs]
+}
+pub impl HasExternalDocs for @Effect.Provided[ExternalDocs]
+
+pub(open) trait HasInitialMessage {
+  fn initial_message_cap(Self) -> @Effect.Provided[InitialMessage]
+}
+pub impl HasInitialMessage for @Effect.Provided[InitialMessage]
+
+pub(open) trait HasProtocol {
+  fn protocol_cap(Self) -> @Effect.Provided[Protocol]
+}
+pub impl HasProtocol for @Effect.Provided[Protocol]
+
+pub(open) trait HasRpcClientProtocol {
+  fn rpc_client_protocol_cap(Self) -> @Effect.Provided[RpcClientProtocol]
+}
+pub impl HasRpcClientProtocol for @Effect.Provided[RpcClientProtocol]
+
+pub(open) trait HasRpcHandlers {
+  fn rpc_handlers_cap(Self) -> @Effect.Provided[RpcHandlers]
+}
+pub impl HasRpcHandlers for @Effect.Provided[RpcHandlers]
+
+pub(open) trait HasRpcSerialization {
+  fn rpc_serialization_cap(Self) -> @Effect.Provided[RpcSerialization]
+}
+pub impl HasRpcSerialization for @Effect.Provided[RpcSerialization]
+
+pub(open) trait HasSummary {
+  fn summary_cap(Self) -> @Effect.Provided[Summary]
+}
+pub impl HasSummary for @Effect.Provided[Summary]
+
+pub(open) trait HasTags {
+  fn tags_cap(Self) -> @Effect.Provided[Tags]
+}
+pub impl HasTags for @Effect.Provided[Tags]

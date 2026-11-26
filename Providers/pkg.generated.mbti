@@ -1,0 +1,105 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Providers"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
+  "opraying/effect/Process",
+}
+
+// Values
+pub fn[E, RIn] fs_path_layer_with(@FileSystem.FileSystem) -> @Effect.Layer[FsPathEnv, E, RIn]
+
+pub fn[E, RIn] fs_path_memory_layer(files? : Map[String, String], bytes? : Map[String, Bytes]) -> @Effect.Layer[FsPathEnv, E, RIn]
+
+pub fn[A] redacted_is_redacted(A) -> Bool
+
+pub fn redacted_make_equivalence(Equivalence) -> Equivalence
+
+pub fn[E, R : HasStdio] stdio() -> @Effect.Effect[Stdio, E, R]
+
+pub fn stdio_make(StdioOptionsHandle) -> Stdio
+
+pub fn[E, R : HasTerminal] terminal() -> @Effect.Effect[Terminal, E, R]
+
+pub fn[A] terminal_is_quit_error(A) -> Bool
+
+pub fn terminal_make(TerminalImpl) -> Terminal
+
+// Errors
+
+// Types and methods
+#external
+pub type Equivalence
+
+pub(all) struct FsPathEnv {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  path : @Effect.Provided[@Path.Path]
+}
+pub fn FsPathEnv::file_system_cap(Self) -> @Effect.Provided[@FileSystem.FileSystem]
+pub fn FsPathEnv::path_cap(Self) -> @Effect.Provided[@Path.Path]
+pub impl @FileSystem.HasFileSystem for FsPathEnv
+pub impl @Path.HasPath for FsPathEnv
+
+pub(all) struct PlatformServices {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  path : @Effect.Provided[@Path.Path]
+  spawner : @Effect.Provided[@Process.ChildProcessSpawner]
+  stdio : @Effect.Provided[Stdio]
+  terminal : @Effect.Provided[Terminal]
+}
+pub fn PlatformServices::child_process_spawner_cap(Self) -> @Effect.Provided[@Process.ChildProcessSpawner]
+pub fn PlatformServices::file_system_cap(Self) -> @Effect.Provided[@FileSystem.FileSystem]
+pub fn PlatformServices::path_cap(Self) -> @Effect.Provided[@Path.Path]
+pub fn PlatformServices::stdio_cap(Self) -> @Effect.Provided[Stdio]
+pub fn PlatformServices::terminal_cap(Self) -> @Effect.Provided[Terminal]
+pub impl @FileSystem.HasFileSystem for PlatformServices
+pub impl @Path.HasPath for PlatformServices
+pub impl @Process.HasChildProcessSpawner for PlatformServices
+pub impl HasStdio for PlatformServices
+pub impl HasTerminal for PlatformServices
+
+#external
+pub type Redacted[T]
+pub fn Redacted::key_hint(Self[String]) -> String
+pub fn[T] Redacted::make(T) -> Self[T]
+pub fn[T] Redacted::value(Self[T]) -> T
+pub fn[T] Redacted::wipe_unsafe(Self[T]) -> Bool
+
+#external
+pub type Stdio
+pub fn[E, R] Stdio::args(Self) -> @Effect.Effect[Array[String], E, R]
+pub fn Stdio::service_id() -> String
+pub fn[E, RIn] Stdio::test_layer(args? : Array[String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub impl @Effect.ServiceTag for Stdio
+
+#external
+pub type StdioOptionsHandle
+
+#external
+pub type Terminal
+pub fn[E, R] Terminal::columns(Self) -> @Effect.Effect[Int32, E, R]
+pub fn[R] Terminal::display(Self, String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
+pub fn[E, RIn] Terminal::make_layer(display~ : (String) -> Unit, columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, R] Terminal::rows(Self) -> @Effect.Effect[Int32, E, R]
+pub fn Terminal::service_id() -> String
+pub impl @Effect.ServiceTag for Terminal
+
+#external
+pub type TerminalImpl
+
+// Type aliases
+
+// Traits
+pub(open) trait HasStdio {
+  fn stdio_cap(Self) -> @Effect.Provided[Stdio]
+}
+pub impl HasStdio for @Effect.Provided[Stdio]
+pub impl[R : HasStdio] HasStdio for @Effect.WithScope[R]
+
+pub(open) trait HasTerminal {
+  fn terminal_cap(Self) -> @Effect.Provided[Terminal]
+}
+pub impl HasTerminal for @Effect.Provided[Terminal]
+pub impl[R : HasTerminal] HasTerminal for @Effect.WithScope[R]

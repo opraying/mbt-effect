@@ -1,0 +1,123 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Workers"
+
+import {
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[E, R : HasCollector] collector() -> @Effect.Effect[Collector, E, R]
+
+pub fn shared_memory_is_available() -> Bool
+
+pub fn shared_memory_is_shared(Bytes) -> Bool
+
+pub fn[C] shared_memory_make(C, Int32) -> Shared
+
+pub fn[C] shared_memory_schema(C) -> Declare
+
+pub fn[E, R : HasSpawner] spawner() -> @Effect.Effect[Spawner, E, R]
+
+pub fn[E, R] transferable_add_all(ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A] transferable_getter_add_all((A) -> Array[Transferable]) -> Getter
+
+pub fn transferable_make_collector_unsafe() -> TransferableMakeCollectorUnsafeOut
+
+pub fn[A] worker_error_is_worker_error(A) -> Bool
+
+pub fn[E, RIn] worker_layer_spawner(SpawnerFn) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn worker_make_platform() -> WorkerMakePlatformOut
+
+pub fn worker_make_unsafe(options? : WorkerOptionsHandle) -> Worker
+
+pub fn[E, R : HasWorkerPlatform] worker_platform() -> @Effect.Effect[WorkerPlatform, E, R]
+
+pub fn[E, R : HasWorkerRunnerPlatform] worker_runner_platform() -> @Effect.Effect[WorkerRunnerPlatform, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Collector
+pub fn[E, R] Collector::add_all(Self, ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]
+pub fn Collector::add_all_unsafe(Self, ArrayView[Transferable]) -> Unit
+pub fn Collector::clear_unsafe(Self) -> Array[Transferable]
+pub fn Collector::read_unsafe(Self) -> Array[Transferable]
+pub fn Collector::service_id() -> String
+pub impl @Effect.ServiceTag for Collector
+
+#external
+pub type Declare
+
+#external
+pub type Getter
+
+#external
+pub type Shared
+
+#external
+pub type Spawner
+pub fn Spawner::service_id() -> String
+pub impl @Effect.ServiceTag for Spawner
+
+#external
+pub type SpawnerFn
+
+#external
+pub type Transferable
+pub fn[S] Transferable::schema(S, TransferableF) -> Self
+
+#external
+pub type TransferableF
+
+#external
+pub type TransferableMakeCollectorUnsafeOut
+
+#external
+pub type Worker
+
+#external
+pub type WorkerMakePlatformOut
+
+#external
+pub type WorkerOptionsHandle
+
+#external
+pub type WorkerPlatform
+pub fn WorkerPlatform::service_id() -> String
+pub fn[R] WorkerPlatform::spawn(Self, Double) -> @Effect.Effect[Worker, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for WorkerPlatform
+
+#external
+pub type WorkerRunner
+
+#external
+pub type WorkerRunnerPlatform
+pub fn WorkerRunnerPlatform::service_id() -> String
+pub fn[R] WorkerRunnerPlatform::start(Self) -> @Effect.Effect[WorkerRunner, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for WorkerRunnerPlatform
+
+// Type aliases
+
+// Traits
+pub(open) trait HasCollector {
+  fn collector_cap(Self) -> @Effect.Provided[Collector]
+}
+pub impl HasCollector for @Effect.Provided[Collector]
+
+pub(open) trait HasSpawner {
+  fn spawner_cap(Self) -> @Effect.Provided[Spawner]
+}
+pub impl HasSpawner for @Effect.Provided[Spawner]
+
+pub(open) trait HasWorkerPlatform {
+  fn worker_platform_cap(Self) -> @Effect.Provided[WorkerPlatform]
+}
+pub impl HasWorkerPlatform for @Effect.Provided[WorkerPlatform]
+
+pub(open) trait HasWorkerRunnerPlatform {
+  fn worker_runner_platform_cap(Self) -> @Effect.Provided[WorkerRunnerPlatform]
+}
+pub impl HasWorkerRunnerPlatform for @Effect.Provided[WorkerRunnerPlatform]

@@ -1,0 +1,405 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Sql"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
+  "opraying/effect/Schema",
+  "opraying/effect/State",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[S, R] client_active_transaction_connection((S, Double)) -> @Effect.Effect[S, SqlError, R]
+
+pub fn[C] client_make_sqlite_acquirers(connection~ : @Effect.Effect[C, SqlError, @Effect.NoEnv], semaphore~ : @State.Semaphore, is_transaction? : (C) -> Bool) -> SqlClientMakeSqliteAcquirersOut
+
+pub fn client_transaction_connection(Int32) -> Service
+
+pub fn[E, R : HasConnection] connection() -> @Effect.Effect[Connection, E, R]
+
+pub fn[E, R] current_transformer_override() -> @Effect.Effect[CurrentTransformer?, E, R]
+
+pub fn[V, R] error_classify_sqlite_error(V, message? : String, operation? : String) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[A] error_is_sql_error(A) -> Bool
+
+pub fn[A] error_is_sql_error_reason(A) -> Bool
+
+pub fn[Req, REnc, R] execute_schema(request~ : @Schema.Schema[Req, REnc], execute~ : (REnc) -> @Effect.Effect[Unit, SqlError, R]) -> (Req) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[Req, REnc, Res, OutEnc, R] find_all(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Array[Res], Error, R]
+
+pub fn[Req, REnc, Res, OutEnc, R] find_one_option(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Res?, Error, R]
+
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(String) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[V, R] migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
+
+pub fn[S, E, R : HasSqlClient] model_make_repository(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R]
+
+pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeResolversResult, E, R]
+
+pub fn resolver_find_by_id(SqlResolverOptionsHandle) -> RequestResolver
+
+pub fn resolver_grouped(SqlResolverOptionsHandle) -> RequestResolver
+
+pub fn resolver_ordered(SqlResolverOptionsHandle) -> RequestResolver
+
+pub fn[T, R] resolver_request(T, RequestResolver) -> @Effect.Effect[@Schema.Unknown, Error, R]
+
+pub fn[T] resolver_sql_request(T) -> SqlRequest
+
+pub fn resolver_void_(SqlResolverOptionsHandle) -> RequestResolver
+
+pub fn[R : HasSqlClient] run_migrations(Map[String, @Effect.Effect[Unit, SqlError, SqlClientEnv]], table? : String) -> @Effect.Effect[Array[(Int32, String)], SqlError, R]
+
+pub fn[E, R] safe_integers() -> @Effect.Effect[SafeIntegers, E, R]
+
+pub fn schema_find_non_empty(SqlSchemaOptionsHandle) -> SqlSchemaFindNonEmptyOut
+
+pub fn schema_find_one(SqlSchemaOptionsHandle) -> SqlSchemaFindOneOut
+
+pub fn[E, R] span_propagation_enabled() -> @Effect.Effect[SpanPropagationEnabled, E, R]
+
+pub fn[E, R : HasSqlClient] sql_client() -> @Effect.Effect[SqlClient, E, R]
+
+pub fn[V, R] statement(Acquirer, Compiler, ArrayView[String], ArrayView[V], ArrayView[(String, @json.Json)], transform_rows? : StatementTransformRows, borrower? : Borrower) -> @Effect.Effect[Array[@Schema.Unknown], SqlError, R]
+
+pub fn statement_and_(ArrayView[Fragment]) -> Fragment
+
+pub fn[V] statement_array_helper(ArrayView[V]) -> ArrayHelper
+
+pub fn statement_csv(ArrayView[Fragment]) -> Fragment
+
+pub fn statement_custom(StatementKind) -> StatementCustomOut
+
+pub fn statement_default_escape(String) -> StatementDefaultEscapeOut
+
+pub fn statement_default_transforms((String) -> String, nested? : Bool) -> StatementDefaultTransformsOut
+
+pub fn statement_fragment(ArrayView[Segment]) -> Fragment
+
+pub fn statement_identifier(String) -> Identifier
+
+pub fn statement_is_custom(StatementKind) -> StatementIsCustomOut
+
+pub fn[A] statement_is_fragment(A) -> Bool
+
+pub fn statement_join(String, add_parens? : Bool, fallback? : String) -> StatementJoinOut
+
+pub fn statement_literal(String, params? : ArrayView[@Schema.Unknown]) -> Literal
+
+pub fn statement_make(Acquirer, Compiler, ArrayView[(String, @json.Json)], transform_rows? : StatementTransformRows, borrower? : Borrower) -> Constructor
+
+pub fn statement_make_compiler(CompilerOptions) -> Compiler
+
+pub fn statement_or_(ArrayView[Fragment]) -> Fragment
+
+pub fn[V] statement_parameter(V) -> Parameter
+
+pub fn[V] statement_primitive_kind(V) -> PrimitiveKind
+
+pub fn statement_record_insert_helper(ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+
+pub fn statement_record_update_helper(ArrayView[Map[String, @json.Json]], String) -> RecordUpdateHelper
+
+pub fn statement_record_update_helper_single(Map[String, @json.Json], ArrayView[String]) -> RecordUpdateHelperSingle
+
+pub fn statement_span_name(ArrayView[(String, @json.Json)]) -> String
+
+pub fn statement_span_target(ArrayView[(String, @json.Json)]) -> String?
+
+pub fn[E, R] stream_async_pause_resume(SqlStreamRegister, buffer_size? : Int32) -> @Stream.Stream[@Schema.Unknown, E, R]
+
+pub fn[A, E, R] with_begin_transaction(@Effect.Effect[A, E, R], String) -> @Effect.Effect[A, E, R]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SqlError {
+  SqlError(kind~ : SqlErrorKind, message~ : String)
+}
+pub fn SqlError::equal(Self, Self) -> Bool
+pub fn SqlError::from_raw(@Effect.RawError) -> Self
+pub fn SqlError::kind(Self) -> SqlErrorKind
+pub fn SqlError::message(Self) -> String
+pub fn SqlError::not_equal(Self, Self) -> Bool
+pub fn SqlError::output(Self, &Logger) -> Unit
+pub fn SqlError::to_repr(Self) -> @debug.Repr
+pub fn SqlError::to_string(Self) -> String
+pub impl Show for SqlError
+
+// Types and methods
+#external
+pub type Acquirer
+
+#external
+pub type ArrayHelper
+pub fn ArrayHelper::tag(Self) -> String
+
+#external
+pub type Borrower
+
+#external
+pub type Compiler
+
+#external
+pub type CompilerOptions
+
+#external
+pub type Connection
+pub fn[V, R] Connection::execute(Self, String, ArrayView[V], transform_rows? : ConnectionTransformRows) -> @Effect.Effect[Array[@Schema.Unknown], SqlError, R]
+pub fn[V, R] Connection::execute_raw(Self, String, ArrayView[V]) -> @Effect.Effect[@Schema.Unknown, SqlError, R]
+pub fn[V, R] Connection::execute_stream(Self, String, ArrayView[V], transform_rows? : ConnectionTransformRows) -> @Stream.Stream[@Schema.Unknown, SqlError, R]
+pub fn[V, R] Connection::execute_unprepared(Self, String, ArrayView[V], transform_rows? : ConnectionTransformRows) -> @Effect.Effect[Array[@Schema.Unknown], SqlError, R]
+pub fn[V, R] Connection::execute_values(Self, String, ArrayView[V]) -> @Effect.Effect[Array[Array[@Schema.Unknown]], SqlError, R]
+pub fn[V, R] Connection::execute_values_unprepared(Self, String, ArrayView[V]) -> @Effect.Effect[Array[Array[@Schema.Unknown]], SqlError, R]
+pub fn Connection::service_id() -> String
+pub impl @Effect.ServiceTag for Connection
+
+#external
+pub type ConnectionTransformRows
+
+#external
+pub type Constructor
+
+#external
+pub type CurrentTransformer
+pub fn CurrentTransformer::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CurrentTransformer::reference_id() -> String
+pub fn CurrentTransformer::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentTransformer
+
+#external
+pub type Fragment
+pub fn Fragment::segments(Self) -> Array[Segment]
+
+#external
+pub type Identifier
+pub fn Identifier::tag(Self) -> String
+pub fn Identifier::value(Self) -> String
+
+#external
+pub type Literal
+pub fn Literal::tag(Self) -> String
+pub fn Literal::value(Self) -> String
+
+#external
+pub type Parameter
+pub fn Parameter::tag(Self) -> String
+
+#derive(Eq)
+pub(all) enum PrimitiveKind {
+  Date
+  Int8Array
+  Uint8Array
+  Bigint
+  Boolean
+  Null
+  Number
+  String
+}
+pub fn PrimitiveKind::equal(Self, Self) -> Bool
+pub fn PrimitiveKind::from_string(String) -> Self?
+pub fn PrimitiveKind::not_equal(Self, Self) -> Bool
+pub fn PrimitiveKind::output(Self, &Logger) -> Unit
+pub fn PrimitiveKind::to_string(Self) -> String
+pub impl Show for PrimitiveKind
+
+#external
+pub type RecordInsertHelper
+
+#external
+pub type RecordUpdateHelper
+
+#external
+pub type RecordUpdateHelperSingle
+
+#external
+pub type RequestResolver
+
+#external
+pub type ResolvedMigration
+
+#external
+pub type Row
+pub fn Row::bool(Self, String) -> Bool
+pub fn Row::bytes(Self, String) -> Bytes
+pub fn Row::double(Self, String) -> Double
+pub fn Row::from_map(Map[String, SqlParam]) -> Self
+#alias("_[_]")
+pub fn Row::get(Self, String) -> SqlParam
+pub fn Row::has(Self, String) -> Bool
+pub fn Row::int(Self, String) -> Int32
+pub fn Row::keys(Self) -> Array[String]
+pub fn Row::opt_bool(Self, String) -> Bool?
+pub fn Row::opt_bytes(Self, String) -> Bytes?
+pub fn Row::opt_double(Self, String) -> Double?
+pub fn Row::opt_int(Self, String) -> Int32?
+pub fn Row::opt_string(Self, String) -> String?
+pub fn Row::string(Self, String) -> String
+
+pub(all) struct SafeIntegers(Bool)
+pub fn SafeIntegers::default_value() -> Self
+pub fn SafeIntegers::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] SafeIntegers::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn SafeIntegers::reference_id() -> String
+pub fn SafeIntegers::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SafeIntegers
+
+#external
+pub type Segment
+
+#external
+pub type Service
+
+pub(all) struct SpanPropagationEnabled(Bool)
+pub fn SpanPropagationEnabled::default_value() -> Self
+pub fn SpanPropagationEnabled::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] SpanPropagationEnabled::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn SpanPropagationEnabled::reference_id() -> String
+pub fn SpanPropagationEnabled::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SpanPropagationEnabled
+
+#external
+pub type SqlClient
+pub fn SqlClient::driver(Self) -> String
+pub fn[R] SqlClient::execute(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Unit, SqlError, R]
+pub fn[R] SqlClient::execute_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Unit, SqlError, R]
+pub fn[E, RIn] SqlClient::mock_layer_async((String, Array[SqlParam]) -> Result[Array[Row], String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[R] SqlClient::query(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn SqlClient::service_id() -> String
+pub fn[R] SqlClient::stream(Self, String, params? : Array[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
+pub fn[R] SqlClient::stream_with(Self, String, Array[&ToSqlParam]) -> @Stream.Stream[Row, SqlError, R]
+pub fn[A, R] SqlClient::with_transaction(Self, @Effect.Effect[A, SqlError, R]) -> @Effect.Effect[A, SqlError, R]
+pub fn[A, E : Error, R] SqlClient::with_transaction_widen(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
+pub impl @Effect.ServiceTag for SqlClient
+
+pub(all) struct SqlClientEnv {
+  sql : @Effect.Provided[SqlClient]
+}
+pub fn SqlClientEnv::sql_client_cap(Self) -> @Effect.Provided[SqlClient]
+pub impl HasSqlClient for SqlClientEnv
+
+#external
+pub type SqlClientMakeSqliteAcquirersOut
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SqlErrorKind {
+  Connection
+  Syntax
+  Constraint
+  UniqueViolation
+  Deadlock
+  Serialization
+  LockTimeout
+  StatementTimeout
+  ResultLengthMismatch
+  Migration
+  Unknown
+}
+pub fn SqlErrorKind::equal(Self, Self) -> Bool
+pub fn SqlErrorKind::not_equal(Self, Self) -> Bool
+pub fn SqlErrorKind::output(Self, &Logger) -> Unit
+pub fn SqlErrorKind::to_repr(Self) -> @debug.Repr
+pub fn SqlErrorKind::to_string(Self) -> String
+pub impl Show for SqlErrorKind
+
+#external
+pub type SqlModelMakeRepositoryResult
+
+#external
+pub type SqlModelMakeResolversResult
+pub fn SqlModelMakeResolversResult::delete_(Self) -> RequestResolver
+pub fn SqlModelMakeResolversResult::find_by_id(Self) -> RequestResolver
+pub fn SqlModelMakeResolversResult::insert(Self) -> RequestResolver
+pub fn SqlModelMakeResolversResult::insert_void(Self) -> RequestResolver
+
+#external
+pub type SqlModelOptionsHandle
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SqlParam {
+  Null
+  Text(String)
+  Int(Int32)
+  BigInt(Int64)
+  Float(Double)
+  Bool(Bool)
+  Blob(Bytes)
+}
+pub fn SqlParam::equal(Self, Self) -> Bool
+pub fn SqlParam::not_equal(Self, Self) -> Bool
+pub fn SqlParam::output(Self, &Logger) -> Unit
+pub fn SqlParam::to_repr(Self) -> @debug.Repr
+pub fn SqlParam::to_sql_param(Self) -> Self
+pub fn SqlParam::to_string(Self) -> String
+pub impl Show for SqlParam
+pub impl ToSqlParam for SqlParam
+
+#external
+pub type SqlRequest
+
+#external
+pub type SqlResolverOptionsHandle
+
+#external
+pub type SqlSchemaFindNonEmptyOut
+
+#external
+pub type SqlSchemaFindOneOut
+
+#external
+pub type SqlSchemaOptionsHandle
+
+#external
+pub type SqlStreamRegister
+
+#external
+pub type StatementCustomOut
+
+#external
+pub type StatementDefaultEscapeOut
+
+#external
+pub type StatementDefaultTransformsOut
+
+#external
+pub type StatementIsCustomOut
+
+#external
+pub type StatementJoinOut
+
+#external
+pub type StatementKind
+
+#external
+pub type StatementTransformRows
+
+// Type aliases
+
+// Traits
+pub(open) trait HasConnection {
+  fn connection_cap(Self) -> @Effect.Provided[Connection]
+}
+pub impl HasConnection for @Effect.Provided[Connection]
+
+pub(open) trait HasSqlClient {
+  fn sql_client_cap(Self) -> @Effect.Provided[SqlClient]
+}
+pub impl HasSqlClient for @Effect.Provided[SqlClient]
+
+pub(open) trait ToSqlParam {
+  fn to_sql_param(Self) -> SqlParam
+}
+pub impl ToSqlParam for Bool
+pub impl ToSqlParam for Int32
+pub impl ToSqlParam for Int64
+pub impl ToSqlParam for Double
+pub impl ToSqlParam for String
+pub impl[T : ToSqlParam] ToSqlParam for T?
+pub impl ToSqlParam for Bytes

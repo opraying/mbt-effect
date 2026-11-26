@@ -1,0 +1,379 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/PlatformBun"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Cluster",
+  "opraying/effect/Config",
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+  "opraying/effect/Net",
+  "opraying/effect/Path",
+  "opraying/effect/Process",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, RIn] address_resolver_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] app_services_layer() -> @Effect.Layer[BunAppServices, E, RIn]
+
+pub fn[E, R : HasBunRedis] bun_redis() -> @Effect.Effect[BunRedis, E, R]
+
+pub fn[E, RIn] bun_services_layer() -> @Effect.Layer[@Providers.PlatformServices, E, RIn]
+
+pub fn child_process_spawner_flatten_command(@Process.Command) -> FlattenedPipeline
+
+pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner_layer() -> @Effect.Layer[@Effect.Provided[@Process.ChildProcessSpawner], E, RIn]
+
+pub fn[RIn] cluster_http_layer(options? : BunClusterHttpOptions) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
+
+pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, RIn] cluster_http_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] cluster_socket_layer(serialization? : String, runner_health? : String) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
+
+pub fn[E, RIn] cluster_socket_layer_client_protocol() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] cluster_socket_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, RIn] crypto_layer() -> @Effect.Layer[BunCrypto, E, RIn]
+
+pub fn[E, RIn] crypto_layer_aead() -> @Effect.Layer[@Effect.Provided[@Crypto.Aead], E, RIn]
+
+pub fn[E, RIn] crypto_layer_cipher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_digest() -> @Effect.Layer[@Effect.Provided[@Crypto.Digest], E, RIn]
+
+pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] crypto_layer_mac() -> @Effect.Layer[@Effect.Provided[@Crypto.Mac], E, RIn]
+
+pub fn[E, RIn] crypto_layer_secure_random() -> @Effect.Layer[@Effect.Provided[@Crypto.SecureRandom], E, RIn]
+
+pub fn[E, RIn] crypto_layer_signature() -> @Effect.Layer[@Effect.Provided[@Crypto.Signature], E, RIn]
+
+pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[@Crypto.CryptoServices, E, RIn]
+
+pub fn[E, R] datagram_socket_from_udp_socket(PlatformBunEffect, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
+
+pub fn[E, RIn] datagram_socket_layer(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] datagram_socket_make(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
+
+pub fn[E, RIn] dns_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] dns_layer_config(options? : BunDnsOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Effect.HasScope] dns_make(name_servers? : ArrayView[String], timeout? : @Effect.Duration, tries? : Int32) -> @Effect.Effect[BunDnsMakeResult, @Net.NetAddressError, R]
+
+pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R]
+
+pub fn[E, RIn] file_system_layer() -> @Effect.Layer[@Effect.Provided[@FileSystem.FileSystem], E, RIn]
+
+pub fn[E, RIn] fs_path_layer() -> @Effect.Layer[@Providers.FsPathEnv, E, RIn]
+
+pub fn[E, RIn] http_client_layer() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, RIn] http_client_layer_options(BunHttpClientOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+
+pub fn[E, RIn] http_platform_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, RIn] http_server_layer(V) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[RIn] http_server_layer_config(PlatformBunConfig) -> @Effect.Layer[BunHttpServer, Error, RIn]
+
+pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[V, RIn] http_server_layer_server(V) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[E, RIn] http_server_layer_test() -> @Effect.Layer[BunHttpServer, E, RIn]
+
+pub fn[V, R : @Effect.HasScope] http_server_make(V) -> @Effect.Effect[BunHttpServerMakeResult, @Effect.UpstreamError, R]
+
+pub fn http_server_request_to_bun_server_request(@Http.HttpServerRequest) -> BunRequest
+
+pub fn[E, R : HasIncomingMessage] incoming_message() -> @Effect.Effect[IncomingMessage, E, R]
+
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(Request) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R]
+
+pub fn[R] multipart_stream(Request) -> @Stream.Stream[Part, @Effect.UpstreamError, R]
+
+pub fn[E, R : HasNetSocket] net_socket() -> @Effect.Effect[NetSocket, E, R]
+
+pub fn[E, RIn] path_layer() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
+
+pub fn[E, RIn] path_layer_posix() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
+
+pub fn[E, RIn] path_layer_win32() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
+
+pub fn[V, E, RIn] redis_layer(V) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] redis_layer_config(PlatformBunConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
+
+pub fn[A, E] runtime_run_main(@Effect.Effect[A, E, @Effect.NoEnv], disable_error_reporting? : Bool) -> Unit
+
+pub fn[E, RIn] services_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, E, R] sink_from_writable(options? : BunSinkOptionsHandle) -> @Stream.Sink[Unit, A, E, R]
+
+pub fn sink_from_writable_channel(options? : BunSinkOptionsHandle) -> Channel
+
+pub fn[R2, E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R2], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
+
+pub fn[RIn] socket_layer_net(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
+
+pub fn[RIn] socket_layer_tls(options? : BunSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
+
+pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn]
+
+pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[@Effect.Provided[@Socket.WebSocketConstructor], E, RIn]
+
+pub fn[E, R] socket_make_net(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> @Effect.Effect[@Socket.Socket, E, R]
+
+pub fn socket_make_net_channel(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> Channel
+
+pub fn[E, R] socket_make_tls(options? : BunSocketOptions) -> @Effect.Effect[@Socket.Socket, E, R]
+
+pub fn socket_make_tls_channel(options? : BunSocketOptions) -> Channel
+
+pub fn[RIn] socket_server_layer(BunSocketServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[RIn] socket_server_layer_tls(BunSocketServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[RIn] socket_server_layer_web_socket(ServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+
+pub fn[R : @Effect.HasScope] socket_server_make(BunSocketServerOptions) -> @Effect.Effect[BunSocketServerMakeResult, @Effect.UpstreamError, R]
+
+pub fn[R : @Effect.HasScope] socket_server_make_tls(BunSocketServerOptions) -> @Effect.Effect[BunSocketServerMakeTlsResult, @Effect.UpstreamError, R]
+
+pub fn[R : @Effect.HasScope] socket_server_make_web_socket(ServerOptions) -> @Effect.Effect[BunSocketServerMakeWebSocketResult, @Effect.UpstreamError, R]
+
+pub fn[E, RIn] stdio_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Stdio], E, RIn]
+
+pub fn[E, R] stream_body_fallback() -> @Effect.Effect[StreamBodyFallback, E, R]
+
+pub fn stream_from_duplex(options? : BunStreamOptionsHandle) -> Channel
+
+pub fn[E, R] stream_from_readable(options? : BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+
+pub fn stream_from_readable_channel(options? : BunStreamOptionsHandle) -> Channel
+
+pub fn[E, R] stream_from_readable_stream(options? : BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+
+pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], options? : BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+
+pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
+
+pub fn[E, R] stream_to_array_buffer(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[ArrayBuffer, E, R]
+
+pub fn[E, R] stream_to_readable(@Stream.Stream[String, E, R]) -> @Effect.Effect[Readable, E, R]
+
+pub fn[E] stream_to_readable_never(@Stream.Stream[String, E, @Effect.NoEnv]) -> Readable
+
+pub fn[E, R] stream_to_string(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[String, E, R]
+
+pub fn[E, R] stream_to_uint8_array(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[Bytes, E, R]
+
+pub fn[E, RIn] terminal_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Terminal], E, RIn]
+
+pub fn[E, R : @Effect.HasScope] terminal_make(should_quit? : (UserInput) -> Bool) -> @Effect.Effect[@Providers.Terminal, E, R]
+
+pub fn[E, RIn] worker_layer((Double) -> Worker) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+// Errors
+
+// Types and methods
+#external
+pub type ArrayBuffer
+
+pub(all) struct BunAppServices {
+  platform : @Providers.PlatformServices
+  http : @Effect.Provided[@Http.HttpClient]
+}
+pub fn BunAppServices::child_process_spawner_cap(Self) -> @Effect.Provided[@Process.ChildProcessSpawner]
+pub fn BunAppServices::file_system_cap(Self) -> @Effect.Provided[@FileSystem.FileSystem]
+pub fn BunAppServices::http_client_cap(Self) -> @Effect.Provided[@Http.HttpClient]
+pub fn BunAppServices::path_cap(Self) -> @Effect.Provided[@Path.Path]
+pub fn BunAppServices::stdio_cap(Self) -> @Effect.Provided[@Providers.Stdio]
+pub fn BunAppServices::terminal_cap(Self) -> @Effect.Provided[@Providers.Terminal]
+pub impl @FileSystem.HasFileSystem for BunAppServices
+pub impl @Http.HasHttpClient for BunAppServices
+pub impl @Path.HasPath for BunAppServices
+pub impl @Process.HasChildProcessSpawner for BunAppServices
+pub impl @Providers.HasStdio for BunAppServices
+pub impl @Providers.HasTerminal for BunAppServices
+
+#external
+pub type BunClusterHttpOptions
+pub fn BunClusterHttpOptions::from_json(@json.Json) -> Self
+
+#external
+pub type BunCrypto
+
+#external
+pub type BunDnsMakeResult
+
+#external
+pub type BunDnsOptionsHandle
+
+#external
+pub type BunHttpClientOptionsHandle
+
+#external
+pub type BunHttpServer
+
+#external
+pub type BunHttpServerMakeResult
+
+#external
+pub type BunRedis
+pub fn BunRedis::service_id() -> String
+pub fn[R] BunRedis::use_(Self, BunRedisF) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+pub impl @Effect.ServiceTag for BunRedis
+
+#external
+pub type BunRedisF
+
+#external
+pub type BunRequest
+
+#external
+pub type BunSinkOptionsHandle
+
+#external
+pub type BunSocketOptions
+pub fn BunSocketOptions::from_json(@json.Json) -> Self
+
+#external
+pub type BunSocketServerMakeResult
+
+#external
+pub type BunSocketServerMakeTlsResult
+
+#external
+pub type BunSocketServerMakeWebSocketResult
+
+#external
+pub type BunSocketServerOptions
+pub fn BunSocketServerOptions::from_json(@json.Json) -> Self
+
+#external
+pub type BunStreamOptionsHandle
+
+#external
+pub type Channel
+
+#external
+pub type DatagramSocket
+
+#external
+pub type Duplex
+
+#external
+pub type Fetch
+pub fn Fetch::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Fetch::reference_id() -> String
+pub fn Fetch::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Fetch
+
+#external
+pub type FlattenedPipeline
+
+#external
+pub type IncomingMessage
+pub fn IncomingMessage::service_id() -> String
+pub impl @Effect.ServiceTag for IncomingMessage
+
+#external
+pub type LazyArg
+
+#external
+pub type NetSocket
+pub fn NetSocket::service_id() -> String
+pub impl @Effect.ServiceTag for NetSocket
+
+#external
+pub type Part
+
+#external
+pub type Persisted
+
+#external
+pub type PlatformBunConfig
+
+#external
+pub type PlatformBunEffect
+
+#external
+pub type Readable
+
+#external
+pub type RedisClient
+
+#external
+pub type Request
+
+#external
+pub type RequestInit
+pub fn RequestInit::service_id() -> String
+pub impl @Effect.ServiceTag for RequestInit
+
+#external
+pub type ServerOptions
+pub fn ServerOptions::from_json(@json.Json) -> Self
+
+pub(all) struct StreamBodyFallback(String)
+pub fn StreamBodyFallback::default_value() -> Self
+pub fn StreamBodyFallback::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] StreamBodyFallback::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
+pub fn StreamBodyFallback::reference_id() -> String
+pub fn StreamBodyFallback::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for StreamBodyFallback
+
+#external
+pub type UserInput
+
+#external
+pub type Worker
+
+// Type aliases
+
+// Traits
+pub(open) trait HasBunRedis {
+  fn bun_redis_cap(Self) -> @Effect.Provided[BunRedis]
+}
+pub impl HasBunRedis for @Effect.Provided[BunRedis]
+
+pub(open) trait HasIncomingMessage {
+  fn incoming_message_cap(Self) -> @Effect.Provided[IncomingMessage]
+}
+pub impl HasIncomingMessage for @Effect.Provided[IncomingMessage]
+
+pub(open) trait HasNetSocket {
+  fn net_socket_cap(Self) -> @Effect.Provided[NetSocket]
+}
+pub impl HasNetSocket for @Effect.Provided[NetSocket]
+
+pub(open) trait HasRequestInit {
+  fn request_init_cap(Self) -> @Effect.Provided[RequestInit]
+}
+pub impl HasRequestInit for @Effect.Provided[RequestInit]

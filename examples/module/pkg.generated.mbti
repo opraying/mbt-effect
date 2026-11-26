@@ -1,0 +1,88 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/examples/module"
+
+import {
+  "opraying/effect/Ai",
+  "opraying/effect/Atom",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+  "opraying/effect/Interop",
+  "opraying/effect/Persistence",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/Workflow",
+}
+
+// Values
+pub fn backup_workflow_layer() -> @Effect.Layer[@Effect.NoEnv, @Effect.NoError, WorkflowHost]
+
+pub fn default_settings() -> Settings
+
+pub fn editor_schema() -> @Schema.Schema[Editor, @Schema.Wire]
+
+pub fn json_schema() -> String
+
+pub fn load(String) -> @Effect.Effect[Settings, @Interop.Tagged[SettingsError], Files]
+
+pub fn parse(String) -> @Effect.Effect[Settings, @Interop.Tagged[SettingsError], @Effect.NoEnv]
+
+pub fn rotate_api_key(@Providers.Redacted[String], String) -> @Providers.Redacted[String]
+
+pub fn run_settings_backup(String, Settings) -> @Effect.Effect[String, @Interop.Tagged[SettingsError], DurableServices]
+
+pub fn save(String, Settings) -> @Effect.Effect[Unit, @Interop.Tagged[SettingsError], Files]
+
+pub fn settings_atom() -> @Atom.Atom[Settings, Settings]
+
+pub fn settings_schema() -> @Schema.Schema[Settings, @Schema.Wire]
+
+pub fn stringify(Settings) -> @Effect.Effect[String, @Interop.Tagged[SettingsError], @Effect.NoEnv]
+
+pub fn sync_workspace(String, String) -> @Effect.Effect[String, @Interop.Tagged[SettingsError], WorkspaceServices]
+
+pub fn with_recent(Settings, String) -> Settings
+
+// Errors
+pub(all) suberror SettingsError {
+  Invalid(message~ : String)
+  Unreadable(path~ : String, reason~ : String)
+}
+
+// Types and methods
+pub struct DurableServices {
+  engine : @Effect.Provided[@Workflow.WorkflowEngine]
+  kvs : @Effect.Provided[@Persistence.KeyValueStore]
+}
+
+pub(all) struct Editor {
+  tab_width : Int32
+  wrap : Bool
+}
+
+pub struct Files {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+}
+
+pub(all) struct Settings {
+  theme : String
+  font_size : Int32
+  recent : FixedArray[String]
+  editor : Editor
+}
+
+pub struct WorkflowHost {
+  engine : @Effect.Provided[@Workflow.WorkflowEngine]
+}
+
+pub struct WorkspaceServices {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  http : @Effect.Provided[@Http.HttpClient]
+  sql : @Effect.Provided[@Sql.SqlClient]
+  ai : @Effect.Provided[@Ai.LanguageModel]
+}
+
+// Type aliases
+
+// Traits

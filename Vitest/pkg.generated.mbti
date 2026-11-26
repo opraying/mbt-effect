@@ -1,0 +1,115 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Vitest"
+
+import {
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[E, R] add_equality_testers() -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] after_all(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] after_each(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] around_all(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] around_each(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[V, E, R] assert_(V, message? : String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[T, E, R] assert_type(T) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] before_all(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] before_each(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] create_expect(test_? : VitestTest) -> @Effect.Effect[ExpectStatic, E, R]
+
+pub fn[E, R] describe(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[SuiteCollector, E, R]
+
+pub fn[E, R] describe_wrapped(String, (Methods) -> Unit) -> @Effect.Effect[SuiteCollector, E, R]
+
+pub fn[E, R] effect(String, () -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[V, E, R] expect(V, message? : String) -> @Effect.Effect[Assertion, E, R]
+
+pub fn[T, E, R] expect_type_of(T) -> @Effect.Effect[PositiveExpectTypeOf, E, R]
+
+pub fn[T, E, R] inject(T) -> @Effect.Effect[VitestInjectOut, E, R]
+
+pub fn[E, R] it(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] layer(@Effect.Layer[R, E, @Effect.NoEnv], concurrent? : Bool, memo_map? : @Effect.MemoMap, timeout? : @Effect.Duration, exclude_test_services? : Bool, build_per_test? : Bool) -> @Effect.Effect[VitestLayerOut, E, R]
+
+pub fn[E, R] live(String, () -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] make_methods(TestAPI) -> @Effect.Effect[Methods, E, R]
+
+pub fn[E, R] on_test_failed(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] on_test_finished(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[T, E, R] prop(String, T, VitestSelf, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] record_artifact(Test, Artifact) -> @Effect.Effect[VitestRecordArtifactOut, E, R]
+
+pub fn[E, R] should() -> @Effect.Effect[Should, E, R]
+
+pub fn[E, R] suite(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[SuiteCollector, E, R]
+
+pub fn[E, R] test_(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] utils_fail(String) -> @Effect.Effect[Unit, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Artifact
+
+#external
+pub type Assertion
+
+#external
+pub type ExpectStatic
+
+#external
+pub type Methods
+
+#external
+pub type PositiveExpectTypeOf
+
+#external
+pub type Should
+
+#external
+pub type SuiteCollector
+
+#external
+pub type Test
+
+#external
+pub type TestAPI
+
+#external
+pub type TestContext
+
+#external
+pub type VitestInjectOut
+
+#external
+pub type VitestLayerOut
+
+#external
+pub type VitestRecordArtifactOut
+
+#external
+pub type VitestSelf
+
+#external
+pub type VitestTest
+
+// Type aliases
+
+// Traits

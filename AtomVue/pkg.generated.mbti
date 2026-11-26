@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AtomVue"
+
+import {
+  "opraying/effect/Atom",
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[E, R] inject_registry() -> @Effect.Effect[@Atom.Registry, E, R]
+
+pub fn[W, E, R] use_atom(() -> @Atom.Atom[R, W], options? : AtomVueOptionsHandle) -> @Effect.Effect[AtomVueUseAtomOut, E, R]
+
+pub fn[A, E, R] use_atom_ref(() -> @Atom.AtomRef[A]) -> @Effect.Effect[AtomVueUseAtomRefOut, E, R]
+
+pub fn[W, E, R] use_atom_set(() -> @Atom.Atom[R, W], options? : AtomVueOptionsHandle) -> @Effect.Effect[AtomVueUseAtomSetOut, E, R]
+
+pub fn[A, E, R] use_atom_value(() -> @Atom.Atom[A, @Atom.ReadOnly]) -> @Effect.Effect[AtomVueUseAtomValueOut, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type AtomVueOptionsHandle
+
+#external
+pub type AtomVueUseAtomOut
+
+#external
+pub type AtomVueUseAtomRefOut
+
+#external
+pub type AtomVueUseAtomSetOut
+
+#external
+pub type AtomVueUseAtomValueOut
+
+// Type aliases
+
+// Traits

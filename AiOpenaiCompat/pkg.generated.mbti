@@ -1,0 +1,146 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AiOpenaiCompat"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Ai",
+  "opraying/effect/Config",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+// Values
+pub fn[E, R : HasAiOpenaiCompatConfig] ai_openai_compat_config() -> @Effect.Effect[AiOpenaiCompatConfig, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] client_layer(String, api_key? : @Providers.Redacted[String], organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[OpenAiClient], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(String, String, api_key? : @Providers.Redacted[String], organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient] language_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] model_layer(String, String, api_key? : @Providers.Redacted[String], organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R : HasOpenAiClient] open_ai_client() -> @Effect.Effect[OpenAiClient, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(OpenAiClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiCompatConfig, api_url? : AiOpenaiCompatConfig, organization_id? : AiOpenaiCompatConfig, project_id? : AiOpenaiCompatConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(OpenAiClientOptions) -> @Effect.Effect[Service, E, R]
+
+pub fn[E, R : HasOpenAiConfig] open_ai_config() -> @Effect.Effect[OpenAiConfig, E, R]
+
+pub fn[A, E, R] open_ai_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] open_ai_embedding_model_layer(options? : OpenAiEmbeddingModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[E, R] open_ai_embedding_model_make(args_0? : OpenAiEmbeddingModelArgs0) -> @Effect.Effect[@Ai.EmbeddingModel, E, R]
+
+pub fn[E, RIn] open_ai_embedding_model_model(String, options? : OpenAiEmbeddingModelOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
+
+pub fn[A, E, R] open_ai_embedding_model_with_config_override(@Effect.Effect[A, E, R], model? : String, encoding_format? : String, dimensions? : Int32, user? : String) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] open_ai_language_model_layer(options? : OpenAiLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, R] open_ai_language_model_make(args_0? : OpenAiLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+
+pub fn[E, RIn] open_ai_language_model_model(String, top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, service_tier? : String, prompt_cache_retention? : String, previous_response_id? : String, reasoning? : @Schema.Unknown, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, parallel_tool_calls? : Bool, instructions? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[A, E, R] open_ai_language_model_with_config_override(@Effect.Effect[A, E, R], top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, service_tier? : String, prompt_cache_retention? : String, previous_response_id? : String, model? : String, reasoning? : @Schema.Unknown, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, parallel_tool_calls? : Bool, instructions? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool) -> @Effect.Effect[A, E, R]
+
+pub fn open_ai_telemetry_add_gen_ai_annotations(@Effect.Span, OpenAiTelemetryAttributeOptions) -> Unit
+
+// Errors
+
+// Types and methods
+#external
+pub type AiOpenaiCompatConfig
+pub fn AiOpenaiCompatConfig::service_id() -> String
+pub impl @Effect.ServiceTag for AiOpenaiCompatConfig
+
+#external
+pub type ChatCompletionRequest
+
+#external
+pub type ChatCompletionStreamEvent
+
+#external
+pub type CreateEmbeddingRequest
+pub fn CreateEmbeddingRequest::from_json(@json.Json) -> Self
+
+#external
+pub type CreateEmbeddingResponse
+pub fn CreateEmbeddingResponse::model(Self) -> String
+pub fn CreateEmbeddingResponse::object(Self) -> String?
+
+#external
+pub type OpenAiClient
+pub fn[R] OpenAiClient::create_embedding(Self, CreateEmbeddingRequest) -> @Effect.Effect[CreateEmbeddingResponse, @Ai.AiError, R]
+pub fn[R] OpenAiClient::create_response(Self, ChatCompletionRequest) -> @Effect.Effect[OpenAiClientCreateResponseResult, @Ai.AiError, R]
+pub fn[R] OpenAiClient::create_response_stream(Self, OpenAiClientOptionsHandle) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[ChatCompletionStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
+pub fn OpenAiClient::service_id() -> String
+pub impl @Effect.ServiceTag for OpenAiClient
+
+#external
+pub type OpenAiClientCreateResponseResult
+
+#external
+pub type OpenAiClientOptions
+pub fn OpenAiClientOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiClientOptionsHandle
+
+#external
+pub type OpenAiConfig
+pub fn OpenAiConfig::service_id() -> String
+pub impl @Effect.ServiceTag for OpenAiConfig
+
+#external
+pub type OpenAiEmbeddingModelArgs0
+pub fn OpenAiEmbeddingModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiEmbeddingModelOptions
+pub fn OpenAiEmbeddingModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiEmbeddingModelOptionsHandle
+
+#external
+pub type OpenAiLanguageModelArgs0
+pub fn OpenAiLanguageModelArgs0::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiLanguageModelOptions
+pub fn OpenAiLanguageModelOptions::from_json(@json.Json) -> Self
+
+#external
+pub type OpenAiTelemetryAttributeOptions
+pub fn OpenAiTelemetryAttributeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Service
+
+// Type aliases
+
+// Traits
+pub(open) trait HasAiOpenaiCompatConfig {
+  fn ai_openai_compat_config_cap(Self) -> @Effect.Provided[AiOpenaiCompatConfig]
+}
+pub impl HasAiOpenaiCompatConfig for @Effect.Provided[AiOpenaiCompatConfig]
+
+pub(open) trait HasOpenAiClient {
+  fn open_ai_client_cap(Self) -> @Effect.Provided[OpenAiClient]
+}
+pub impl HasOpenAiClient for @Effect.Provided[OpenAiClient]
+
+pub(open) trait HasOpenAiConfig {
+  fn open_ai_config_cap(Self) -> @Effect.Provided[OpenAiConfig]
+}
+pub impl HasOpenAiConfig for @Effect.Provided[OpenAiConfig]

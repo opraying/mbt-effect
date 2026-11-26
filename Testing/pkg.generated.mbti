@@ -1,0 +1,130 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Testing"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[T] arbitrary_all(T) -> TestingArbitrary
+
+pub fn arbitrary_configure_global(GlobalOptions) -> Unit
+
+pub fn[A] arbitrary_is_arbitrary(A) -> Bool
+
+pub fn[E, R] console_count(label? : String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_count_reset(label? : String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[V, U, E, R] console_dir(V, U) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_error(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R : @Effect.HasScope] console_group(label? : String, collapsed? : Bool) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_info(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_log(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_override() -> @Effect.Effect[Console?, E, R]
+
+pub fn[V, E, R] console_table(V, properties? : ArrayView[String]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R : @Effect.HasScope] console_time(label? : String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_warn(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] console_with((Console) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] console_with_group(@Effect.Effect[A, E, R], label? : String, collapsed? : Bool) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] console_with_time(@Effect.Effect[A, E, R], label? : String) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R] error_lines() -> @Effect.Effect[Array[String], E, R]
+
+pub fn[E, R] info_lines() -> @Effect.Effect[Array[String], E, R]
+
+pub fn[E, R] log_lines() -> @Effect.Effect[Array[String], E, R]
+
+pub fn[D : @Effect.ToDuration, E, R] test_clock_adjust(D) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, RIn] test_clock_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : @Effect.HasScope] test_clock_make(warning_delay? : @Effect.Duration) -> @Effect.Effect[TestClock, E, R]
+
+pub fn[E, R] test_clock_set_time(Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] test_clock_with((TestClock) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[E, RIn] test_console_layer_async() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] warn_lines() -> @Effect.Effect[Array[String], E, R]
+
+pub fn[A, E, R] with_live_clock(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn[A, E, R] with_test_console(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PropertyFailure {
+  PropertyFailure(message~ : String, runs~ : Int32, shrinks~ : Int32)
+}
+pub fn PropertyFailure::equal(Self, Self) -> Bool
+pub fn PropertyFailure::message(Self) -> String
+pub fn PropertyFailure::not_equal(Self, Self) -> Bool
+pub fn PropertyFailure::output(Self, &Logger) -> Unit
+pub fn PropertyFailure::runs(Self) -> Int32
+pub fn PropertyFailure::shrinks(Self) -> Int32
+pub fn PropertyFailure::to_repr(Self) -> @debug.Repr
+pub fn PropertyFailure::to_string(Self) -> String
+pub impl Show for PropertyFailure
+
+// Types and methods
+#external
+pub type Arbitrary[A]
+pub fn[A] Arbitrary::array(Self[A], min_length? : Int32, max_length? : Int32) -> Self[Array[A]]
+pub fn[A, E, R] Arbitrary::check(Self[A], (A) -> @Effect.Effect[Bool, E, R], runs? : Int32, seed? : Int32) -> @Effect.Effect[Unit, PropertyFailure, R]
+pub fn[A, R] Arbitrary::check_pure(Self[A], (A) -> Bool, runs? : Int32, seed? : Int32) -> @Effect.Effect[Unit, PropertyFailure, R]
+pub fn[A] Arbitrary::constant(A) -> Self[A]
+pub fn[A] Arbitrary::filter(Self[A], (A) -> Bool) -> Self[A]
+pub fn[A, E, E2, R] Arbitrary::find_counterexample(Self[A], (A) -> @Effect.Effect[Bool, E, R], runs? : Int32, seed? : Int32) -> @Effect.Effect[Counterexample[A]?, E2, R]
+pub fn[A, B] Arbitrary::flat_map(Self[A], (A) -> Self[B]) -> Self[B]
+pub fn[A, Enc] Arbitrary::from_schema(@Schema.Schema[A, Enc]) -> Self[A]
+pub fn[A, B] Arbitrary::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A, E, R] Arbitrary::sample(Self[A], count? : Int32, seed? : Int32) -> @Effect.Effect[Array[A], E, R]
+
+#external
+pub type Console
+pub fn Console::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Console::reference_id() -> String
+pub fn Console::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Console
+
+pub(all) struct Counterexample[A] {
+  initial : A
+  shrunk : A
+  runs : Int32
+  shrinks : Int32
+  message : String
+}
+
+#external
+pub type Filter
+
+#external
+pub type GlobalOptions
+pub fn GlobalOptions::from_json(@json.Json) -> Self
+
+#external
+pub type TestClock
+
+#external
+pub type TestingArbitrary
+pub fn TestingArbitrary::filter_map(Self, Filter) -> Self
+
+// Type aliases
+
+// Traits

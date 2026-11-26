@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/DevTools"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Socket",
+}
+
+// Values
+pub fn[E, RIn : @Socket.HasSocket] client_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Socket.HasSocket] client_layer_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasDevToolsClient] dev_tools_client() -> @Effect.Effect[DevToolsClient, E, R]
+
+pub fn[E, RIn : @Socket.HasSocket] devtools_socket_layer_async() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Socket.HasWebSocketConstructor] devtools_websocket_layer(url? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] layer(url? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] server_run((Client) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Client
+
+#external
+pub type DevToolsClient
+pub fn DevToolsClient::send_unsafe(Self, arg? : DevToolsClientT) -> Unit
+pub fn DevToolsClient::service_id() -> String
+pub impl @Effect.ServiceTag for DevToolsClient
+
+#external
+pub type DevToolsClientT
+
+// Type aliases
+
+// Traits
+pub(open) trait HasDevToolsClient {
+  fn dev_tools_client_cap(Self) -> @Effect.Provided[DevToolsClient]
+}
+pub impl HasDevToolsClient for @Effect.Provided[DevToolsClient]

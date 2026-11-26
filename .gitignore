@@ -8,8 +8,9 @@ target/
 node_modules/
 scratchpad/
 
-# moon-written interfaces (`moon info`); scripts/gen-dts.mjs reads them.
-**/pkg.generated.mbti
+# `pkg.generated.mbti` is the public interface from `moon check` / `moon info`.
+# It is tracked so API changes show up in review. Do not edit it by hand.
+# `*.generated.mbt` stays out of git. `moon package` uses .moonignore.
 
 # Generated bindings stay on disk for `moon package` (see .moonignore) and are
 # recreated by `./scripts/effect-build.sh generate`. Git does not track them.

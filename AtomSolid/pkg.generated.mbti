@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/AtomSolid"
+
+import {
+  "opraying/effect/Atom",
+  "opraying/effect/Effect",
+}
+
+// Values
+pub fn[W, E, R] hooks_use_atom(() -> @Atom.Atom[R, W], options? : HooksOptionsHandle) -> @Effect.Effect[HooksUseAtomOut, E, R]
+
+pub fn[E, R] hooks_use_atom_initial_values(ArrayView[HooksInitialValuesItem]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] hooks_use_atom_mount(() -> @Atom.Atom[A, @Atom.ReadOnly]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, E, R] hooks_use_atom_ref(() -> @Atom.AtomRef[A]) -> @Effect.Effect[Accessor, E, R]
+
+pub fn[A, K, E, R] hooks_use_atom_ref_prop(() -> @Atom.AtomRef[A], K) -> @Effect.Effect[Accessor, E, R]
+
+pub fn[A, K, E, R] hooks_use_atom_ref_prop_value(() -> @Atom.AtomRef[A], K) -> @Effect.Effect[Accessor, E, R]
+
+pub fn[A, E, R] hooks_use_atom_refresh(() -> @Atom.Atom[A, @Atom.ReadOnly]) -> @Effect.Effect[HooksUseAtomRefreshOut, E, R]
+
+pub fn[A, E, R] hooks_use_atom_resource(() -> @Atom.Atom[@Atom.AsyncResult[A, E], @Atom.ReadOnly], initial_value? : A, name? : String, defer_stream? : Bool, ssr_load_from? : String, suspend_on_waiting? : Bool) -> @Effect.Effect[ResourceReturn, E, R]
+
+pub fn[W, E, R] hooks_use_atom_set(() -> @Atom.Atom[R, W], options? : HooksOptionsHandle) -> @Effect.Effect[HooksUseAtomSetOut, E, R]
+
+pub fn[A, E, R] hooks_use_atom_subscribe(() -> @Atom.Atom[A, @Atom.ReadOnly], (A) -> Unit, immediate? : Bool) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, B, E, R] hooks_use_atom_value(() -> @Atom.Atom[A, @Atom.ReadOnly], (A) -> B) -> @Effect.Effect[Accessor, E, R]
+
+pub fn[E, R] registry_context_registry_provider(schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[Element?, E, R]
+
+// Errors
+
+// Types and methods
+#external
+pub type Accessor
+
+#external
+pub type Element
+
+#external
+pub type HooksInitialValuesItem
+
+#external
+pub type HooksOptionsHandle
+
+#external
+pub type HooksUseAtomOut
+
+#external
+pub type HooksUseAtomRefreshOut
+
+#external
+pub type HooksUseAtomSetOut
+
+#external
+pub type ResourceReturn
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,405 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Cli"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn argument_date(String) -> ArgumentRaw
+
+pub fn argument_directory(String, must_exist? : Bool) -> ArgumentRaw
+
+pub fn argument_file(String, must_exist? : Bool) -> ArgumentRaw
+
+pub fn argument_file_parse(String, format? : String) -> ArgumentRaw
+
+pub fn[A] argument_file_schema(String, @Schema.Schema[A, @Schema.Unknown], format? : String) -> ArgumentRaw
+
+pub fn argument_file_text(String) -> ArgumentRaw
+
+pub fn argument_finite(String) -> ArgumentRaw
+
+pub fn argument_literals(String, Choices) -> ArgumentRaw
+
+pub fn argument_path(String, path_type? : String, must_exist? : Bool) -> ArgumentRaw
+
+pub fn argument_redacted(String) -> ArgumentRaw
+
+pub fn[E, R] cli_config_override() -> @Effect.Effect[CliConfig?, E, R]
+
+pub fn[A] command_is_command(A) -> Bool
+
+pub fn[E : Error, R] command_run(Command[E, R], version~ : String, render_errors? : Bool) -> @Effect.Effect[Unit, Error, R]
+
+pub fn[E, R] command_wizard(Command[E, R], prefix? : ArrayView[String]) -> @Effect.Effect[Array[String], Error, R]
+
+pub fn completions_from_command(CliAny) -> CommandDescriptor
+
+pub fn completions_generate(String, Shell, CommandDescriptor) -> String
+
+pub fn config_make(options? : CliConfigOptionsHandle) -> Service
+
+pub fn flag_date(String) -> FlagRaw
+
+pub fn flag_directory(String, must_exist? : Bool) -> FlagRaw
+
+pub fn flag_file(String, must_exist? : Bool) -> FlagRaw
+
+pub fn flag_file_parse(String, format? : String) -> FlagRaw
+
+pub fn[A] flag_file_schema(String, @Schema.Schema[A, @Schema.Unknown], format? : String) -> FlagRaw
+
+pub fn flag_file_text(String) -> FlagRaw
+
+pub fn flag_finite(String) -> FlagRaw
+
+pub fn flag_key_value_pair(String) -> FlagRaw
+
+pub fn flag_literals(String, Literals) -> FlagRaw
+
+pub fn flag_path(String, path_type? : String, must_exist? : Bool, type_name? : String) -> FlagRaw
+
+pub fn flag_redacted(String) -> FlagRaw
+
+pub fn global_flag_action(GlobalFlagOptionsHandle) -> Action
+
+pub fn global_flag_setting(String) -> GlobalFlagSettingOut
+
+pub fn[E, R : HasLogLevel] log_level() -> @Effect.Effect[LogLevel, E, R]
+
+pub fn[T, R] prompt_all(T) -> @Effect.Effect[PromptAllResult, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_auto_complete(AutoCompleteOptions) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_confirm(ConfirmOptions) -> @Effect.Effect[Bool, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_custom(PromptInitialState, Handlers) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_date(DateOptions) -> @Effect.Effect[@Data.Utc, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_file(type_? : String, message? : String, starting_path? : String, default_? : String, max_per_page? : Int32) -> @Effect.Effect[String, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_hidden(TextOptions) -> @Effect.Effect[@Providers.Redacted[String], @Effect.UpstreamError, R]
+
+pub fn[R] prompt_int(IntOptions) -> @Effect.Effect[Double, @Effect.UpstreamError, R]
+
+pub fn[A] prompt_is_prompt(A) -> Bool
+
+pub fn[R] prompt_list(ListOptions) -> @Effect.Effect[Array[String], @Effect.UpstreamError, R]
+
+pub fn prompt_make_theme(prefix? : String, pointer? : String, pointer_small? : String, ellipsis? : String, tick? : String, arrow_up? : String, arrow_down? : String, checkbox_on? : String, checkbox_off? : String, description_separator? : String, password_mask? : String, toggle_separator? : String, primary_color? : String, muted_color? : String, success_color? : String, error_color? : String, submitted_color? : String, colors? : Bool) -> Theme
+
+pub fn[R] prompt_multi_select(PromptOptionsHandle) -> @Effect.Effect[Array[@Schema.Unknown], @Effect.UpstreamError, R]
+
+pub fn[R] prompt_number(NumberOptions) -> @Effect.Effect[Double, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_password(TextOptions) -> @Effect.Effect[@Providers.Redacted[String], @Effect.UpstreamError, R]
+
+pub fn[R] prompt_select(SelectOptions) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_string(TextOptions) -> @Effect.Effect[String, @Effect.UpstreamError, R]
+
+pub fn[A, R] prompt_succeed(A) -> @Effect.Effect[A, @Effect.UpstreamError, R]
+
+pub fn[R] prompt_toggle(ToggleOptions) -> @Effect.Effect[Bool, @Effect.UpstreamError, R]
+
+pub fn[E, R] theme_override() -> @Effect.Effect[Theme?, E, R]
+
+// Errors
+pub(all) suberror CliError {
+  CliError(message~ : String)
+}
+pub fn CliError::from_raw(@Effect.RawError) -> Self
+pub fn CliError::message(Self) -> String
+pub fn CliError::output(Self, &Logger) -> Unit
+pub fn CliError::to_string(Self) -> String
+pub impl Show for CliError
+
+// Types and methods
+#external
+pub type Action
+
+pub struct Argument[A] {
+  // private fields
+}
+pub fn[A] Argument::choice(String, Array[(String, A)]) -> Self[A]
+pub fn Argument::int(String) -> Self[Int32]
+pub fn[A, B] Argument::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A] Argument::optional(Self[A]) -> Self[A?]
+pub fn[A] Argument::param(Self[A]) -> Param[A]
+pub fn Argument::string(String) -> Self[String]
+pub fn[A] Argument::variadic(Self[A]) -> Self[Array[A]]
+pub fn[A] Argument::with_default(Self[A], A) -> Self[A]
+pub fn[A] Argument::with_description(Self[A], String) -> Self[A]
+pub fn[A] Argument::with_metavar(Self[A], String) -> Self[A]
+pub fn[A, B] Argument::with_schema(Self[A], @Schema.Schema[B, A]) -> Self[B]
+
+#external
+pub type ArgumentRaw
+pub fn[S] ArgumentRaw::annotate(Self, Key, S) -> Self
+pub fn ArgumentRaw::at_least(Self, Int32) -> Self
+pub fn ArgumentRaw::at_most(Self, Int32) -> Self
+pub fn ArgumentRaw::between(Self, Int32, Int32) -> Self
+pub fn[A] ArgumentRaw::filter(Self, (A) -> Bool, (A) -> String) -> Self
+pub fn[A, B] ArgumentRaw::filter_map(Self, (A) -> B?, (A) -> String) -> Self
+pub fn[A, B] ArgumentRaw::map_effect(Self, (A) -> @Effect.Effect[B, CliError, Environment]) -> Self
+pub fn[A, B] ArgumentRaw::map_try_catch(Self, (A) -> B, (@Schema.Unknown) -> String) -> Self
+pub fn ArgumentRaw::or_else(Self, () -> Self) -> Self
+pub fn ArgumentRaw::or_else_result(Self, () -> Self) -> Self
+pub fn ArgumentRaw::with_fallback_config(Self, CliConfig) -> Self
+pub fn ArgumentRaw::with_fallback_prompt(Self, FallbackPrompt) -> Self
+
+#external
+pub type AutoCompleteOptions
+
+#external
+pub type Choices
+
+#external
+pub type CliAny
+
+#external
+pub type CliConfig
+pub fn CliConfig::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CliConfig::reference_id() -> String
+pub fn CliConfig::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CliConfig
+
+#external
+pub type CliConfigOptionsHandle
+
+#external
+pub type Command[E, R]
+pub fn[S, E, R] Command::annotate(Self[E, R], Key, S) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::annotate_merge(Self[E, R], @Effect.Context) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::make(String) -> Self[E, R]
+pub fn[E, R] Command::make0(String, () -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, E, R] Command::make1(String, Param[A], (A) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, G, H, I, J, K, E, R] Command::make10(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], Param[J], Param[K], (A, B, C, D, F, G, H, I, J, K) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, E, R] Command::make2(String, Param[A], Param[B], (A, B) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, E, R] Command::make3(String, Param[A], Param[B], Param[C], (A, B, C) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, E, R] Command::make4(String, Param[A], Param[B], Param[C], Param[D], (A, B, C, D) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, E, R] Command::make5(String, Param[A], Param[B], Param[C], Param[D], Param[F], (A, B, C, D, F) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, G, E, R] Command::make6(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], (A, B, C, D, F, G) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, G, H, E, R] Command::make7(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], (A, B, C, D, F, G, H) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, G, H, I, E, R] Command::make8(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], (A, B, C, D, F, G, H, I) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[A, B, C, D, F, G, H, I, J, E, R] Command::make9(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], Param[J], (A, B, C, D, F, G, H, I, J) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[E, R] Command::provide(Self[E, R], CommandLayer, local_? : Bool) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::provide_effect(Self[E, R], Key, CommandEffect) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::provide_effect_discard(Self[E, R], CommandEffect) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::provide_sync(Self[E, R], Key, CommandImplementation) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R : @Providers.HasStdio] Command::run_argv(Self[E, R], version~ : String) -> @Effect.Effect[Unit, Error, R]
+pub fn[E, R] Command::run_with_args(Self[E, R], version~ : String, Array[String]) -> @Effect.Effect[Unit, Error, R]
+pub fn[E, R] Command::unlisted(Self[E, R]) -> @Effect.Effect[ContextInput, E, R]
+pub fn[T, E, R] Command::validate(Self[E, R], (T) -> @Effect.Effect[Unit, @Schema.Unknown, Environment]) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::with_alias(Self[E, R], String) -> Self[E, R]
+pub fn[E, R] Command::with_description(Self[E, R], String) -> Self[E, R]
+pub fn[E, R] Command::with_examples(Self[E, R], CommandExamples) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::with_global_flags(Self[E, R], GlobalFlags) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::with_handler(Self[E, R], () -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
+pub fn[E, R] Command::with_shared_flags(Self[E, R], SharedFlags) -> @Effect.Effect[Simplify, E, R]
+pub fn[E, R] Command::with_short_description(Self[E, R], String) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::with_subcommands(Self[E, R], Array[Self[E, R]]) -> Self[E, R]
+pub fn[E, R] Command::with_subcommands_view(Self[E, R], ArrayView[Self[E, R]]) -> Self[E, R]
+
+#external
+pub type CommandDescriptor
+pub fn CommandDescriptor::description(Self) -> String?
+pub fn CommandDescriptor::name(Self) -> String
+pub fn CommandDescriptor::subcommands(Self) -> Array[Self]
+
+#external
+pub type CommandEffect
+
+#external
+pub type CommandExamples
+
+#external
+pub type CommandImplementation
+
+#external
+pub type CommandLayer
+
+pub struct CommandSpec[A] {
+  // private fields
+}
+pub fn CommandSpec::make0(String) -> Self[Unit]
+pub fn[A] CommandSpec::make1(String, Param[A]) -> Self[A]
+pub fn[A, B] CommandSpec::make2(String, Param[A], Param[B]) -> Self[(A, B)]
+pub fn[A, B, C] CommandSpec::make3(String, Param[A], Param[B], Param[C]) -> Self[(A, B, C)]
+pub fn[A, B, C, D] CommandSpec::make4(String, Param[A], Param[B], Param[C], Param[D]) -> Self[(A, B, C, D)]
+pub fn[A, B, C, D, F] CommandSpec::make5(String, Param[A], Param[B], Param[C], Param[D], Param[F]) -> Self[(A, B, C, D, F)]
+pub fn[A, E, R] CommandSpec::to_command(Self[A]) -> Command[E, R]
+pub fn[A] CommandSpec::with_alias(Self[A], String) -> Self[A]
+pub fn[A] CommandSpec::with_description(Self[A], String) -> Self[A]
+pub fn[A, E, R] CommandSpec::with_handler(Self[A], (A) -> @Effect.Effect[Unit, E, R]) -> Command[E, R]
+
+#external
+pub type ConfirmOptions
+pub fn ConfirmOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ContextInput
+
+#external
+pub type DateOptions
+pub fn DateOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Environment
+
+#external
+pub type FallbackPrompt
+
+pub struct Flag[A] {
+  // private fields
+}
+pub fn Flag::bool(String) -> Self[Bool]
+pub fn[A] Flag::choice(String, Array[(String, A)]) -> Self[A]
+pub fn Flag::int(String) -> Self[Int32]
+pub fn[A, B] Flag::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A] Flag::optional(Self[A]) -> Self[A?]
+pub fn[A] Flag::param(Self[A]) -> Param[A]
+pub fn Flag::string(String) -> Self[String]
+pub fn[A] Flag::with_alias(Self[A], String) -> Self[A]
+pub fn[A] Flag::with_default(Self[A], A) -> Self[A]
+pub fn[A] Flag::with_description(Self[A], String) -> Self[A]
+pub fn[A] Flag::with_metavar(Self[A], String) -> Self[A]
+pub fn[A, B] Flag::with_schema(Self[A], @Schema.Schema[B, A]) -> Self[B]
+
+#external
+pub type FlagRaw
+pub fn[S] FlagRaw::annotate(Self, Key, S) -> Self
+pub fn FlagRaw::at_least(Self, Int32) -> Self
+pub fn FlagRaw::at_most(Self, Int32) -> Self
+pub fn FlagRaw::between(Self, Int32, Int32) -> Self
+pub fn[A] FlagRaw::filter(Self, (A) -> Bool, (A) -> String) -> Self
+pub fn[A, B] FlagRaw::filter_map(Self, (A) -> B?, (A) -> String) -> Self
+pub fn[A, B] FlagRaw::map_effect(Self, (A) -> @Effect.Effect[B, CliError, Environment]) -> Self
+pub fn[A, B] FlagRaw::map_try_catch(Self, (A) -> B, (@Schema.Unknown) -> String) -> Self
+pub fn FlagRaw::or_else(Self, () -> Self) -> Self
+pub fn FlagRaw::or_else_result(Self, () -> Self) -> Self
+pub fn FlagRaw::with_fallback_config(Self, CliConfig) -> Self
+pub fn FlagRaw::with_fallback_prompt(Self, FallbackPrompt) -> Self
+pub fn FlagRaw::with_hidden(Self) -> Self
+pub fn FlagRaw::with_negation(Self, String) -> Self
+pub fn FlagRaw::with_optional_value(Self, String) -> Self
+pub fn FlagRaw::without_negation(Self) -> Self
+
+#external
+pub type GlobalFlagOptionsHandle
+
+#external
+pub type GlobalFlagSettingOut
+
+#external
+pub type GlobalFlags
+
+#external
+pub type Handlers
+
+#external
+pub type IntOptions
+pub fn IntOptions::from_json(@json.Json) -> Self
+pub fn IntOptions::message(Self) -> String
+pub fn IntOptions::validate_input(Self, Int32) -> @Effect.Effect[Int32, String, @Effect.NoEnv]
+pub fn IntOptions::with_validate(Self, (Int32) -> @Effect.Effect[Int32, String, @Effect.NoEnv]) -> Self
+
+#external
+pub type Key
+
+#external
+pub type ListOptions
+pub fn ListOptions::from_json(@json.Json) -> Self
+
+#external
+pub type Literals
+
+#external
+pub type LogLevel
+pub fn LogLevel::service_id() -> String
+pub impl @Effect.ServiceTag for LogLevel
+
+#external
+pub type NumberOptions
+pub fn NumberOptions::from_json(@json.Json) -> Self
+pub fn NumberOptions::message(Self) -> String
+pub fn NumberOptions::validate_input(Self, Double) -> @Effect.Effect[Double, String, @Effect.NoEnv]
+pub fn NumberOptions::with_validate(Self, (Double) -> @Effect.Effect[Double, String, @Effect.NoEnv]) -> Self
+
+pub struct Param[A] {
+  // private fields
+}
+
+#external
+pub type Prompt
+pub fn[T, R] Prompt::flat_map(Self, (T) -> Self) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+pub fn[T, U, R] Prompt::map(Self, (T) -> U) -> @Effect.Effect[U, @Effect.UpstreamError, R]
+pub fn[R] Prompt::run(Self) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+
+#external
+pub type PromptAllResult
+
+#external
+pub type PromptInitialState
+
+#external
+pub type PromptOptionsHandle
+
+#external
+pub type SelectOptions
+
+#external
+pub type Service
+pub fn Service::built_ins(Self) -> Array[Action]
+
+#external
+pub type SharedFlags
+
+#derive(Eq)
+pub(all) enum Shell {
+  Bash
+  Fish
+  Powershell
+  Zsh
+}
+pub fn Shell::equal(Self, Self) -> Bool
+pub fn Shell::from_string(String) -> Self?
+pub fn Shell::not_equal(Self, Self) -> Bool
+pub fn Shell::output(Self, &Logger) -> Unit
+pub fn Shell::to_string(Self) -> String
+pub impl Show for Shell
+
+#external
+pub type Simplify
+
+#external
+pub type TextOptions
+pub fn TextOptions::from_json(@json.Json) -> Self
+pub fn TextOptions::message(Self) -> String
+pub fn TextOptions::validate_input(Self, String) -> @Effect.Effect[String, String, @Effect.NoEnv]
+pub fn TextOptions::with_validate(Self, (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> Self
+
+#external
+pub type Theme
+pub fn Theme::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn Theme::reference_id() -> String
+pub fn Theme::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for Theme
+
+#external
+pub type ToggleOptions
+pub fn ToggleOptions::from_json(@json.Json) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait HasLogLevel {
+  fn log_level_cap(Self) -> @Effect.Provided[LogLevel]
+}
+pub impl HasLogLevel for @Effect.Provided[LogLevel]

@@ -1,0 +1,149 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/effect/Config"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Schema",
+}
+
+// Values
+pub fn[V, R] array(V, separator? : String) -> @Effect.Effect[ConfigArrayResult, ConfigError, R]
+
+pub fn[T] array_of(Config[T], name? : String) -> Config[Array[T]]
+
+pub fn bool(name? : String) -> Config[Bool]
+
+pub fn[R] byte_size(name? : String) -> @Effect.Effect[@FileSystem.ByteSize, ConfigError, R]
+
+pub fn[R] date(name? : String) -> @Effect.Effect[Double, ConfigError, R]
+
+pub fn duration(name? : String) -> Config[@Effect.Duration]
+
+pub fn[T] fail(String) -> Config[T]
+
+pub fn finite(name? : String) -> Config[Double]
+
+pub fn[T, Enc] from_schema(@Schema.Schema[T, Enc], path? : String) -> Config[T]
+
+pub fn int(name? : String) -> Config[Int32]
+
+pub fn[A] is_config(A) -> Bool
+
+pub fn literal(String, name? : String) -> Config[String]
+
+pub fn literals(Array[String], name? : String) -> Config[String]
+
+pub fn[R] log_level(name? : String) -> @Effect.Effect[@Effect.LogLevel, ConfigError, R]
+
+pub fn non_empty_string(name? : String) -> Config[String]
+
+pub fn number(name? : String) -> Config[Double]
+
+pub fn port(name? : String) -> Config[Int32]
+
+pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dir(root_path? : String, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, E, R]
+
+pub fn[R : @FileSystem.HasFileSystem] provider_from_dot_env(path? : String, expand_variables? : Bool, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, @FileSystem.PlatformError, R]
+
+pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider
+
+pub fn provider_make_array(Int32, value? : String) -> Node
+
+pub fn provider_make_record(ArrayView[String], value? : String) -> Node
+
+pub fn provider_make_value(String) -> Node
+
+pub fn[K, V, R] record(K, V, separator? : String, key_value_separator? : String, trim? : Bool, keep_empty_values? : Bool) -> @Effect.Effect[Type, ConfigError, R]
+
+pub fn[R] redacted(name? : String) -> @Effect.Effect[RedactedSecret, ConfigError, R]
+
+pub fn string(name? : String) -> Config[String]
+
+pub fn[T] succeed(T) -> Config[T]
+
+pub fn[R] unwrap(Wrap) -> @Effect.Effect[@Schema.Unknown, ConfigError, R]
+
+pub fn[R] url(name? : String) -> @Effect.Effect[String, ConfigError, R]
+
+pub fn[A, E, R] with_provider(@Effect.Effect[A, E, R], ConfigProvider) -> @Effect.Effect[A, E, R]
+
+pub fn[A, B] zip2(Config[A], Config[B]) -> Config[(A, B)]
+
+pub fn[A, B, C] zip3(Config[A], Config[B], Config[C]) -> Config[(A, B, C)]
+
+pub fn[A, B, C, D] zip4(Config[A], Config[B], Config[C], Config[D]) -> Config[(A, B, C, D)]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ConfigError {
+  ConfigError(message~ : String)
+}
+pub fn ConfigError::equal(Self, Self) -> Bool
+pub fn ConfigError::from_raw(@Effect.RawError) -> Self
+pub fn ConfigError::message(Self) -> String
+pub fn ConfigError::not_equal(Self, Self) -> Bool
+pub fn ConfigError::output(Self, &Logger) -> Unit
+pub fn ConfigError::to_repr(Self) -> @debug.Repr
+pub fn ConfigError::to_string(Self) -> String
+pub impl Show for ConfigError
+
+// Types and methods
+#external
+pub type Config[T]
+pub fn[A, B] Config::flat_map(Self[A], (A) -> Self[B]) -> Self[B]
+pub fn[T, R] Config::load(Self[T]) -> @Effect.Effect[T, ConfigError, R]
+pub fn[A, B] Config::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A, B] Config::map_or_fail(Self[A], (A) -> Result[B, String]) -> Self[B]
+pub fn[A] Config::nested(Self[A], String) -> Self[A]
+pub fn[A] Config::option(Self[A]) -> Self[A?]
+pub fn[A] Config::or_else(Self[A], (ConfigError) -> Self[A]) -> Self[A]
+pub fn[T, R] Config::parse(Self[T], ConfigProvider) -> @Effect.Effect[T, ConfigError, R]
+pub fn[T] Config::validate(Self[T], message~ : String, (T) -> Bool) -> Self[T]
+pub fn[A] Config::with_default(Self[A], A) -> Self[A]
+pub fn[A, B, C, D] Config::zip4(Self[A], Self[B], Self[C], Self[D]) -> Self[(A, B, C, D)]
+
+#external
+pub type ConfigArrayResult
+
+#external
+pub type ConfigHandle
+pub fn[A, B, R] ConfigHandle::map_effect(Self, (A) -> @Effect.Effect[B, ConfigError, @Effect.NoEnv]) -> @Effect.Effect[B, ConfigError, R]
+
+#external
+pub type ConfigProvider
+pub fn ConfigProvider::constant_case(Self) -> Self
+pub fn ConfigProvider::from_dotenv_contents(String, preserve_empty_strings? : Bool) -> Self
+pub fn ConfigProvider::from_env(preserve_empty_strings? : Bool) -> Self
+pub fn[R] ConfigProvider::from_json(String, preserve_empty_strings? : Bool) -> @Effect.Effect[Self, ConfigError, R]
+pub fn ConfigProvider::from_json_value(@json.Json, preserve_empty_strings? : Bool) -> Self
+pub fn ConfigProvider::from_map(Map[String, String], preserve_empty_strings? : Bool) -> Self
+pub fn[E, RIn] ConfigProvider::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] ConfigProvider::layer_add(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn ConfigProvider::map_input(Self, (Array[String]) -> Array[String]) -> Self
+pub fn ConfigProvider::nested(Self, String) -> Self
+pub fn ConfigProvider::or_else(Self, Self) -> Self
+
+#external
+pub type ConfigProviderGet
+
+#external
+pub type Node
+
+#external
+pub type RedactedSecret
+
+#external
+pub type SourceError
+
+#external
+pub type Type
+
+#external
+pub type Wrap
+
+// Type aliases
+
+// Traits
