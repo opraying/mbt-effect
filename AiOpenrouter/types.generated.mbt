@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
-pub type DecisionModel
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
 pub type GeneratedOptionsHandle
 
 ///|

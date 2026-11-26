@@ -141,6 +141,40 @@ extern "js" fn ffi_chat_make_persisted(options : @ffi.Js) -> @ffi.Js = "makePers
 extern "js" fn ffi_chat_layer_persisted(options : @ffi.Js) -> @ffi.Js = "layerPersisted"
 
 ///|
+extern "js" fn ffi_svc_decision_model_decide(
+  self_ : DecisionModel,
+  definition : Definition,
+  options : DecideOptions,
+) -> @ffi.Js =
+  #| (self_, definition, options) => self_.decide(definition, options)
+
+///|
+extern "js" fn ffi_svc_decision_model_decide_settled(
+  self_ : DecisionModel,
+  definition : Definition,
+  options : DecideOptions,
+) -> @ffi.Js =
+  #| (self_, definition, options) => self_.decideSettled(definition, options)
+
+///|
+#module("effect/ai/DecisionModel")
+extern "js" fn ffi_decision_model_make(params : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("effect/ai/DecisionModel")
+extern "js" fn ffi_decision_model_decide(
+  definition : Definition,
+  options : DecideOptions,
+) -> @ffi.Js = "decide"
+
+///|
+#module("effect/ai/DecisionModel")
+extern "js" fn ffi_decision_model_decide_settled(
+  definition : Definition,
+  options : DecideOptions,
+) -> @ffi.Js = "decideSettled"
+
+///|
 extern "js" fn ffi_svc_id_generator_generate_id(self_ : IdGenerator) -> @ffi.Js =
   #| (self_) => self_.generateId()
 
@@ -363,6 +397,28 @@ extern "js" fn ffi_tool_failure_result_schema(tool : @ffi.Js) -> Union = "failur
 ///|
 #module("effect/ai/WorkloadIdentity")
 extern "js" fn ffi_workload_identity_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_get_decide_response_id(self_ : DecideResponse) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_decide_response_model_id(
+  self_ : DecideResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.modelId
+
+///|
+extern "js" fn ffi_get_decide_settled_response_id(
+  self_ : DecideSettledResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_decide_settled_response_model_id(
+  self_ : DecideSettledResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.modelId
 
 ///|
 extern "js" fn ffi_get_file_part_media_type(self_ : FilePart) -> String =

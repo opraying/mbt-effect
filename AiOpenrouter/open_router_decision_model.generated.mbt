@@ -58,7 +58,7 @@ pub fn[E, RIn] open_router_decision_model_model(
   model : String,
   session_id? : String,
   user? : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_open_router_decision_model_model(
       model,
@@ -90,7 +90,7 @@ pub fn[E, RIn] open_router_decision_model_model(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L78
 pub fn[E, R] open_router_decision_model_make(
   options? : OpenRouterDecisionModelOptions,
-) -> @Effect.Effect[DecisionModel, E, R] {
+) -> @Effect.Effect[@Ai.DecisionModel, E, R] {
   @Effect.unsafe_from_js(
     ffi_open_router_decision_model_make(
       match options {
@@ -110,7 +110,7 @@ pub fn[E, R] open_router_decision_model_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L172
 pub fn[E, RIn] open_router_decision_model_layer(
   options? : OpenRouterDecisionModelOptions,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_open_router_decision_model_layer(
       match options {

@@ -48,6 +48,95 @@ pub type AnyPart
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
+pub type DecideOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
+pub type DecideResponse
+
+///|
+/// Read the `id` field of `DecideResponse`.
+///
+/// - **Upstream**: `effect/ai/DecisionModel.DecideResponse.id`
+/// - **TS Signature**: `id?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/DecisionModel#DecideResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/DecisionModel.ts#L136
+pub fn DecideResponse::id(self : DecideResponse) -> String? {
+  let _jo0 = ffi_get_decide_response_id(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `modelId` field of `DecideResponse`.
+///
+/// - **Upstream**: `effect/ai/DecisionModel.DecideResponse.modelId`
+/// - **TS Signature**: `modelId?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/DecisionModel#DecideResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/DecisionModel.ts#L143
+pub fn DecideResponse::model_id(self : DecideResponse) -> String? {
+  let _jo0 = ffi_get_decide_response_model_id(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
+pub type DecideSettledResponse
+
+///|
+/// Read the `id` field of `DecideSettledResponse`.
+///
+/// - **Upstream**: `effect/ai/DecisionModel.DecideSettledResponse.id`
+/// - **TS Signature**: `id?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/DecisionModel#DecideSettledResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/DecisionModel.ts#L136
+pub fn DecideSettledResponse::id(self : DecideSettledResponse) -> String? {
+  let _jo0 = ffi_get_decide_settled_response_id(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `modelId` field of `DecideSettledResponse`.
+///
+/// - **Upstream**: `effect/ai/DecisionModel.DecideSettledResponse.modelId`
+/// - **TS Signature**: `modelId?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/DecisionModel#DecideSettledResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/DecisionModel.ts#L143
+pub fn DecideSettledResponse::model_id(self : DecideSettledResponse) -> String? {
+  let _jo0 = ffi_get_decide_settled_response_model_id(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
+pub type DecisionModelParams
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
+pub type Definition
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
 pub type Dynamic
 
 ///|

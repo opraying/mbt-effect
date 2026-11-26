@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type DecisionModel
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
 pub type GeneratedOptionsHandle
 
 ///|

@@ -9,7 +9,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L33
 pub fn[E, RIn] open_ai_decision_model_model(
   model : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_open_ai_decision_model_model(model))
 }
 
@@ -33,7 +33,7 @@ pub fn[E, RIn] open_ai_decision_model_model(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L64
 pub fn[E, R] open_ai_decision_model_make(
   model~ : String,
-) -> @Effect.Effect[DecisionModel, E, R] {
+) -> @Effect.Effect[@Ai.DecisionModel, E, R] {
   @Effect.unsafe_from_js(
     ffi_open_ai_decision_model_make(
       ffi_opts_open_ai_decision_model_options(@ffi.js(model)),
@@ -50,7 +50,7 @@ pub fn[E, R] open_ai_decision_model_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L195
 pub fn[E, RIn] open_ai_decision_model_layer(
   model~ : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_open_ai_decision_model_layer(
       ffi_opts_open_ai_decision_model_options(@ffi.js(model)),

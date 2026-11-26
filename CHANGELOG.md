@@ -2,6 +2,14 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.3.11 — 2026-11-26
+
+### Added
+- **`effect/ai/DecisionModel` in `@Ai`**: `DecisionModel` service (`"effect/ai/DecisionModel"`), `HasDecisionModel`, `decision_model()`, `decision_model_decide` / `decision_model_decide_settled` (`R : HasDecisionModel`), `DecisionModel::decide` / `decide_settled`, `decision_model_make`.
+
+### Fixed
+- `AiOpenai.open_ai_decision_model_{layer,model}` and `AiOpenrouter.open_router_decision_model_{layer,model}` were typed `Layer[NoEnv, …]` although they provide the decision model at run time. They are now `Layer[Provided[@Ai.DecisionModel], …]`, so they satisfy `HasDecisionModel`. `*_make` returns `@Ai.DecisionModel`. The package-local `AiOpenai.DecisionModel` / `AiOpenrouter.DecisionModel` remain as deprecated aliases of `@Ai.DecisionModel`. Code that annotated these layers as `Layer[NoEnv, …]` must drop or fix the annotation. That annotation only described the old, wrong type.
+
 ## v0.3.0 — 2026-11-24
 
 ### Added
