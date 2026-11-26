@@ -515,3 +515,17 @@ test "M1: enum-backed UpstreamReference marshals as JS string through generic AP
     ),
   )
 }
+///|
+async test "timeout_or_fail fails with the typed @Effect.TimeoutError" {
+  let slow : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sleep(
+    @Effect.millis(200),
+  ).map(fn(_) { 1 })
+  let outcome = try {
+    let _ = @Async.wait(slow.timeout_or_fail(10))
+    "finished"
+  } catch {
+    @Effect.TimeoutError(..) => "timeout"
+    e => "other: \{e}"
+  }
+  assert_eq(outcome, "timeout")
+}

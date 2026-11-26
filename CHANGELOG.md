@@ -2,6 +2,12 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.3.12 — 2026-11-26
+
+### Added
+- **Decisions from MoonBit** (`Ai/decision.mbt`): `@Ai.Decision` (`Classify` / `Rate` / `Probability`), `DecisionSpec[In]::new(input~, decisions)` over upstream `Decision.make`, and `DecisionSpec::decide(input) -> Effect[DecisionResult, AiError, R : HasDecisionModel]`. Answers decode into `DecisionAnswer` (`Label` / `Rating` / `Chance` / `Raw`) with per-label probabilities. Previously `Definition` / `DecideOptions` were opaque handles with no constructors.
+- **`@Effect.TimeoutError`** (`Cause.TimeoutError`), registered as an error decoder: `Effect::timeout_or_fail` now fails with `TimeoutError(message~)` instead of an `UpstreamError` tagged `"TimeoutError"`. The signature is unchanged (`Error`); code that matched `UpstreamError` for timeouts should match `@Effect.TimeoutError`.
+
 ## v0.3.11 — 2026-11-26
 
 ### Added

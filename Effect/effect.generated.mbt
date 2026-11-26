@@ -675,7 +675,7 @@ pub fn[A, E : Error, R, D : ToDuration] Effect::timeout_or_fail(
     unsafe_from_js(
       ffi_effect_timeout_or_fail(@ffi.js(self), @ffi.js(duration.to_duration())),
     ),
-    _gen_try_decode_union_none,
+    _gen_try_decode_union_389819e8,
   )
 }
 

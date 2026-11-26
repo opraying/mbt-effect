@@ -616,6 +616,26 @@ pub(all) suberror NoSuchElementError {
 }
 
 ///|
+/// Effect v4's standard timeout error (`Cause.TimeoutError`), e.g. from
+/// `Effect::timeout_or_fail`. `message` is the upstream message (may be empty).
+#derive(Eq, @debug.Debug)
+pub(all) suberror TimeoutError {
+  TimeoutError(message~ : String)
+}
+
+///|
+pub extend TimeoutError with Eq::{equal, not_equal}
+
+///|
+pub extend TimeoutError with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for TimeoutError with fn output(self, logger) {
+  let TimeoutError(message~) = self
+  logger.write_string(if message == "" { "TimeoutError" } else { "TimeoutError: " + message })
+}
+
+///|
 pub extend NoSuchElementError with Eq::{equal, not_equal}
 
 ///|

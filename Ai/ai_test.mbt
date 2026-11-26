@@ -165,3 +165,60 @@ async test "multi-turn Chat json persistence and EmbeddingModel batching" {
     ("reply#1", "reply#2", [4.0, 0.5], Some(6)),
   )
 }
+///|
+/// A test decision model answering with fixed provider answers.
+extern "js" fn scripted_decision_model_layer(answers_json : String) -> @ffi.Js =
+  #| (answersJson) => Promise.all([import("effect/Effect"), import("effect/Layer"), import("effect/ai/DecisionModel")])
+  #|   .then(([Effect, Layer, DM]) => Layer.effect(DM.DecisionModel, DM.make({
+  #|     decide: () => Effect.succeed({
+  #|       answers: JSON.parse(answersJson),
+  #|       usage: { inputTokens: 1, outputTokens: 1 },
+  #|       id: "resp-1",
+  #|     }),
+  #|   })))
+
+///|
+async test "DecisionSpec::decide answers classify / rate / probability decisions" {
+  let triage : @Ai.DecisionSpec[String] = @Ai.DecisionSpec::new(input=@Schema.string(), [
+    (
+      "topic",
+      Classify(instructions="What is it about?", criteria=[
+        ("billing", Some("Payments and invoices")),
+        ("bug", None),
+      ]),
+    ),
+    (
+      "severity",
+      Rate(instructions="How severe?", levels=[("low", None), ("high", None)]),
+    ),
+    ("spam", Probability(instructions="Is it spam?", when_true=None, when_false=None)),
+  ])
+  let answers : Json = {
+    "topic": {
+      "_tag": "Classify",
+      "label": "bug",
+      "probabilities": { "billing": 0.1, "bug": 0.9 },
+    },
+    "severity": {
+      "_tag": "Rate",
+      "rating": 1,
+      "probabilities": { "low": 0.3, "high": 0.7 },
+    },
+    "spam": { "_tag": "Probability", "probability": 0.25 },
+  }
+  let layer : @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], @Ai.AiError, @Effect.NoEnv] = @Effect.Layer::unsafe_from_promise(fn() {
+    scripted_decision_model_layer(answers.stringify())
+  })
+  let result = @Async.wait(triage.decide("the app crashes on login").provide_layer(layer))
+  assert_eq(result.id, Some("resp-1"))
+  guard result.answers.get("topic") is Some(Label(label~, probabilities~, ..)) else {
+    fail("topic is not a Label")
+  }
+  assert_eq(label, "bug")
+  assert_eq(probabilities.get("bug"), Some(0.9))
+  guard result.answers.get("severity") is Some(Rating(label~, ..)) else {
+    fail("severity is not a Rating")
+  }
+  assert_eq(label, "high")
+  assert_eq(result.answers.get("spam"), Some(Chance(0.25)))
+}

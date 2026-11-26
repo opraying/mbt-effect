@@ -630,8 +630,14 @@ extern "js" fn ffi_effect_timeout_or_fail(
 ) -> @ffi.Js = "timeout"
 
 ///|
-fn _gen_try_decode_union_none(_raw : RawError) -> Error? {
-  None
+fn _gen_try_decode_union_389819e8(_raw : RawError) -> Error? {
+  match _raw.tag() {
+    "TimeoutError" => {
+      let _e : Error = TimeoutError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
 }
 
 ///|
@@ -1279,6 +1285,11 @@ extern "js" fn ffi_exit_raw_as_void(self_ : ExitRaw) -> @ffi.Js = "asVoid"
 ///|
 #module("effect/Exit")
 extern "js" fn ffi_exit_as_void_all(exits : @ffi.Js) -> @ffi.Js = "asVoidAll"
+
+///|
+fn _gen_try_decode_union_none(_raw : RawError) -> Error? {
+  None
+}
 
 ///|
 #module("effect/Exit")

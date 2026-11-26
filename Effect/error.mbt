@@ -85,6 +85,14 @@ pub fn NoSuchElementError::from_raw(raw : RawError) -> NoSuchElementError {
   NoSuchElementError
 }
 
+///|
+/// Decode a raw upstream `TimeoutError` into MoonBit `TimeoutError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Effect`.
+pub fn TimeoutError::from_raw(raw : RawError) -> TimeoutError {
+  TimeoutError(message=raw.message())
+}
+
 // ---- Universal Upstream Error ---------------------------------------------------
 
 ///|

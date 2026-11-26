@@ -331,8 +331,7 @@ pub fn[A, E, R] Effect::interruptible(
 }
 
 ///|
-/// Pipeline form of `Effect::timeout_or_fail`: fails with a `TimeoutError`
-/// (`UpstreamError`) if `effect` does not finish within `duration`
+/// Pipeline form of `Effect::timeout_or_fail`: fails with `@Effect.TimeoutError` if `effect` does not finish within `duration`
 /// (`eff |> @Effect.timeout_or_fail(50)`).
 ///
 /// - **Extension**: Pipeline companion to `Effect::timeout_or_fail` in `opraying/effect/Effect`.
