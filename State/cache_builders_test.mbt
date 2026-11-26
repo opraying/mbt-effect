@@ -5,7 +5,7 @@ suberror CacheBuilderErr {
 }
 
 ///|
-impl Show for CacheBuilderErr with output(self, logger) {
+impl Show for CacheBuilderErr with fn output(self, logger) {
   let Miss(m) = self
   logger.write_string("Miss(\{m})")
 }
@@ -21,11 +21,9 @@ async test "Phase 11: cache_make_with_ttl applies dynamic per-Exit/Key TTL and e
   ] = @Effect.gen(g => {
     let cache = @State.cache_make_with_ttl(
       capacity=16,
-      lookup=fn(key : String) -> @Effect.Effect[
-        String,
-        CacheBuilderErr,
-        @Effect.NoEnv,
-      ] {
+      lookup=fn(
+        key : String,
+      ) -> @Effect.Effect[String, CacheBuilderErr, @Effect.NoEnv] {
         @Effect.defer_(fn() {
           calls += 1
           if key == "bad" {
@@ -145,9 +143,7 @@ async test "Phase 11: Pool::make_with_ttl acquires, borrows via use_, and report
   assert_eq(released, [1])
   assert_eq(@State.PoolTtlStrategy::Creation.to_string(), "creation")
   assert_eq(@State.PoolTtlStrategy::Usage.to_string(), "usage")
-  assert_true(
-    @State.PoolTtlStrategy::Creation != @State.PoolTtlStrategy::Usage,
-  )
+  assert_true(@State.PoolTtlStrategy::Creation != @State.PoolTtlStrategy::Usage)
   debug_inspect(@State.PoolTtlStrategy::Creation, content="Creation")
   debug_inspect(@State.PoolTtlStrategy::Usage, content="Usage")
 }
@@ -162,11 +158,9 @@ async test "Phase 11: cache_make_with_ttl compares MoonBit tuple keys structural
   ] = @Effect.gen(g => {
     let cache = @State.cache_make_with_ttl(
       capacity=8,
-      lookup=fn(key : (String, Int)) -> @Effect.Effect[
-        String,
-        @Effect.NoError,
-        @Effect.NoEnv,
-      ] {
+      lookup=fn(
+        key : (String, Int32),
+      ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
         @Effect.sync(fn() {
           loads += 1
           let (ns, id) = key

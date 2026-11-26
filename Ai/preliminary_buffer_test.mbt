@@ -122,7 +122,9 @@ async test "Ai.PreliminaryBuffer: default, provide, provide_upstream_reference, 
     (@Ai.Unbounded, Some(@Ai.Unbounded), "string:unbounded"),
   )
   assert_eq(
-    read_triple.provide_layer(@Effect.Layer::upstream_reference(@Ai.Bounded(16)))
+    read_triple.provide_layer(
+      @Effect.Layer::upstream_reference(@Ai.Bounded(16)),
+    )
     |> @Async.wait,
     (@Ai.Bounded(16), Some(@Ai.Bounded(16)), "number:16"),
   )

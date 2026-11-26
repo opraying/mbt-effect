@@ -6,7 +6,7 @@ suberror RetryCombErr {
 }
 
 ///|
-impl Show for RetryCombErr with output(self, logger) {
+impl Show for RetryCombErr with fn output(self, logger) {
   match self {
     NetErr(n) => logger.write_string("NetErr(\{n})")
     FallbackErr(s) => logger.write_string("FallbackErr(\{s})")
@@ -16,8 +16,7 @@ impl Show for RetryCombErr with output(self, logger) {
 ///|
 test "WS-2 Schedule: retry_or_else and retry_or_else_either" {
   let mut attempts = 0
-  let always_fail : @Effect.Effect[String, RetryCombErr, @Effect.NoEnv] = @Effect.defer_(
-    fn() {
+  let always_fail : @Effect.Effect[String, RetryCombErr, @Effect.NoEnv] = @Effect.defer_(fn() {
       attempts += 1
       @Effect.fail(NetErr(attempts))
     },
@@ -31,8 +30,7 @@ test "WS-2 Schedule: retry_or_else and retry_or_else_either" {
 
   // When retries succeed before exhaustion, or_else does not run
   attempts = 0
-  let recovers_on_2 : @Effect.Effect[String, RetryCombErr, @Effect.NoEnv] = @Effect.defer_(
-    fn() {
+  let recovers_on_2 : @Effect.Effect[String, RetryCombErr, @Effect.NoEnv] = @Effect.defer_(fn() {
       attempts += 1
       if attempts < 2 {
         @Effect.fail(NetErr(attempts))
@@ -54,10 +52,12 @@ test "WS-2 Schedule: retry_or_else and retry_or_else_either" {
     @Effect.NoError,
     @Effect.NoEnv,
   ] = always_fail
-    |> @Schedule.retry_or_else_either(
-      @Schedule.Schedule::recurs(1),
-      fn(_err, count) { @Effect.succeed(count + 100) },
-    )
+    |> @Schedule.retry_or_else_either(@Schedule.Schedule::recurs(1), fn(
+      _err,
+      count,
+    ) {
+      @Effect.succeed(count + 100)
+    })
   assert_eq(either_eff.run_sync(), Err(101))
 }
 
@@ -74,8 +74,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
     })
   })
   let mut n = 0
-  let eff : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let eff : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       n += 1
       "v\{n}"
     },
@@ -88,8 +87,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
 
   // Schedule::max stops when the shortest schedule stops
   let mut max_runs = 0
-  let max_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let max_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       max_runs += 1
       max_runs
     },
@@ -107,8 +105,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
 
   // Schedule::min continues while any schedule continues
   let mut min_runs = 0
-  let min_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let min_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       min_runs += 1
       min_runs
     },
@@ -130,8 +127,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
     .both_pair(@Schedule.Schedule::recurs(5).map(fn(i) { "s\{i}" }))
     .tap_output(fn(p) { @Effect.sync(fn() { pair_log.push(p) }) })
   let mut b_runs = 0
-  let b_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let b_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       b_runs += 1
       b_runs
     },
@@ -157,8 +153,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
     .either_pair(right_sched)
     .tap_output(fn(p) { @Effect.sync(fn() { either_log.push(p) }) })
   let mut e_runs = 0
-  let e_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let e_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       e_runs += 1
       e_runs
     },
@@ -180,8 +175,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
   let mut l2_steps = 0
   let mut r2_steps = 0
   let mut m_runs = 0
-  let m_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let m_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       m_runs += 1
       m_runs
     },
@@ -207,8 +201,7 @@ test "WS-2 Schedule: tap metadata, min, max, both_pair, either_pair" {
 
   // Equal lengths: both complete on the same step
   let mut eq_runs = 0
-  let eq_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(
-    fn() {
+  let eq_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
       eq_runs += 1
       eq_runs
     },

@@ -80,7 +80,7 @@ pub fn[E, RIn] bun_services_layer() -> @Effect.Layer[
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformBun`.
 pub fn[E, RIn] fs_path_layer() -> @Effect.Layer[@Providers.FsPathEnv, E, RIn] {
   file_system_layer().merge2(path_layer(), fn(fs, path) {
-    @Providers.FsPathEnv::{ fs, path }
+    @Providers.FsPathEnv::{ fs, path, }
   })
 }
 
@@ -104,6 +104,6 @@ pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformBun`.
 pub fn[E, RIn] app_services_layer() -> @Effect.Layer[BunAppServices, E, RIn] {
   bun_services_layer().merge2(http_client_layer(), fn(platform, http) {
-    BunAppServices::{ platform, http }
+    BunAppServices::{ platform, http, }
   })
 }

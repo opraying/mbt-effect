@@ -35,9 +35,7 @@ pub fn RpcTransportError::message(self : RpcTransportError) -> String {
 /// `RpcTransportError`.
 ///
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Rpc`.
-pub fn RpcTransportError::from_raw(
-  raw : @Effect.RawError,
-) -> RpcTransportError {
+pub fn RpcTransportError::from_raw(raw : @Effect.RawError) -> RpcTransportError {
   let e = @ffi.js(raw)
   if @ffi.ffi_is_mbt_error(e) {
     e.cast()

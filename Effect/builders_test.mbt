@@ -4,17 +4,17 @@ struct DynamicService {
 }
 
 ///|
-impl @Effect.ServiceTag for DynamicService with service_id() {
+impl @Effect.ServiceTag for DynamicService with fn service_id() {
   "test/p11/DynamicService"
 }
 
 ///|
 trait HasDynamicService {
-  dynamic_service_cap(Self) -> @Effect.Provided[DynamicService]
+  fn dynamic_service_cap(Self) -> @Effect.Provided[DynamicService]
 }
 
 ///|
-impl HasDynamicService for @Effect.Provided[DynamicService] with dynamic_service_cap(
+impl HasDynamicService for @Effect.Provided[DynamicService] with fn dynamic_service_cap(
   self,
 ) {
   self
@@ -68,14 +68,16 @@ async test "Phase 11: LayerMap::{unsafe_get, invalidate}, LayerMapOptions::with_
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
     let lm = @Effect.layer_map_make(
-      fn(k : String) -> @Effect.Layer[
+      fn(
+        k : String,
+      ) -> @Effect.Layer[
         @Effect.Provided[DynamicService],
         @Effect.NoError,
         @Effect.NoEnv,
       ] {
         @Effect.Layer::sync(fn() {
           builds.push(k)
-          DynamicService::{ label: "\{k}#\{builds.length()}" }
+          DynamicService::{ label: "\{k}#\{builds.length()}", }
         })
       },
       options=opts,
@@ -110,7 +112,7 @@ async test "Phase 11: LayerMap::{unsafe_get, invalidate}, LayerMapOptions::with_
     let lr = @Effect.layer_ref_make(
       @Effect.Layer::sync(fn() {
         ref_builds += 1
-        DynamicService::{ label: "v\{ref_builds}" }
+        DynamicService::{ label: "v\{ref_builds}", }
       }),
       idle_time_to_live=@Effect.millis(500),
     ).bind(g)
@@ -186,7 +188,9 @@ async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanu
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
     let rcm = @Effect.rc_map_make(
-      lookup=fn(k : String) -> @Effect.Effect[
+      lookup=fn(
+        k : String,
+      ) -> @Effect.Effect[
         String,
         @Effect.NoError,
         @Effect.Provided[@Effect.Scope],
@@ -202,7 +206,10 @@ async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanu
   // 2. RequestResolverOptions::with_time_to_live preserves capacity and wires TTL callback
   let rr_opts = @Effect.RequestResolverOptions::from_json(
     Json::object({ "capacity": Json::number(32.0) }),
-  ).with_time_to_live(fn(exit : @Effect.Exit[String, @Effect.NoError], _req : Int32) {
+  ).with_time_to_live(fn(
+    exit : @Effect.Exit[String, @Effect.NoError],
+    _req : Int32,
+  ) {
     match exit {
       Success(_) => @Effect.seconds(10)
       Failure(_) => @Effect.millis(0)

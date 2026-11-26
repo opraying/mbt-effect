@@ -1,9 +1,9 @@
 ///|
 fn make_lazy_react_effects(
   atom : @Atom.Atom[@Schema.Unknown, @Atom.ReadOnly],
-  writable : @Atom.Atom[@Effect.NoEnv, Int],
+  writable : @Atom.Atom[@Effect.NoEnv, Int32],
   suspense_atom : @Atom.Atom[
-    @Atom.AsyncResult[Int, @Effect.NoError],
+    @Atom.AsyncResult[Int32, @Effect.NoError],
     @Atom.ReadOnly,
   ],
   initial : Array[@AtomReact.HooksInitialValuesItem],

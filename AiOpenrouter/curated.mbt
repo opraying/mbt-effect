@@ -233,6 +233,7 @@ pub fn[E, RIn : @Http.HasHttpClient] model_layer(
     client_layer(api_key?, api_url?, site_referrer?, site_title?),
   )
 }
+
 ///|
 /// Former package-local handle for the decision model; the service now lives in `@Ai`
 /// (`@Ai.DecisionModel`, `@Ai.HasDecisionModel`). Kept as an alias so 0.3.10 code compiles.

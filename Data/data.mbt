@@ -200,16 +200,10 @@ pub fn[T, Enc, R] JsonPatch::diff_schema(
   old_val : T,
   new_val : T,
 ) -> @Effect.Effect[JsonPatch, Error, R] {
-  schema
-  .encode(old_val)
-  .widen()
-  .flat_map(fn(old_enc) {
-    schema
-    .encode(new_val)
-    .widen()
-    .map(fn(new_enc) {
-      ffi_json_patch_get(@ffi.js(old_enc), @ffi.js(new_enc)).cast()
-    })
+  @Effect.gen(g => {
+    let old_enc = schema.encode(old_val).widen().bind(g)
+    let new_enc = schema.encode(new_val).widen().bind(g)
+    ffi_json_patch_get(@ffi.js(old_enc), @ffi.js(new_enc)).cast()
   })
 }
 
@@ -224,10 +218,8 @@ pub fn[T, Enc, R] JsonPatch::apply_schema(
   schema : @Schema.Schema[T, Enc],
   val : T,
 ) -> @Effect.Effect[T, Error, R] {
-  schema
-  .encode(val)
-  .widen()
-  .flat_map(fn(enc) {
+  @Effect.gen(g => {
+    let enc = schema.encode(val).widen().bind(g)
     let r = ffi_json_patch_apply_val(
       ffi_json_patch_apply,
       @ffi.js(self),
@@ -235,10 +227,10 @@ pub fn[T, Enc, R] JsonPatch::apply_schema(
     )
     if ffi_try_ok(r) {
       let patched : @Schema.Unknown = ffi_try_val(r).cast()
-      schema.decode_unknown(patched).widen()
+      schema.decode_unknown(patched).widen().bind(g)
     } else {
       let err : Error = DataError(message=ffi_try_err(r))
-      @Effect.fail(err)
+      @Effect.fail(err).bind(g)
     }
   })
 }

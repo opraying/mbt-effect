@@ -48,10 +48,7 @@ extern "js" fn ffi_scomb_from_iterator_succeed(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_scomb_buffer(
-  stream : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "buffer"
+extern "js" fn ffi_scomb_buffer(stream : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "buffer"
 
 ///|
 #module("effect/Stream")
@@ -69,7 +66,10 @@ extern "js" fn ffi_scomb_queue_offer_unsafe(
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_scomb_queue_fail(queue : @ffi.Js, error : @ffi.Js) -> @ffi.Js = "fail"
+extern "js" fn ffi_scomb_queue_fail(
+  queue : @ffi.Js,
+  error : @ffi.Js,
+) -> @ffi.Js = "fail"
 
 ///|
 #module("effect/Queue")

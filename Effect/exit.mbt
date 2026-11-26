@@ -632,7 +632,13 @@ pub extend TimeoutError with @debug.Debug::{to_repr}
 ///|
 pub impl Show for TimeoutError with fn output(self, logger) {
   let TimeoutError(message~) = self
-  logger.write_string(if message == "" { "TimeoutError" } else { "TimeoutError: " + message })
+  logger.write_string(
+    if message == "" {
+      "TimeoutError"
+    } else {
+      "TimeoutError: " + message
+    },
+  )
 }
 
 ///|

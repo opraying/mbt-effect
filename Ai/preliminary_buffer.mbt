@@ -107,11 +107,7 @@ pub fn PreliminaryBuffer::bounded(n : Int32) -> PreliminaryBuffer? {
 /// - **TS Signature**: `PreliminaryBuffer: Reference<number | "unbounded">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn[E, R] PreliminaryBuffer::get() -> @Effect.Effect[
-  PreliminaryBuffer,
-  E,
-  R,
-] {
+pub fn[E, R] PreliminaryBuffer::get() -> @Effect.Effect[PreliminaryBuffer, E, R] {
   @Effect.upstream_reference_get(PreliminaryBuffer::default_value())
 }
 

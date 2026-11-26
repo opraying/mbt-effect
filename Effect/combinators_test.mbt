@@ -7,7 +7,7 @@ suberror CombErr {
 }
 
 ///|
-impl Show for CombErr with output(self, logger) {
+impl Show for CombErr with fn output(self, logger) {
   match self {
     Even(n) => logger.write_string("Even(\{n})")
     Missing(n) => logger.write_string("Missing(\{n})")
@@ -18,17 +18,18 @@ impl Show for CombErr with output(self, logger) {
 ///|
 test "WS-2 Effect: partition returns (passes, fails) matching Effect 4.1.5" {
   let seen_idx : Array[Int32] = []
-  let eff : @Effect.Effect[(Array[Int32], Array[CombErr]), @Effect.NoError, @Effect.NoEnv] = @Effect.partition(
-    [0, 1, 2, 3, 4],
-    fn(n, i) {
-      seen_idx.push(i)
-      if n % 2 == 0 {
-        @Effect.fail(Even(n))
-      } else {
-        @Effect.succeed(n * 10)
-      }
-    },
-  )
+  let eff : @Effect.Effect[
+    (Array[Int32], Array[CombErr]),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.partition([0, 1, 2, 3, 4], fn(n, i) {
+    seen_idx.push(i)
+    if n % 2 == 0 {
+      @Effect.fail(Even(n))
+    } else {
+      @Effect.succeed(n * 10)
+    }
+  })
   let (passes, fails) = eff.run_sync()
   assert_eq(seen_idx, [0, 1, 2, 3, 4])
   assert_eq(passes, [10, 30])
@@ -40,7 +41,11 @@ test "WS-2 Effect: partition returns (passes, fails) matching Effect 4.1.5" {
 
 ///|
 async test "WS-2 Effect: partition with Concurrency::Bounded" {
-  let eff : @Effect.Effect[(Array[Int32], Array[CombErr]), @Effect.NoError, @Effect.NoEnv] = @Effect.partition(
+  let eff : @Effect.Effect[
+    (Array[Int32], Array[CombErr]),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.partition(
     [1, 2, 3, 4],
     fn(n, _i) {
       @Effect.sleep(1).flat_map(fn(_) {
@@ -163,17 +168,23 @@ test "WS-2 Effect: reduce, find_first, filter, filter_map, filter_map_sync" {
   assert_eq(fmapped.run_sync(), ["v2", "v4"])
 
   // filter_map_sync: pure Option transformation
-  let fmapped_sync : @Effect.Effect[Array[Int32], @Effect.NoError, @Effect.NoEnv] = @Effect.filter_map_sync(
-    [1, 2, 3, 4],
-    fn(n) { if n % 2 == 1 { Some(n * 10) } else { None } },
-  )
+  let fmapped_sync : @Effect.Effect[
+    Array[Int32],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.filter_map_sync([1, 2, 3, 4], fn(n) {
+    if n % 2 == 1 {
+      Some(n * 10)
+    } else {
+      None
+    }
+  })
   assert_eq(fmapped_sync.run_sync(), [10, 30])
 }
 
 ///|
 async test "WS-2 Effect: first_success_of and race_all_first" {
-  let first_ok : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.first_success_of(
-    [
+  let first_ok : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.first_success_of([
       @Effect.fail(Missing(1)),
       @Effect.fail(Missing(2)),
       @Effect.succeed("winner"),
@@ -182,8 +193,10 @@ async test "WS-2 Effect: first_success_of and race_all_first" {
   )
   assert_eq(first_ok |> @Async.wait, "winner")
 
-  let all_fail : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.first_success_of(
-    [@Effect.fail(Missing(1)), @Effect.fail(Missing(2))],
+  let all_fail : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.first_success_of([
+      @Effect.fail(Missing(1)),
+      @Effect.fail(Missing(2)),
+    ],
   )
   let all_fail_exit : @Effect.Effect[
     @Effect.Exit[String, CombErr],
@@ -193,8 +206,7 @@ async test "WS-2 Effect: first_success_of and race_all_first" {
   assert_true((all_fail_exit |> @Async.wait) is Failure(Fail(Missing(2))))
 
   // race_all_first settles on the first completed fiber EVEN if it fails
-  let fast_fail : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.race_all_first(
-    [
+  let fast_fail : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.race_all_first([
       @Effect.sleep(80).map(fn(_) { "slow-ok" }),
       @Effect.fail(Boom("fast-err")),
     ],
@@ -204,10 +216,11 @@ async test "WS-2 Effect: first_success_of and race_all_first" {
     @Effect.NoError,
     @Effect.NoEnv,
   ] = fast_fail.exit()
-  assert_true((fast_fail_exit |> @Async.wait) is Failure(Fail(Boom("fast-err"))))
+  assert_true(
+    (fast_fail_exit |> @Async.wait) is Failure(Fail(Boom("fast-err"))),
+  )
 
-  let fast_ok : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.race_all_first(
-    [
+  let fast_ok : @Effect.Effect[String, CombErr, @Effect.NoEnv] = @Effect.race_all_first([
       @Effect.sleep(80).flat_map(fn(_) { @Effect.fail(Boom("slow-err")) }),
       @Effect.succeed("fast-ok"),
     ],
@@ -218,10 +231,10 @@ async test "WS-2 Effect: first_success_of and race_all_first" {
 ///|
 async test "WS-2 Effect: uninterruptible_mask and interruptible_mask with rank-2 Restore" {
   let events : Array[String] = []
-  let prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(
-    g => {
-      let masked : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.uninterruptible_mask(
-        fn(restore) {
+  let prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      let masked : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.uninterruptible_mask(fn(
+          restore,
+        ) {
           @Effect.sync(fn() { events.push("masked-start") })
           .flat_map(fn(_) { @Effect.sleep(15) })
           .flat_map(fn(_) {
@@ -229,7 +242,9 @@ async test "WS-2 Effect: uninterruptible_mask and interruptible_mask with rank-2
             // Restore allows interruption on the slow inner step
             restore.apply(@Effect.sleep(5000))
           })
-          .flat_map(fn(_) { @Effect.sync(fn() { events.push("after-restore") }) })
+          .flat_map(fn(_) {
+            @Effect.sync(fn() { events.push("after-restore") })
+          })
         },
       )
       let fiber = masked.fork().bind(g)
@@ -242,8 +257,9 @@ async test "WS-2 Effect: uninterruptible_mask and interruptible_mask with rank-2
 
   // interruptible_mask inside uninterruptible restores uninterruptible via Restore::apply
   let log2 : Array[String] = []
-  let prog2 : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.interruptible_mask(
-    fn(restore) {
+  let prog2 : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.interruptible_mask(fn(
+      restore,
+    ) {
       let a : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = restore.apply(
         @Effect.succeed(20),
       )

@@ -412,16 +412,19 @@ test "memory FileSystem supports chmod, recursive copy, and binary seed bytes" {
     files={ "/src/a.txt": "alpha", "/src/sub/b.txt": "beta" },
     bytes={ "/bin/runner": b"\x7fELF\x02\x01" },
   )
-  let program : @Effect.Effect[(Int32, Bytes, String), @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = @FileSystem.file_system().bind(g)
-      fs.chmod("/bin/runner", 0o755).bind(g)
-      let mode = fs.stat("/bin/runner").bind(g).mode()
-      let raw = fs.read_file("/bin/runner").bind(g)
-      fs.copy("/src", "/dst", overwrite=true).bind(g)
-      let copied = fs.read_file_string("/dst/sub/b.txt").bind(g)
-      (mode, raw, copied)
-    },
-  )
+  let program : @Effect.Effect[
+    (Int32, Bytes, String),
+    @FileSystem.PlatformError,
+    Env,
+  ] = @Effect.gen(g => {
+    let fs = @FileSystem.file_system().bind(g)
+    fs.chmod("/bin/runner", 0o755).bind(g)
+    let mode = fs.stat("/bin/runner").bind(g).mode()
+    let raw = fs.read_file("/bin/runner").bind(g)
+    fs.copy("/src", "/dst", overwrite=true).bind(g)
+    let copied = fs.read_file_string("/dst/sub/b.txt").bind(g)
+    (mode, raw, copied)
+  })
   guard run(fs, program) is Success((mode, raw, copied)) else {
     abort("memory chmod/copy/bytes test failed")
   }
@@ -430,10 +433,9 @@ test "memory FileSystem supports chmod, recursive copy, and binary seed bytes" {
   assert_eq(copied, "beta")
   // Missing path chmod produces typed NotFound instead of a defect.
   let bad : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = @FileSystem.file_system().bind(g)
-      fs.chmod("/nope", 0o755).bind(g)
-    },
-  )
+    let fs = @FileSystem.file_system().bind(g)
+    fs.chmod("/nope", 0o755).bind(g)
+  })
   assert_true(run(fs, bad) is Failure(Fail(PlatformError(reason=NotFound, ..))))
 }
 
@@ -446,37 +448,37 @@ async test "memory FileSystem emits live WatchEvent streams and supports make_te
     @FileSystem.PlatformError,
     Env,
   ] = @Effect.gen(g => {
-      let fs = @FileSystem.file_system().bind(g)
-      let tmp = fs.make_temp_directory(prefix="mem-").bind(g)
-      // Verify WithScope forwards HasFileSystem cleanly
-      let scoped_check : @Effect.Effect[
-        Bool,
-        @FileSystem.PlatformError,
-        @Effect.WithScope[Env],
-      ] = @Effect.gen(sg => {
-        let sfs = @FileSystem.file_system().bind(sg)
-        sfs.exists(tmp).bind(sg)
-      })
-      let scoped_exists = scoped_check.scoped_with_env().bind(g)
-      let watcher : @Effect.Effect[
-        Array[@FileSystem.WatchEvent],
-        @FileSystem.PlatformError,
-        Env,
-      ] = fs
-        .watch("/app", recursive=true, on_ready=fn() { ready = true })
-        .take(3)
-        .run_collect()
-      let mutator : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(mg => {
+    let fs = @FileSystem.file_system().bind(g)
+    let tmp = fs.make_temp_directory(prefix="mem-").bind(g)
+    // Verify WithScope forwards HasFileSystem cleanly
+    let scoped_check : @Effect.Effect[
+      Bool,
+      @FileSystem.PlatformError,
+      @Effect.WithScope[Env],
+    ] = @Effect.gen(sg => {
+      let sfs = @FileSystem.file_system().bind(sg)
+      sfs.exists(tmp).bind(sg)
+    })
+    let scoped_exists = scoped_check.scoped_with_env().bind(g)
+    let watcher : @Effect.Effect[
+      Array[@FileSystem.WatchEvent],
+      @FileSystem.PlatformError,
+      Env,
+    ] = fs
+      .watch("/app", recursive=true, on_ready=fn() { ready = true })
+      .take(3)
+      .run_collect()
+    let mutator : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(mg => {
         @Effect.sleep(@Effect.Duration::millis(5)).bind(mg)
         fs.write_file_string("/app/new.mbt", "a").bind(mg)
         fs.write_file_string("/app/new.mbt", "b").bind(mg)
         fs.remove("/app/new.mbt").bind(mg)
-      })
-      let (events, _) = @Effect.all2(watcher, mutator, concurrency=2).bind(g)
-      let pairs = events.map(fn(ev) { ("\{ev.event_kind()}", ev.path()) })
-      (scoped_exists, pairs, tmp)
-    },
-  )
+      },
+    )
+    let (events, _) = @Effect.all2(watcher, mutator, concurrency=2).bind(g)
+    let pairs = events.map(fn(ev) { ("\{ev.event_kind()}", ev.path()) })
+    (scoped_exists, pairs, tmp)
+  })
   let (scoped_exists, pairs, tmp) = program.provide_layer(env(fs))
     |> @Async.wait
   assert_true(scoped_exists)

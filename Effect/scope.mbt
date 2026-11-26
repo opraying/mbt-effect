@@ -153,7 +153,7 @@ pub fn[A, E, R, R2] Effect::scoped_some(
 pub fn[A, E, R] Effect::scoped_with_env(
   self : Effect[A, E, WithScope[R]],
 ) -> Effect[A, E, R] {
-  self.scoped_some(fn(inner, scope) { WithScope::{ inner, scope } })
+  self.scoped_some(fn(inner, scope) { WithScope::{ inner, scope, } })
 }
 
 ///|

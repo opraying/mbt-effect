@@ -290,12 +290,12 @@ pub(open) trait UpstreamReference {
 }
 
 ///|
-impl UpstreamReference with to_raw_ref_value(self) {
+impl UpstreamReference with fn to_raw_ref_value(self) {
   @ffi.js(self).cast()
 }
 
 ///|
-impl UpstreamReference with from_raw_ref_value(raw) {
+impl UpstreamReference with fn from_raw_ref_value(raw) {
   Some(@ffi.js(raw).cast())
 }
 

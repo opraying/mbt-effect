@@ -4,23 +4,23 @@ struct CliLogger {
 }
 
 ///|
-impl @Effect.ServiceTag for CliLogger with service_id() {
+impl @Effect.ServiceTag for CliLogger with fn service_id() {
   "test/ws2/CliLogger"
 }
 
 ///|
 trait HasCliLogger {
-  cli_logger_cap(Self) -> @Effect.Provided[CliLogger]
+  fn cli_logger_cap(Self) -> @Effect.Provided[CliLogger]
 }
 
 ///|
-impl HasCliLogger for @Effect.Provided[CliLogger] with cli_logger_cap(self) {
+impl HasCliLogger for @Effect.Provided[CliLogger] with fn cli_logger_cap(self) {
   self
 }
 
 ///|
 async test "WS-2 Cli: CommandSpec::with_handler, Command::with_handler, with_alias, and with_subcommands" {
-  let logger = CliLogger::{ entries: [] }
+  let logger = CliLogger::{ entries: [], }
   let name_flag = @Cli.Flag::string("name").with_default("world")
   let times_flag = @Cli.Flag::int("times").with_default(1)
 
@@ -56,20 +56,16 @@ async test "WS-2 Cli: CommandSpec::with_handler, Command::with_handler, with_ali
     .with_description("Task runner")
     .with_subcommands_view([greet_cmd, status_cmd])
 
-  let layer : @Effect.Layer[
-    @Effect.Provided[CliLogger],
-    Error,
-    @Effect.NoEnv,
-  ] = @Effect.Layer::succeed(logger)
+  let layer : @Effect.Layer[@Effect.Provided[CliLogger], Error, @Effect.NoEnv] = @Effect.Layer::succeed(
+    logger,
+  )
 
   root
   .run_with_args(version="1.0.0", ["hi", "--name", "Alice", "--times", "2"])
   .provide_layer(layer)
   |> @Async.wait
 
-  root
-  .run_with_args(version="1.0.0", ["st"])
-  .provide_layer(layer)
+  root.run_with_args(version="1.0.0", ["st"]).provide_layer(layer)
   |> @Async.wait
 
   assert_eq(logger.entries, ["greet:Alicex2", "status:ok"])

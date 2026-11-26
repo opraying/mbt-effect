@@ -102,9 +102,7 @@ pub fn[Out, In, E, R] Schedule::tap_input_output(
 pub fn[Out, In, E, R] Schedule::min(
   schedules : ArrayView[Schedule[Out, In, E, R]],
 ) -> Schedule[Duration, In, E, R] {
-  let xs = FixedArray::makei(schedules.length(), fn(i) {
-    @ffi.js(schedules[i])
-  })
+  let xs = FixedArray::makei(schedules.length(), fn(i) { @ffi.js(schedules[i]) })
   @ffi.ffi_schedule_min(xs).cast()
 }
 
@@ -118,9 +116,7 @@ pub fn[Out, In, E, R] Schedule::min(
 pub fn[Out, In, E, R] Schedule::max(
   schedules : ArrayView[Schedule[Out, In, E, R]],
 ) -> Schedule[Duration, In, E, R] {
-  let xs = FixedArray::makei(schedules.length(), fn(i) {
-    @ffi.js(schedules[i])
-  })
+  let xs = FixedArray::makei(schedules.length(), fn(i) { @ffi.js(schedules[i]) })
   @ffi.ffi_schedule_max(xs).cast()
 }
 

@@ -22,7 +22,7 @@ fn[A] unsafe_recast_wake(f : (A) -> Unit) -> (@ffi.Js) -> Unit = "%identity"
 /// single `gen` execution so each step allocates zero intermediate ADTs or
 /// wrapper closures beyond the compiler's coroutine frame.
 priv struct Driver {
-  mut state : Int
+  mut state : Int32
   mut effect : @ffi.Js
   mut wake_ok : (@ffi.Js) -> Unit
   mut wake_err : (@ffi.Js) -> Unit

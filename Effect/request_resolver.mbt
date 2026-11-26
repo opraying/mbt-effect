@@ -56,7 +56,10 @@ pub fn[Req, Res, E] RequestEntry::succeed(
   self : RequestEntry[Req, Res, E],
   value : Res,
 ) -> Unit {
-  ffi_rr_entry_complete_unsafe(@ffi.js(self), ffi_rr_exit_succeed(@ffi.js(value)))
+  ffi_rr_entry_complete_unsafe(
+    @ffi.js(self),
+    ffi_rr_exit_succeed(@ffi.js(value)),
+  )
 }
 
 ///|

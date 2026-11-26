@@ -37,7 +37,7 @@ extern "js" fn schema_decode_unknown_exit(schema : @ffi.Js) -> @ffi.Js = "decode
 extern "js" fn check_bigint_filter_ok(
   from_repr : (@ffi.Js, @ffi.Js) -> @ffi.Js,
   decode_exit : (@ffi.Js) -> @ffi.Js,
-  filter : @Schema.Filter,
+  filter : @Schema.Filter[Int64],
   candidate_dec : String,
 ) -> Bool =
   #| (fromRepr, decodeExit, filter, candidateDec) => {
@@ -632,7 +632,7 @@ test "Phase 9 Must-Fix #1: payload and payload-less MoonBit suberrors pass throu
       reason=PermissionDenied,
       operation="write",
       path=Some("/root/x"),
-      message="denied"
+      message="denied",
     ) => ()
     _ => abort("expected idempotent PlatformError::from_raw")
   }
@@ -1493,9 +1493,9 @@ test "Phase 10C (Opus F1): nested typed error channels decode WatchBackend::regi
           reason=NotFound,
           operation="FileSystem.watch",
           path=Some("/watch/missing"),
-          message="watch path missing"
-        )
-      )
+          message="watch path missing",
+        ),
+      ),
     ) => ()
     _ =>
       abort(

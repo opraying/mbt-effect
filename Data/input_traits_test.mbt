@@ -4,9 +4,7 @@ extern "js" fn test_dt_make_unsafe(input : @Data.DateTimeInput) -> @Data.Utc = "
 
 ///|
 test "ToDateTimeInput: Utc, Double, String, DateTimeParts all accepted by DateTime.makeUnsafe" {
-  let from_ms = test_dt_make_unsafe(
-    @Data.DateTimeInput::from(1736944200000.0),
-  )
+  let from_ms = test_dt_make_unsafe(@Data.DateTimeInput::from(1736944200000.0))
   let from_iso = test_dt_make_unsafe(
     @Data.DateTimeInput::from("2025-01-15T12:30:00.000Z"),
   )

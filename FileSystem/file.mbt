@@ -93,9 +93,7 @@ pub fn SeekMode::from_string(s : String) -> SeekMode? {
 ///
 /// - **Upstream**: `effect/FileSystem.File.stat`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#File
-pub fn[R] File::stat(
-  self : File,
-) -> @Effect.Effect[FileInfo, PlatformError, R] {
+pub fn[R] File::stat(self : File) -> @Effect.Effect[FileInfo, PlatformError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(ffi_file_stat(self)),
     PlatformError::from_raw,

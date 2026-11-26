@@ -649,7 +649,7 @@ pub(all) suberror RateLimiterError {
     key~ : String,
     limit~ : Int32,
     retry_after_ms~ : Double,
-    message~ : String
+    message~ : String,
   )
   RateLimitStoreFailure(message~ : String)
 }
@@ -693,9 +693,7 @@ fn decode_rl_error_val(e : @ffi.Js) -> RateLimiterError {
 /// `RateLimiterError` (preserving `RateLimitExceeded` fields).
 ///
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Persistence`.
-pub fn RateLimiterError::from_raw(
-  raw : @Effect.RawError,
-) -> RateLimiterError {
+pub fn RateLimiterError::from_raw(raw : @Effect.RawError) -> RateLimiterError {
   decode_rl_error_val(@ffi.js(raw))
 }
 

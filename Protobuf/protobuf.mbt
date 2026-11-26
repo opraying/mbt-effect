@@ -738,10 +738,8 @@ pub fn[T, Enc, R] ProtobufMessage::encode_schema(
   schema : @Schema.Schema[T, Enc],
   value : T,
 ) -> @Effect.Effect[Bytes, Error, R] {
-  schema
-  .encode(value)
-  .widen()
-  .flat_map(fn(encoded) {
+  @Effect.gen(g => {
+    let encoded = schema.encode(value).widen().bind(g)
     try
       ProtobufMessage::encode_unknown(
         descriptor,
@@ -750,10 +748,10 @@ pub fn[T, Enc, R] ProtobufMessage::encode_schema(
     catch {
       e => {
         let err : Error = e
-        @Effect.fail(err)
+        @Effect.fail(err).bind(g)
       }
     } noraise {
-      bytes => @Effect.succeed(bytes)
+      bytes => bytes
     }
   })
 }

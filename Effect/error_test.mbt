@@ -86,7 +86,8 @@ test "UpstreamError: Effect::decode_error_or_upstream dispatches domain and fall
     "ok"
   } catch {
     DemoDomainErr(_) => "domain"
-    @Effect.UpstreamError(tag~, message~, ..) => "upstream:" + tag + ":" + message
+    @Effect.UpstreamError(tag~, message~, ..) =>
+      "upstream:" + tag + ":" + message
     _ => "other"
   }
   assert_eq(r2, "upstream:QuitError:quit")
@@ -133,11 +134,16 @@ test "Curated enums: Concurrency, LogLevel, BackpressureStrategy round-trip" {
     Some(@Effect.Concurrency::Bounded(16)),
   )
   assert_eq(@Effect.Concurrency::from_string("bad"), None)
+  assert_eq(@Effect.Concurrency::from_string("0x10"), None)
+  assert_eq(@Effect.Concurrency::from_string("2147483648"), None)
 
   assert_eq(@Effect.LogLevel::Info.to_string(), "Info")
   assert_eq(@Effect.LogLevel::None_.to_string(), "None")
   assert_eq(@Effect.LogLevel::from_string("Warn"), Some(@Effect.LogLevel::Warn))
-  assert_eq(@Effect.LogLevel::from_string("None"), Some(@Effect.LogLevel::None_))
+  assert_eq(
+    @Effect.LogLevel::from_string("None"),
+    Some(@Effect.LogLevel::None_),
+  )
   assert_eq(@Effect.LogLevel::from_string("nope"), None)
 
   assert_eq(@Effect.BackpressureStrategy::Dropping.to_string(), "dropping")
@@ -196,7 +202,9 @@ test "UpstreamReference: override-or-none read, provide, and Layer::upstream_ref
       .provide_upstream_reference(TestMinLogLevel("Warn"))
       .bind(g)
     let via_layer = read_level
-      .provide_layer(@Effect.Layer::upstream_reference(TestMinLogLevel("Error")))
+      .provide_layer(
+        @Effect.Layer::upstream_reference(TestMinLogLevel("Error")),
+      )
       .bind(g)
     let tracer_before = read_tracer.bind(g)
     let tracer_off = read_tracer
@@ -495,12 +503,7 @@ test "M1: enum-backed UpstreamReference marshals as JS string through generic AP
       .provide_upstream_reference(TestMinLogLevel("Debug"))
       .bind(g)
     (
-      before_ov,
-      before_get,
-      via_provide_raw,
-      via_provide_typed,
-      via_layer_raw,
-      via_string_then_enum,
+      before_ov, before_get, via_provide_raw, via_provide_typed, via_layer_raw, via_string_then_enum,
     )
   })
   assert_eq(
@@ -515,6 +518,7 @@ test "M1: enum-backed UpstreamReference marshals as JS string through generic AP
     ),
   )
 }
+
 ///|
 async test "timeout_or_fail fails with the typed @Effect.TimeoutError" {
   let slow : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sleep(

@@ -8,6 +8,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Process",
   "opraying/effect/Providers",
+  "opraying/effect/Schema",
 }
 
 // Values
@@ -59,7 +60,7 @@ pub fn[R : HasMcpServer] server_run(options? : McpServerOptionsHandle) -> @Effec
 
 pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
 
-pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
+pub fn[T, E, R] server_visibility(@Effect.Effect[@Schema.Filter[T], E, R], global? : Bool) -> Made
 
 pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(@Effect.Layer[A, E, R2], options? : McpTestOptionsHandle) -> @Effect.Effect[Client, Error, R]
 
@@ -80,9 +81,6 @@ pub fn McpError::to_string(Self) -> String
 pub impl Show for McpError
 
 // Types and methods
-#external
-pub type Check
-
 #external
 pub type Client
 

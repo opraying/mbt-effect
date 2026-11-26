@@ -55,7 +55,11 @@ pub fn[K, A, E, E2, R : HasScope] rc_map_make(
     Some(d) => @ffi.js(d)
     None => @ffi.ffi_undefined()
   }
-  let opts = ffi_rcm_make_opts(fn(k) { @ffi.js(lookup(k.cast())) }, cap_js, ttl_js)
+  let opts = ffi_rcm_make_opts(
+    fn(k) { @ffi.js(lookup(k.cast())) },
+    cap_js,
+    ttl_js,
+  )
   ffi_rcm_make(opts).cast()
 }
 
@@ -86,7 +90,11 @@ pub fn[K, A, E, E2, R : HasScope, D : ToDuration] rc_map_make_with(
   let ttl_js = @ffi.js(fn(k : @ffi.Js) -> @ffi.Js {
     @ffi.js(idle_time_to_live_fn(k.cast()).to_duration())
   })
-  let opts = ffi_rcm_make_opts(fn(k) { @ffi.js(lookup(k.cast())) }, cap_js, ttl_js)
+  let opts = ffi_rcm_make_opts(
+    fn(k) { @ffi.js(lookup(k.cast())) },
+    cap_js,
+    ttl_js,
+  )
   ffi_rcm_make(opts).cast()
 }
 

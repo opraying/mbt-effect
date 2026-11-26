@@ -132,7 +132,7 @@ pub fn[A] Flag::choice(name : String, choices : Array[(String, A)]) -> Flag[A] {
     let (label, val) = choices[i]
     @ffi.ffi_pair(@ffi.js(label), @ffi.js(val))
   })
-  { raw: ffi_typed_flag_choice(name, pairs), decode: fn(v) { v.cast() } }
+  { raw: ffi_typed_flag_choice(name, pairs), decode: fn(v) { v.cast() }, }
 }
 
 ///|
@@ -143,7 +143,7 @@ pub fn[A] Flag::choice(name : String, choices : Array[(String, A)]) -> Flag[A] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts
 pub fn[A, B] Flag::map(self : Flag[A], f : (A) -> B) -> Flag[B] {
   let dec = self.decode
-  { raw: self.raw, decode: fn(v) { f(dec(v)) } }
+  { raw: self.raw, decode: fn(v) { f(dec(v)) }, }
 }
 
 ///|
@@ -169,7 +169,7 @@ pub fn[A, B] Flag::with_schema(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withMetavar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L869
 pub fn[A] Flag::with_metavar(self : Flag[A], metavar : String) -> Flag[A] {
-  { raw: ffi_typed_flag_with_metavar(self.raw, metavar), decode: self.decode }
+  { raw: ffi_typed_flag_with_metavar(self.raw, metavar), decode: self.decode, }
 }
 
 ///|
@@ -276,7 +276,7 @@ pub fn[A] Argument::choice(
     let (label, val) = choices[i]
     @ffi.ffi_pair(@ffi.js(label), @ffi.js(val))
   })
-  { raw: ffi_typed_arg_choice(name, pairs), decode: fn(v) { v.cast() } }
+  { raw: ffi_typed_arg_choice(name, pairs), decode: fn(v) { v.cast() }, }
 }
 
 ///|
@@ -287,7 +287,7 @@ pub fn[A] Argument::choice(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L695
 pub fn[A, B] Argument::map(self : Argument[A], f : (A) -> B) -> Argument[B] {
   let dec = self.decode
-  { raw: self.raw, decode: fn(v) { f(dec(v)) } }
+  { raw: self.raw, decode: fn(v) { f(dec(v)) }, }
 }
 
 ///|
@@ -316,7 +316,7 @@ pub fn[A] Argument::with_metavar(
   self : Argument[A],
   metavar : String,
 ) -> Argument[A] {
-  { raw: ffi_typed_arg_with_metavar(self.raw, metavar), decode: self.decode }
+  { raw: ffi_typed_arg_with_metavar(self.raw, metavar), decode: self.decode, }
 }
 
 ///|
@@ -410,10 +410,12 @@ pub fn[A, B, C, D, E, R] Command::make4(
   p3 : Param[D],
   handler : (A, B, C, D) -> @Effect.Effect[Unit, E, R],
 ) -> Command[E, R] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3"],
-    [p0.raw, p1.raw, p2.raw, p3.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+  ])
   ffi_cmd_make(name, cfg, fn(parsed) {
     let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
     let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
@@ -436,10 +438,13 @@ pub fn[A, B, C, D, F, E, R] Command::make5(
   p4 : Param[F],
   handler : (A, B, C, D, F) -> @Effect.Effect[Unit, E, R],
 ) -> Command[E, R] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3", "p4"],
-    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3", "p4"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+    p4.raw,
+  ])
   ffi_cmd_make(name, cfg, fn(parsed) {
     let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
     let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
@@ -464,10 +469,14 @@ pub fn[A, B, C, D, F, G, E, R] Command::make6(
   p5 : Param[G],
   handler : (A, B, C, D, F, G) -> @Effect.Effect[Unit, E, R],
 ) -> Command[E, R] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3", "p4", "p5"],
-    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3", "p4", "p5"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+    p4.raw,
+    p5.raw,
+  ])
   ffi_cmd_make(name, cfg, fn(parsed) {
     let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
     let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
@@ -494,10 +503,15 @@ pub fn[A, B, C, D, F, G, H, E, R] Command::make7(
   p6 : Param[H],
   handler : (A, B, C, D, F, G, H) -> @Effect.Effect[Unit, E, R],
 ) -> Command[E, R] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3", "p4", "p5", "p6"],
-    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw, p6.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3", "p4", "p5", "p6"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+    p4.raw,
+    p5.raw,
+    p6.raw,
+  ])
   ffi_cmd_make(name, cfg, fn(parsed) {
     let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
     let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
@@ -687,7 +701,9 @@ pub fn[E, R : @Providers.HasStdio] Command::run_argv(
   self : Command[E, R],
   version~ : String,
 ) -> @Effect.Effect[Unit, Error, R] {
-  @Providers.stdio().flat_map(fn(io) {
-    io.args().flat_map(fn(args) { self.run_with_args(version~, args) })
+  @Effect.gen(g => {
+    let io = @Providers.stdio().bind(g)
+    let args = io.args().bind(g)
+    self.run_with_args(version~, args).bind(g)
   })
 }

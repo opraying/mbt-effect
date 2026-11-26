@@ -19,7 +19,7 @@ pub struct CommandSpec[A] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts
 pub fn CommandSpec::make0(name : String) -> CommandSpec[Unit] {
   let cfg = ffi_cli_config_obj([], [])
-  { raw: ffi_cli_cmd_make_spec(name, cfg), decode: fn(_) { () } }
+  { raw: ffi_cli_cmd_make_spec(name, cfg), decode: fn(_) { () }, }
 }
 
 ///|
@@ -95,10 +95,12 @@ pub fn[A, B, C, D] CommandSpec::make4(
   p2 : Param[C],
   p3 : Param[D],
 ) -> CommandSpec[(A, B, C, D)] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3"],
-    [p0.raw, p1.raw, p2.raw, p3.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+  ])
   {
     raw: ffi_cli_cmd_make_spec(name, cfg),
     decode: fn(parsed) {
@@ -125,10 +127,13 @@ pub fn[A, B, C, D, F] CommandSpec::make5(
   p3 : Param[D],
   p4 : Param[F],
 ) -> CommandSpec[(A, B, C, D, F)] {
-  let cfg = ffi_cli_config_obj(
-    ["p0", "p1", "p2", "p3", "p4"],
-    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw],
-  )
+  let cfg = ffi_cli_config_obj(["p0", "p1", "p2", "p3", "p4"], [
+    p0.raw,
+    p1.raw,
+    p2.raw,
+    p3.raw,
+    p4.raw,
+  ])
   {
     raw: ffi_cli_cmd_make_spec(name, cfg),
     decode: fn(parsed) {
@@ -152,7 +157,7 @@ pub fn[A] CommandSpec::with_description(
   self : CommandSpec[A],
   desc : String,
 ) -> CommandSpec[A] {
-  { raw: ffi_cmd_with_description(self.raw, desc), decode: self.decode }
+  { raw: ffi_cmd_with_description(self.raw, desc), decode: self.decode, }
 }
 
 ///|
@@ -165,7 +170,7 @@ pub fn[A] CommandSpec::with_alias(
   self : CommandSpec[A],
   alias_ : String,
 ) -> CommandSpec[A] {
-  { raw: ffi_cli_cmd_with_alias(self.raw, alias_), decode: self.decode }
+  { raw: ffi_cli_cmd_with_alias(self.raw, alias_), decode: self.decode, }
 }
 
 ///|

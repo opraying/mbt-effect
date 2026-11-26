@@ -15,10 +15,7 @@ test "Workers: ServiceTag IDs, SharedMemory, Collector, and WorkerError" {
   )
 
   assert_eq(@Workers.shared_memory_is_available(), true)
-  assert_eq(
-    @Workers.worker_error_is_worker_error("not-a-worker-error"),
-    false,
-  )
+  assert_eq(@Workers.worker_error_is_worker_error("not-a-worker-error"), false)
 
   let _ = @Workers.transferable_make_collector_unsafe()
   let _ = @Workers.worker_make_platform()

@@ -69,9 +69,7 @@ extern "js" fn ffi_comb_race_all_first(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_comb_interruptible_mask(
-  f : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "interruptibleMask"
+extern "js" fn ffi_comb_interruptible_mask(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "interruptibleMask"
 
 ///|
 #module("effect/Effect")

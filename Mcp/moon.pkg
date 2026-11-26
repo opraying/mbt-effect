@@ -8,6 +8,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Process",
   "opraying/effect/Providers",
+  "opraying/effect/Schema",
 }
 
 supported_targets = "js"

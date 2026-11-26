@@ -3,7 +3,9 @@
 /// `ArrayView[Logger]` for overriding `Logger.CurrentLoggers`.
 ///
 /// - **Extension**: MoonBit upstream `Context.Reference` constructor in `opraying/effect/Observe`.
-pub fn CurrentLoggers::from_array(loggers : ArrayView[Logger]) -> CurrentLoggers {
+pub fn CurrentLoggers::from_array(
+  loggers : ArrayView[Logger],
+) -> CurrentLoggers {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(loggers.length(), fn(i) {
     @ffi.js(loggers[i])
   })

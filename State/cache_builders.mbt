@@ -182,7 +182,7 @@ pub extend PoolTtlStrategy with Eq::{equal, not_equal}
 pub extend PoolTtlStrategy with Debug::{to_repr}
 
 ///|
-pub impl Show for PoolTtlStrategy with output(self, logger) {
+pub impl Show for PoolTtlStrategy with fn output(self, logger) {
   match self {
     Creation => logger.write_string("creation")
     Usage => logger.write_string("usage")

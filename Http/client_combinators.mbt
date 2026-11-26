@@ -19,7 +19,7 @@ pub extend RetryOn with Eq::{equal, not_equal}
 pub extend RetryOn with @debug.Debug::{to_repr}
 
 ///|
-pub impl Show for RetryOn with output(self, logger) {
+pub impl Show for RetryOn with fn output(self, logger) {
   match self {
     ErrorsOnly => logger.write_string("errors-only")
     ResponseOnly => logger.write_string("response-only")
@@ -154,7 +154,11 @@ pub fn HttpClient::filter_status(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts
 pub fn HttpClient::tap_request(
   self : HttpClient,
-  f : (HttpClientRequest) -> @Effect.Effect[Unit, HttpClientError, @Effect.NoEnv],
+  f : (HttpClientRequest) -> @Effect.Effect[
+    Unit,
+    HttpClientError,
+    @Effect.NoEnv,
+  ],
 ) -> HttpClient {
   ffi_hc_tap_request(@ffi.js(self), fn(req) { @ffi.js(f(req.cast())) }).cast()
 }

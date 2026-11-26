@@ -62,7 +62,7 @@ pub(all) suberror PlatformError {
     reason~ : Reason,
     operation~ : String,
     path~ : String?,
-    message~ : String
+    message~ : String,
   )
 }
 

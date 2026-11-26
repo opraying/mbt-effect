@@ -900,14 +900,13 @@ pub fn[R] HttpClientResponse::filter_status_ok(
 pub fn[R] HttpClientResponse::json_value(
   self : HttpClientResponse,
 ) -> @Effect.Effect[Json, HttpClientError, R] {
-  self
-  .text()
-  .flat_map(fn(body_text) {
+  @Effect.gen(g => {
+    let body_text = self.text().bind(g)
     try @Schema.parse_json(body_text) catch {
       @Schema.SchemaError(message~) =>
-        @Effect.fail(HttpClientError(reason=Decode, message~))
+        @Effect.fail(HttpClientError(reason=Decode, message~)).bind(g)
     } noraise {
-      val => @Effect.succeed(val)
+      val => val
     }
   })
 }

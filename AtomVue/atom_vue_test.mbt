@@ -1,8 +1,8 @@
 ///|
 fn make_lazy_vue_effects(
-  atom : () -> @Atom.Atom[Int, @Atom.ReadOnly],
-  writable : () -> @Atom.Atom[@Effect.NoEnv, Int],
-  atom_ref : () -> @Atom.AtomRef[Int],
+  atom : () -> @Atom.Atom[Int32, @Atom.ReadOnly],
+  writable : () -> @Atom.Atom[@Effect.NoEnv, Int32],
+  atom_ref : () -> @Atom.AtomRef[Int32],
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _pair : @Effect.Effect[
     @AtomVue.AtomVueUseAtomOut,

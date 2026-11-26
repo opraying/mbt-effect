@@ -40,7 +40,9 @@ pub fn CurrentLogSpans::from_pairs(
 ///|
 fn make_mixed_scheduler(mode : String) -> Scheduler {
   let raw_default = @ffi.ffi_exit_payload(
-    @ffi.ffi_run_sync_exit(@ffi.ffi_with_fiber_succeed(@ffi.ffi_fiber_scheduler)),
+    @ffi.ffi_run_sync_exit(
+      @ffi.ffi_with_fiber_succeed(@ffi.ffi_fiber_scheduler),
+    ),
   )
   @ffi.ffi_scheduler_new_from_default(raw_default, mode).cast()
 }

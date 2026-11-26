@@ -12,7 +12,11 @@ pub(all) enum Decision {
   /// Pick a level on an ordered scale (first = lowest).
   Rate(instructions~ : String, levels~ : Array[(String, String?)])
   /// Estimate the probability that a statement holds.
-  Probability(instructions~ : String, when_true~ : String?, when_false~ : String?)
+  Probability(
+    instructions~ : String,
+    when_true~ : String?,
+    when_false~ : String?,
+  )
 }
 
 ///|
@@ -67,12 +71,16 @@ pub type DecisionSpec[In]
 /// probability when the provider reports them.
 #derive(Eq, Debug)
 pub(all) enum DecisionAnswer {
-  Label(label~ : String, probabilities~ : Map[String, Double], confidence~ : Double?)
+  Label(
+    label~ : String,
+    probabilities~ : Map[String, Double],
+    confidence~ : Double?,
+  )
   Rating(
     rating~ : Double,
     label~ : String,
     probabilities~ : Map[String, Double],
-    confidence~ : Double?
+    confidence~ : Double?,
   )
   Chance(Double)
   /// Any other answer shape (e.g. `Locate`), as encoded JSON.
@@ -88,7 +96,10 @@ pub(all) struct DecisionResult {
 }
 
 ///|
-extern "js" fn ffi_decision_spec_make(input : @ffi.Js, spec_json : String) -> @ffi.Js =
+extern "js" fn ffi_decision_spec_make(
+  input : @ffi.Js,
+  spec_json : String,
+) -> @ffi.Js =
   #| (input, specJson) => import("effect/ai/Decision").then((D) => {
   #|   const decisions = {};
   #|   for (const d of JSON.parse(specJson)) {
@@ -111,7 +122,10 @@ extern "js" fn ffi_decision_spec_make(input : @ffi.Js, spec_json : String) -> @f
   #| })
 
 ///|
-extern "js" fn ffi_decision_decide(spec_promise : @ffi.Js, input : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_decision_decide(
+  spec_promise : @ffi.Js,
+  input : @ffi.Js,
+) -> @ffi.Js =
   #| (specPromise, input) => import("effect/Effect").then((Effect) =>
   #|   import("effect/ai/DecisionModel").then((DM) =>
   #|     Effect.flatMap(Effect.promise(() => specPromise), (def) => DM.decide(def, { input }))))
@@ -129,8 +143,17 @@ extern "js" fn ffi_decision_flatten(eff : @ffi.Js) -> @ffi.Js = "flatten"
 ///
 /// ```mbt nocheck
 /// let triage = @Ai.DecisionSpec::new(input=@Schema.string(), [
-///   ("severity", Rate(instructions="How severe is this report?", levels=[("low", None), ("high", None)])),
-///   ("is_spam", Probability(instructions="Is this spam?", when_true=None, when_false=None)),
+///   (
+///     "severity",
+///     Rate(instructions="How severe is this report?", levels=[
+///       ("low", None),
+///       ("high", None),
+///     ]),
+///   ),
+///   (
+///     "is_spam",
+///     Probability(instructions="Is this spam?", when_true=None, when_false=None),
+///   ),
 /// ])
 /// ```
 ///
@@ -139,7 +162,9 @@ pub fn[In, Enc] DecisionSpec::new(
   input~ : @Schema.Schema[In, Enc],
   decisions : ArrayView[(String, Decision)],
 ) -> DecisionSpec[In] {
-  let spec = Json::array(decisions.iter().map(fn(p) { p.1.to_json(p.0) }).collect())
+  let spec = Json::array(
+    decisions.iter().map(fn(p) { p.1.to_json(p.0) }).collect(),
+  )
   ffi_decision_spec_make(@ffi.js(input), spec.stringify()).cast()
 }
 
@@ -204,7 +229,7 @@ fn decode_decision_result(r : @ffi.Js) -> DecisionResult {
       id = Some(s)
     }
   }
-  { answers, id }
+  { answers, id, }
 }
 
 ///|
@@ -219,7 +244,9 @@ pub fn[In, R : HasDecisionModel] DecisionSpec::decide(
   let _cap : (R) -> @Effect.Provided[DecisionModel] = HasDecisionModel::decision_model_cap
   ignore(_cap)
   let raw = ffi_decision_flatten(
-    ffi_decision_unwrap(fn() { ffi_decision_decide(@ffi.js(self), @ffi.js(input)) }),
+    ffi_decision_unwrap(fn() {
+      ffi_decision_decide(@ffi.js(self), @ffi.js(input))
+    }),
   )
   let eff : @Effect.Effect[@ffi.Js, AiError, R] = @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(raw),

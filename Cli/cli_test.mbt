@@ -102,8 +102,9 @@ async test "Cli Flag::choice, Argument::choice, Flag::with_schema, and Command::
   let root_argv : @Cli.Command[
     @Effect.NoError,
     @Effect.Provided[@Providers.Stdio],
-  ] = @Cli.Command::make0("app", fn() { @Effect.succeed(()) }).with_subcommands(
-    [argv_cmd],
+  ] = @Cli.Command::make0("app", fn() { @Effect.succeed(()) }).with_subcommands([
+      argv_cmd,
+    ],
   )
   root_argv
   .run_argv(version="0.1.0")

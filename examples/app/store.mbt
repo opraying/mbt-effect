@@ -50,7 +50,7 @@ fn[R : @FileSystem.HasFileSystem] Store::load(
   let path = self.dir + "/notes.json"
   @Effect.gen(g => {
     let fs = @FileSystem.file_system().bind(g)
-    if !fs.exists(path).bind_map(g, storage) {
+    guard fs.exists(path).bind_map(g, storage) else {
       return Saved::{ version: 1, filter: All, notes: [], }
     }
     let text = fs.read_file_string(path).bind_map(g, storage)

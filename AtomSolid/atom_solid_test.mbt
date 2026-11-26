@@ -1,12 +1,12 @@
 ///|
 fn make_lazy_solid_effects(
-  atom : () -> @Atom.Atom[Int, @Atom.ReadOnly],
-  writable : () -> @Atom.Atom[@Effect.NoEnv, Int],
+  atom : () -> @Atom.Atom[Int32, @Atom.ReadOnly],
+  writable : () -> @Atom.Atom[@Effect.NoEnv, Int32],
   res_atom : () -> @Atom.Atom[
-    @Atom.AsyncResult[Int, @Effect.NoError],
+    @Atom.AsyncResult[Int32, @Effect.NoError],
     @Atom.ReadOnly,
   ],
-  f : (Int) -> Int,
+  f : (Int32) -> Int32,
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _val : @Effect.Effect[@AtomSolid.Accessor, @Effect.NoError, @Effect.NoEnv] = @AtomSolid.hooks_use_atom_value(
     atom, f,

@@ -756,14 +756,16 @@ async test "Effect: typed Effect::fork_scoped interrupts background fiber on Sco
   let mut started = false
   let mut interrupted = false
   let scoped_prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.ScopeOnly] = @Effect.gen(g => {
-    let bg : @Effect.Effect[Unit, @Effect.NoError, @Effect.ScopeOnly] = @Effect.sync(fn() {
-      started = true
-    })
-    .flat_map(fn(_) { @Effect.sleep(@Effect.Duration::seconds(30)) })
-    .on_interrupt(@Effect.sync(fn() { interrupted = true }))
-    ignore(bg.fork_scoped().bind(g))
-    @Effect.sleep(@Effect.Duration::millis(20)).bind(g)
-  })
+      let bg : @Effect.Effect[Unit, @Effect.NoError, @Effect.ScopeOnly] = @Effect.sync(fn() {
+            started = true
+          },
+        )
+        .flat_map(fn(_) { @Effect.sleep(@Effect.Duration::seconds(30)) })
+        .on_interrupt(@Effect.sync(fn() { interrupted = true }))
+      ignore(bg.fork_scoped().bind(g))
+      @Effect.sleep(@Effect.Duration::millis(20)).bind(g)
+    },
+  )
   scoped_prog.scoped() |> @Async.wait
   assert_true(started)
   assert_true(interrupted)
@@ -772,7 +774,9 @@ async test "Effect: typed Effect::fork_scoped interrupts background fiber on Sco
 ///|
 async test "Effect::gen zero-box Driver handles 0-step, multi-step loop, heterogeneous catch, nested gen, and concurrent replay" {
   // 0-step gen (no bind calls)
-  let zero_step : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(_g => 99)
+  let zero_step : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(_g => {
+    99
+  })
   assert_eq(zero_step.run_sync(), 99)
 
   // Multi-step loop + heterogeneous error recovery + Unit bind + nested gen
@@ -787,10 +791,11 @@ async test "Effect::gen zero-box Driver handles 0-step, multi-step loop, heterog
       _ => -1
     }
     let nested_eff : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g2 => {
-      let a = @Effect.succeed(7).bind(g2)
-      let b = @Effect.sleep(1).map(fn(_) { 8 }).bind(g2)
-      a + b
-    })
+        let a = @Effect.succeed(7).bind(g2)
+        let b = @Effect.sleep(1).map(fn(_) { 8 }).bind(g2)
+        a + b
+      },
+    )
     let nested = nested_eff.bind(g)
     sum + recovered + nested
   })
@@ -798,6 +803,7 @@ async test "Effect::gen zero-box Driver handles 0-step, multi-step loop, heterog
   assert_eq(multi |> @Async.wait, 1390)
 
   // Concurrent replay of the same Effect instance across parallel fibers
-  let parallel = @Effect.all([multi, multi, multi], concurrency=3) |> @Async.wait
+  let parallel = @Effect.all([multi, multi, multi], concurrency=3)
+    |> @Async.wait
   assert_eq(parallel, [1390, 1390, 1390])
 }

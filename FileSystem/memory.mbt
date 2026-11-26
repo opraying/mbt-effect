@@ -20,6 +20,7 @@ extern "js" fn ffi_info(
   #| (type, size, mode, none) => ({ type, size, mtime: none, atime: none, birthtime: none, dev: 0n, ino: none, mode, nlink: none, uid: none, gid: none, rdev: none, blksize: none, blocks: none })
 
 ///|
+
 ///|
 extern "js" fn ffi_make_watch_event(kind : String, path : String) -> WatchEvent =
   #| (kind, path) => ({ _tag: kind, path })
@@ -77,7 +78,7 @@ extern "js" fn ffi_handlers(
 
 ///|
 priv struct MemWatcher {
-  id : Int
+  id : Int32
   root : String
   recursive : Bool
   emit : (WatchEvent) -> Unit
@@ -89,34 +90,25 @@ priv struct Memory {
   dirs : Map[String, Unit]
   modes : Map[String, Int32]
   watchers : Array[MemWatcher]
-  next_watcher_id : Ref[Int]
-  next_tmp_id : Ref[Int]
+  next_watcher_id : Ref[Int32]
+  next_tmp_id : Ref[Int32]
 }
 
 ///|
 /// "/a/b/" -> "/a/b"; "" -> "/".
 fn normalize(path : String) -> String {
-  let mut end = path.length()
-  while end > 1 && path.code_unit_at(end - 1) == '/' {
-    end -= 1
-  }
-  if end == 0 {
-    "/"
-  } else {
-    path.unsafe_substring(start=0, end~)
+  let trimmed = path.trim_end(chars="/")
+  match trimmed {
+    "" => "/"
+    rest => rest.to_owned()
   }
 }
 
 ///|
 fn parent(path : String) -> String {
-  let mut i = path.length() - 1
-  while i > 0 && path.code_unit_at(i) != '/' {
-    i -= 1
-  }
-  if i <= 0 {
-    "/"
-  } else {
-    path.unsafe_substring(start=0, end=i)
+  match path.rev_find("/") {
+    Some(i) if i > 0 => path.unsafe_substring(start=0, end=i)
+    _ => "/"
   }
 }
 
@@ -216,21 +208,9 @@ fn Memory::below(self : Memory, dir : String) -> Array[String] {
       out.push(path)
     }
   }
-  // Code-unit order (the order of String::compare is by length first).
-  out.sort_by(by_code_units)
+  // Code-unit order. `String::compare` orders by length first.
+  out.sort_by(fn(a, b) { a[:].lexical_compare(b[:]) })
   out
-}
-
-///|
-fn by_code_units(a : String, b : String) -> Int32 {
-  let n = if a.length() < b.length() { a.length() } else { b.length() }
-  for i in 0..<n {
-    let d = a.code_unit_at(i).to_int() - b.code_unit_at(i).to_int()
-    if d != 0 {
-      return d
-    }
-  }
-  a.length() - b.length()
 }
 
 ///|
@@ -565,7 +545,7 @@ pub fn memory(
               let mut pos = start
               while pos < end {
                 let next = if pos + step > end { end } else { pos + step }
-                let slice = Bytes::makei(next - pos, fn(i) { data[pos + i] })
+                let slice = data[pos:next].to_owned()
                 chunks.push(@ffi.js(slice))
                 pos = next
               }

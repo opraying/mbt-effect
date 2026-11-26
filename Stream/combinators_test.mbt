@@ -5,7 +5,7 @@ suberror StreamCombErr {
 }
 
 ///|
-impl Show for StreamCombErr with output(self, logger) {
+impl Show for StreamCombErr with fn output(self, logger) {
   let StreamFail(m) = self
   logger.write_string("StreamFail(\{m})")
 }
@@ -73,8 +73,9 @@ async test "WS-2 Stream: callback, callback_scoped, and typed CallbackQueue::fai
 
   // callback_scoped runs finalizer when stream closes
   let finalized : Array[String] = []
-  let scoped_stream : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::callback_scoped(
-    fn(queue) {
+  let scoped_stream : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::callback_scoped(fn(
+      queue,
+    ) {
       @Effect.gen(g => {
         @Effect.add_finalizer(@Effect.sync(fn() { finalized.push("cleaned") })).bind(
           g,
@@ -89,8 +90,9 @@ async test "WS-2 Stream: callback, callback_scoped, and typed CallbackQueue::fai
   assert_eq(finalized, ["cleaned"])
 
   // Failing via typed CallbackQueue::fail surfaces typed E
-  let fail_stream : @Stream.Stream[Int32, StreamCombErr, @Effect.NoEnv] = @Stream.Stream::callback(
-    fn(queue) {
+  let fail_stream : @Stream.Stream[Int32, StreamCombErr, @Effect.NoEnv] = @Stream.Stream::callback(fn(
+      queue,
+    ) {
       @Effect.gen(g => {
         ignore(queue.offer(1).bind(g))
         ignore(queue.fail(StreamFail("boom")).bind(g))
@@ -110,35 +112,38 @@ async test "WS-2 Stream: callback, callback_scoped, and typed CallbackQueue::fai
 ///|
 async test "WS-2 Stream: switch_map, flat_map_with, map_effect_with, from_iterator_succeed, buffer, flatten" {
   // switch_map cancels slower prior inner stream
-  let switched : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array(
-      [1, 2, 3],
-    ).switch_map(fn(n) {
-      if n < 3 {
-        @Stream.Stream::from_effect(@Effect.sleep(200).map(fn(_) { n }))
-      } else {
-        @Stream.Stream::from_array([n * 100])
-      }
-    })
+  let switched : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array([
+      1, 2, 3,
+    ],
+  ).switch_map(fn(n) {
+    if n < 3 {
+      @Stream.Stream::from_effect(@Effect.sleep(200).map(fn(_) { n }))
+    } else {
+      @Stream.Stream::from_array([n * 100])
+    }
+  })
   assert_eq(switched.run_collect() |> @Async.wait, [300])
 
   // flat_map_with
-  let flat : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array(
-      [1, 2, 3],
-    ).flat_map_with(
-      fn(n) { @Stream.Stream::from_array([n, n * 10]) },
-      concurrency=@Effect.Concurrency::Bounded(1),
-      buffer_size=4,
-    )
+  let flat : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array([
+      1, 2, 3,
+    ],
+  ).flat_map_with(
+    fn(n) { @Stream.Stream::from_array([n, n * 10]) },
+    concurrency=@Effect.Concurrency::Bounded(1),
+    buffer_size=4,
+  )
   assert_eq(flat.run_collect() |> @Async.wait, [1, 10, 2, 20, 3, 30])
 
   // map_effect_with passes zero-based index and honors concurrency/unordered
-  let indexed : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array(
-      ["a", "b", "c"],
-    ).map_effect_with(
-      fn(s, i) { @Effect.succeed("\{i}:\{s}") },
-      concurrency=@Effect.Concurrency::Bounded(2),
-      unordered=false,
-    )
+  let indexed : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array([
+      "a", "b", "c",
+    ],
+  ).map_effect_with(
+    fn(s, i) { @Effect.succeed("\{i}:\{s}") },
+    concurrency=@Effect.Concurrency::Bounded(2),
+    unordered=false,
+  )
   assert_eq(indexed.run_collect() |> @Async.wait, ["0:a", "1:b", "2:c"])
 
   // from_iterator_succeed is lazy (works on an infinite iterator with take)
@@ -148,15 +153,16 @@ async test "WS-2 Stream: switch_map, flat_map_with, map_effect_with, from_iterat
     Some(produced)
   })
   let taken : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_iterator_succeed(
-      lazy_iter,
-      max_chunk_size=1,
-    ).take(4)
+    lazy_iter,
+    max_chunk_size=1,
+  ).take(4)
   assert_eq(taken.run_collect() |> @Async.wait, [1, 2, 3, 4])
   assert_true(produced <= 6)
 
   // buffer + buffer_unbounded + flatten
-  let buffered : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array(
-      [1, 2, 3, 4],
+  let buffered : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array([
+        1, 2, 3, 4,
+      ],
     )
     .buffer(2, strategy=@Effect.BackpressureStrategy::Suspend)
     .buffer_unbounded()

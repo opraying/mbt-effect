@@ -1,14 +1,14 @@
 ///|
 #derive(Eq)
 suberror DemoErr {
-  Invalid(Int)
-  Missing(Int)
+  Invalid(Int32)
+  Missing(Int32)
   Transient(String)
   StreamAbort(String)
 }
 
 ///|
-impl Show for DemoErr with output(self, logger) {
+impl Show for DemoErr with fn output(self, logger) {
   match self {
     Invalid(n) => logger.write_string("Invalid(\{n})")
     Missing(n) => logger.write_string("Missing(\{n})")
@@ -28,7 +28,7 @@ struct AuditLog {
 /// User directory service mixing data and Effect closures.
 struct UserDirectory {
   prefix : String
-  lookup : (Int) -> @Effect.Effect[String, DemoErr, @Effect.NoEnv]
+  lookup : (Int32) -> @Effect.Effect[String, DemoErr, @Effect.NoEnv]
 }
 
 ///|

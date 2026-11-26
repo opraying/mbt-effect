@@ -112,9 +112,6 @@ pub(all) struct Counterexample[A] {
 }
 
 #external
-pub type Filter
-
-#external
 pub type GlobalOptions
 pub fn GlobalOptions::from_json(@json.Json) -> Self
 
@@ -123,7 +120,7 @@ pub type TestClock
 
 #external
 pub type TestingArbitrary
-pub fn TestingArbitrary::filter_map(Self, Filter) -> Self
+pub fn[T] TestingArbitrary::filter_map(Self, @Schema.Filter[T]) -> Self
 
 // Type aliases
 

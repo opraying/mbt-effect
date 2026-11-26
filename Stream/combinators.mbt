@@ -76,7 +76,9 @@ pub fn[S, A, E, R] Stream::paginate_pages(
     @ffi.js(
       f(s.cast()).map(fn(pair) {
         let (page, next) = pair
-        let page_js = FixedArray::makei(page.length(), fn(i) { @ffi.js(page[i]) })
+        let page_js = FixedArray::makei(page.length(), fn(i) {
+          @ffi.js(page[i])
+        })
         let next_opt = match next {
           Some(ns) => @ffi.ffi_option_some(@ffi.js(ns))
           None => @ffi.ffi_option_none()

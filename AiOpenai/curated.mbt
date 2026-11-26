@@ -300,6 +300,7 @@ pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(
     client_layer(api_key?, api_url?, organization_id?, project_id?),
   )
 }
+
 ///|
 /// Former package-local handle for the decision model; the service now lives in `@Ai`
 /// (`@Ai.DecisionModel`, `@Ai.HasDecisionModel`). Kept as an alias so 0.3.10 code compiles.

@@ -112,7 +112,7 @@ pub(all) suberror UpstreamError {
     tag~ : String,
     reason~ : String?,
     message~ : String,
-    raw~ : RawError
+    raw~ : RawError,
   )
 }
 
@@ -509,19 +509,16 @@ pub fn Concurrency::from_string(s : String) -> Concurrency? {
     "unbounded" => Some(Unbounded)
     "inherit" => Some(Inherit)
     _ => {
-      if s.length() == 0 {
-        return None
-      }
+      guard s.length() > 0 else { return None }
       let mut acc : Int64 = 0L
       for i = 0; i < s.length(); i = i + 1 {
-        let d = s.code_unit_at(i).to_int() - 48
-        if d < 0 || d > 9 {
+        let cu = s.code_unit_at(i).to_int()
+        guard cu >= 48 && cu <= 57 else { return None }
+        let d = (cu - 48).to_int64()
+        if acc > (2147483647L - d) / 10L {
           return None
         }
-        acc = acc * 10L + d.to_int64()
-        if acc > 2147483647L {
-          return None
-        }
+        acc = acc * 10L + d
       }
       Some(Bounded(acc.to_int()))
     }

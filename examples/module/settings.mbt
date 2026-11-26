@@ -174,7 +174,7 @@ fn[R : @FileSystem.HasFileSystem] load_in(
 ) -> @Effect.Effect[Settings, SettingsError, R] {
   @Effect.gen(g => {
     let fs = @FileSystem.file_system().bind(g)
-    if !fs.exists(path).bind_map(g, e => unreadable(path, e)) {
+    guard fs.exists(path).bind_map(g, e => unreadable(path, e)) else {
       return default_settings()
     }
     let text = fs.read_file_string(path).bind_map(g, e => unreadable(path, e))

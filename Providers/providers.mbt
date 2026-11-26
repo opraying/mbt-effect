@@ -162,9 +162,7 @@ pub fn[R] Terminal::display(
 /// Read the current terminal column count (`Terminal.columns`).
 ///
 /// - **Upstream**: `effect/Terminal.Terminal.columns`
-pub fn[E, R] Terminal::columns(
-  self : Terminal,
-) -> @Effect.Effect[Int32, E, R] {
+pub fn[E, R] Terminal::columns(self : Terminal) -> @Effect.Effect[Int32, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_terminal_columns(@ffi.js(self)), fn(v) {
       let n : Double = v.cast()
@@ -192,15 +190,11 @@ pub fn[E, R] Terminal::rows(self : Terminal) -> @Effect.Effect[Int32, E, R] {
 /// - **Extension**: MoonBit idiomatic test layer helper in `opraying/effect/Providers`.
 pub fn[E, RIn] Terminal::make_layer(
   display~ : (String) -> Unit,
-  columns? : Int32 = 80,
-  rows? : Int32 = 24,
+  columns~ : Int32 = 80,
+  rows~ : Int32 = 24,
 ) -> @Effect.Layer[@Effect.Provided[Terminal], E, RIn] {
   let term : Terminal = ffi_terminal_make_mock(
-    display,
-    columns,
-    rows,
-    @ffi.ffi_succeed,
-    @ffi.ffi_sync,
+    display, columns, rows, @ffi.ffi_succeed, @ffi.ffi_sync,
   ).cast()
   @Effect.Layer::succeed(term)
 }
@@ -310,7 +304,7 @@ pub fn[E, RIn] fs_path_memory_layer(
 ) -> @Effect.Layer[FsPathEnv, E, RIn] {
   @FileSystem.layer(@FileSystem.memory(files~, bytes~)).merge2(
     @Path.posix_layer(),
-    fn(fs, path) { FsPathEnv::{ fs, path } },
+    fn(fs, path) { FsPathEnv::{ fs, path, } },
   )
 }
 
@@ -322,6 +316,6 @@ pub fn[E, RIn] fs_path_layer_with(
   fs : @FileSystem.FileSystem,
 ) -> @Effect.Layer[FsPathEnv, E, RIn] {
   @FileSystem.layer(fs).merge2(@Path.posix_layer(), fn(fs, path) {
-    FsPathEnv::{ fs, path }
+    FsPathEnv::{ fs, path, }
   })
 }

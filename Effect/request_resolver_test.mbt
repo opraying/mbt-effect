@@ -6,7 +6,7 @@ suberror UserErr {
 }
 
 ///|
-impl Show for UserErr with output(self, logger) {
+impl Show for UserErr with fn output(self, logger) {
   match self {
     UserNotFound(id) => logger.write_string("UserNotFound(\{id})")
     BatchDown(msg) => logger.write_string("BatchDown(\{msg})")
@@ -19,25 +19,26 @@ struct UserStore {
 }
 
 ///|
-impl @Effect.ServiceTag for UserStore with service_id() {
+impl @Effect.ServiceTag for UserStore with fn service_id() {
   "test/ws2/UserStore"
 }
 
 ///|
 trait HasUserStore {
-  user_store_cap(Self) -> @Effect.Provided[UserStore]
+  fn user_store_cap(Self) -> @Effect.Provided[UserStore]
 }
 
 ///|
-impl HasUserStore for @Effect.Provided[UserStore] with user_store_cap(self) {
+impl HasUserStore for @Effect.Provided[UserStore] with fn user_store_cap(self) {
   self
 }
 
 ///|
 async test "WS-2 Effect: BatchResolver::make batches concurrent Effect.request calls" {
   let batch_sizes : Array[Int32] = []
-  let resolver : @Effect.BatchResolver[Int32, String, UserErr, @Effect.NoEnv] = @Effect.BatchResolver::make(
-    fn(entries) {
+  let resolver : @Effect.BatchResolver[Int32, String, UserErr, @Effect.NoEnv] = @Effect.BatchResolver::make(fn(
+      entries,
+    ) {
       @Effect.sync(fn() {
         batch_sizes.push(entries.length())
         for entry in entries {
@@ -84,17 +85,16 @@ async test "WS-2 Effect: BatchResolver::make_batched, with_cache, set_delay, bat
     UserErr,
     @Effect.Provided[UserStore],
   ] = @Effect.BatchResolver::make_batched(fn(ids) {
-    @Effect.service(HasUserStore::user_store_cap).map(fn(store) {
-      calls.push(ids.length())
-      Array::makei(ids.length(), fn(i) { "\{store.prefix}-\{ids[i]}" })
+      @Effect.service(HasUserStore::user_store_cap).map(fn(store) {
+        calls.push(ids.length())
+        Array::makei(ids.length(), fn(i) { "\{store.prefix}-\{ids[i]}" })
+      })
     })
-  })
-  .batch_n(2)
-  .set_delay(1)
-  .with_span("user-batch")
+    .batch_n(2)
+    .set_delay(1)
+    .with_span("user-batch")
 
-  let prog : @Effect.Effect[Array[String], UserErr, @Effect.Provided[UserStore]] = @Effect.gen(
-    g => {
+  let prog : @Effect.Effect[Array[String], UserErr, @Effect.Provided[UserStore]] = @Effect.gen(g => {
       let cached = resolver
         .with_cache(capacity=16, strategy=@Effect.CacheStrategy::Lru)
         .bind(g)
@@ -115,16 +115,23 @@ async test "WS-2 Effect: BatchResolver::make_batched, with_cache, set_delay, bat
       first
     },
   )
-  let out = prog.provide_layer(@Effect.Layer::succeed(UserStore::{ prefix: "u" }))
+  let out = prog.provide_layer(
+      @Effect.Layer::succeed(UserStore::{ prefix: "u", }),
+    )
     |> @Async.wait
   assert_eq(out, ["u-1", "u-2", "u-3", "u-1"])
   // 3 items split by batch_n(2) into 2 batches (2 + 1), cached 4th request made 0 extra calls
   assert_eq(calls, [2, 1])
 
   // Failing batch fails every waiting request cleanly
-  let failing_resolver : @Effect.BatchResolver[Int32, String, UserErr, @Effect.NoEnv] = @Effect.BatchResolver::make_batched(
-    fn(_ids) { @Effect.fail(BatchDown("offline")) },
-  )
+  let failing_resolver : @Effect.BatchResolver[
+    Int32,
+    String,
+    UserErr,
+    @Effect.NoEnv,
+  ] = @Effect.BatchResolver::make_batched(fn(_ids) {
+    @Effect.fail(BatchDown("offline"))
+  })
   let fail_eff : @Effect.Effect[
     @Effect.Exit[String, UserErr],
     @Effect.NoError,
@@ -134,9 +141,14 @@ async test "WS-2 Effect: BatchResolver::make_batched, with_cache, set_delay, bat
   assert_true(fail_exit is Failure(Fail(BatchDown("offline"))))
 
   // Pure from_function & from_function_batched
-  let pure_r : @Effect.BatchResolver[Int32, Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.BatchResolver::from_function_batched(
-    fn(xs) { Array::makei(xs.length(), fn(i) { xs[i] * 2 }) },
-  )
+  let pure_r : @Effect.BatchResolver[
+    Int32,
+    Int32,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.BatchResolver::from_function_batched(fn(xs) {
+    Array::makei(xs.length(), fn(i) { xs[i] * 2 })
+  })
   let doubled = @Effect.all(
       [
         @Effect.request(@Effect.BatchRequest::make("D", 4), pure_r),
