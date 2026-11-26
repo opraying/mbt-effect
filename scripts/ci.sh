@@ -60,12 +60,44 @@ echo "==> 10. .moonignore packaging check"
 echo "==> 11. TypeScript <-> MoonBit API parity & module classification gate"
 ./scripts/effect-build.sh parity --check
 
-echo "==> 12. public API snapshot diff (when API_BASELINE_DIR is set)"
 VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -1)"
 if [[ -n "${API_BASELINE_DIR:-}" ]]; then
+  echo "==> 12. public API diff vs ${API_BASELINE_DIR}"
   ./scripts/api-snapshot.sh diff "${API_BASELINE_DIR}"
 else
-  echo "api-snapshot: API_BASELINE_DIR not set (module version ${VERSION}); skipping step 12"
+  # Baselines live beside the sibling repos (mbt-platforms/api-baselines/effect/<version>).
+  base_root="$(cd ../.. && pwd)/mbt-platforms/api-baselines/effect"
+  if [[ ! -d "$base_root" ]]; then
+    common_dir="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+    primary_root="${common_dir%/.git}"
+    [[ -n "$primary_root" && -d "$primary_root/../../mbt-platforms/api-baselines/effect" ]] &&
+      base_root="$(cd "$primary_root/../.." && pwd)/mbt-platforms/api-baselines/effect"
+  fi
+  if [[ -d "$base_root/$VERSION" ]]; then
+    echo "==> 12. public API diff vs $base_root/$VERSION"
+    ./scripts/api-snapshot.sh diff "$base_root/$VERSION"
+  elif [[ -d "$base_root" ]]; then
+    # Unreleased version: diff against the newest earlier release. Removals need a **Breaking**
+    # note in the top CHANGELOG entry, so a hand-written overlay cannot silently take over (and
+    # drop) a generated function.
+    prev="$( (ls "$base_root"; echo "$VERSION") | sort -V | awk -v v="$VERSION" '$0 == v { print last; exit } { last = $0 }')"
+    if [[ -n "$prev" ]]; then
+      echo "==> 12. public API diff vs previous release $prev (no baseline for $VERSION yet)"
+      top_entry="$(awk '/^## /{n++} n==1' CHANGELOG.md)"
+      if ! ./scripts/api-snapshot.sh diff "$base_root/$prev"; then
+        if grep -q '\*\*Breaking' <<<"$top_entry"; then
+          echo "api diff: removals declared in CHANGELOG ($VERSION)"
+        else
+          echo "FAIL: public API removed vs $prev without a **Breaking** CHANGELOG entry for $VERSION" >&2
+          exit 1
+        fi
+      fi
+    else
+      echo "==> 12. public API diff skipped (no earlier baseline in $base_root)"
+    fi
+  else
+    echo "==> 12. public API diff skipped (no baselines found; set API_BASELINE_DIR)"
+  fi
 fi
 
 echo "ci: ok"
