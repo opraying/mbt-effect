@@ -9,14 +9,19 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/Socket",
   "opraying/effect/Stream",
+  "opraying/effect/Workers",
 }
 
 // Values
+pub fn[E, RIn] app_services_layer() -> @Effect.Layer[BrowserAppServices, E, RIn]
+
 pub fn[E, R : HasClipboard] clipboard() -> @Effect.Effect[Clipboard, E, R]
 
 pub fn[E, RIn] clipboard_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn clipboard_make(ClipboardImpl) -> Clipboard
+
+pub fn[E, RIn] clipboard_service_layer() -> @Effect.Layer[@Effect.Provided[Clipboard], E, RIn]
 
 pub fn[E, RIn] crypto_layer() -> @Effect.Layer[BrowserCrypto, E, RIn]
 
@@ -26,17 +31,19 @@ pub fn[E, RIn] crypto_layer_cipher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] crypto_layer_digest() -> @Effect.Layer[@Effect.Provided[@Crypto.Digest], E, RIn]
 
-pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.Provided[@Crypto.Kdf], E, RIn]
 
-pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.Provided[@Crypto.KeyAgreement], E, RIn]
 
-pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.Provided[@Crypto.KeyWrap], E, RIn]
 
 pub fn[E, RIn] crypto_layer_mac() -> @Effect.Layer[@Effect.Provided[@Crypto.Mac], E, RIn]
 
 pub fn[E, RIn] crypto_layer_secure_random() -> @Effect.Layer[@Effect.Provided[@Crypto.SecureRandom], E, RIn]
 
 pub fn[E, RIn] crypto_layer_signature() -> @Effect.Layer[@Effect.Provided[@Crypto.Signature], E, RIn]
+
+pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[@Crypto.CryptoServices, E, RIn]
 
 pub fn[E, R] current_xhr_response_type() -> @Effect.Effect[CurrentXHRResponseType, E, R]
 
@@ -46,7 +53,11 @@ pub fn[E, R : HasGeolocation] geolocation() -> @Effect.Effect[Geolocation, E, R]
 
 pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[E, RIn] geolocation_service_layer() -> @Effect.Layer[@Effect.Provided[Geolocation], E, RIn]
+
 pub fn[R] geolocation_watch_position(enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double, buffer_size? : Double) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R]
+
+pub fn[E, RIn] http_client_layer() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, RIn] http_client_layer_fetch() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
@@ -56,9 +67,13 @@ pub fn[A, E, R] http_client_with_xhr_array_buffer(@Effect.Effect[A, E, R]) -> @E
 
 pub fn[E, R : HasIndexedDb] indexed_db() -> @Effect.Effect[IndexedDb, E, R]
 
+pub fn indexed_db_auto_increment() -> @Schema.Schema[Double, @Schema.Wire]
+
 pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[IndexedDbDatabase, E, R]
 
 pub fn[E, R] indexed_db_database_make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
+
+pub fn indexed_db_idb_valid_key() -> @Schema.Schema[@Schema.Unknown, @Schema.Wire]
 
 pub fn[E, RIn] indexed_db_layer_window() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -66,9 +81,13 @@ pub fn indexed_db_make(IndexedDbImpl) -> IndexedDb
 
 pub fn indexed_db_query_builder_make(p_0? : IndexedDbQueryBuilderT0) -> IndexedDbQueryBuilder
 
+pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[@Effect.Provided[IndexedDb], E, RIn]
+
 pub fn indexed_db_table_make(options? : IndexedDbTableOptionsHandle) -> IndexedDbTable
 
 pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
+
+pub fn indexed_db_version_make(ArrayView[IndexedDbTable]) -> IndexedDbVersion
 
 pub fn[E, RIn] key_value_store_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
 
@@ -79,6 +98,8 @@ pub fn[E, RIn] key_value_store_layer_session_storage() -> @Effect.Layer[@Effect.
 pub fn[E, R : HasPermissions] permissions() -> @Effect.Effect[Permissions, E, R]
 
 pub fn[E, RIn] permissions_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn] permissions_service_layer() -> @Effect.Layer[@Effect.Provided[Permissions], E, RIn]
 
 pub fn[E, RIn] persistence_layer_backing_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -96,13 +117,13 @@ pub fn[K, E, R] stream_from_event_listener_document(K, options? : BrowserStreamO
 
 pub fn[K, E, R] stream_from_event_listener_window(K, options? : BrowserStreamOptionsHandle) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R]
 
-pub fn[E, RIn] worker_layer(BrowserWorkerSpawn) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_layer(BrowserWorkerSpawn) -> @Effect.Layer[BrowserWorker, E, RIn]
 
-pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.Provided[@Workers.WorkerPlatform], E, RIn]
 
-pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.Provided[@Workers.WorkerRunnerPlatform], E, RIn]
 
-pub fn[E, RIn] worker_runner_layer_message_port(BrowserWorkerRunnerPort) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_runner_layer_message_port(BrowserWorkerRunnerPort) -> @Effect.Layer[@Effect.Provided[@Workers.WorkerRunnerPlatform], E, RIn]
 
 pub fn worker_runner_make(BrowserWorkerRunnerSelf) -> BrowserWorkerRunnerMakeOut
 
@@ -113,6 +134,26 @@ pub fn[E, R : HasXMLHttpRequest] xml_http_request() -> @Effect.Effect[XMLHttpReq
 // Types and methods
 #external
 pub type Blob
+
+pub(all) struct BrowserAppServices {
+  http : @Effect.Provided[@Http.HttpClient]
+  kv : @Effect.Provided[@Persistence.KeyValueStore]
+  crypto : @Crypto.CryptoServices
+}
+pub fn BrowserAppServices::aead_cap(Self) -> @Effect.Provided[@Crypto.Aead]
+pub fn BrowserAppServices::digest_cap(Self) -> @Effect.Provided[@Crypto.Digest]
+pub fn BrowserAppServices::http_client_cap(Self) -> @Effect.Provided[@Http.HttpClient]
+pub fn BrowserAppServices::key_value_store_cap(Self) -> @Effect.Provided[@Persistence.KeyValueStore]
+pub fn BrowserAppServices::mac_cap(Self) -> @Effect.Provided[@Crypto.Mac]
+pub fn BrowserAppServices::secure_random_cap(Self) -> @Effect.Provided[@Crypto.SecureRandom]
+pub fn BrowserAppServices::signature_cap(Self) -> @Effect.Provided[@Crypto.Signature]
+pub impl @Crypto.HasAead for BrowserAppServices
+pub impl @Crypto.HasDigest for BrowserAppServices
+pub impl @Crypto.HasMac for BrowserAppServices
+pub impl @Crypto.HasSecureRandom for BrowserAppServices
+pub impl @Crypto.HasSignature for BrowserAppServices
+pub impl @Http.HasHttpClient for BrowserAppServices
+pub impl @Persistence.HasKeyValueStore for BrowserAppServices
 
 #external
 pub type BrowserCrypto
@@ -125,6 +166,9 @@ pub type BrowserStreamFromEventListenerWindowElem
 
 #external
 pub type BrowserStreamOptionsHandle
+
+#external
+pub type BrowserWorker
 
 #external
 pub type BrowserWorkerRunnerMakeOut
@@ -145,6 +189,12 @@ pub fn[R] Clipboard::write(Self, ClipboardItems) -> @Effect.Effect[Unit, @Effect
 pub fn[R] Clipboard::write_blob(Self, Blob) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub fn[R] Clipboard::write_string(Self, String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub impl @Effect.ServiceTag for Clipboard
+
+#external
+pub type ClipboardError
+pub fn ClipboardError::from_raw(@Effect.RawError) -> Self?
+pub fn ClipboardError::make(message~ : String, cause? : @Schema.Unknown) -> Self
+pub fn ClipboardError::message(Self) -> String
 
 #external
 pub type ClipboardImpl
@@ -178,6 +228,19 @@ pub fn[R] Geolocation::watch_position(Self, enable_high_accuracy? : Bool, maximu
 pub impl @Effect.ServiceTag for Geolocation
 
 #external
+pub type GeolocationError
+pub fn GeolocationError::from_raw(@Effect.RawError) -> Self?
+pub fn GeolocationError::make(GeolocationErrorReason) -> Self
+pub fn GeolocationError::message(Self) -> String
+pub fn GeolocationError::reason(Self) -> GeolocationErrorReason?
+
+pub(all) enum GeolocationErrorReason {
+  PositionUnavailable(PositionUnavailable)
+  PermissionDenied(PermissionDenied)
+  Timeout(Timeout)
+}
+
+#external
 pub type GeolocationPosition
 pub fn GeolocationPosition::timestamp(Self) -> Double
 
@@ -198,6 +261,13 @@ pub fn IndexedDbDatabase::service_id() -> String
 pub impl @Effect.ServiceTag for IndexedDbDatabase
 
 #external
+pub type IndexedDbDatabaseError
+pub fn IndexedDbDatabaseError::from_raw(@Effect.RawError) -> Self?
+pub fn IndexedDbDatabaseError::make(reason~ : String, cause? : @Schema.Unknown) -> Self
+pub fn IndexedDbDatabaseError::message(Self) -> String
+pub fn IndexedDbDatabaseError::reason(Self) -> String
+
+#external
 pub type IndexedDbImpl
 
 #external
@@ -205,6 +275,13 @@ pub type IndexedDbQueryBuilder
 
 #external
 pub type IndexedDbQueryBuilderT0
+
+#external
+pub type IndexedDbQueryError
+pub fn IndexedDbQueryError::from_raw(@Effect.RawError) -> Self?
+pub fn IndexedDbQueryError::make(reason~ : String, cause? : @Schema.Unknown) -> Self
+pub fn IndexedDbQueryError::message(Self) -> String
+pub fn IndexedDbQueryError::reason(Self) -> String
 
 #external
 pub type IndexedDbTable
@@ -230,7 +307,15 @@ pub type IndexedDbTransactionListener
 pub type IndexedDbTransactionOptionsHandle
 
 #external
+pub type IndexedDbVersion
+
+#external
 pub type InitialVersion
+
+#external
+pub type PermissionDenied
+pub fn PermissionDenied::make(cause? : @Schema.Unknown) -> Self
+pub fn PermissionDenied::message(Self) -> String
 
 #external
 pub type Permissions
@@ -239,12 +324,44 @@ pub fn Permissions::service_id() -> String
 pub impl @Effect.ServiceTag for Permissions
 
 #external
+pub type PermissionsError
+pub fn PermissionsError::from_raw(@Effect.RawError) -> Self?
+pub fn PermissionsError::make(PermissionsErrorReason) -> Self
+pub fn PermissionsError::message(Self) -> String
+pub fn PermissionsError::reason(Self) -> PermissionsErrorReason?
+
+pub(all) enum PermissionsErrorReason {
+  InvalidStateError(PermissionsInvalidStateError)
+  TypeError(PermissionsTypeError)
+}
+
+#external
+pub type PermissionsInvalidStateError
+pub fn PermissionsInvalidStateError::make(cause? : @Schema.Unknown) -> Self
+pub fn PermissionsInvalidStateError::message(Self) -> String
+
+#external
 pub type PermissionsQueryResult
+
+#external
+pub type PermissionsTypeError
+pub fn PermissionsTypeError::make(cause? : @Schema.Unknown) -> Self
+pub fn PermissionsTypeError::message(Self) -> String
+
+#external
+pub type PositionUnavailable
+pub fn PositionUnavailable::make(cause? : @Schema.Unknown) -> Self
+pub fn PositionUnavailable::message(Self) -> String
 
 #external
 pub type RequestInit
 pub fn RequestInit::service_id() -> String
 pub impl @Effect.ServiceTag for RequestInit
+
+#external
+pub type Timeout
+pub fn Timeout::make(cause? : @Schema.Unknown) -> Self
+pub fn Timeout::message(Self) -> String
 
 #external
 pub type Transaction

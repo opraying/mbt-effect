@@ -16,6 +16,10 @@ import {
 }
 
 // Values
+pub fn[A, E, R : HasHttpServer] address_formatted_with((String) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+
+pub fn body_empty() -> HttpBody
+
 pub fn[R : @FileSystem.HasFileSystem] body_file(String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Int32, offset? : @FileSystem.ByteSizeInput, content_type? : String) -> @Effect.Effect[HttpBody, @FileSystem.PlatformError, R]
 
 pub fn[R : @FileSystem.HasFileSystem] body_file_from_info(String, @FileSystem.FileInfo, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Int32, offset? : @FileSystem.ByteSizeInput, content_type? : String) -> @Effect.Effect[HttpBody, @FileSystem.PlatformError, R]
@@ -34,6 +38,14 @@ pub fn[S] body_json_schema(S, errors? : String, on_excess_property? : String, di
 
 pub fn[V] body_json_unsafe(V, content_type? : String) -> HttpBody
 
+pub fn body_new_empty() -> HttpBody
+
+pub fn[V] body_new_raw(V, content_type? : String, content_length? : Double) -> HttpBody
+
+pub fn[E] body_new_stream(@Stream.Stream[Bytes, E, @Effect.NoEnv], String, content_length? : Double) -> HttpBody
+
+pub fn body_new_uint8_array(Bytes?, String, Double, text? : String) -> HttpBody
+
 pub fn[V] body_raw(V, content_type? : String, content_length? : Double) -> HttpBody
 
 pub fn[E] body_stream(@Stream.Stream[Bytes, E, @Effect.NoEnv], content_type? : String, content_length? : Double) -> HttpBody
@@ -49,6 +61,10 @@ pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[ClientAbort, E, R
 pub fn[E, R] client_circuit_breaker_classifier(@Effect.ExitRaw) -> @Effect.Effect[Outcome, E, R]
 
 pub fn[R : HasHttpClient] client_del(String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> @Effect.Effect[HttpClientResponse, HttpClientError, R]
+
+pub fn client_error_add_failure_redacted_names(@Effect.CauseRaw, ArrayView[String]) -> Unit
+
+pub fn client_error_add_response_redacted_names(HttpClientResponse, ArrayView[String]) -> Unit
 
 pub fn[A] client_error_is_http_client_error(A) -> Bool
 
@@ -134,6 +150,8 @@ pub fn effect_scope_transfer_to_stream(HttpServerResponse) -> HttpServerResponse
 
 pub fn[E, R] effect_to_handled(@Effect.Effect[HttpServerResponse, E, R], (HttpServerRequest, HttpServerResponse) -> @Effect.Effect[@Schema.Unknown, @Schema.Unknown, @Schema.Unknown], middleware? : HttpMiddleware) -> @Effect.Effect[Unit, E, R]
 
+pub fn[E, R] effect_to_web_handler(@Effect.Effect[HttpServerResponse, E, R], middleware? : HttpMiddleware) -> HttpEffectToWebHandlerOut
+
 pub fn[E, R, E2] effect_to_web_handler_layer(@Effect.Effect[HttpServerResponse, E, R], @Effect.Layer[Provided, E2, @Effect.NoEnv], memo_map? : @Effect.MemoMap) -> HttpEffectToWebHandlerLayerOut
 
 pub fn[E] effect_to_web_handler_layer_with(@Effect.Layer[Provided, E, @Effect.NoEnv], options? : HttpEffectOptionsHandle) -> HttpEffectToWebHandlerLayerWithOut
@@ -153,6 +171,10 @@ pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R]
 pub fn[E, R] field_mime_types_override() -> @Effect.Effect[FieldMimeTypes?, E, R]
 
 pub fn find_my_way_make(ignore_trailing_slash? : Bool, ignore_duplicate_slashes? : Bool, case_sensitive? : Bool, max_param_length? : Int32, use_semicolon_delimiter? : Bool, decode_static_path? : Bool) -> Router
+
+pub fn find_my_way_make_with_config(RouterConfig) -> Router
+
+pub fn find_my_way_strict_config() -> RouterConfig
 
 pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R]
 
@@ -178,7 +200,13 @@ pub fn[E, R : HasHttpClient] http_client() -> @Effect.Effect[HttpClient, E, R]
 
 pub fn[E, R : HasHttpPlatform] http_platform() -> @Effect.Effect[HttpPlatform, E, R]
 
+pub fn[E, R : HasHttpServer] http_server() -> @Effect.Effect[HttpServer, E, R]
+
+pub fn[E, R : HasHttpServer] http_server_log_address() -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R : HasHttpServerRequest] http_server_request() -> @Effect.Effect[HttpServerRequest, E, R]
+
+pub fn[A, E, RIn] http_server_with_log_address(@Effect.Layer[A, E, RIn]) -> @Effect.Layer[A, E, RIn]
 
 pub fn[A] incoming_message_is_http_incoming_message(A) -> Bool
 
@@ -190,6 +218,10 @@ pub fn[A, I] incoming_message_schema_headers(@Schema.Schema[A, I], errors? : Str
 
 pub fn[E, RIn] layer(HttpClient) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
 
+pub fn[E, RIn : HasHttpServer + HasHttpClient] layer_test_client() -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
+
+pub fn[E, R : HasHttpServer + HasHttpClient] make_test_client() -> @Effect.Effect[HttpClient, E, R]
+
 pub fn[E, R] max_body_size_override() -> @Effect.Effect[MaxBodySize?, E, R]
 
 pub fn[E, R] max_field_size_override() -> @Effect.Effect[MaxFieldSize?, E, R]
@@ -197,6 +229,10 @@ pub fn[E, R] max_field_size_override() -> @Effect.Effect[MaxFieldSize?, E, R]
 pub fn[E, R] max_file_size_override() -> @Effect.Effect[MaxFileSize?, E, R]
 
 pub fn[E, R] max_parts_override() -> @Effect.Effect[MaxParts?, E, R]
+
+pub fn method_all() -> ReadonlySet
+
+pub fn method_all_short() -> Array[(HttpMethod, String)]
 
 pub fn method_has_body(HttpMethod) -> Bool
 
@@ -210,9 +246,13 @@ pub fn middleware_decompression(max_decompressed_size? : @FileSystem.ByteSizeInp
 
 pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(ArrayView[String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[E, R] middleware_logger(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
+
 pub fn[M] middleware_make(M) -> M
 
 pub fn[E, R] middleware_search_params_parser(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
+
+pub fn[E, R] middleware_tracer(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn[A, E, R] middleware_with_logger_disabled(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
@@ -225,6 +265,8 @@ pub fn mime_get_extension(String) -> String?
 pub fn mime_get_type(String) -> String?
 
 pub fn[E, R] multipart_collect_uint8_array(Channel) -> @Effect.Effect[Bytes, E, R]
+
+pub fn multipart_files_schema() -> @Schema.Schema[Array[PersistedFile], @Schema.Unknown]
 
 pub fn[A] multipart_is_field(A) -> Bool
 
@@ -250,9 +292,13 @@ pub fn multipart_parser_default_is_file(PartInfo) -> Bool
 
 pub fn multipart_parser_make(HttpConfig) -> Parser
 
+pub fn multipart_persisted_file_schema() -> @Schema.Schema[PersistedFile, @Schema.Unknown]
+
 pub fn[A] multipart_schema_json(@Schema.Schema[A, @Schema.Unknown], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> MultipartSchemaJsonOut
 
 pub fn[A, I] multipart_schema_persisted(@Schema.Schema[A, I]) -> MultipartSchemaPersistedOut
+
+pub fn multipart_single_file_schema() -> @Schema.Schema[PersistedFile, @Schema.Unknown]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_to_persisted(@Stream.Stream[Part, MultipartError, @Effect.NoEnv], write_file? : (String, File) -> @Effect.Effect[Unit, MultipartError, @FileSystem.FileSystem]) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R]
 
@@ -266,9 +312,25 @@ pub fn[E, R : @FileSystem.HasFileSystem] platform_make(impl_? : HttpPlatformImpl
 
 pub fn platform_make_compression_web(options? : HttpPlatformOptionsHandle) -> Compression
 
+pub fn problem_details_blank_type() -> String
+
+pub fn problem_details_content_type() -> String
+
+pub fn problem_details_fixed_member(String) -> @Schema.Schema[String, @Schema.Unknown]
+
+pub fn[A, I] problem_details_optional_member(@Schema.Schema[A, I]) -> @Schema.Schema[A, @Schema.Unknown]
+
+pub fn problem_details_schema() -> @Schema.Schema[ProblemDetails, @Schema.Unknown]
+
 pub fn problem_details_to_response(ProblemDetails) -> HttpServerResponse
 
 pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
+
+pub fn[E, EOut, R, RIn : HasHttpServer + @Effect.HasScope] serve_effect(@Effect.Effect[HttpServerResponse, E, R], (RIn, @Effect.Provided[HttpServerRequest]) -> R) -> @Effect.Effect[Unit, EOut, RIn]
+
+pub fn[E, EOut, R, RIn : HasHttpServer] serve_effect_layer(@Effect.Effect[HttpServerResponse, E, R], (RIn, @Effect.Provided[HttpServerRequest], @Effect.Provided[@Effect.Scope]) -> R) -> @Effect.Layer[@Effect.NoEnv, EOut, RIn]
+
+pub fn[E, RIn : HasHttpServer] serve_router_layer(RouterLayer[E, RIn], disable_logger? : Bool, disable_listen_log? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R] server_error_cause_response(@Effect.CauseRaw) -> @Effect.Effect[HttpServerErrorCauseResponseResult, E, R]
 
@@ -277,6 +339,8 @@ pub fn server_error_cause_response_stripped(@Effect.CauseRaw) -> HttpServerError
 pub fn server_error_exit_response(@Effect.ExitRaw) -> HttpServerResponse
 
 pub fn[A] server_error_is_http_server_error(A) -> Bool
+
+pub fn server_make(options? : HttpServerOptionsHandle) -> HttpServerMakeOut
 
 pub fn server_request_from_client_request(HttpClientRequest) -> HttpServerRequest
 
@@ -306,6 +370,8 @@ pub fn server_request_upgrade_channel() -> Channel
 
 pub fn[A] server_respondable_is_respondable(A) -> Bool
 
+pub fn server_respondable_symbol() -> String
+
 pub fn[V, E, R] server_respondable_to_response_or_else(V, HttpServerResponse) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn[V, E, R] server_respondable_to_response_or_else_defect(V, HttpServerResponse) -> @Effect.Effect[HttpServerResponse, E, R]
@@ -321,6 +387,12 @@ pub fn server_response_form_data(FormData, status? : Int32, status_text? : Strin
 pub fn server_response_from_client_response(HttpClientResponse) -> HttpServerResponse
 
 pub fn server_response_from_web(Response) -> HttpServerResponse
+
+pub fn[R] server_response_html(ArrayView[String], ArrayView[TemplateArg]) -> @Effect.Effect[HttpServerResponse, @Effect.UpstreamError, R]
+
+pub fn[E, R] server_response_html_stream(ArrayView[String], ArrayView[TemplateArg]) -> @Effect.Effect[HttpServerResponse, E, R]
+
+pub fn server_response_html_text(String) -> HttpServerResponse
 
 pub fn[A] server_response_is_http_server_response(A) -> Bool
 
@@ -357,6 +429,10 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(root~ :
 pub fn status_from_literal(String) -> HttpStatusFromLiteralOut
 
 pub fn[E, R] stream_body_fallback() -> @Effect.Effect[StreamBodyFallback, E, R]
+
+pub fn[R] template_make(ArrayView[String], ArrayView[TemplateArg]) -> @Effect.Effect[String, @Effect.UpstreamError, R]
+
+pub fn[R] template_stream(ArrayView[String], ArrayView[TemplateArg]) -> @Stream.Stream[String, @Effect.UpstreamError, R]
 
 pub fn trace_context_b3(Headers) -> ExternalSpan?
 
@@ -480,6 +556,7 @@ pub impl Show for CookiePriority
 #external
 pub type Cookies
 pub fn Cookies::cookies(Self) -> Map[String, Cookie]
+pub fn Cookies::empty() -> Self
 pub fn Cookies::expire_cookie(Self, String, domain? : String, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Result[Self, CookiesError]
 pub fn Cookies::expire_cookie_unsafe(Self, String, domain? : String, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Self
 pub fn Cookies::get(Self, String) -> Cookie?
@@ -502,6 +579,12 @@ pub type CookiesCookiesItem
 
 #external
 pub type CookiesError
+pub fn CookiesError::reason(Self) -> CookiesErrorReason
+
+#external
+pub type CookiesErrorReason
+pub fn CookiesErrorReason::make(String, cause? : @Schema.Unknown) -> Self
+pub fn CookiesErrorReason::tag(Self) -> String
 
 #external
 pub type CurrentRedactedNames
@@ -511,6 +594,21 @@ pub fn[A, E, R] CurrentRedactedNames::provide(@Effect.Effect[A, E, R], Self) -> 
 pub fn CurrentRedactedNames::reference_id() -> String
 pub fn CurrentRedactedNames::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for CurrentRedactedNames
+
+#external
+pub type DecodeError
+pub fn DecodeError::make(HttpClientRequest, HttpClientResponse, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn DecodeError::message(Self) -> String
+
+#external
+pub type EmptyBodyError
+pub fn EmptyBodyError::make(HttpClientRequest, HttpClientResponse, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn EmptyBodyError::message(Self) -> String
+
+#external
+pub type EncodeError
+pub fn EncodeError::make(HttpClientRequest, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn EncodeError::message(Self) -> String
 
 #external
 pub type Etag
@@ -546,6 +644,9 @@ pub type FileLike
 
 #external
 pub type FormData
+pub fn FormData::append(Self, String, String) -> Unit
+pub fn FormData::get_string(Self, String) -> String?
+pub fn FormData::make() -> Self
 
 #external
 pub type FormDataInput
@@ -559,6 +660,13 @@ pub impl @Effect.ServiceTag for Generator
 
 #external
 pub type HeaderParseError
+pub fn HeaderParseError::reason(Self) -> HeaderParseErrorReason
+
+#external
+pub type HeaderParseErrorReason
+pub fn HeaderParseErrorReason::input(Self) -> String
+pub fn HeaderParseErrorReason::make(String, String) -> Self
+pub fn HeaderParseErrorReason::tag(Self) -> String
 
 #external
 pub type Headers
@@ -602,12 +710,18 @@ pub fn HttpBody::content_type(Self) -> String?
 pub fn HttpBody::tag(Self) -> String
 
 #external
+pub type HttpBodyError
+pub fn HttpBodyError::make(String, issue? : @Schema.Unknown, cause? : @Schema.Unknown) -> Self
+pub fn HttpBodyError::reason_tag(Self) -> String
+
+#external
 pub type HttpBodyJsonSchemaOut
 
 #external
 pub type HttpClient
 pub fn[R] HttpClient::del(Self, String) -> @Effect.Effect[HttpClientResponse, HttpClientError, R]
 pub fn[R] HttpClient::execute(Self, HttpClientRequest) -> @Effect.Effect[HttpClientResponse, HttpClientError, R]
+pub fn HttpClient::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, HttpClientError, @Effect.NoEnv]) -> Self
 pub fn HttpClient::filter_status(Self, (Int32) -> Bool) -> Self
 pub fn HttpClient::filter_status_ok(Self) -> Self
 pub fn HttpClient::follow_redirects(Self, max_redirects? : Int32) -> Self
@@ -626,6 +740,13 @@ pub fn HttpClient::tap_request(Self, (HttpClientRequest) -> @Effect.Effect[Unit,
 pub impl @Effect.ServiceTag for HttpClient
 
 #external
+pub type HttpClientErrorSchema
+pub fn HttpClientErrorSchema::from_transport(HttpClientRequest, reason? : TransportError) -> Self
+pub fn HttpClientErrorSchema::kind(Self) -> String
+pub fn HttpClientErrorSchema::make(String, cause? : @Schema.Unknown) -> Self
+pub fn HttpClientErrorSchema::message(Self) -> String
+
+#external
 pub type HttpClientOptionsHandle
 
 #external
@@ -637,6 +758,7 @@ pub fn HttpClientRequest::append_url_param(Self, String, RedactedSecret) -> Self
 pub fn HttpClientRequest::append_url_params(Self, UrlParams) -> Self
 pub fn HttpClientRequest::basic_auth(Self, String, String) -> Self
 pub fn HttpClientRequest::bearer_token(Self, String) -> Self
+pub fn HttpClientRequest::body(Self) -> HttpBody
 pub fn HttpClientRequest::body_bytes(Self, Bytes, content_type? : String) -> Self
 pub fn[R : @FileSystem.HasFileSystem] HttpClientRequest::body_file(Self, String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Int32, offset? : @FileSystem.ByteSizeInput, content_type? : String) -> @Effect.Effect[Self, @FileSystem.PlatformError, R]
 pub fn HttpClientRequest::body_form_data(Self, FormData) -> Self
@@ -650,7 +772,9 @@ pub fn HttpClientRequest::body_text(Self, String, content_type? : String) -> Sel
 pub fn HttpClientRequest::body_url_params(Self, UrlParams) -> Self
 pub fn[E, R] HttpClientRequest::compress_body(Self, CompressionAlgorithm, min_size? : Double) -> @Effect.Effect[Self, E, R]
 pub fn HttpClientRequest::del(String) -> Self
+pub fn HttpClientRequest::empty() -> Self
 pub fn HttpClientRequest::get(String) -> Self
+pub fn HttpClientRequest::hash(Self) -> String?
 pub fn HttpClientRequest::head(String) -> Self
 pub fn HttpClientRequest::headers(Self) -> Headers
 pub fn HttpClientRequest::method_(Self) -> String
@@ -691,18 +815,23 @@ pub type HttpClientRequestOptionsHandle
 
 #external
 pub type HttpClientResponse
+pub fn HttpClientResponse::as_incoming_message(Self) -> HttpIncomingMessage
 pub fn[R] HttpClientResponse::bytes(Self) -> @Effect.Effect[Bytes, HttpClientError, R]
+pub fn HttpClientResponse::cookies(Self) -> Cookies
 pub fn[R] HttpClientResponse::filter_status(Self, (Double) -> Bool) -> @Effect.Effect[Self, HttpClientError, R]
 pub fn[R] HttpClientResponse::filter_status_ok(Self) -> @Effect.Effect[Self, HttpClientError, R]
+pub fn[R] HttpClientResponse::form_data(Self) -> @Effect.Effect[FormData, HttpClientError, R]
 pub fn HttpClientResponse::headers(Self) -> Headers
 pub fn[T, Enc, R] HttpClientResponse::json_schema(Self, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
 pub fn[R] HttpClientResponse::json_value(Self) -> @Effect.Effect[@json.Json, HttpClientError, R]
 pub fn[T] HttpClientResponse::match_status(Self, T) -> HttpClientResponseMatchStatusOut
 pub fn HttpClientResponse::mock(HttpClientRequest, status? : Int32, headers? : Map[String, String], body? : String) -> Self
+pub fn HttpClientResponse::request(Self) -> HttpClientRequest
 pub fn HttpClientResponse::status(Self) -> Int32
 pub fn[R] HttpClientResponse::stream(Self) -> @Stream.Stream[Bytes, HttpClientError, R]
 pub fn[R] HttpClientResponse::text(Self) -> @Effect.Effect[String, HttpClientError, R]
 pub fn HttpClientResponse::to_web(Self) -> Response?
+pub fn[R] HttpClientResponse::upgrade(Self) -> @Effect.Effect[@Socket.Socket, HttpClientError, R]
 pub fn HttpClientResponse::url(Self) -> String
 
 #external
@@ -736,6 +865,10 @@ pub type HttpEffectToWebHandlerLayerOut
 pub type HttpEffectToWebHandlerLayerWithOut
 
 #external
+pub type HttpEffectToWebHandlerOut
+pub fn HttpEffectToWebHandlerOut::invoke(Self, Request, context? : @Effect.Context) -> @Effect.Effect[Response, @Effect.UpstreamError, @Effect.NoEnv]
+
+#external
 pub type HttpEffectToWebHandlerWithOut
 
 #derive(Eq, @debug.Debug)
@@ -757,7 +890,14 @@ pub impl Show for HttpErrorReason
 
 #external
 pub type HttpIncomingMessage
+pub fn[R] HttpIncomingMessage::array_buffer(Self) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R]
+pub fn HttpIncomingMessage::headers(Self) -> Headers
 pub fn HttpIncomingMessage::inspect(Self, HttpObject) -> HttpObject
+pub fn[R] HttpIncomingMessage::json(Self) -> @Effect.Effect[@json.Json, @Effect.UpstreamError, R]
+pub fn HttpIncomingMessage::remote_address(Self) -> String?
+pub fn[R] HttpIncomingMessage::stream(Self) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R]
+pub fn[R] HttpIncomingMessage::text(Self) -> @Effect.Effect[String, @Effect.UpstreamError, R]
+pub fn[R] HttpIncomingMessage::url_params_body(Self) -> @Effect.Effect[UrlParams, @Effect.UpstreamError, R]
 
 #external
 pub type HttpIncomingMessageSchemaBodyJsonOut
@@ -807,8 +947,10 @@ pub type HttpObject
 
 #external
 pub type HttpPlatform
+pub fn HttpPlatform::compression(Self) -> Compression
 pub fn[R] HttpPlatform::file_response(Self, String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Double, offset? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R]
 pub fn[E, R] HttpPlatform::file_web_response(Self, FileLike, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
+pub fn HttpPlatform::platform(Self) -> String
 pub fn HttpPlatform::service_id() -> String
 pub impl @Effect.ServiceTag for HttpPlatform
 
@@ -825,6 +967,14 @@ pub type HttpPlatformMakeResult
 pub type HttpPlatformOptionsHandle
 
 #external
+pub type HttpServer
+pub fn HttpServer::address(Self) -> SocketAddress
+pub fn HttpServer::address_formatted(Self) -> String
+pub fn HttpServer::address_port(Self) -> Int32?
+pub fn HttpServer::service_id() -> String
+pub impl @Effect.ServiceTag for HttpServer
+
+#external
 pub type HttpServerError
 
 #external
@@ -834,15 +984,32 @@ pub type HttpServerErrorCauseResponseResult
 pub type HttpServerErrorCauseResponseStrippedOut
 
 #external
+pub type HttpServerMakeOut
+
+#external
+pub type HttpServerOptionsHandle
+
+#external
 pub type HttpServerRequest
+pub fn HttpServerRequest::as_incoming_message(Self) -> HttpIncomingMessage
+pub fn HttpServerRequest::cookies(Self) -> Map[String, String]
+pub fn HttpServerRequest::method_(Self) -> String
 pub fn HttpServerRequest::modify(Self, url? : String, headers? : Headers, remote_address? : String?, peer_address? : String?, protocol? : String) -> Self
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] HttpServerRequest::multipart(Self) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R]
+pub fn[R] HttpServerRequest::multipart_stream(Self) -> @Stream.Stream[Part, @Effect.UpstreamError, R]
+pub fn HttpServerRequest::original_url(Self) -> String
+pub fn HttpServerRequest::peer_address(Self) -> String?
+pub fn HttpServerRequest::protocol(Self) -> String?
 pub fn HttpServerRequest::service_id() -> String
+pub fn HttpServerRequest::source(Self) -> HttpObject
 pub fn HttpServerRequest::to_json(Self) -> @Schema.Unknown
 pub fn HttpServerRequest::to_string(Self) -> String
 pub fn HttpServerRequest::to_url(Self) -> String?
 pub fn[R] HttpServerRequest::to_web(Self, options? : HttpServerRequestOptionsHandle) -> @Effect.Effect[Request, @Effect.UpstreamError, R]
 pub fn HttpServerRequest::to_web_result(Self, context? : @Effect.Context) -> Result[Request, RequestError]
+pub fn[R] HttpServerRequest::upgrade(Self) -> @Effect.Effect[@Socket.Socket, @Effect.UpstreamError, R]
 pub fn[R] HttpServerRequest::upgrade_with(Self, headers? : Headers) -> @Effect.Effect[@Socket.Socket, @Effect.UpstreamError, R]
+pub fn HttpServerRequest::url(Self) -> String
 pub impl @Effect.ServiceTag for HttpServerRequest
 
 #external
@@ -863,6 +1030,7 @@ pub fn HttpServerResponse::remove_cookie(Self, String) -> Self
 pub fn HttpServerResponse::remove_header(Self, String) -> Self
 pub fn HttpServerResponse::replace_cookies(Self, Cookies) -> Self
 pub fn HttpServerResponse::set_body(Self, HttpBody) -> Self
+pub fn HttpServerResponse::set_body_keep_headers(Self, HttpBody) -> Self
 pub fn[R] HttpServerResponse::set_cookie(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
 pub fn HttpServerResponse::set_cookie_unsafe(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Self
 pub fn[R] HttpServerResponse::set_cookies(Self, cookies? : ArrayView[HttpServerResponseCookiesItem]) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
@@ -885,6 +1053,16 @@ pub type HttpStatusFromLiteralOut
 
 #external
 pub type IllegalArgumentError
+
+#external
+pub type InternalError
+pub fn InternalError::as_respondable(Self) -> Respondable
+pub fn InternalError::make(HttpServerRequest, description? : String, cause? : @Schema.Unknown) -> Self
+
+#external
+pub type InvalidUrlError
+pub fn InvalidUrlError::make(HttpClientRequest, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn InvalidUrlError::message(Self) -> String
 
 #external
 pub type MaxBodySize
@@ -916,6 +1094,12 @@ pub impl @Effect.UpstreamReference for MaxParts
 
 #external
 pub type MultipartError
+pub fn MultipartError::reason(Self) -> MultipartErrorReason
+
+#external
+pub type MultipartErrorReason
+pub fn MultipartErrorReason::make(String, cause? : @Schema.Unknown) -> Self
+pub fn MultipartErrorReason::tag(Self) -> String
 
 #external
 pub type MultipartSchemaJsonOut
@@ -945,6 +1129,13 @@ pub fn PartInfo::from_json(@json.Json) -> Self
 pub type Persisted
 
 #external
+pub type PersistedFile
+pub fn PersistedFile::content_type(Self) -> String
+pub fn PersistedFile::key(Self) -> String
+pub fn PersistedFile::name(Self) -> String
+pub fn PersistedFile::path(Self) -> String
+
+#external
 pub type PreResponseHandler
 
 #external
@@ -952,18 +1143,27 @@ pub type Preprocess
 
 #external
 pub type ProblemDetails
+pub fn ProblemDetails::detail(Self) -> String?
+pub fn ProblemDetails::instance(Self) -> String?
+pub fn ProblemDetails::make(type_? : String, status? : Int32, title? : String, detail? : String, instance? : String) -> Self
+pub fn ProblemDetails::status(Self) -> Int32?
+pub fn ProblemDetails::title(Self) -> String?
+pub fn ProblemDetails::type_(Self) -> String
 
 #external
 pub type Provided
 
 #external
 pub type ReadonlySet
+pub fn ReadonlySet::has(Self, String) -> Bool
+pub fn ReadonlySet::to_array(Self) -> Array[String]
 
 #external
 pub type RedactedSecret
 
 #external
 pub type Request
+pub fn Request::make(String, method_? : String, headers? : Headers, body? : String) -> Self
 
 #external
 pub type RequestError
@@ -974,11 +1174,23 @@ pub fn RequestInit::service_id() -> String
 pub impl @Effect.ServiceTag for RequestInit
 
 #external
+pub type RequestParseError
+pub fn RequestParseError::as_respondable(Self) -> Respondable
+pub fn RequestParseError::make(HttpServerRequest, reason? : String, description? : String, cause? : @Schema.Unknown) -> Self
+
+#external
 pub type Respondable
 pub fn[E, R] Respondable::to_response(Self) -> @Effect.Effect[HttpServerResponse, E, R]
 
 #external
 pub type Response
+pub fn Response::status(Self) -> Int32
+pub fn Response::text(Self) -> @Effect.Effect[String, @Effect.UpstreamError, @Effect.NoEnv]
+
+#external
+pub type ResponseError
+pub fn ResponseError::as_respondable(Self) -> Respondable
+pub fn ResponseError::make(HttpServerRequest, HttpServerResponse, description? : String, cause? : @Schema.Unknown) -> Self
 
 #external
 pub type RetryAfter
@@ -1000,7 +1212,21 @@ pub fn RetryOn::to_string(Self) -> String
 pub impl Show for RetryOn
 
 #external
+pub type RouteNotFound
+pub fn RouteNotFound::as_respondable(Self) -> Respondable
+pub fn RouteNotFound::make(HttpServerRequest, description? : String, cause? : @Schema.Unknown) -> Self
+
+#external
 pub type Router
+
+#external
+pub type RouterConfig
+pub fn RouterConfig::case_sensitive(Self) -> Bool?
+pub fn RouterConfig::ignore_trailing_slash(Self) -> Bool?
+
+#external
+pub type RouterLayer[E, RIn]
+pub fn[E, RIn] RouterLayer::from_layer_unchecked(@Effect.Layer[@Effect.NoEnv, E, RIn]) -> Self[E, RIn]
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SameSite {
@@ -1017,11 +1243,24 @@ pub fn SameSite::to_string(Self) -> String
 pub impl Show for SameSite
 
 #external
+pub type ServeError
+pub fn[V] ServeError::make(V) -> Self
+
+#external
+pub type SocketAddress
+pub fn SocketAddress::format(Self) -> String
+
+#external
 pub type SpanNameGenerator
 pub fn SpanNameGenerator::from_raw_ref_value(@Effect.RawRefValue) -> Self?
 pub fn SpanNameGenerator::reference_id() -> String
 pub fn SpanNameGenerator::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for SpanNameGenerator
+
+#external
+pub type StatusCodeError
+pub fn StatusCodeError::make(HttpClientRequest, HttpClientResponse, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn StatusCodeError::message(Self) -> String
 
 pub(all) struct StreamBodyFallback(String)
 pub fn StreamBodyFallback::default_value() -> Self
@@ -1030,6 +1269,13 @@ pub fn[A, E, R] StreamBodyFallback::provide(@Effect.Effect[A, E, R], Self) -> @E
 pub fn StreamBodyFallback::reference_id() -> String
 pub fn StreamBodyFallback::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for StreamBodyFallback
+
+#external
+pub type TemplateArg
+pub fn[A, E, R] TemplateArg::from_effect(@Effect.Effect[A, E, R]) -> Self
+pub fn[A, E, R] TemplateArg::from_stream(@Stream.Stream[A, E, R]) -> Self
+pub fn[V] TemplateArg::from_value(V) -> Self
+pub fn TemplateArg::text(String) -> Self
 
 #external
 pub type TracerDisabledWhen
@@ -1052,6 +1298,11 @@ pub fn[A, E, R] TracerPropagationEnabled::provide(@Effect.Effect[A, E, R], Self)
 pub fn TracerPropagationEnabled::reference_id() -> String
 pub fn TracerPropagationEnabled::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for TracerPropagationEnabled
+
+#external
+pub type TransportError
+pub fn TransportError::make(HttpClientRequest, description? : String, cause? : @Schema.Unknown) -> Self
+pub fn TransportError::message(Self) -> String
 
 #external
 pub type TrustedProxyOptions
@@ -1081,6 +1332,7 @@ pub fn UrlParams::not_equal(Self, Self) -> Bool
 #alias("_[_]")
 pub fn UrlParams::op_index(Self, String) -> String?
 pub fn UrlParams::output(Self, &Logger) -> Unit
+pub fn UrlParams::params(Self) -> Array[UrlParamsParamsItem]
 pub fn UrlParams::redact(Self, String) -> UrlParamsRedactOut
 pub fn UrlParams::remove(Self, String) -> Self
 pub fn UrlParams::set(Self, String, String) -> Self
@@ -1102,6 +1354,9 @@ pub type UrlParamsFItem
 
 #external
 pub type UrlParamsParamsItem
+pub fn UrlParamsParamsItem::from_pair(String, String) -> Self
+pub fn UrlParamsParamsItem::key(Self) -> String
+pub fn UrlParamsParamsItem::value_str(Self) -> String?
 
 #external
 pub type UrlParamsRedactOut
@@ -1110,6 +1365,7 @@ pub type UrlParamsRedactOut
 pub type With
 pub fn[E] With::catch_(Self, (E) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[T] With::catch_tags(Self, T) -> Self
+pub fn With::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[E2] With::filter_or_fail(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> E2) -> Self
 pub fn With::map_request_input(Self, (HttpClientRequest) -> HttpClientRequest) -> Self
 pub fn With::map_request_input_effect(Self, (HttpClientRequest) -> @Effect.Effect[HttpClientRequest, @Schema.Unknown, @Schema.Unknown]) -> Self
@@ -1146,6 +1402,11 @@ pub(open) trait HasHttpPlatform {
   fn http_platform_cap(Self) -> @Effect.Provided[HttpPlatform]
 }
 pub impl HasHttpPlatform for @Effect.Provided[HttpPlatform]
+
+pub(open) trait HasHttpServer {
+  fn http_server_cap(Self) -> @Effect.Provided[HttpServer]
+}
+pub impl HasHttpServer for @Effect.Provided[HttpServer]
 
 pub(open) trait HasHttpServerRequest {
   fn http_server_request_cap(Self) -> @Effect.Provided[HttpServerRequest]

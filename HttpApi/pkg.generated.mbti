@@ -2,6 +2,7 @@
 package "opraying/effect/HttpApi"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Data",
   "opraying/effect/Effect",
@@ -13,9 +14,19 @@ import {
 }
 
 // Values
+pub fn accepted() -> @Schema.Schema[Unit, Unit]
+
 pub fn[E, R : HasAdditionalSchemas] additional_schemas() -> @Effect.Effect[AdditionalSchemas, E, R]
 
+pub fn as_text(content_type? : String) -> @Schema.Schema[String, String]
+
+pub fn[P, Q, B, Res, Err, R] builder_endpoint(HttpApi, String, String, (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, R]) -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, Error, R], @Effect.NoError, R]
+
 pub fn builder_handler(HttpApi, String, String, HandlerWithIdentifier) -> HandlerWithIdentifier
+
+pub fn builder_handler_to_route(HttpApi, ApiGroup, HandlerWithIdentifier, @Effect.Context) -> Route
+
+pub fn[P, Q, B, Res, Err, R] builder_make_handler(HttpApiEndpoint, (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, R], uninterruptible? : Bool) -> HandlerWithIdentifier
 
 pub fn[E, R] builder_security_set_cookie(ApiKey, @Providers.Redacted[String], domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : @Http.CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : @Http.SameSite, host_only? : Bool) -> @Effect.Effect[Unit, E, R]
 
@@ -27,13 +38,25 @@ pub fn[E, R] client_group(HttpApi, options? : HttpApiClientOptionsHandle) -> @Ef
 
 pub fn[A] client_is_upgraded(A) -> Bool
 
+pub fn[E, R : @Http.HasHttpClient] client_make_client(HttpApi, base_url? : String, on_group? : (ApiGroup) -> Unit, on_endpoint? : (HttpApiEndpoint, ApiGroup) -> Unit) -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R] client_make_with(HttpApi, options? : HttpApiClientOptionsHandle) -> @Effect.Effect[Simplify, E, R]
 
 pub fn[T] client_url_builder(T, base_url? : String) -> UrlBuilder
 
+pub fn created() -> @Schema.Schema[Unit, Unit]
+
 pub fn[E, R : HasDeprecated] deprecated() -> @Effect.Effect[Deprecated, E, R]
 
 pub fn[E, R : HasDescription] description() -> @Effect.Effect[Description, E, R]
+
+pub fn empty_response(Int32) -> @Schema.Schema[Unit, Unit]
+
+pub fn endpoint_get_error_schemas(HttpApiEndpoint) -> Array[@Schema.Unknown]
+
+pub fn endpoint_get_payload_schemas(HttpApiEndpoint) -> Array[@Schema.Unknown]
+
+pub fn endpoint_get_success_schemas(HttpApiEndpoint) -> Array[@Schema.Unknown]
 
 pub fn[T] endpoint_head(String, T, params? : @Schema.Unknown, query? : @Schema.Unknown, headers? : @Http.Headers) -> HttpApiEndpoint
 
@@ -51,23 +74,29 @@ pub fn[E, R : HasExternalDocs] external_docs() -> @Effect.Effect[ExternalDocs, E
 
 pub fn[E, R : HasFormat] format() -> @Effect.Effect[Format, E, R]
 
+pub fn get_endpoint_redacted_names(HttpApi, ApiGroup, HttpApiEndpoint) -> RedactedNames?
+
+pub fn get_endpoint_redacted_params(HttpApi, ApiGroup, HttpApiEndpoint) -> Array[String]
+
+pub fn get_slot_parse_options(@Effect.Context) -> SlotParseOptions
+
 pub fn[A] group_is_http_api_group(A) -> Bool
 
 pub fn[E, R : HasHeadersParseOptions] headers_parse_options() -> @Effect.Effect[HeadersParseOptions, E, R]
 
 pub fn[E, R : HasHttpRouter] http_router() -> @Effect.Effect[HttpRouter, E, R]
 
-pub fn[E, RIn] http_router_add(String, String, HttpRouterHandler, uninterruptible? : Bool, redacted_params? : ArrayView[String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
-
-pub fn[E, RIn] http_router_add_all(HttpRouterRoutes, prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
-
-pub fn[E, RIn] http_router_cors(allowed_origins? : ArrayView[String], allowed_methods? : ArrayView[String], allowed_headers? : ArrayView[String], exposed_headers? : ArrayView[String], max_age? : Double, credentials? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] http_router_cors(allowed_origins? : ArrayView[String], allowed_methods? : ArrayView[String], allowed_headers? : ArrayView[String], exposed_headers? : ArrayView[String], max_age? : Int32, credentials? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] http_router_disable_logger() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn] http_router_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_router_layer() -> @Effect.Layer[@Effect.Provided[HttpRouter], E, RIn]
+
+pub fn[R] http_router_make() -> @Effect.Effect[HttpRouter, @Effect.NoError, R]
 
 pub fn[E, R] http_router_middleware(@Effect.Effect[HttpRouterMiddleware, E, R], global? : Bool) -> HttpRouterMiddlewareOut
+
+pub fn[R : HasRouteContext] http_router_params() -> @Effect.Effect[Map[String, String], @Effect.NoError, R]
 
 pub fn http_router_prefix_path(String, String) -> String
 
@@ -83,29 +112,13 @@ pub fn[A, I, R] http_router_schema_params(@Schema.Schema[A, I], errors? : String
 
 pub fn[A, I, R] http_router_schema_path_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
-pub fn[A, R, E, RIn] http_router_serve(@Effect.Layer[A, E, R], disable_logger? : Bool, disable_listen_log? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn http_router_text_response(String, status? : Int32) -> @Http.HttpServerResponse
 
 pub fn[A, E, R : @Effect.HasScope] http_router_to_http_effect(@Effect.Layer[A, E, R]) -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, Only, Only], E, R]
 
-pub fn[A, E, RIn] http_router_use_((HttpRouter) -> @Effect.Effect[A, E, @Schema.Unknown]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[A, EDep, E, R : @Effect.HasScope] http_router_to_web_client(@Effect.Layer[A, EDep, @Effect.NoEnv]) -> @Effect.Effect[@Http.HttpClient, E, R]
 
-pub fn[E, R : HasHttpServer] http_server() -> @Effect.Effect[HttpServer, E, R]
-
-pub fn[A, E, R] http_server_address_formatted_with((String) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
-
-pub fn http_server_format_address(SocketAddress) -> String
-
-pub fn[E, RIn] http_server_layer_services() -> @Effect.Layer[HttpServer, E, RIn]
-
-pub fn[E, RIn : @Http.HasHttpClient] http_server_layer_test_client() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
-
-pub fn http_server_make(options? : HttpServerOptionsHandle) -> HttpServerMakeOut
-
-pub fn[R, E, RIn] http_server_serve(@Effect.Effect[@Http.HttpServerResponse, E, R]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
-
-pub fn[E, R : @Effect.HasScope] http_server_serve_effect(@Effect.Effect[@Http.HttpServerResponse, E, R]) -> @Effect.Effect[Unit, E, R]
-
-pub fn[A, R, E, RIn] http_server_with_log_address(@Effect.Layer[A, E, R]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[A, E, RIn : HasHttpRouter] http_router_use((HttpRouter) -> @Effect.Effect[A, E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : HasIdentifier] identifier() -> @Effect.Effect[Identifier, E, R]
 
@@ -115,11 +128,13 @@ pub fn[E, R : HasLicense] license() -> @Effect.Effect[License, E, R]
 
 pub fn middleware_is_security(AnyService) -> Bool
 
+pub fn[E, RIn] middleware_layer_client(Key, (ClientMiddlewareOptions) -> @Effect.Effect[ClientMiddlewareResponse, Error, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
 pub fn[E, RIn] middleware_layer_problem_details(include_details? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] middleware_layer_schema_error_transform(Service, HttpApiMiddlewareTransform) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn middleware_service() -> HttpApiMiddlewareServiceOut
+pub fn no_content() -> @Schema.Schema[Unit, Unit]
 
 pub fn open_api_annotations(options? : OpenApiOptions) -> @Effect.Context
 
@@ -141,9 +156,11 @@ pub fn[E, R : HasRouteContext] route_context() -> @Effect.Effect[RouteContext, E
 
 pub fn[E, R] router_config_override() -> @Effect.Effect[RouterConfig?, E, R]
 
-pub fn[E, RIn] scalar_layer(HttpApi, options? : HttpApiScalarOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] scalar_layer(HttpApi, options? : HttpApiScalarOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn] scalar_layer_cdn(HttpApi, version? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] scalar_layer_cdn(HttpApi, version? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[T, Enc] schema_as_constraint(@Schema.Schema[T, Enc]) -> Constraint
 
 pub fn schema_as_form_url_encoded(content_type? : String) -> HttpApiSchemaAsFormUrlEncodedOut
 
@@ -157,23 +174,37 @@ pub fn schema_as_no_content(HttpApiSchemaOptionsHandle) -> HttpApiSchemaAsNoCont
 
 pub fn schema_as_problem(options? : HttpApiSchemaOptions) -> HttpApiSchemaAsProblemOut
 
-pub fn schema_as_text(content_type? : String) -> HttpApiSchemaAsTextOut
-
 pub fn schema_as_uint8_array(content_type? : String) -> HttpApiSchemaAsUint8ArrayOut
 
-pub fn schema_empty(Int32) -> Void
+pub fn[T, Enc] schema_ast(@Schema.Schema[T, Enc]) -> AST
 
 pub fn[T] schema_encode_to_with_headers(body~ : T, headers~ : @Http.Headers, HttpApiSchemaTransformation) -> HttpApiSchemaEncodeToWithHeadersOut
 
 pub fn schema_get_encode_to_with_headers_parts(Constraint) -> HttpApiSchemaGetEncodeToWithHeadersPartsOut?
 
+pub fn schema_get_payload_encoding(AST, String) -> ResponseEncoding
+
+pub fn schema_get_response_encoding(AST) -> ResponseEncoding
+
 pub fn schema_get_response_encoding_schema(Constraint) -> ResponseEncoding
+
+pub fn schema_get_status_error(AST) -> Int32
+
+pub fn schema_get_status_error_schema(Constraint) -> Int32
+
+pub fn schema_get_status_success(AST) -> Int32
+
+pub fn schema_get_status_success_schema(Constraint) -> Int32
+
+pub fn schema_get_with_headers_annotation(AST) -> @Schema.Unknown?
 
 pub fn schema_is_no_content(AST) -> Bool
 
 pub fn[A] schema_is_with_headers(A) -> Bool
 
-pub fn schema_status(String) -> HttpApiSchemaStatusOut
+pub fn[H, HEnc] schema_rebuild_upgrade(String, @Schema.Schema[H, HEnc]) -> Upgrade
+
+pub fn[S, H, HEnc] schema_rebuild_with_headers(Constraint, S, @Schema.Schema[H, HEnc]) -> WithHeaders
 
 pub fn schema_stream_ndjson(options? : HttpApiSchemaOptionsHandle) -> StreamNdjson
 
@@ -191,9 +222,7 @@ pub fn[A, S] security_annotate(A, Key, S) -> A
 
 pub fn[A] security_annotate_merge(A, @Effect.Context) -> A
 
-pub fn security_api_key(key~ : String, in_? : String) -> ApiKey
-
-pub fn security_http(scheme~ : String) -> HttpApiHttp
+pub fn security_basic() -> Security
 
 pub fn[E, R : HasServers] servers() -> @Effect.Effect[Servers, E, R]
 
@@ -201,7 +230,7 @@ pub fn[E, R : HasSuccessParseOptions] success_parse_options() -> @Effect.Effect[
 
 pub fn[E, R : HasSummary] summary() -> @Effect.Effect[Summary, E, R]
 
-pub fn[E, RIn] swagger_layer(HttpApi, options? : HttpApiSwaggerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] swagger_layer(HttpApi, options? : HttpApiSwaggerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test_groups(HttpApi, ArrayView[String], base_url? : String) -> @Effect.Effect[Simplify, E, R]
 
@@ -210,6 +239,8 @@ pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R]
 pub fn[E, R : HasTransform] transform() -> @Effect.Effect[Transform, E, R]
 
 pub fn[E, R : HasVersion] version() -> @Effect.Effect[Version, E, R]
+
+pub fn[T, Enc] with_status(@Schema.Schema[T, Enc], Int32) -> @Schema.Schema[T, Enc]
 
 // Errors
 
@@ -227,24 +258,76 @@ pub type AnyService
 
 #external
 pub type ApiClient
-pub fn[P, Q, B, Res, Err, R] ApiClient::call(Self, String, Endpoint[P, Q, B, Res, Err], params? : P, query? : Q, payload? : B) -> @Effect.Effect[Res, Error, R]
-pub fn[E, R : @Http.HasHttpClient] ApiClient::make(HttpApi, base_url? : String) -> @Effect.Effect[Self, E, R]
+pub fn[P, Q, B, Res, Err, R] ApiClient::call(Self, String, Endpoint[P, Q, B, Res, Err], params? : P, query? : Q, payload? : B, headers? : Map[String, String]) -> @Effect.Effect[Res, Error, R]
+pub fn[P, Q, B, Res, Err, E2, R] ApiClient::call_result(Self, String, Endpoint[P, Q, B, Res, Err], params? : P, query? : Q, payload? : B, headers? : Map[String, String]) -> @Effect.Effect[Result[Res, ApiFailure[Err]], E2, R]
+pub fn[E, R : @Http.HasHttpClient] ApiClient::make(HttpApi, base_url? : String, headers? : Map[String, String]) -> @Effect.Effect[Self, E, R]
+
+pub(all) enum ApiFailure[Err] {
+  Domain(Err)
+  Transport(@Http.HttpClientError)
+  Unexpected(String)
+}
 
 #external
 pub type ApiGroup
 pub fn[P, Q, B, Res, Err] ApiGroup::add(Self, Endpoint[P, Q, B, Res, Err]) -> Self
+pub fn[P, Q, B, Res, Err, User] ApiGroup::add_authed(Self, AuthedEndpoint[P, Q, B, Res, Err, User]) -> Self
+pub fn[S] ApiGroup::annotate(Self, Key, S) -> Self
+pub fn[S] ApiGroup::annotate_endpoints(Self, Key, S) -> Self
+pub fn ApiGroup::annotate_endpoints_merge(Self, @Effect.Context) -> Self
+pub fn ApiGroup::annotate_merge(Self, @Effect.Context) -> Self
+pub fn ApiGroup::annotations(Self) -> @Effect.Context
+pub fn ApiGroup::endpoint_names(Self) -> Array[String]
+pub fn ApiGroup::get_endpoint(Self, String) -> HttpApiEndpoint?
+pub fn ApiGroup::key(Self) -> String
 pub fn ApiGroup::make(String) -> Self
+pub fn ApiGroup::middleware(Self, RequestMiddleware[@Effect.NoError]) -> Self
 pub fn ApiGroup::name(Self) -> String
+pub fn ApiGroup::prefix(Self, String) -> Self
+pub fn ApiGroup::top_level(Self) -> Bool
 
 #external
 pub type ApiGroupService
 
 #external
 pub type ApiKey
-pub fn ApiKey::annotations(Self) -> @Effect.Context
-pub fn ApiKey::in_(Self) -> String
-pub fn ApiKey::key(Self) -> String
-pub fn ApiKey::tag(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ApiKeyIn {
+  Header
+  Query
+  Cookie
+}
+pub fn ApiKeyIn::equal(Self, Self) -> Bool
+pub fn ApiKeyIn::not_equal(Self, Self) -> Bool
+pub fn ApiKeyIn::to_repr(Self) -> @debug.Repr
+
+#external
+pub type AuthMiddleware[User, Err]
+pub fn[User, Err, EEnc] AuthMiddleware::api_key(String, key~ : String, in_? : ApiKeyIn, error~ : @Schema.Schema[Err, EEnc]) -> Self[User, Err]
+pub fn[User, Err] AuthMiddleware::as_key(Self[User, Err]) -> Key
+pub fn[User, Err, EEnc] AuthMiddleware::bearer(String, error~ : @Schema.Schema[Err, EEnc]) -> Self[User, Err]
+pub fn[User, Err, E, RIn] AuthMiddleware::layer(Self[User, Err], (String) -> @Effect.Effect[User, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub struct AuthedEndpoint[Params, Query, Payload, Res, Err, User] {
+  // private fields
+}
+pub fn[P, Q, B, Res, Err, User] AuthedEndpoint::endpoint(Self[P, Q, B, Res, Err, User]) -> Endpoint[P, Q, B, Res, Err]
+pub fn[P, Q, B, Res, Err, User, R] AuthedEndpoint::handle_in(Self[P, Q, B, Res, Err, User], (EndpointRequest[P, Q, B], User) -> @Effect.Effect[Res, Err, R]) -> EndpointHandlerIn[R]
+
+#external
+pub type ClientMiddlewareOptions
+pub fn ClientMiddlewareOptions::endpoint(Self) -> HttpApiEndpoint
+pub fn ClientMiddlewareOptions::group(Self) -> ApiGroup
+pub fn ClientMiddlewareOptions::next(Self, ClientMiddlewareRequest) -> @Effect.Effect[ClientMiddlewareResponse, Error, @Effect.NoEnv]
+pub fn ClientMiddlewareOptions::request(Self) -> ClientMiddlewareRequest
+
+#external
+pub type ClientMiddlewareRequest
+pub fn ClientMiddlewareRequest::set_header(Self, String, String) -> Self
+
+#external
+pub type ClientMiddlewareResponse
 
 #external
 pub type Constraint
@@ -262,14 +345,24 @@ pub impl @Effect.ServiceTag for Description
 
 #external
 pub type Endpoint[Params, Query, Payload, Res, Err]
+pub fn[P, Q, B, Res, Err] Endpoint::as_http_api_endpoint(Self[P, Q, B, Res, Err]) -> HttpApiEndpoint
+pub fn[P, Q, B, Res, Err, User] Endpoint::auth(Self[P, Q, B, Res, Err], AuthMiddleware[User, Err]) -> AuthedEndpoint[P, Q, B, Res, Err, User]
+pub fn[P, Q, B, Res, User, MwErr] Endpoint::auth_error(Self[P, Q, B, Res, @Effect.NoError], AuthMiddleware[User, MwErr]) -> AuthedEndpoint[P, Q, B, Res, MwErr, User]
 pub fn[Res, REnc] Endpoint::del(String, String, success~ : @Schema.Schema[Res, REnc]) -> Self[Unit, Unit, Unit, Res, @Effect.NoError]
 pub fn[Res, REnc] Endpoint::get(String, String, success~ : @Schema.Schema[Res, REnc]) -> Self[Unit, Unit, Unit, Res, @Effect.NoError]
 pub fn[P, Q, B, Res, Err] Endpoint::handle(Self[P, Q, B, Res, Err], (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> EndpointHandler
+pub fn[P, Q, B, Res, Err, R] Endpoint::handle_in(Self[P, Q, B, Res, Err], (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, R]) -> EndpointHandlerIn[R]
+pub fn[P, Q, B, Res, Err] Endpoint::http_method(Self[P, Q, B, Res, Err]) -> String
+pub fn[P, Q, B, Res, Err] Endpoint::middleware(Self[P, Q, B, Res, Err], RequestMiddleware[Err]) -> Self[P, Q, B, Res, Err]
+pub fn[P, Q, B, Res, Err] Endpoint::middleware_infallible(Self[P, Q, B, Res, Err], RequestMiddleware[@Effect.NoError]) -> Self[P, Q, B, Res, Err]
 pub fn[P, Q, B, Res, Err] Endpoint::name(Self[P, Q, B, Res, Err]) -> String
 pub fn[Res, REnc] Endpoint::patch(String, String, success~ : @Schema.Schema[Res, REnc]) -> Self[Unit, Unit, Unit, Res, @Effect.NoError]
+pub fn[P, Q, B, Res, Err] Endpoint::path(Self[P, Q, B, Res, Err]) -> String
 pub fn[Res, REnc] Endpoint::post(String, String, success~ : @Schema.Schema[Res, REnc]) -> Self[Unit, Unit, Unit, Res, @Effect.NoError]
+pub fn[P, Q, B, Res, Err] Endpoint::prefix(Self[P, Q, B, Res, Err], String) -> Self[P, Q, B, Res, Err]
 pub fn[Res, REnc] Endpoint::put(String, String, success~ : @Schema.Schema[Res, REnc]) -> Self[Unit, Unit, Unit, Res, @Effect.NoError]
-pub fn[P, Q, B, Res, OldE, Err, EEnc] Endpoint::with_error(Self[P, Q, B, Res, OldE], @Schema.Schema[Err, EEnc]) -> Self[P, Q, B, Res, Err]
+pub fn[P, Q, B, Res, Err, EEnc] Endpoint::with_error(Self[P, Q, B, Res, @Effect.NoError], @Schema.Schema[Err, EEnc]) -> Self[P, Q, B, Res, Err]
+pub fn[P, Q, B, Res, Err, H, HEnc] Endpoint::with_headers_schema(Self[P, Q, B, Res, Err], @Schema.Schema[H, HEnc]) -> Self[P, Q, B, Res, Err]
 pub fn[OldP, P, PEnc, Q, B, Res, Err] Endpoint::with_params(Self[OldP, Q, B, Res, Err], @Schema.Schema[P, PEnc]) -> Self[P, Q, B, Res, Err]
 pub fn[P, Q, OldB, B, BEnc, Res, Err] Endpoint::with_payload(Self[P, Q, OldB, Res, Err], @Schema.Schema[B, BEnc]) -> Self[P, Q, B, Res, Err]
 pub fn[P, OldQ, Q, QEnc, B, Res, Err] Endpoint::with_query(Self[P, OldQ, B, Res, Err], @Schema.Schema[Q, QEnc]) -> Self[P, Q, B, Res, Err]
@@ -277,9 +370,16 @@ pub fn[P, OldQ, Q, QEnc, B, Res, Err] Endpoint::with_query(Self[P, OldQ, B, Res,
 pub struct EndpointHandler {
   // private fields
 }
+pub fn[R] EndpointHandler::lift(Self) -> EndpointHandlerIn[R]
+
+pub struct EndpointHandlerIn[R] {
+  // private fields
+}
 
 #external
 pub type EndpointRequest[Params, Query, Payload]
+pub fn[Params, Query, Payload] EndpointRequest::header(Self[Params, Query, Payload], String) -> String?
+pub fn[Params, Query, Payload] EndpointRequest::headers_map(Self[Params, Query, Payload]) -> Map[String, String]
 pub fn[Params, Query, Payload] EndpointRequest::params(Self[Params, Query, Payload]) -> Params
 pub fn[Params, Query, Payload] EndpointRequest::payload(Self[Params, Query, Payload]) -> Payload
 pub fn[Params, Query, Payload] EndpointRequest::query(Self[Params, Query, Payload]) -> Query
@@ -320,29 +420,37 @@ pub impl @Effect.ServiceTag for HeadersParseOptions
 #external
 pub type HttpApi
 pub fn HttpApi::add_group(Self, ApiGroup) -> Self
+pub fn HttpApi::add_http_api(Self, Self) -> Self
+pub fn[S] HttpApi::annotate(Self, Key, S) -> Self
+pub fn HttpApi::annotate_merge(Self, @Effect.Context) -> Self
+pub fn HttpApi::annotations(Self) -> @Effect.Context
+pub fn[RDeps, E, RIn] HttpApi::build_router_layer(Self, ArrayView[@Effect.Layer[@Effect.Provided[ApiGroupService], E, RDeps]], deps~ : @Effect.Layer[RDeps, E, RIn], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, E, RDeps]]) -> @Http.RouterLayer[E, RIn]
 pub fn[E, RIn] HttpApi::group_layer(Self, String, Array[EndpointHandler]) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn]
+pub fn[E, RIn] HttpApi::group_layer_in(Self, String, ArrayView[EndpointHandlerIn[RIn]]) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn]
+pub fn HttpApi::group_names(Self) -> Array[String]
 pub fn HttpApi::make(String) -> Self
+pub fn HttpApi::middleware(Self, RequestMiddleware[@Effect.NoError]) -> Self
+pub fn HttpApi::prefix(Self, String) -> Self
 pub fn HttpApi::reflect(Self, options? : HttpApiOptionsHandle) -> Unit
 pub fn HttpApi::to_openapi_json(Self) -> String
 pub fn[E, R : @Effect.HasScope] HttpApi::to_web_client(Self, @Effect.Layer[@Effect.Provided[ApiGroupService], @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[@Http.HttpClient, E, R]
+pub fn[RDeps, EDep, E, R : @Effect.HasScope] HttpApi::to_web_client_with(Self, ArrayView[@Effect.Layer[@Effect.Provided[ApiGroupService], EDep, RDeps]], deps~ : @Effect.Layer[RDeps, EDep, @Effect.NoEnv], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, EDep, RDeps]]) -> @Effect.Effect[@Http.HttpClient, E, R]
 
 #external
 pub type HttpApiClientOptionsHandle
 
 #external
 pub type HttpApiEndpoint
+pub fn[S] HttpApiEndpoint::annotate(Self, Key, S) -> Self
+pub fn HttpApiEndpoint::annotate_merge(Self, @Effect.Context) -> Self
+pub fn HttpApiEndpoint::annotations(Self) -> @Effect.Context
+pub fn HttpApiEndpoint::disable_codecs(Self) -> Bool
+pub fn HttpApiEndpoint::headers(Self) -> @Schema.Unknown?
+pub fn HttpApiEndpoint::middlewares(Self) -> Array[Key]
+pub fn HttpApiEndpoint::success(Self) -> Array[@Schema.Unknown]
 
 #external
 pub type HttpApiEndpointMakeOut
-
-#external
-pub type HttpApiHttp
-pub fn HttpApiHttp::annotations(Self) -> @Effect.Context
-pub fn HttpApiHttp::scheme(Self) -> String
-pub fn HttpApiHttp::tag(Self) -> String
-
-#external
-pub type HttpApiMiddlewareServiceOut
 
 #external
 pub type HttpApiMiddlewareTransform
@@ -373,9 +481,6 @@ pub type HttpApiSchemaAsNoContentOut
 pub type HttpApiSchemaAsProblemOut
 
 #external
-pub type HttpApiSchemaAsTextOut
-
-#external
 pub type HttpApiSchemaAsUint8ArrayOut
 
 #external
@@ -393,9 +498,6 @@ pub fn HttpApiSchemaOptions::from_json(@json.Json) -> Self
 
 #external
 pub type HttpApiSchemaOptionsHandle
-
-#external
-pub type HttpApiSchemaStatusOut
 
 #external
 pub type HttpApiSchemaTransformation
@@ -426,27 +528,13 @@ pub type HttpRouterMiddlewareOut
 #external
 pub type HttpRouterProvideRequestOut
 
-#external
-pub type HttpRouterRoutes
-
-#external
-pub type HttpServer
-pub fn[E, R : @Effect.HasScope] HttpServer::serve(Self, @Effect.Effect[@Http.HttpServerResponse, E, R]) -> @Effect.Effect[Unit, E, R]
-pub fn HttpServer::service_id() -> String
-pub impl @Effect.ServiceTag for HttpServer
-
-#external
-pub type HttpServerMakeOut
-
-#external
-pub type HttpServerOptionsHandle
-
 pub(all) struct Identifier(String)
 pub fn Identifier::service_id() -> String
 pub impl @Effect.ServiceTag for Identifier
 
 #external
 pub type Key
+pub fn Key::of_id(String) -> Self
 
 #external
 pub type License
@@ -455,6 +543,11 @@ pub impl @Effect.ServiceTag for License
 
 #external
 pub type Method
+
+pub(all) struct MiddlewareContext {
+  endpoint_name : String
+  group_name : String
+}
 
 #external
 pub type Only
@@ -485,6 +578,12 @@ pub impl @Effect.ServiceTag for PayloadParseOptions
 
 #external
 pub type ProblemDetails
+pub fn ProblemDetails::client_error() -> @Schema.Unknown?
+pub fn ProblemDetails::error() -> Array[@Schema.Unknown]
+pub fn ProblemDetails::provides() -> Key?
+pub fn ProblemDetails::required_for_client() -> Bool
+pub fn ProblemDetails::requires() -> Key?
+pub fn ProblemDetails::security() -> Map[String, Security]?
 pub fn ProblemDetails::service_id() -> String
 pub impl @Effect.ServiceTag for ProblemDetails
 
@@ -495,8 +594,21 @@ pub impl @Effect.ServiceTag for QueryParseOptions
 
 #external
 pub type RedactedNames
+pub fn RedactedNames::headers(Self) -> Array[String]?
+pub fn RedactedNames::key() -> Key
+pub fn RedactedNames::make(query? : ArrayView[String], headers? : ArrayView[String], params? : ArrayView[String]) -> Self
+pub fn RedactedNames::params(Self) -> Array[String]?
+pub fn RedactedNames::query(Self) -> Array[String]?
 pub fn RedactedNames::service_id() -> String
 pub impl @Effect.ServiceTag for RedactedNames
+
+#external
+pub type RequestMiddleware[Err]
+pub fn[Err] RequestMiddleware::as_key(Self[Err]) -> Key
+pub fn[Err, E, RIn] RequestMiddleware::before(Self[Err], (MiddlewareContext) -> @Effect.Effect[Unit, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn RequestMiddleware::infallible(String) -> Self[@Effect.NoError]
+pub fn[Err, EEnc] RequestMiddleware::make(String, error~ : @Schema.Schema[Err, EEnc]) -> Self[Err]
+pub fn[Err, EEnc] RequestMiddleware::make_for_client(String, error~ : @Schema.Schema[Err, EEnc]) -> Self[Err]
 
 #external
 pub type ResponseEncoding
@@ -505,6 +617,8 @@ pub fn ResponseEncoding::tag(Self) -> String
 
 #external
 pub type Route
+pub fn Route::http_method(Self) -> String
+pub fn Route::path(Self) -> String
 pub fn Route::prefix_route(Self, String) -> Self
 
 #external
@@ -535,7 +649,8 @@ pub type Service
 pub type Simplify
 
 #external
-pub type SocketAddress
+pub type SlotParseOptions
+pub fn SlotParseOptions::has_slot(Self, String) -> Bool
 
 #external
 pub type StreamNdjson
@@ -576,9 +691,6 @@ pub type UrlBuilder
 pub(all) struct Version(String)
 pub fn Version::service_id() -> String
 pub impl @Effect.ServiceTag for Version
-
-#external
-pub type Void
 
 #external
 pub type WithHeaders
@@ -625,11 +737,6 @@ pub(open) trait HasHttpRouter {
   fn http_router_cap(Self) -> @Effect.Provided[HttpRouter]
 }
 pub impl HasHttpRouter for @Effect.Provided[HttpRouter]
-
-pub(open) trait HasHttpServer {
-  fn http_server_cap(Self) -> @Effect.Provided[HttpServer]
-}
-pub impl HasHttpServer for @Effect.Provided[HttpServer]
 
 pub(open) trait HasIdentifier {
   fn identifier_cap(Self) -> @Effect.Provided[Identifier]

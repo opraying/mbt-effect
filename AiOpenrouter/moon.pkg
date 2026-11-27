@@ -6,6 +6,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Providers",
   "opraying/effect/internal/ffi",
+  "opraying/effect/Stream",
   "opraying/effect/Config",
 }
 

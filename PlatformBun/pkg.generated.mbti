@@ -11,11 +11,13 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Net",
   "opraying/effect/Path",
+  "opraying/effect/Persistence",
   "opraying/effect/Process",
   "opraying/effect/Providers",
   "opraying/effect/Schema",
   "opraying/effect/Socket",
   "opraying/effect/Stream",
+  "opraying/effect/Workers",
 }
 
 // Values
@@ -33,7 +35,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner
 
 pub fn[RIn] cluster_http_layer(options? : BunClusterHttpOptions) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
 
-pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
 pub fn[E, RIn] cluster_http_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -43,7 +45,7 @@ pub fn[E, RIn] cluster_socket_layer_client_protocol() -> @Effect.Layer[@Effect.N
 
 pub fn[E, RIn] cluster_socket_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
 
 pub fn[E, RIn] crypto_layer() -> @Effect.Layer[BunCrypto, E, RIn]
 
@@ -53,11 +55,11 @@ pub fn[E, RIn] crypto_layer_cipher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] crypto_layer_digest() -> @Effect.Layer[@Effect.Provided[@Crypto.Digest], E, RIn]
 
-pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_kdf() -> @Effect.Layer[@Effect.Provided[@Crypto.Kdf], E, RIn]
 
-pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_key_agreement() -> @Effect.Layer[@Effect.Provided[@Crypto.KeyAgreement], E, RIn]
 
-pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] crypto_layer_key_wrap() -> @Effect.Layer[@Effect.Provided[@Crypto.KeyWrap], E, RIn]
 
 pub fn[E, RIn] crypto_layer_mac() -> @Effect.Layer[@Effect.Provided[@Crypto.Mac], E, RIn]
 
@@ -67,11 +69,11 @@ pub fn[E, RIn] crypto_layer_signature() -> @Effect.Layer[@Effect.Provided[@Crypt
 
 pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[@Crypto.CryptoServices, E, RIn]
 
-pub fn[E, R] datagram_socket_from_udp_socket(PlatformBunEffect, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
+pub fn[E, R] datagram_socket_from_udp_socket(PlatformBunEffect, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
 
-pub fn[E, RIn] datagram_socket_layer(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] datagram_socket_layer(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Layer[@Effect.Provided[@Socket.DatagramSocket], E, RIn]
 
-pub fn[E, R] datagram_socket_make(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
+pub fn[E, R] datagram_socket_make(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, broadcast? : Bool, ttl? : Int32, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
 
 pub fn[E, RIn] dns_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -91,19 +93,23 @@ pub fn[E, RIn] http_client_layer_options(BunHttpClientOptionsHandle) -> @Effect.
 
 pub fn[E, RIn] http_platform_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[V, RIn] http_server_layer(V) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[V, RIn] http_server_layer(V) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
 pub fn[RIn] http_server_layer_config(PlatformBunConfig) -> @Effect.Layer[BunHttpServer, Error, RIn]
 
 pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[V, RIn] http_server_layer_server(V) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] http_server_layer_port(port~ : Int32, hostname? : String) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
+
+pub fn[V, RIn] http_server_layer_server(V) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
 pub fn[E, RIn] http_server_layer_test() -> @Effect.Layer[BunHttpServer, E, RIn]
 
 pub fn[V, R : @Effect.HasScope] http_server_make(V) -> @Effect.Effect[BunHttpServerMakeResult, @Effect.UpstreamError, R]
 
 pub fn http_server_request_to_bun_server_request(@Http.HttpServerRequest) -> BunRequest
+
+pub fn[RIn] http_server_test_layer() -> @Effect.Layer[BunHttpTestEnv, @Effect.UpstreamError, RIn]
 
 pub fn[E, R : HasIncomingMessage] incoming_message() -> @Effect.Effect[IncomingMessage, E, R]
 
@@ -119,9 +125,11 @@ pub fn[E, RIn] path_layer_posix() -> @Effect.Layer[@Effect.Provided[@Path.Path],
 
 pub fn[E, RIn] path_layer_win32() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
 
-pub fn[V, E, RIn] redis_layer(V) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[V, E, RIn] redis_layer(V) -> @Effect.Layer[@Effect.Provided[@Persistence.Redis], E, RIn]
 
-pub fn[RIn] redis_layer_config(PlatformBunConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+pub fn[RIn] redis_layer_config(PlatformBunConfig) -> @Effect.Layer[@Effect.Provided[@Persistence.Redis], @Config.ConfigError, RIn]
+
+pub fn[RIn] redis_service_layer(url? : String) -> @Effect.Layer[@Effect.Provided[BunRedis], @Effect.UpstreamError, RIn]
 
 pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
 
@@ -132,6 +140,8 @@ pub fn[E, RIn] services_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[A, E, R] sink_from_writable(options? : BunSinkOptionsHandle) -> @Stream.Sink[Unit, A, E, R]
 
 pub fn sink_from_writable_channel(options? : BunSinkOptionsHandle) -> Channel
+
+pub fn[A, E, R] sink_pull_into_writable(@Effect.Effect[A, E, R], @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
 pub fn[R2, E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R2], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
 
@@ -151,11 +161,13 @@ pub fn[E, R] socket_make_tls(options? : BunSocketOptions) -> @Effect.Effect[@Soc
 
 pub fn socket_make_tls_channel(options? : BunSocketOptions) -> Channel
 
-pub fn[RIn] socket_server_layer(BunSocketServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer(BunSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
 
-pub fn[RIn] socket_server_layer_tls(BunSocketServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer_port(port~ : Int32, hostname? : String) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
 
-pub fn[RIn] socket_server_layer_web_socket(ServerOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer_tls(BunSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
+
+pub fn[RIn] socket_server_layer_web_socket(ServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
 
 pub fn[R : @Effect.HasScope] socket_server_make(BunSocketServerOptions) -> @Effect.Effect[BunSocketServerMakeResult, @Effect.UpstreamError, R]
 
@@ -193,11 +205,11 @@ pub fn[E, RIn] terminal_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Ter
 
 pub fn[E, R : @Effect.HasScope] terminal_make(should_quit? : (UserInput) -> Bool) -> @Effect.Effect[@Providers.Terminal, E, R]
 
-pub fn[E, RIn] worker_layer((Double) -> Worker) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_layer((Double) -> Worker) -> @Effect.Layer[BunWorker, E, RIn]
 
-pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.Provided[@Workers.WorkerPlatform], E, RIn]
 
-pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.Provided[@Workers.WorkerRunnerPlatform], E, RIn]
 
 // Errors
 
@@ -244,6 +256,21 @@ pub type BunHttpServer
 #external
 pub type BunHttpServerMakeResult
 
+pub(all) struct BunHttpTestEnv {
+  server : @Effect.Provided[@Http.HttpServer]
+  http : @Effect.Provided[@Http.HttpClient]
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  path : @Effect.Provided[@Path.Path]
+}
+pub fn BunHttpTestEnv::file_system_cap(Self) -> @Effect.Provided[@FileSystem.FileSystem]
+pub fn BunHttpTestEnv::http_client_cap(Self) -> @Effect.Provided[@Http.HttpClient]
+pub fn BunHttpTestEnv::http_server_cap(Self) -> @Effect.Provided[@Http.HttpServer]
+pub fn BunHttpTestEnv::path_cap(Self) -> @Effect.Provided[@Path.Path]
+pub impl @FileSystem.HasFileSystem for BunHttpTestEnv
+pub impl @Http.HasHttpClient for BunHttpTestEnv
+pub impl @Http.HasHttpServer for BunHttpTestEnv
+pub impl @Path.HasPath for BunHttpTestEnv
+
 #external
 pub type BunRedis
 pub fn BunRedis::service_id() -> String
@@ -280,10 +307,10 @@ pub fn BunSocketServerOptions::from_json(@json.Json) -> Self
 pub type BunStreamOptionsHandle
 
 #external
-pub type Channel
+pub type BunWorker
 
 #external
-pub type DatagramSocket
+pub type Channel
 
 #external
 pub type Duplex
@@ -305,6 +332,13 @@ pub impl @Effect.ServiceTag for IncomingMessage
 
 #external
 pub type LazyArg
+
+#external
+pub type MaxBytesError
+pub fn MaxBytesError::from_raw(@Effect.RawError) -> Self?
+pub fn MaxBytesError::make(Double) -> Self
+pub fn MaxBytesError::max_bytes(Self) -> Double
+pub fn MaxBytesError::message(Self) -> String
 
 #external
 pub type NetSocket

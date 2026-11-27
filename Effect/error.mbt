@@ -93,6 +93,30 @@ pub fn TimeoutError::from_raw(raw : RawError) -> TimeoutError {
   TimeoutError(message=raw.message())
 }
 
+///|
+/// Decode a raw upstream `IllegalArgumentError` into MoonBit `IllegalArgumentError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Effect`.
+pub fn IllegalArgumentError::from_raw(raw : RawError) -> IllegalArgumentError {
+  IllegalArgumentError(message=raw.message())
+}
+
+///|
+/// Decode a raw upstream `ExceededCapacityError` into MoonBit `ExceededCapacityError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Effect`.
+pub fn ExceededCapacityError::from_raw(raw : RawError) -> ExceededCapacityError {
+  ExceededCapacityError(message=raw.message())
+}
+
+///|
+/// Decode a raw upstream `UnknownError` into MoonBit `UnknownError`.
+///
+/// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Effect`.
+pub fn UnknownError::from_raw(raw : RawError) -> UnknownError {
+  UnknownError(message=raw.message())
+}
+
 // ---- Universal Upstream Error ---------------------------------------------------
 
 ///|

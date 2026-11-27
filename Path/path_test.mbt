@@ -44,3 +44,26 @@ test "Path service: generated POSIX operations, resolve_within, parse/format, fi
     "/home/ada/hello world.txt",
   ])
 }
+
+///|
+extern "js" fn fake_bad_file_url() -> @Path.FileUrl =
+  #| () => ({ href: "file:///bad%E0%A4%A", pathname: "/bad%E0%A4%A", protocol: "file:" })
+
+///|
+test "Path: malformed FileUrl percent encoding fails with BadArgument instead of URIError" {
+  let layer = @Path.posix_layer().prove(fn(path) { PathEnv::{ path, } })
+  let bad_url = fake_bad_file_url()
+  assert_eq(bad_url.href(), "file:///bad%E0%A4%A")
+  assert_eq(bad_url.pathname(), "/bad%E0%A4%A")
+  let eff : @Effect.Effect[String, @FileSystem.PlatformError, PathEnv] = @Effect.gen(g => {
+      let p = @Path.path().bind(g)
+      p.from_file_url(bad_url).bind(g)
+    },
+  )
+  assert_true(
+    eff.provide_layer(layer).run_sync_exit()
+    is Failure(
+      Fail(@FileSystem.PlatformError(reason=@FileSystem.BadArgument, ..)),
+    ),
+  )
+}

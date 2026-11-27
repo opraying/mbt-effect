@@ -379,3 +379,311 @@ extern "js" fn ffi_tx_ref_modify(
   ref_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modify"
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_curated_queue_dropping(capacity : Int32) -> @ffi.Js = "dropping"
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_curated_queue_sliding(capacity : Int32) -> @ffi.Js = "sliding"
+
+///|
+extern "js" fn ffi_curated_queue_is_shutdown_sync(q : @ffi.Js) -> Bool =
+  #| (q) => Boolean(q && q.state && q.state._tag === "Done")
+
+///|
+extern "js" fn ffi_curated_cache_capacity(c : @ffi.Js) -> @ffi.Js =
+  #| (c) => c.capacity
+
+///|
+#module("effect/Deferred")
+extern "js" fn ffi_curated_deferred_make_unsafe() -> @ffi.Js = "makeUnsafe"
+
+///|
+extern "js" fn ffi_curated_tx_hash_map_empty() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/TxHashMap").make();
+  #| }
+
+///|
+extern "js" fn ffi_curated_tx_hash_set_empty() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/TxHashSet").make();
+  #| }
+
+///|
+extern "js" fn ffi_curated_subscription_ref_value(sr : @ffi.Js) -> @ffi.Js =
+  #| (sr) => sr.value
+
+///|
+extern "js" fn ffi_curated_synchronized_ref_backing(sr : @ffi.Js) -> @ffi.Js =
+  #| (sr) => sr.backing
+
+///|
+extern "js" fn ffi_curated_deferred_effect(d : @ffi.Js) -> @ffi.Js =
+  #| (d) => d.effect
+
+///|
+extern "js" fn ffi_curated_fiber_map_is_closed(fm : @ffi.Js) -> Bool =
+  #| (fm) => Boolean(fm && fm.state && fm.state._tag === "Closed")
+
+///|
+extern "js" fn ffi_curated_fiber_set_is_closed(fs : @ffi.Js) -> Bool =
+  #| (fs) => Boolean(fs && fs.state && fs.state._tag === "Closed")
+
+///|
+extern "js" fn ffi_curated_pool_is_shutting_down(p : @ffi.Js) -> Bool =
+  #| (p) => Boolean(p && p.state && p.state.isShuttingDown)
+
+// ---- Internal / Interface Property & Strategy FFI -------------------------------
+
+///|
+extern "js" fn ffi_mutable_ref_get(r : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.current
+
+///|
+#module("effect/MutableHashMap")
+extern "js" fn ffi_mutable_hashmap_size(m : @ffi.Js) -> @ffi.Js = "size"
+
+///|
+#module("effect/MutableHashMap")
+extern "js" fn ffi_mutable_hashmap_has(m : @ffi.Js, key : @ffi.Js) -> Bool = "has"
+
+///|
+extern "js" fn ffi_exit_succeed(v : @ffi.Js) -> @ffi.Js =
+  #| (v) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/Exit").succeed(v);
+  #| }
+
+///|
+extern "js" fn ffi_js_map_size(m : @ffi.Js) -> @ffi.Js =
+  #| (m) => m.size | 0
+
+///|
+extern "js" fn ffi_order_from_compare(
+  cmp : (@ffi.Js, @ffi.Js) -> Int32,
+) -> @ffi.Js =
+  #| (cmp) => (a, b) => {
+  #|   const c = cmp(a, b);
+  #|   return c < 0 ? -1 : c > 0 ? 1 : 0;
+  #| }
+
+///|
+extern "js" fn ffi_ref_raw_ref(r : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.ref
+
+///|
+extern "js" fn ffi_deferred_has_resumes(d : @ffi.Js) -> Bool =
+  #| (d) => Array.isArray(d.resumes)
+
+///|
+extern "js" fn ffi_deferred_resumes(d : @ffi.Js) -> FixedArray[@ffi.Js] =
+  #| (d) => Array.isArray(d.resumes) ? d.resumes.slice() : []
+
+///|
+extern "js" fn ffi_deferred_resume_call(
+  resume_fn : @ffi.Js,
+  eff : @ffi.Js,
+) -> Unit =
+  #| (fn, eff) => fn(eff)
+
+///|
+extern "js" fn ffi_cache_lookup(c : @ffi.Js, key : @ffi.Js) -> @ffi.Js =
+  #| (c, key) => c.lookup(key)
+
+///|
+extern "js" fn ffi_cache_map(c : @ffi.Js) -> @ffi.Js =
+  #| (c) => c.map
+
+///|
+extern "js" fn ffi_cache_time_to_live(
+  c : @ffi.Js,
+  exit : @ffi.Js,
+  key : @ffi.Js,
+) -> @ffi.Js =
+  #| (c, exit, key) => c.timeToLive(exit, key)
+
+///|
+extern "js" fn ffi_scoped_cache_lookup(sc : @ffi.Js, key : @ffi.Js) -> @ffi.Js =
+  #| (sc, key) => sc.lookup(key)
+
+///|
+extern "js" fn ffi_scoped_cache_state(sc : @ffi.Js) -> @ffi.Js =
+  #| (sc) => sc.state
+
+///|
+extern "js" fn ffi_scoped_cache_state_tag(st : @ffi.Js) -> String =
+  #| (st) => st && typeof st._tag === "string" ? st._tag : ""
+
+///|
+extern "js" fn ffi_scoped_cache_time_to_live(
+  sc : @ffi.Js,
+  exit : @ffi.Js,
+  key : @ffi.Js,
+) -> @ffi.Js =
+  #| (sc, exit, key) => sc.timeToLive(exit, key)
+
+///|
+extern "js" fn ffi_pool_config(p : @ffi.Js) -> @ffi.Js =
+  #| (p) => p.config
+
+///|
+extern "js" fn ffi_pool_config_min(cfg : @ffi.Js) -> @ffi.Js =
+  #| (cfg) => cfg.minSize | 0
+
+///|
+extern "js" fn ffi_pool_config_max(cfg : @ffi.Js) -> @ffi.Js =
+  #| (cfg) => cfg.maxSize | 0
+
+///|
+extern "js" fn ffi_pool_config_concurrency(cfg : @ffi.Js) -> @ffi.Js =
+  #| (cfg) => cfg.concurrency | 0
+
+///|
+extern "js" fn ffi_pool_config_is_fixed(cfg : @ffi.Js) -> Bool =
+  #| (cfg) => Boolean(cfg.isFixed)
+
+///|
+extern "js" fn ffi_pool_config_target_utilization(cfg : @ffi.Js) -> Double =
+  #| (cfg) => Number(cfg.targetUtilization)
+
+///|
+extern "js" fn ffi_pool_config_acquire(cfg : @ffi.Js) -> @ffi.Js =
+  #| (cfg) => cfg.acquire
+
+///|
+extern "js" fn ffi_pubsub_back_pressure_strategy_make() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return new (req("effect/PubSub").BackPressureStrategy)();
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_dropping_strategy_make() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return new (req("effect/PubSub").DroppingStrategy)();
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_sliding_strategy_make() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return new (req("effect/PubSub").SlidingStrategy)();
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_strategy_is_back_pressure(s : @ffi.Js) -> Bool =
+  #| (s) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return s instanceof req("effect/PubSub").BackPressureStrategy;
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_strategy_is_dropping(s : @ffi.Js) -> Bool =
+  #| (s) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return s instanceof req("effect/PubSub").DroppingStrategy;
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_strategy_is_sliding(s : @ffi.Js) -> Bool =
+  #| (s) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return s instanceof req("effect/PubSub").SlidingStrategy;
+  #| }
+
+///|
+extern "js" fn ffi_pubsub_options_make(
+  atomic_fn : () -> @ffi.Js,
+  strategy_fn : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (atomicPubSub, strategy) => ({ atomicPubSub, strategy })
+
+///|
+extern "js" fn ffi_pubsub_ended(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.ended
+
+///|
+extern "js" fn ffi_pubsub_raw_pubsub(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.pubsub
+
+///|
+extern "js" fn ffi_pubsub_atomic_capacity(a : @ffi.Js) -> Double =
+  #| (a) => Number(a.capacity)
+
+///|
+extern "js" fn ffi_pubsub_scope(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.scope
+
+///|
+extern "js" fn ffi_closeable_scope_state_tag(s : @ffi.Js) -> String =
+  #| (s) => s && s.state && typeof s.state._tag === "string" ? s.state._tag : ""
+
+///|
+extern "js" fn ffi_pubsub_shutdown_flag(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.shutdownFlag
+
+///|
+extern "js" fn ffi_pubsub_shutdown_hook(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.shutdownHook
+
+///|
+extern "js" fn ffi_pubsub_strategy(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.strategy
+
+///|
+extern "js" fn ffi_pubsub_subscribers(ps : @ffi.Js) -> @ffi.Js =
+  #| (ps) => ps.subscribers
+
+///|
+extern "js" fn ffi_fiber_map_deferred(fm : @ffi.Js) -> @ffi.Js =
+  #| (fm) => fm.deferred
+
+///|
+extern "js" fn ffi_fiber_set_deferred(fs : @ffi.Js) -> @ffi.Js =
+  #| (fs) => fs.deferred
+
+///|
+extern "js" fn ffi_subscription_ref_pubsub(sr : @ffi.Js) -> @ffi.Js =
+  #| (sr) => sr.pubsub
+
+///|
+extern "js" fn ffi_subscription_ref_semaphore(sr : @ffi.Js) -> @ffi.Js =
+  #| (sr) => sr.semaphore
+
+///|
+extern "js" fn ffi_synchronized_ref_semaphore(sr : @ffi.Js) -> @ffi.Js =
+  #| (sr) => sr.semaphore
+
+///|
+extern "js" fn ffi_tx_ref_pending(tr : @ffi.Js) -> @ffi.Js =
+  #| (tr) => tr.pending
+
+///|
+extern "js" fn ffi_tx_ref_value(tr : @ffi.Js) -> @ffi.Js =
+  #| (tr) => tr.value
+
+///|
+extern "js" fn ffi_tx_ref_version(tr : @ffi.Js) -> Double =
+  #| (tr) => tr.version
+
+///|
+extern "js" fn ffi_tx_wrapper_ref(x : @ffi.Js) -> @ffi.Js =
+  #| (x) => x.ref
+
+///|
+extern "js" fn ffi_tx_priority_queue_ord(pq : @ffi.Js) -> @ffi.Js =
+  #| (pq) => pq.ord
+
+///|
+extern "js" fn ffi_tx_pub_sub_strategy(tps : @ffi.Js) -> String =
+  #| (tps) => tps.strategy
+
+///|
+extern "js" fn ffi_tx_semaphore_permits_ref(tsem : @ffi.Js) -> @ffi.Js =
+  #| (tsem) => tsem.permitsRef

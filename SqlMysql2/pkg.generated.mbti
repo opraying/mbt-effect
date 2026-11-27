@@ -3,6 +3,7 @@ package "opraying/effect/SqlMysql2"
 
 import {
   "moonbitlang/core/json",
+  "opraying/effect/Atom",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
@@ -23,7 +24,7 @@ pub fn[RIn] mysql_client_layer(MysqlClientConfig) -> @Effect.Layer[@Effect.Provi
 
 pub fn[RIn] mysql_client_layer_config(config? : MysqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Effect.HasScope] mysql_client_make(MysqlClientConfig) -> @Effect.Effect[MysqlClientMakeResult, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] mysql_client_make(MysqlClientConfig) -> @Effect.Effect[MysqlClientMakeResult, @Sql.SqlError, R]
 
 pub fn mysql_client_make_compiler(transform? : (String) -> String) -> Compiler
 
@@ -33,9 +34,15 @@ pub fn[V, R] mysql_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Ar
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] mysql_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
+pub fn[V, R] mysql_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
 pub fn[E, R] mysql_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[RIn : @Sql.HasSqlClient] mysql_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Sql.HasSqlClient] mysql_migrator_make(transform_writes? : (@Effect.Effect[@Schema.Unknown, Error, R]) -> @Effect.Effect[@Schema.Unknown, Error, R], dump_schema? : (String, String) -> @Effect.Effect[Unit, Error, R]) -> (MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+pub fn mysql_migrator_migration_error(String, kind? : String) -> @Effect.UpstreamError
 
 pub fn[R : @Sql.HasSqlClient] mysql_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
@@ -57,6 +64,7 @@ pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
 
 #external
 pub type MigratorOptions
+pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R], schema_directory? : String, table? : String) -> Self
 
 #external
 pub type MysqlClient

@@ -2,7 +2,9 @@
 package "opraying/effect/Workers"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/Effect",
+  "opraying/effect/Schema",
 }
 
 // Values
@@ -10,88 +12,131 @@ pub fn[E, R : HasCollector] collector() -> @Effect.Effect[Collector, E, R]
 
 pub fn shared_memory_is_available() -> Bool
 
-pub fn shared_memory_is_shared(Bytes) -> Bool
-
-pub fn[C] shared_memory_make(C, Int32) -> Shared
-
-pub fn[C] shared_memory_schema(C) -> Declare
-
 pub fn[E, R : HasSpawner] spawner() -> @Effect.Effect[Spawner, E, R]
 
 pub fn[E, R] transferable_add_all(ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]
 
 pub fn[A] transferable_getter_add_all((A) -> Array[Transferable]) -> Getter
 
-pub fn transferable_make_collector_unsafe() -> TransferableMakeCollectorUnsafeOut
+pub fn transferable_image_data_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn transferable_message_port_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn transferable_uint8_array_schema() -> @Schema.Schema[Bytes, Bytes]
 
 pub fn[A] worker_error_is_worker_error(A) -> Bool
-
-pub fn[E, RIn] worker_layer_spawner(SpawnerFn) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
-
-pub fn worker_make_platform() -> WorkerMakePlatformOut
-
-pub fn worker_make_unsafe(options? : WorkerOptionsHandle) -> Worker
 
 pub fn[E, R : HasWorkerPlatform] worker_platform() -> @Effect.Effect[WorkerPlatform, E, R]
 
 pub fn[E, R : HasWorkerRunnerPlatform] worker_runner_platform() -> @Effect.Effect[WorkerRunnerPlatform, E, R]
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SharedMemoryError {
+  SharedMemoryError(message~ : String)
+}
+pub fn SharedMemoryError::equal(Self, Self) -> Bool
+pub fn SharedMemoryError::from_raw(@Effect.RawError) -> Self
+pub fn SharedMemoryError::message(Self) -> String
+pub fn SharedMemoryError::not_equal(Self, Self) -> Bool
+pub fn SharedMemoryError::output(Self, &Logger) -> Unit
+pub fn SharedMemoryError::to_repr(Self) -> @debug.Repr
+pub fn SharedMemoryError::to_string(Self) -> String
+pub impl Show for SharedMemoryError
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror WorkerError {
+  WorkerError(reason~ : String, message~ : String)
+}
+pub fn WorkerError::equal(Self, Self) -> Bool
+pub fn WorkerError::from_raw(@Effect.RawError) -> Self
+pub fn WorkerError::message(Self) -> String
+pub fn WorkerError::not_equal(Self, Self) -> Bool
+pub fn WorkerError::output(Self, &Logger) -> Unit
+pub fn WorkerError::reason(Self) -> String
+pub fn WorkerError::receive(String) -> Self
+pub fn WorkerError::send(String) -> Self
+pub fn WorkerError::spawn(String) -> Self
+pub fn WorkerError::to_repr(Self) -> @debug.Repr
+pub fn WorkerError::to_string(Self) -> String
+pub fn WorkerError::unknown(String) -> Self
+pub impl Show for WorkerError
 
 // Types and methods
 #external
 pub type Collector
 pub fn[E, R] Collector::add_all(Self, ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]
 pub fn Collector::add_all_unsafe(Self, ArrayView[Transferable]) -> Unit
+pub fn[E, R] Collector::clear(Self) -> @Effect.Effect[Array[Transferable], E, R]
 pub fn Collector::clear_unsafe(Self) -> Array[Transferable]
+pub fn[E, R] Collector::make() -> @Effect.Effect[Self, E, R]
+pub fn Collector::make_unsafe() -> Self
+pub fn[E, R] Collector::read(Self) -> @Effect.Effect[Array[Transferable], E, R]
 pub fn Collector::read_unsafe(Self) -> Array[Transferable]
 pub fn Collector::service_id() -> String
 pub impl @Effect.ServiceTag for Collector
 
 #external
-pub type Declare
-
-#external
 pub type Getter
 
 #external
-pub type Shared
+pub type SharedInt32Array
+pub fn SharedInt32Array::is_shared(Self) -> Bool
+pub fn SharedInt32Array::length(Self) -> Int32
+pub fn SharedInt32Array::read(Self, Int32) -> Int32
+pub fn SharedInt32Array::write(Self, Int32, Int32) -> Unit
+
+#external
+pub type SharedMemory
+pub fn SharedMemory::make_int32(Int32) -> SharedInt32Array raise SharedMemoryError
+pub fn SharedMemory::make_uint8(Int32) -> SharedUint8Array raise SharedMemoryError
+pub fn SharedMemory::schema_int32() -> @Schema.Schema[SharedInt32Array, SharedInt32Array]
+pub fn SharedMemory::schema_uint8() -> @Schema.Schema[SharedUint8Array, SharedUint8Array]
+
+#external
+pub type SharedUint8Array
+pub fn SharedUint8Array::is_shared(Self) -> Bool
+pub fn SharedUint8Array::length(Self) -> Int32
+pub fn SharedUint8Array::read(Self, Int32) -> Int32
+pub fn SharedUint8Array::to_bytes(Self) -> Bytes
+pub fn SharedUint8Array::write(Self, Int32, Int32) -> Unit
 
 #external
 pub type Spawner
+pub fn[E, RIn] Spawner::layer_in_memory() -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn Spawner::service_id() -> String
 pub impl @Effect.ServiceTag for Spawner
 
 #external
-pub type SpawnerFn
-
-#external
 pub type Transferable
+pub fn Transferable::from_bytes(Bytes) -> Self
 pub fn[S] Transferable::schema(S, TransferableF) -> Self
 
 #external
 pub type TransferableF
 
 #external
-pub type TransferableMakeCollectorUnsafeOut
-
-#external
 pub type Worker
-
-#external
-pub type WorkerMakePlatformOut
-
-#external
-pub type WorkerOptionsHandle
+pub fn[In, Out] Worker::make(send~ : (In) -> @Effect.Effect[Unit, WorkerError, @Effect.NoEnv], run~ : ((Out) -> @Effect.Effect[Unit, WorkerError, @Effect.NoEnv]) -> @Effect.Effect[Unit, WorkerError, @Effect.NoEnv]) -> Self
+pub fn[Msg, A, R] Worker::run(Self, (Msg) -> @Effect.Effect[A, WorkerError, @Effect.NoEnv], on_spawn? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, WorkerError, R]
+pub fn[Msg, A, E : Error, R] Worker::run_in(Self, (Msg) -> @Effect.Effect[A, E, R], on_spawn? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, Error, R]
+pub fn[Msg, R] Worker::send(Self, Msg, transfers? : ArrayView[Transferable]) -> @Effect.Effect[Unit, WorkerError, R]
 
 #external
 pub type WorkerPlatform
+pub fn[In, Out, E, RIn] WorkerPlatform::make_in_memory_layer((Int32, In, (Out) -> Unit) -> Unit) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn WorkerPlatform::service_id() -> String
-pub fn[R] WorkerPlatform::spawn(Self, Double) -> @Effect.Effect[Worker, @Effect.UpstreamError, R]
+pub fn[R : HasSpawner] WorkerPlatform::spawn_worker(Self, Int32) -> @Effect.Effect[Worker, WorkerError, R]
 pub impl @Effect.ServiceTag for WorkerPlatform
 
 #external
 pub type WorkerRunner
+pub fn WorkerRunner::has_disconnects(Self) -> Bool
+pub fn[In, Out] WorkerRunner::make(send~ : (Int32, Out) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], run~ : ((Int32, In) -> @Effect.Effect[Unit, WorkerError, @Effect.NoEnv]) -> @Effect.Effect[Unit, WorkerError, @Effect.NoEnv]) -> Self
+pub fn[Msg, A, R] WorkerRunner::run(Self, (Int32, Msg) -> @Effect.Effect[A, WorkerError, @Effect.NoEnv]) -> @Effect.Effect[Unit, WorkerError, R]
+pub fn[Msg, A, E : Error, R] WorkerRunner::run_in(Self, (Int32, Msg) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[Unit, Error, R]
+pub fn[Msg, E, R] WorkerRunner::send(Self, Int32, Msg, transfers? : ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]
+pub fn[Msg] WorkerRunner::send_unsafe(Self, Int32, Msg, transfers? : ArrayView[Transferable]) -> Unit
 
 #external
 pub type WorkerRunnerPlatform

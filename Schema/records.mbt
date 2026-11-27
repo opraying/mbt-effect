@@ -28,8 +28,9 @@ pub fn[T, A, E] field(
 }
 
 ///|
-/// A key that may be absent. The option is built here, in MoonBit, so it is
-/// right for every `A` (a `Double?` is boxed, an `Int?` is not).
+/// A key that may be absent or `undefined` (`Schema.optional`).
+/// The option is built here, in MoonBit, so it is right for every `A`
+/// (a `Double?` is boxed, an `Int?` is not).
 ///
 /// - **Upstream**: `effect/Schema.optional`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#optional
@@ -46,10 +47,597 @@ pub fn[T, A, E] optional_field(
     write: fn(t) {
       match get(t) {
         Some(a) => @ffi.js(a)
-        None => @ffi.ffi_undefined()
+        None => ffi_omit_sentinel()
       }
     },
   }
+}
+
+///|
+/// A strict optional key (`Schema.optionalKey`): the key may be absent,
+/// rejects `undefined`, and produces clean JSON Schema without a spurious `null` branch.
+///
+/// - **Upstream**: `effect/Schema.optionalKey`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#optionalKey
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2398
+pub fn[T, A, E] optional_key_field(
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A?,
+) -> Field[T, A?] {
+  {
+    name,
+    schema: ffi_optional_key_raw(@ffi.js(schema)),
+    read: fn(v) { if ffi_is_undefined(v) { None } else { Some(v.cast()) } },
+    write: fn(t) {
+      match get(t) {
+        Some(a) => @ffi.js(a)
+        None => ffi_omit_sentinel()
+      }
+    },
+  }
+}
+
+// ---- Zero-arity-limit Object Builder (`Obj[T]`) & `HasSchema` trait ----------
+
+///|
+/// Stateful field collector for building arbitrary-arity struct schemas via `object`.
+pub struct Obj[T] {
+  priv fields : Array[(String, @ffi.Js)]
+  priv writers : Array[(T, @ffi.Js) -> Unit]
+  priv mut current : @ffi.Js
+}
+
+///|
+fn apply_field_meta(
+  raw : @ffi.Js,
+  description : String?,
+  message_missing_key : String?,
+) -> @ffi.Js {
+  let with_desc = match description {
+    Some(d) =>
+      ffi_schema_annotate(
+        raw,
+        build_annotations_obj(
+          None,
+          Some(d),
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+        ),
+      )
+    None => raw
+  }
+  match message_missing_key {
+    Some(m) =>
+      ffi_annotate_key_raw(
+        build_annotations_obj(
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          None,
+          Some(m),
+        ),
+      )(with_desc)
+    None => with_desc
+  }
+}
+
+///|
+fn push_unique_field(
+  fields : Array[(String, @ffi.Js)],
+  name : String,
+  schema_js : @ffi.Js,
+) -> Unit {
+  for pair in fields {
+    if pair.0 == name {
+      abort("Schema.object: duplicate field '" + name + "'")
+    }
+  }
+  fields.push((name, schema_js))
+}
+
+///|
+/// Declare a required field on an `Obj[T]` builder.
+///
+/// - **Extension**: Zero-arity-limit struct field builder in `opraying/effect/Schema`.
+pub fn[T, A, E] Obj::req(
+  self : Obj[T],
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A,
+  description? : String,
+  message_missing_key? : String,
+) -> () -> A {
+  push_unique_field(
+    self.fields,
+    name,
+    apply_field_meta(@ffi.js(schema), description, message_missing_key),
+  )
+  self.writers.push(fn(t, out) { @ffi.ffi_obj_set(out, name, @ffi.js(get(t))) })
+  fn() { ffi_field(self.current, name).cast() }
+}
+
+///|
+/// Declare a strict optional key (`Schema.optionalKey`) on an `Obj[T]` builder:
+/// `None` truly omits the key on encode and keeps JSON Schema free of spurious `null`.
+///
+/// - **Extension**: Strict optional key builder in `opraying/effect/Schema`.
+pub fn[T, A, E] Obj::opt(
+  self : Obj[T],
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A?,
+  description? : String,
+) -> () -> A? {
+  let annotated = apply_field_meta(@ffi.js(schema), description, None)
+  push_unique_field(self.fields, name, ffi_optional_key_raw(annotated))
+  self.writers.push(fn(t, out) {
+    match get(t) {
+      Some(a) => @ffi.ffi_obj_set(out, name, @ffi.js(a))
+      None => ()
+    }
+  })
+  fn() {
+    if ffi_obj_has(self.current, name) {
+      Some(ffi_field(self.current, name).cast())
+    } else {
+      None
+    }
+  }
+}
+
+///|
+/// Declare a permissive optional/nullable key (`optionalKey(NullOr(schema))`):
+/// accepts absent key or `null` as `None`, omits the key on encode.
+///
+/// - **Extension**: Optional-or-null key builder in `opraying/effect/Schema`.
+pub fn[T, A, E] Obj::opt_nullable(
+  self : Obj[T],
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A?,
+  description? : String,
+) -> () -> A? {
+  let annotated = apply_field_meta(
+    ffi_null_or(@ffi.js(schema)),
+    description,
+    None,
+  )
+  push_unique_field(self.fields, name, ffi_optional_key_raw(annotated))
+  self.writers.push(fn(t, out) {
+    match get(t) {
+      Some(a) => @ffi.ffi_obj_set(out, name, @ffi.js(a))
+      None => ()
+    }
+  })
+  fn() {
+    if !ffi_obj_has(self.current, name) {
+      None
+    } else {
+      let v = ffi_field(self.current, name)
+      if ffi_is_null(v) || ffi_is_undefined(v) {
+        None
+      } else {
+        Some(v.cast())
+      }
+    }
+  }
+}
+
+///|
+/// Declare a field that defaults to `default_value()` when absent or `undefined` on decode.
+///
+/// - **Extension**: Decoding-default field builder in `opraying/effect/Schema`.
+pub fn[T, A, E] Obj::with_default(
+  self : Obj[T],
+  name : String,
+  schema : Schema[A, E],
+  default_value : () -> A,
+  get : (T) -> A,
+  description? : String,
+) -> () -> A {
+  let annotated = apply_field_meta(@ffi.js(schema), description, None)
+  push_unique_field(self.fields, name, ffi_optional(annotated))
+  self.writers.push(fn(t, out) { @ffi.ffi_obj_set(out, name, @ffi.js(get(t))) })
+  fn() {
+    if !ffi_obj_has(self.current, name) {
+      default_value()
+    } else {
+      let v = ffi_field(self.current, name)
+      if ffi_is_undefined(v) {
+        default_value()
+      } else {
+        v.cast()
+      }
+    }
+  }
+}
+
+///|
+/// Declare a fixed `_tag` literal discriminator on an `Obj[T]` builder.
+///
+/// - **Extension**: Tagged object discriminator helper in `opraying/effect/Schema`.
+pub fn[T] Obj::tag(self : Obj[T], tag_value : String) -> Unit {
+  push_unique_field(self.fields, "_tag", ffi_literal(tag_value))
+  self.writers.push(fn(_, out) {
+    @ffi.ffi_obj_set(out, "_tag", @ffi.js(tag_value))
+  })
+}
+
+///|
+/// Build a `Schema[T, Wire]` for any struct with arbitrary field count (no arity limit)
+/// and re-entrant decoding support (safe inside recursive `suspend` schemas).
+///
+/// - **Extension**: Zero-arity-limit struct codec builder in `opraying/effect/Schema`.
+pub fn[T] object(
+  build_spec : (Obj[T]) -> () -> T,
+  title? : String,
+  description? : String,
+  identifier? : String,
+) -> Schema[T, Wire] {
+  let obj : Obj[T] = { fields: [], writers: [], current: @ffi.ffi_undefined(), }
+  let ctor = build_spec(obj)
+  let raw_fields = @ffi.ffi_obj_new()
+  for pair in obj.fields {
+    @ffi.ffi_obj_set(raw_fields, pair.0, pair.1)
+  }
+  let plain0 = ffi_struct(raw_fields)
+  let plain = if title is None && description is None && identifier is None {
+    plain0
+  } else {
+    ffi_schema_annotate(
+      plain0,
+      build_annotations_obj(
+        title,
+        description,
+        None,
+        identifier,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+      ),
+    )
+  }
+  let writers = obj.writers
+  let target = ffi_declare(fn(_) { true })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(raw) {
+        let prev = obj.current
+        obj.current = raw
+        let res = ctor()
+        obj.current = prev
+        @ffi.js(res)
+      },
+      fn(val) {
+        let t : T = val.cast()
+        let out = @ffi.ffi_obj_new()
+        for w in writers {
+          w(t, out)
+        }
+        out
+      },
+    ),
+  )
+  make_schema(ffi_decode_to(target, tr)(plain))
+}
+
+// ---- Service-ful Struct Builder (`ObjWith[T, RD, RE]`) ----------------------
+
+///|
+/// Stateful field collector for building arbitrary-arity struct schemas whose fields
+/// may require Effect services `RD` (decoding) and `RE` (encoding).
+pub struct ObjWith[T, RD, RE] {
+  priv fields : Array[(String, @ffi.Js)]
+  priv writers : Array[(T, @ffi.Js) -> Unit]
+  priv mut current : @ffi.Js
+  priv _phantom_rd : RD?
+  priv _phantom_re : RE?
+}
+
+///|
+/// Declare a plain (service-free) required field on an `ObjWith[T, RD, RE]` builder.
+///
+/// - **Extension**: Service-ful struct field builder in `opraying/effect/Schema`.
+pub fn[T, RD, RE, A, E] ObjWith::req(
+  self : ObjWith[T, RD, RE],
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A,
+  description? : String,
+  message_missing_key? : String,
+) -> () -> A {
+  push_unique_field(
+    self.fields,
+    name,
+    apply_field_meta(@ffi.js(schema), description, message_missing_key),
+  )
+  self.writers.push(fn(t, out) { @ffi.ffi_obj_set(out, name, @ffi.js(get(t))) })
+  fn() { ffi_field(self.current, name).cast() }
+}
+
+///|
+/// Declare a service-requiring required field (`SchemaWith[A, E, RD, RE]`) on an
+/// `ObjWith[T, RD, RE]` builder, propagating `RD` and `RE` to the enclosing struct schema.
+///
+/// - **Extension**: Service-ful struct field builder in `opraying/effect/Schema`.
+pub fn[T, RD, RE, A, E] ObjWith::req_with(
+  self : ObjWith[T, RD, RE],
+  name : String,
+  schema : SchemaWith[A, E, RD, RE],
+  get : (T) -> A,
+  description? : String,
+  message_missing_key? : String,
+) -> () -> A {
+  push_unique_field(
+    self.fields,
+    name,
+    apply_field_meta(@ffi.js(schema), description, message_missing_key),
+  )
+  self.writers.push(fn(t, out) { @ffi.ffi_obj_set(out, name, @ffi.js(get(t))) })
+  fn() { ffi_field(self.current, name).cast() }
+}
+
+///|
+/// Declare a plain (service-free) optional key (`Schema.optionalKey`) on an `ObjWith[T, RD, RE]`.
+///
+/// - **Extension**: Service-ful struct optional key builder in `opraying/effect/Schema`.
+pub fn[T, RD, RE, A, E] ObjWith::opt(
+  self : ObjWith[T, RD, RE],
+  name : String,
+  schema : Schema[A, E],
+  get : (T) -> A?,
+  description? : String,
+) -> () -> A? {
+  let annotated = apply_field_meta(@ffi.js(schema), description, None)
+  push_unique_field(self.fields, name, ffi_optional_key_raw(annotated))
+  self.writers.push(fn(t, out) {
+    match get(t) {
+      Some(a) => @ffi.ffi_obj_set(out, name, @ffi.js(a))
+      None => ()
+    }
+  })
+  fn() {
+    if ffi_obj_has(self.current, name) {
+      Some(ffi_field(self.current, name).cast())
+    } else {
+      None
+    }
+  }
+}
+
+///|
+/// Declare a service-requiring optional key (`SchemaWith[A, E, RD, RE]`) on an `ObjWith[T, RD, RE]`.
+///
+/// - **Extension**: Service-ful struct optional key builder in `opraying/effect/Schema`.
+pub fn[T, RD, RE, A, E] ObjWith::opt_with(
+  self : ObjWith[T, RD, RE],
+  name : String,
+  schema : SchemaWith[A, E, RD, RE],
+  get : (T) -> A?,
+  description? : String,
+) -> () -> A? {
+  let annotated = apply_field_meta(@ffi.js(schema), description, None)
+  push_unique_field(self.fields, name, ffi_optional_key_raw(annotated))
+  self.writers.push(fn(t, out) {
+    match get(t) {
+      Some(a) => @ffi.ffi_obj_set(out, name, @ffi.js(a))
+      None => ()
+    }
+  })
+  fn() {
+    if ffi_obj_has(self.current, name) {
+      Some(ffi_field(self.current, name).cast())
+    } else {
+      None
+    }
+  }
+}
+
+///|
+/// Declare a fixed `_tag` literal discriminator on an `ObjWith[T, RD, RE]` builder.
+///
+/// - **Extension**: Tagged discriminator on `ObjWith` in `opraying/effect/Schema`.
+pub fn[T, RD, RE] ObjWith::tag(
+  self : ObjWith[T, RD, RE],
+  tag_value : String,
+) -> Unit {
+  push_unique_field(self.fields, "_tag", ffi_literal(tag_value))
+  self.writers.push(fn(_, out) {
+    @ffi.ffi_obj_set(out, "_tag", @ffi.js(tag_value))
+  })
+}
+
+///|
+/// Build a service-requiring `SchemaWith[T, Wire, RD, RE]` for any struct whose
+/// fields may include `SchemaWith` codecs.
+///
+/// - **Extension**: Service-ful zero-arity-limit struct builder in `opraying/effect/Schema`.
+pub fn[T, RD, RE] object_with(
+  build_spec : (ObjWith[T, RD, RE]) -> () -> T,
+  title? : String,
+  description? : String,
+  identifier? : String,
+) -> SchemaWith[T, Wire, RD, RE] {
+  let obj : ObjWith[T, RD, RE] = {
+    fields: [],
+    writers: [],
+    current: @ffi.ffi_undefined(),
+    _phantom_rd: None,
+    _phantom_re: None,
+  }
+  let ctor = build_spec(obj)
+  let raw_fields = @ffi.ffi_obj_new()
+  for pair in obj.fields {
+    @ffi.ffi_obj_set(raw_fields, pair.0, pair.1)
+  }
+  let plain0 = ffi_struct(raw_fields)
+  let plain = if title is None && description is None && identifier is None {
+    plain0
+  } else {
+    ffi_schema_annotate(
+      plain0,
+      build_annotations_obj(
+        title,
+        description,
+        None,
+        identifier,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+      ),
+    )
+  }
+  let writers = obj.writers
+  let target = ffi_declare(fn(_) { true })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(raw) {
+        let prev = obj.current
+        obj.current = raw
+        let res = ctor()
+        obj.current = prev
+        @ffi.js(res)
+      },
+      fn(val) {
+        let t : T = val.cast()
+        let out = @ffi.ffi_obj_new()
+        for w in writers {
+          w(t, out)
+        }
+        out
+      },
+    ),
+  )
+  make_with(ffi_decode_to(target, tr)(plain))
+}
+
+///|
+/// Type-to-runtime Schema trait: implement `HasSchema` on domain structs/enums
+/// to derive `schema_of()`, `decode_json_as(...)`, and `encode_json_as(...)` from types.
+///
+/// Performance tip: return a module-level `let` constant from `schema()` rather than
+/// rebuilding `@Schema.object(...)` on every call so Effect's AST-keyed parser cache hits.
+pub(open) trait HasSchema {
+  fn schema() -> Schema[Self, Wire]
+}
+
+///|
+/// Retrieve the runtime `Schema[T, Wire]` for any `T : HasSchema` via type inference.
+///
+/// - **Extension**: Type-driven Schema lookup in `opraying/effect/Schema`.
+pub fn[T : HasSchema] schema_of() -> Schema[T, Wire] {
+  T::schema()
+}
+
+///|
+/// Decode JSON text directly into any `T : HasSchema` (`Effect`).
+///
+/// - **Extension**: Type-driven JSON decode in `opraying/effect/Schema`.
+pub fn[T : HasSchema, R] decode_json_as(
+  json_text : String,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
+) -> @Effect.Effect[T, SchemaError, R] {
+  T::schema().decode_json(
+    json_text,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    concurrency?,
+    report_input?,
+  )
+}
+
+///|
+/// Synchronously decode JSON text into any `T : HasSchema`.
+///
+/// - **Extension**: Type-driven synchronous JSON decode in `opraying/effect/Schema`.
+pub fn[T : HasSchema] decode_json_as_sync(
+  json_text : String,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
+) -> T raise SchemaError {
+  T::schema().decode_json_sync(
+    json_text,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    report_input?,
+  )
+}
+
+///|
+/// Encode any `T : HasSchema` directly to JSON text (`Effect`).
+///
+/// - **Extension**: Type-driven JSON encode in `opraying/effect/Schema`.
+pub fn[T : HasSchema, R] encode_json_as(
+  value : T,
+) -> @Effect.Effect[String, SchemaError, R] {
+  T::schema().encode_json(value)
+}
+
+///|
+/// Synchronously encode any `T : HasSchema` to JSON text.
+///
+/// - **Extension**: Type-driven synchronous JSON encode in `opraying/effect/Schema`.
+pub fn[T : HasSchema] encode_json_as_sync(
+  value : T,
+  indent? : Int32,
+) -> String raise SchemaError {
+  T::schema().encode_json_sync(value, indent?)
+}
+
+///|
+/// Synchronously decode a MoonBit `Json` value into any `T : HasSchema`.
+///
+/// - **Extension**: Type-driven synchronous `Json` decode in `opraying/effect/Schema`.
+pub fn[T : HasSchema] decode_json_value_as_sync(
+  value : Json,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
+) -> T raise SchemaError {
+  T::schema().decode_json_value_sync(
+    value,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    report_input?,
+  )
+}
+
+///|
+/// Synchronously encode any `T : HasSchema` into a MoonBit `Json` value.
+///
+/// - **Extension**: Type-driven synchronous `Json` encode in `opraying/effect/Schema`.
+pub fn[T : HasSchema] encode_json_value_as_sync(
+  value : T,
+) -> Json raise SchemaError {
+  T::schema().encode_json_value_sync(value)
 }
 
 ///|

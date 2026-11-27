@@ -136,3 +136,65 @@ async test "Cli Flag::choice, Argument::choice, Flag::with_schema, and Command::
   |> @Async.wait
   assert_eq(ten_seen, ["x2345678z:true"])
 }
+
+///|
+async test "Cli: typed float, redacted, key_value_pair, and int normalization" {
+  let seen : Array[String] = []
+  let cmd : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make5(
+    "typed",
+    @Cli.Flag::float("rate").param(),
+    @Cli.Flag::redacted("token").param(),
+    @Cli.Flag::key_value_pair("env").param(),
+    @Cli.Argument::float("weight").param(),
+    @Cli.Argument::redacted("pin").param(),
+    fn(rate, token, env, weight, pin) {
+      @Effect.sync(fn() {
+        let a = env.get("A").unwrap_or("")
+        let b = env.get("B").unwrap_or("")
+        let t = @Providers.Redacted::value(token)
+        let p = @Providers.Redacted::value(pin)
+        seen.push("\{rate}:\{t}:\{a},\{b}:\{weight}:\{p}")
+      })
+    },
+  )
+  cmd.run_with_args(version="0.1.0", [
+    "--rate", "2.5", "--token", "sec", "--env", "A=1", "--env", "B=2", "1.25", "9999",
+  ])
+  |> @Async.wait
+  assert_eq(seen, ["2.5:sec:1,2:1.25:9999"])
+}
+
+///|
+test "Cli: Command metadata accessors, CliConfig::defaults, and GlobalFlag constants" {
+  let cmd : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make(
+      "deploy",
+    )
+    .with_alias("d")
+    .with_description("Deploy services")
+  assert_eq(cmd.name(), "deploy")
+  assert_eq(cmd.alias_(), Some("d"))
+  assert_eq(cmd.description(), Some("Deploy services"))
+  assert_eq(cmd.short_description(), None)
+
+  let _cfg = @Cli.CliConfig::defaults()
+  let _h = @Cli.global_flag_help()
+  let _v = @Cli.global_flag_version()
+  let _w = @Cli.global_flag_wizard()
+  let _c = @Cli.global_flag_completions()
+  let _b = @Cli.global_flag_built_ins()
+}
+
+///|
+test "Cli: Flag::never, Argument::never, and Command::{subcommands_count, examples_count, annotations}" {
+  let _fn : @Cli.Flag[String] = @Cli.Flag::never()
+  let _an : @Cli.Argument[String] = @Cli.Argument::never()
+  let sub : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make(
+    "sub",
+  )
+  let root : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make(
+    "root",
+  ).with_subcommands([sub])
+  assert_eq(root.subcommands_count(), 1)
+  assert_eq(root.examples_count(), 0)
+  let _ctx = root.annotations()
+}

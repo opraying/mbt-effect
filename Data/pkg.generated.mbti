@@ -97,9 +97,13 @@ pub fn date_time_zone_make_named_unsafe(String) -> Named
 
 pub fn json_diff(String, String) -> JsonPatch raise DataError
 
+pub fn json_pointer_decode_uri_fragment(String) -> String raise DataError
+
 pub fn json_pointer_escape(String) -> String
 
 pub fn json_pointer_format(Array[String]) -> String
+
+pub fn json_pointer_format_uri_fragment_token(String) -> String
 
 pub fn json_pointer_parse(String) -> Array[String] raise DataError
 
@@ -109,13 +113,19 @@ pub fn sem_ver_from_input(String) -> Result[SemVer, SemVerError]
 
 pub fn sem_ver_from_input_unsafe(String) -> SemVer
 
+pub fn sem_ver_invalid(String) -> Unit raise DataError
+
 pub fn[A] sem_ver_is_sem_ver(A) -> Bool
 
 pub fn[A] sem_ver_is_sem_ver_error(A) -> Bool
 
 pub fn sem_ver_make(Components) -> SemVer
 
+pub fn sem_ver_parse_component(String, String) -> Double raise DataError
+
 pub fn sem_ver_parse_unsafe(String) -> SemVer
+
+pub fn sem_ver_prerelease_identifier(String) -> String raise DataError
 
 pub fn sem_ver_range_between(minimum~ : String, maximum~ : String) -> SemVerRange
 
@@ -141,6 +151,8 @@ pub fn sem_ver_range_parse_unsafe(String) -> SemVerRange
 
 pub fn sem_ver_range_tilde(String) -> SemVerRange
 
+pub fn[A] sem_ver_try_parse(String, String, (String) -> A) -> Result[A, SemVerError]
+
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror DataError {
@@ -162,18 +174,38 @@ pub fn Components::from_json(@json.Json) -> Self
 
 #external
 pub type Cron
+pub fn Cron::days(Self) -> Array[Int32]
 pub fn Cron::equal(Self, Self) -> Bool
 pub fn Cron::equals(Self, Self) -> Bool
 pub fn Cron::equivalence(Self, Self) -> Bool
 pub fn Cron::format(Self) -> String
+pub fn Cron::hours(Self) -> Array[Int32]
 pub fn Cron::matches_millis(Self, Double) -> Bool
+pub fn Cron::minutes(Self) -> Array[Int32]
+pub fn Cron::months(Self) -> Array[Int32]
 pub fn Cron::next_millis(Self, Double) -> Double
 pub fn Cron::not_equal(Self, Self) -> Bool
+pub fn Cron::on_dst_overlap(Self) -> String
 pub fn Cron::output(Self, &Logger) -> Unit
 pub fn Cron::parse(String, tz? : TimeZone) -> Self raise DataError
+pub fn Cron::seconds(Self) -> Array[Int32]
 pub fn Cron::to_string(Self) -> String
+pub fn Cron::tz(Self) -> TimeZone?
+pub fn Cron::weekdays(Self) -> Array[Int32]
 pub impl Eq for Cron
 pub impl Show for Cron
+
+#external
+pub type CronParseError
+pub fn CronParseError::equal(Self, Self) -> Bool
+pub fn CronParseError::input(Self) -> String?
+pub fn CronParseError::make(message~ : String, input? : String) -> Self
+pub fn CronParseError::message(Self) -> String
+pub fn CronParseError::not_equal(Self, Self) -> Bool
+pub fn CronParseError::output(Self, &Logger) -> Unit
+pub fn CronParseError::to_string(Self) -> String
+pub impl Eq for CronParseError
+pub impl Show for CronParseError
 
 #external
 pub type CronValues
@@ -208,6 +240,8 @@ pub fn DateTime::is_utc(Self) -> Bool
 pub fn DateTime::is_zoned(Self) -> Bool
 pub fn[A, B] DateTime::match_(Self, on_utc~ : (Utc) -> A, on_zoned~ : (Zoned) -> B) -> DateTimeMatchOut
 pub fn[E, R] DateTime::now() -> @Effect.Effect[Utc, E, R]
+pub fn[E, R] DateTime::now_as_date_epoch_millis() -> @Effect.Effect[Double, E, R]
+pub fn[E, R] DateTime::now_in_zone(TimeZone) -> @Effect.Effect[Zoned, E, R]
 pub fn DateTime::order(Self, Self) -> Ordering
 pub fn DateTime::remove_time(Self) -> Utc
 pub fn[E, R] DateTime::set_zone_current(Self) -> @Effect.Effect[Zoned, E, R]
@@ -349,6 +383,7 @@ pub impl Show for ReleaseType
 #external
 pub type SemVer
 pub fn SemVer::between(Self, minimum~ : Self, maximum~ : Self) -> Bool
+pub fn SemVer::build(Self) -> Array[String]
 pub fn SemVer::bump(Self, ReleaseType, identifier? : String) -> Self
 pub fn SemVer::bump_major(Self) -> Self
 pub fn SemVer::bump_minor(Self) -> Self
@@ -359,6 +394,7 @@ pub fn SemVer::bump_prepatch(Self, identifier? : String) -> Self
 pub fn SemVer::bump_prerelease(Self, identifier? : String) -> Self
 pub fn SemVer::clamp(Self, minimum~ : Self, maximum~ : Self) -> Self
 pub fn SemVer::compare(Self, Self) -> Int32
+pub fn SemVer::compare_core(Self, Self) -> Int32
 pub fn SemVer::compare_to(Self, Self) -> Int32
 pub fn SemVer::difference(Self, Self) -> ReleaseType?
 pub fn SemVer::equal(Self, Self) -> Bool
@@ -384,7 +420,9 @@ pub fn SemVer::op_lt(Self, Self) -> Bool
 pub fn SemVer::output(Self, &Logger) -> Unit
 pub fn SemVer::parse(String) -> Self raise DataError
 pub fn SemVer::patch(Self) -> Int32
+pub fn SemVer::prerelease(Self) -> Array[String]
 pub fn SemVer::release(Self) -> Self
+pub fn SemVer::same_core(Self, Self) -> Bool
 pub fn SemVer::to_string(Self) -> String
 pub fn SemVer::with_build(Self, ArrayView[String]) -> Self
 pub fn SemVer::with_prerelease(Self, ArrayView[String]) -> Self
@@ -394,9 +432,15 @@ pub impl Show for SemVer
 
 #external
 pub type SemVerError
+pub fn SemVerError::input(Self) -> String?
+pub fn SemVerError::message(Self) -> String
+pub fn SemVerError::output(Self, &Logger) -> Unit
+pub fn SemVerError::to_string(Self) -> String
+pub impl Show for SemVerError
 
 #external
 pub type SemVerRange
+pub fn SemVerRange::any() -> Self
 pub fn SemVerRange::format(Self) -> String
 pub fn SemVerRange::matches(Self, SemVer) -> Bool
 pub fn SemVerRange::max_satisfying(Self, ArrayView[String], include_prerelease? : Bool) -> SemVer?

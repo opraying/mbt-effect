@@ -1,6 +1,20 @@
 ///|
 #module("effect/Cron")
-extern "js" fn ffi_cron_parse(expr : String, tz : String?) -> @ffi.Js = "parse"
+extern "js" fn ffi_cron_parse_raw(expr : String, tz : @ffi.Js) -> @ffi.Js = "parse"
+
+///|
+extern "js" fn ffi_cron_parse(
+  expr : String,
+  tz : @ffi.Js,
+  parse_fn : (String, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (expr, tz, parseFn) => {
+  #|   try {
+  #|     return parseFn(expr, tz);
+  #|   } catch (e) {
+  #|     return { _tag: "Failure", failure: e };
+  #|   }
+  #| }
 
 ///|
 extern "js" fn ffi_cron_ok(res : @ffi.Js) -> Bool =
@@ -73,3 +87,29 @@ extern "js" fn ffi_metadata_elapsed(metadata : @ffi.Js) -> Double =
 ///|
 extern "js" fn ffi_metadata_duration(metadata : @ffi.Js) -> @ffi.Js =
   #| (metadata) => metadata.duration
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_concat(self_ : @ffi.Js, other : @ffi.Js) -> @ffi.Js = "concat"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_concat_result(
+  self_ : @ffi.Js,
+  other : @ffi.Js,
+) -> @ffi.Js = "concatResult"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_modify_delay(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "modifyDelay"
+
+///|
+extern "js" fn ffi_sched_res_is_success(r : @ffi.Js) -> Bool =
+  #| (r) => Boolean(r && r._tag === "Success")
+
+///|
+extern "js" fn ffi_sched_res_val(r : @ffi.Js) -> @ffi.Js =
+  #| (r) => r._tag === "Success" ? r.success : r.failure

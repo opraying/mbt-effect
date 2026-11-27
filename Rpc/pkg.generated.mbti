@@ -2,12 +2,14 @@
 package "opraying/effect/Rpc"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Effect",
   "opraying/effect/Http",
   "opraying/effect/Providers",
   "opraying/effect/Schema",
   "opraying/effect/Socket",
+  "opraying/effect/State",
   "opraying/effect/Stream",
 }
 
@@ -29,6 +31,12 @@ pub fn[R : @Effect.HasScope] client_make_protocol_worker(concurrency? : Double, 
 pub fn[A, E, R] client_with_headers(@Effect.Effect[A, E, R], @Http.Headers) -> @Effect.Effect[A, E, R]
 
 pub fn[E, R : HasConnectionHooks] connection_hooks() -> @Effect.Effect[ConnectionHooks, E, R]
+
+pub fn[E, RIn] connection_hooks_layer(on_connect~ : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], on_disconnect~ : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[ConnectionHooks], E, RIn]
+
+pub fn context_annotation_string(@Effect.Context, String) -> String?
+
+pub fn context_service_key(String) -> @Effect.Key
 
 pub fn[E, R] current_headers_override() -> @Effect.Effect[CurrentHeaders?, E, R]
 
@@ -56,7 +64,11 @@ pub fn[A] is_rpc(A) -> Bool
 
 pub fn is_wrapper(RpcObject) -> Bool
 
-pub fn middleware_service() -> RpcMiddlewareServiceOut
+pub fn max_buffer_size_exceeded(Int32) -> MaxBufferSizeExceeded
+
+pub fn[Err, E, RIn] middleware_layer_client(RpcMiddleware[Err], (RpcClientRequest, (RpcClientRequest) -> @Effect.Effect[@Schema.Unknown, Err, @Effect.NoEnv]) -> @Effect.Effect[@Schema.Unknown, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn ndjson_decode_error(String) -> NdjsonDecodeError
 
 pub fn open_rpc_annotations(OpenRpcOptions) -> @Effect.Context
 
@@ -68,7 +80,11 @@ pub fn[E, R : HasProtocol] protocol() -> @Effect.Effect[Protocol, E, R]
 
 pub fn[E, R : HasRpcSerialization] rpc_serialization() -> @Effect.Effect[RpcSerialization, E, R]
 
+pub fn[A, I] schema_get_stream_schemas(@Schema.Schema[A, I]) -> StreamSchemas?
+
 pub fn schema_is_stream_schema(Constraint) -> Bool
+
+pub fn serialization_json() -> RpcSerialization
 
 pub fn serialization_json_rpc(content_type? : String, control_messages? : Bool) -> RpcSerializationJsonRpcOut
 
@@ -88,13 +104,17 @@ pub fn serialization_make_ndjson(options? : StreamOptions) -> RpcSerializationMa
 
 pub fn serialization_nd_json_rpc(content_type? : String, control_messages? : Bool) -> RpcSerializationNdJsonRpcOut
 
+pub fn serialization_ndjson() -> RpcSerialization
+
+pub fn server_client(Int32) -> ServerClient
+
 pub fn[E, RIn] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @Schema.Unknown], disable_fatal_defects? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] server_layer_http(options? : RpcServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] server_layer_protocol_http(options? : RpcServerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn] server_layer_protocol_socket_server() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Socket.HasSocketServer] server_layer_protocol_socket_server() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn : @Providers.HasStdio] server_layer_protocol_stdio() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -111,6 +131,12 @@ pub fn[E, R] server_make_protocol_http(options? : RpcServerOptions) -> @Effect.E
 pub fn[E, R] server_make_protocol_websocket(RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolWebsocketResult, E, R]
 
 pub fn[E, R] server_make_protocol_with_http_effect(options? : RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolWithHttpEffectResult, E, R]
+
+pub fn[E, R : HasServerProtocol] server_protocol() -> @Effect.Effect[ServerProtocol, E, R]
+
+pub fn[R, RHttp : @Http.HasHttpServerRequest + @Effect.HasScope] server_to_http_effect(RpcGroup, options? : RpcServerOptionsHandle) -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, @Effect.NoError, RHttp], @Effect.NoError, R]
+
+pub fn[R, RHttp : @Http.HasHttpServerRequest + @Effect.HasScope] server_to_http_effect_websocket(RpcGroup, options? : RpcServerOptionsHandle) -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, @Effect.NoError, RHttp], @Effect.NoError, R]
 
 pub fn[E, R : HasSummary] summary() -> @Effect.Effect[Summary, E, R]
 
@@ -131,6 +157,28 @@ pub fn[S, E : Error, R] worker_make_initial_message(S, @Effect.Effect[RpcWorkerE
 pub fn wrap(fork? : Bool, uninterruptible? : Bool) -> RpcWrapOut
 
 // Errors
+pub(all) suberror MaxBufferSizeExceeded {
+  MaxBufferSizeExceeded(max_buffer_size~ : Int32, message~ : String)
+}
+pub fn MaxBufferSizeExceeded::output(Self, &Logger) -> Unit
+pub fn MaxBufferSizeExceeded::to_string(Self) -> String
+pub impl Show for MaxBufferSizeExceeded
+
+pub(all) suberror NdjsonDecodeError {
+  NdjsonDecodeError(message~ : String, cause_message~ : String)
+}
+pub fn NdjsonDecodeError::output(Self, &Logger) -> Unit
+pub fn NdjsonDecodeError::to_string(Self) -> String
+pub impl Show for NdjsonDecodeError
+
+pub(all) suberror RpcDomainError {
+  RpcDomainError(message~ : String)
+}
+pub fn RpcDomainError::message(Self) -> String
+pub fn RpcDomainError::output(Self, &Logger) -> Unit
+pub fn RpcDomainError::to_string(Self) -> String
+pub impl Show for RpcDomainError
+
 pub(all) suberror RpcTransportError {
   RpcTransportError(message~ : String)
 }
@@ -148,6 +196,9 @@ pub impl @Effect.ServiceTag for ClientAbort
 
 #external
 pub type ConnectionHooks
+pub fn ConnectionHooks::make(on_connect~ : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], on_disconnect~ : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> Self
+pub fn[R] ConnectionHooks::on_connect(Self) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] ConnectionHooks::on_disconnect(Self) -> @Effect.Effect[Unit, @Effect.NoError, R]
 pub fn ConnectionHooks::service_id() -> String
 pub impl @Effect.ServiceTag for ConnectionHooks
 
@@ -186,13 +237,23 @@ pub impl @Effect.ServiceTag for ExternalDocs
 
 #external
 pub type FromClientEncoded
+pub fn FromClientEncoded::from_json(@json.Json) -> Self
 
 #external
 pub type FromServerEncoded
+pub fn FromServerEncoded::from_json(@json.Json) -> Self
+pub fn FromServerEncoded::to_json(Self) -> @json.Json
 
 pub struct HandlerEntry {
   // private fields
 }
+pub fn[R] HandlerEntry::lift(Self) -> HandlerEntryIn[R]
+pub fn HandlerEntry::prefix(Self, String) -> Self
+
+pub struct HandlerEntryIn[R] {
+  // private fields
+}
+pub fn[R] HandlerEntryIn::prefix(Self[R], String) -> Self[R]
 
 #external
 pub type InitialMessage
@@ -222,6 +283,8 @@ pub impl @Effect.UpstreamReference for ParseOptions
 
 #external
 pub type Parser
+pub fn Parser::decode(Self, String) -> Array[@json.Json] raise
+pub fn Parser::encode_json(Self, @json.Json) -> String?
 
 #external
 pub type Protocol
@@ -229,23 +292,63 @@ pub fn[S] Protocol::codec_for(Self, S) -> @Schema.Schema[ProtocolCodecForOut, @S
 pub fn[E, R] Protocol::run(Self, Double, (FromServerEncoded) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, E, R]
 pub fn[R] Protocol::send(Self, Double, FromClientEncoded, transferables? : ArrayView[Transferable]) -> @Effect.Effect[Unit, RpcTransportError, R]
 pub fn Protocol::service_id() -> String
+pub fn Protocol::supports_ack(Self) -> Bool
+pub fn Protocol::supports_transferables(Self) -> Bool
 pub impl @Effect.ServiceTag for Protocol
 
 #external
 pub type ProtocolCodecForOut
 
+pub struct ProvidedRpc[Req, Res, Err, Svc] {
+  // private fields
+}
+pub fn[Req, Res, Err, Svc, R] ProvidedRpc::handler_in(Self[Req, Res, Err, Svc], (Req, Svc) -> @Effect.Effect[Res, Err, R]) -> HandlerEntryIn[R]
+pub fn[Req, Res, Err, Svc] ProvidedRpc::middleware(Self[Req, Res, Err, Svc], RpcMiddleware[Err]) -> Self[Req, Res, Err, Svc]
+pub fn[Req, Res, Err, Svc] ProvidedRpc::middleware_infallible(Self[Req, Res, Err, Svc], RpcMiddleware[@Effect.NoError]) -> Self[Req, Res, Err, Svc]
+pub fn[Req, Res, Err, Svc] ProvidedRpc::prefix(Self[Req, Res, Err, Svc], String) -> Self[Req, Res, Err, Svc]
+pub fn[Req, Res, Err, Svc] ProvidedRpc::rpc(Self[Req, Res, Err, Svc]) -> Rpc[Req, Res, Err]
+
+pub struct ProvidedRpcStream[Req, Item, Err, Svc] {
+  // private fields
+}
+pub fn[Req, Item, Err, Svc, R] ProvidedRpcStream::handler_in(Self[Req, Item, Err, Svc], (Req, Svc) -> @Stream.Stream[Item, Err, R]) -> HandlerEntryIn[R]
+pub fn[Req, Item, Err, Svc] ProvidedRpcStream::middleware(Self[Req, Item, Err, Svc], RpcMiddleware[Err]) -> Self[Req, Item, Err, Svc]
+pub fn[Req, Item, Err, Svc] ProvidedRpcStream::middleware_infallible(Self[Req, Item, Err, Svc], RpcMiddleware[@Effect.NoError]) -> Self[Req, Item, Err, Svc]
+pub fn[Req, Item, Err, Svc] ProvidedRpcStream::prefix(Self[Req, Item, Err, Svc], String) -> Self[Req, Item, Err, Svc]
+pub fn[Req, Item, Err, Svc] ProvidedRpcStream::rpc_stream(Self[Req, Item, Err, Svc]) -> RpcStream[Req, Item, Err]
+
 #external
 pub type Rpc[Req, Res, Err]
+pub fn[Req, Res, Err, S] Rpc::annotate(Self[Req, Res, Err], String, S) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::annotate_merge(Self[Req, Res, Err], @Effect.Context) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::annotations(Self[Req, Res, Err]) -> @Effect.Context
+pub fn[Req, Res, Err] Rpc::defect_schema(Self[Req, Res, Err]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn[Req, Res, Err] Rpc::error_schema(Self[Req, Res, Err]) -> @Schema.Schema[Err, @Schema.Wire]
 pub fn[Req, Res, Err] Rpc::handler(Self[Req, Res, Err], (Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Req, Res, Err, R] Rpc::handler_in(Self[Req, Res, Err], (Req) -> @Effect.Effect[Res, Err, R]) -> HandlerEntryIn[R]
 pub fn[Req, PEnc, Res, SEnc] Rpc::infallible(String, payload~ : @Schema.Schema[Req, PEnc], success~ : @Schema.Schema[Res, SEnc]) -> Self[Req, Res, @Effect.NoError]
+pub fn[Req, Res, Err] Rpc::key(Self[Req, Res, Err]) -> String
 pub fn[Req, PEnc, Res, SEnc, Err, EEnc] Rpc::make(String, payload~ : @Schema.Schema[Req, PEnc], success~ : @Schema.Schema[Res, SEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::middleware(Self[Req, Res, Err], RpcMiddleware[Err]) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::middleware_infallible(Self[Req, Res, Err], RpcMiddleware[@Effect.NoError]) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err] Rpc::middlewares(Self[Req, Res, Err]) -> Array[RpcMiddleware[@Schema.Unknown]]
+pub fn[Req, Res, Err] Rpc::payload_schema(Self[Req, Res, Err]) -> @Schema.Schema[Req, @Schema.Wire]
+pub fn[Req, Res, Err] Rpc::prefix(Self[Req, Res, Err], String) -> Self[Req, Res, Err]
+pub fn[Req, Res, Err, Svc] Rpc::provide_middleware(Self[Req, Res, Err], RpcProvideMiddleware[Svc, Err]) -> ProvidedRpc[Req, Res, Err, Svc]
+pub fn[Req, Res, Svc, MwErr] Rpc::provide_middleware_error(Self[Req, Res, @Effect.NoError], RpcProvideMiddleware[Svc, MwErr]) -> ProvidedRpc[Req, Res, MwErr, Svc]
+pub fn[Req, Res, Err, Svc] Rpc::provide_middleware_infallible(Self[Req, Res, Err], RpcProvideMiddleware[Svc, @Effect.NoError]) -> ProvidedRpc[Req, Res, Err, Svc]
+pub fn[Req, Res, Err, Err2, EEnc] Rpc::set_error(Self[Req, Res, Err], @Schema.Schema[Err2, EEnc]) -> Self[Req, Res, Err2]
+pub fn[Req, Res, Err, Req2, PEnc] Rpc::set_payload(Self[Req, Res, Err], @Schema.Schema[Req2, PEnc]) -> Self[Req2, Res, Err]
+pub fn[Req, Res, Err, Res2, SEnc] Rpc::set_success(Self[Req, Res, Err], @Schema.Schema[Res2, SEnc]) -> Self[Req, Res2, Err]
+pub fn[Req, Res, Err] Rpc::success_schema(Self[Req, Res, Err]) -> @Schema.Schema[Res, @Schema.Wire]
 pub fn[Req, Res, Err] Rpc::tag(Self[Req, Res, Err]) -> String
 
 #external
 pub type RpcClient
-pub fn[Req, Res, Err : Error, R] RpcClient::call(Self, Rpc[Req, Res, Err], Req) -> @Effect.Effect[Res, Error, R]
-pub fn[Req, Res, Err, E2, R] RpcClient::call_result(Self, Rpc[Req, Res, Err], Req) -> @Effect.Effect[Result[Res, RpcFailure[Err]], E2, R]
-pub fn[Req, Item, Err, R] RpcClient::call_stream(Self, RpcStream[Req, Item, Err], Req) -> @Stream.Stream[Item, Error, R]
+pub fn[Req, Res, Err : Error, R] RpcClient::call(Self, Rpc[Req, Res, Err], Req, headers? : Map[String, String]) -> @Effect.Effect[Res, Error, R]
+pub fn[Req, Res, Err, E2, R] RpcClient::call_result(Self, Rpc[Req, Res, Err], Req, headers? : Map[String, String]) -> @Effect.Effect[Result[Res, RpcFailure[Err]], E2, R]
+pub fn[Req, Item, Err, R] RpcClient::call_stream(Self, RpcStream[Req, Item, Err], Req, headers? : Map[String, String]) -> @Stream.Stream[Item, Error, R]
+pub fn[Req, Item, Err : Error, R] RpcClient::call_stream_typed(Self, RpcStream[Req, Item, Err], Req, headers? : Map[String, String]) -> @Stream.Stream[Item, Error, R]
 pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol] RpcClient::make(RpcGroup) -> @Effect.Effect[Self, E, R]
 pub fn[E, R : @Effect.HasScope + HasRpcHandlers] RpcClient::make_test(RpcGroup) -> @Effect.Effect[Self, E, R]
 
@@ -269,6 +372,19 @@ pub type RpcClientProtocol
 pub fn RpcClientProtocol::service_id() -> String
 pub impl @Effect.ServiceTag for RpcClientProtocol
 
+#derive(Eq, @debug.Debug)
+pub(all) struct RpcClientRequest {
+  tag : String
+  payload : @json.Json
+  headers : Map[String, String]
+}
+pub fn RpcClientRequest::equal(Self, Self) -> Bool
+pub fn RpcClientRequest::not_equal(Self, Self) -> Bool
+pub fn RpcClientRequest::output(Self, &Logger) -> Unit
+pub fn RpcClientRequest::to_repr(Self) -> @debug.Repr
+pub fn RpcClientRequest::to_string(Self) -> String
+pub impl Show for RpcClientRequest
+
 #external
 pub type RpcCustomOut
 
@@ -278,28 +394,64 @@ pub type RpcF
 pub(all) enum RpcFailure[E] {
   Domain(E)
   Transport(String)
+  Unexpected(String)
 }
 
 #external
 pub type RpcGroup
+pub fn[R] RpcGroup::access_handler(Self, String) -> @Effect.Effect[(@json.Json, ServerClient, @Http.Headers) -> @Effect.Effect[@json.Json, Error, @Effect.NoEnv], @Effect.NoError, R]
 pub fn[Req, Res, Err] RpcGroup::add(Self, Rpc[Req, Res, Err]) -> Self
+pub fn[Req, Res, Err, Svc] RpcGroup::add_provided(Self, ProvidedRpc[Req, Res, Err, Svc]) -> Self
+pub fn[Req, Item, Err, Svc] RpcGroup::add_provided_stream(Self, ProvidedRpcStream[Req, Item, Err, Svc]) -> Self
 pub fn[Req, Item, Err] RpcGroup::add_stream(Self, RpcStream[Req, Item, Err]) -> Self
+pub fn[S] RpcGroup::annotate(Self, String, S) -> Self
+pub fn RpcGroup::annotate_merge(Self, @Effect.Context) -> Self
+pub fn[S] RpcGroup::annotate_rpcs(Self, String, S) -> Self
+pub fn RpcGroup::annotate_rpcs_merge(Self, @Effect.Context) -> Self
+pub fn RpcGroup::annotations(Self) -> @Effect.Context
 pub fn RpcGroup::empty() -> Self
+pub fn RpcGroup::merge(Self, Self) -> Self
+pub fn RpcGroup::middleware(Self, RpcMiddleware[@Effect.NoError]) -> Self
+pub fn RpcGroup::of(Self, ArrayView[HandlerEntry]) -> @Schema.Unknown
+pub fn RpcGroup::omit(Self, ArrayView[String]) -> Self
 pub fn RpcGroup::prefix(Self, String) -> Self
+pub fn RpcGroup::request_tags(Self) -> Array[String]
+pub fn[E, R] RpcGroup::to_handlers(Self, ArrayView[HandlerEntry]) -> @Effect.Effect[@Effect.Context, E, R]
 pub fn[E, RIn] RpcGroup::to_layer(Self, Array[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
+pub fn[E, RIn] RpcGroup::to_layer_handler(Self, tag~ : String, (@json.Json, ServerClient, @Http.Headers) -> @Effect.Effect[@json.Json, Error, RIn]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
+pub fn[E, RIn] RpcGroup::to_layer_in(Self, ArrayView[HandlerEntryIn[RIn]], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, E, RIn]]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
 
 #external
 pub type RpcHandlers
 
 #external
-pub type RpcMiddlewareServiceOut
+pub type RpcMiddleware[Err]
+pub fn[Err, E, RIn] RpcMiddleware::before(Self[Err], (RpcMiddlewareContext) -> @Effect.Effect[Unit, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn RpcMiddleware::infallible(String) -> Self[@Effect.NoError]
+pub fn[Err, E, RIn] RpcMiddleware::layer_client(Self[Err], (RpcClientRequest, (RpcClientRequest) -> @Effect.Effect[@Schema.Unknown, Err, @Effect.NoEnv]) -> @Effect.Effect[@Schema.Unknown, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Err, EEnc] RpcMiddleware::make(String, error~ : @Schema.Schema[Err, EEnc]) -> Self[Err]
+
+pub(all) struct RpcMiddlewareContext {
+  rpc_tag : String
+  headers : Map[String, String]
+}
+pub fn RpcMiddlewareContext::header(Self, String) -> String?
 
 #external
 pub type RpcObject
 
 #external
+pub type RpcProvideMiddleware[Svc, Err]
+pub fn[Svc] RpcProvideMiddleware::infallible(String) -> Self[Svc, @Effect.NoError]
+pub fn[Svc, Err, E, RIn] RpcProvideMiddleware::layer(Self[Svc, Err], (RpcMiddlewareContext) -> @Effect.Effect[Svc, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Svc, Err, E, RIn] RpcProvideMiddleware::layer_client(Self[Svc, Err], (RpcClientRequest, (RpcClientRequest) -> @Effect.Effect[@Schema.Unknown, Err, @Effect.NoEnv]) -> @Effect.Effect[@Schema.Unknown, Err, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Svc, Err, EEnc] RpcProvideMiddleware::make(String, error~ : @Schema.Schema[Err, EEnc]) -> Self[Svc, Err]
+
+#external
 pub type RpcSerialization
 pub fn[S] RpcSerialization::codec_for(Self, S) -> @Schema.Schema[RpcSerializationCodecForOut, @Schema.Unknown]
+pub fn RpcSerialization::content_type(Self) -> String
+pub fn RpcSerialization::includes_framing(Self) -> Bool
 pub fn RpcSerialization::make_unsafe(Self, options? : RpcSerializationOptionsHandle) -> Parser
 pub fn RpcSerialization::service_id() -> String
 pub impl @Effect.ServiceTag for RpcSerialization
@@ -312,6 +464,7 @@ pub type RpcSerializationJsonRpcOut
 
 #external
 pub type RpcSerializationMakeNdjsonOut
+pub fn RpcSerializationMakeNdjsonOut::as_serialization(Self) -> RpcSerialization
 
 #external
 pub type RpcSerializationNdJsonRpcOut
@@ -321,15 +474,21 @@ pub type RpcSerializationOptionsHandle
 
 #external
 pub type RpcServer
+pub fn[R] RpcServer::disconnect(Self, Int32) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] RpcServer::write(Self, client_id~ : Int32, message~ : FromClientEncoded) -> @Effect.Effect[Unit, @Effect.NoError, R]
 
 #external
 pub type RpcServerMakeProtocolHttpResult
+pub fn RpcServerMakeProtocolHttpResult::as_protocol(Self) -> ServerProtocol
 
 #external
 pub type RpcServerMakeProtocolWebsocketResult
+pub fn RpcServerMakeProtocolWebsocketResult::as_protocol(Self) -> ServerProtocol
 
 #external
 pub type RpcServerMakeProtocolWithHttpEffectResult
+pub fn[RHttp : @Http.HasHttpServerRequest + @Effect.HasScope] RpcServerMakeProtocolWithHttpEffectResult::http_effect(Self) -> @Effect.Effect[@Http.HttpServerResponse, @Effect.NoError, RHttp]
+pub fn RpcServerMakeProtocolWithHttpEffectResult::protocol(Self) -> ServerProtocol
 
 #external
 pub type RpcServerOptions
@@ -337,11 +496,20 @@ pub fn RpcServerOptions::from_json(@json.Json) -> Self
 
 #external
 pub type RpcServerOptionsHandle
+pub fn RpcServerOptionsHandle::make(on_from_server~ : (FromServerEncoded) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], supports_ack? : Bool, span_prefix? : String) -> Self
 
 #external
 pub type RpcStream[Req, Item, Err]
 pub fn[Req, Item, Err] RpcStream::handler(Self[Req, Item, Err], (Req) -> @Stream.Stream[Item, Err, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Req, Item, Err, R] RpcStream::handler_in(Self[Req, Item, Err], (Req) -> @Stream.Stream[Item, Err, R]) -> HandlerEntryIn[R]
 pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(String, payload~ : @Schema.Schema[Req, PEnc], item~ : @Schema.Schema[Item, IEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Req, Item, Err]
+pub fn[Req, Item, Err] RpcStream::middleware(Self[Req, Item, Err], RpcMiddleware[Err]) -> Self[Req, Item, Err]
+pub fn[Req, Item, Err] RpcStream::middleware_infallible(Self[Req, Item, Err], RpcMiddleware[@Effect.NoError]) -> Self[Req, Item, Err]
+pub fn[Req, Item, Err] RpcStream::prefix(Self[Req, Item, Err], String) -> Self[Req, Item, Err]
+pub fn[Req, Item, Err, Svc] RpcStream::provide_middleware(Self[Req, Item, Err], RpcProvideMiddleware[Svc, Err]) -> ProvidedRpcStream[Req, Item, Err, Svc]
+pub fn[Req, Item, Svc, MwErr] RpcStream::provide_middleware_error(Self[Req, Item, @Effect.NoError], RpcProvideMiddleware[Svc, MwErr]) -> ProvidedRpcStream[Req, Item, MwErr, Svc]
+pub fn[Req, Item, Err, Svc] RpcStream::provide_middleware_infallible(Self[Req, Item, Err], RpcProvideMiddleware[Svc, @Effect.NoError]) -> ProvidedRpcStream[Req, Item, Err, Svc]
+pub fn[Req, Item, Err] RpcStream::success_schema(Self[Req, Item, Err]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 pub fn[Req, Item, Err] RpcStream::tag(Self[Req, Item, Err]) -> String
 
 #external
@@ -360,8 +528,34 @@ pub type RpcWorkerMakeInitialMessageResult
 pub type RpcWrapOut
 
 #external
+pub type ServerClient
+pub fn[S] ServerClient::annotate(Self, String, S) -> Self
+pub fn ServerClient::annotations(Self) -> @Effect.Context
+pub fn ServerClient::id(Self) -> Int32
+
+#external
+pub type ServerProtocol
+pub fn[R] ServerProtocol::client_ids(Self) -> @Effect.Effect[Array[Int32], @Effect.NoError, R]
+pub fn[A, I] ServerProtocol::codec_for(Self, @Schema.Schema[A, I]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn ServerProtocol::disconnects(Self) -> @State.Dequeue
+pub fn[R] ServerProtocol::end(Self, Int32) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] ServerProtocol::run(Self, (Int32, FromClientEncoded) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[@Schema.Unknown, @Effect.NoError, R]
+pub fn[R] ServerProtocol::send(Self, Int32, FromServerEncoded, transferables? : ArrayView[Transferable]) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn ServerProtocol::service_id() -> String
+pub fn ServerProtocol::supports_ack(Self) -> Bool
+pub fn ServerProtocol::supports_notifications(Self) -> Bool
+pub fn ServerProtocol::supports_span_propagation(Self) -> Bool
+pub fn ServerProtocol::supports_transferables(Self) -> Bool
+pub impl @Effect.ServiceTag for ServerProtocol
+
+#external
 pub type StreamOptions
 pub fn StreamOptions::from_json(@json.Json) -> Self
+
+pub(all) struct StreamSchemas {
+  success : @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+  error : @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+}
 
 pub(all) struct Summary(String)
 pub fn Summary::service_id() -> String
@@ -454,6 +648,11 @@ pub(open) trait HasRpcSerialization {
   fn rpc_serialization_cap(Self) -> @Effect.Provided[RpcSerialization]
 }
 pub impl HasRpcSerialization for @Effect.Provided[RpcSerialization]
+
+pub(open) trait HasServerProtocol {
+  fn server_protocol_cap(Self) -> @Effect.Provided[ServerProtocol]
+}
+pub impl HasServerProtocol for @Effect.Provided[ServerProtocol]
 
 pub(open) trait HasSummary {
   fn summary_cap(Self) -> @Effect.Provided[Summary]

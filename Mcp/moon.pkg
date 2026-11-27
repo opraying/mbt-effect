@@ -8,6 +8,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Process",
   "opraying/effect/Providers",
+  "opraying/effect/HttpApi",
   "opraying/effect/Schema",
 }
 
@@ -16,5 +17,4 @@ supported_targets = "js"
 import {
   "moonbitlang/async",
   "opraying/effect/Async",
-  "opraying/effect/Schema",
 } for "test"

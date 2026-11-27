@@ -20,7 +20,15 @@ extern "js" fn ffi_pb_wire_type(tag : Int32) -> Int32 = "wireType"
 extern "js" fn ffi_pb_try(thunk : () -> @ffi.Js) -> @ffi.Js =
   #| (thunk) => {
   #|   try { return { ok: true, value: thunk() } }
-  #|   catch (e) { return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) } }
+  #|   catch (e) {
+  #|     let msg;
+  #|     if (e && typeof e.message === "string") msg = e.message;
+  #|     else {
+  #|       try { msg = String(e); }
+  #|       catch { msg = Object.prototype.toString.call(e); }
+  #|     }
+  #|     return { ok: false, error: msg };
+  #|   }
   #| }
 
 ///|
@@ -64,8 +72,32 @@ extern "js" fn ffi_writer_fixed32(writer : @ffi.Js, v : Int32) -> Unit =
   #| (writer, v) => { writer.fixed32(v) }
 
 ///|
+extern "js" fn ffi_writer_fixed32_u(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.fixed32(v) }
+
+///|
 extern "js" fn ffi_writer_sfixed32(writer : @ffi.Js, v : Int32) -> Unit =
   #| (writer, v) => { writer.sfixed32(v) }
+
+///|
+extern "js" fn ffi_writer_int64(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.int64(v) }
+
+///|
+extern "js" fn ffi_writer_uint64(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.uint64(BigInt.asUintN(64, v)) }
+
+///|
+extern "js" fn ffi_writer_sint64(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.sint64(v) }
+
+///|
+extern "js" fn ffi_writer_fixed64(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.fixed64(BigInt.asUintN(64, v)) }
+
+///|
+extern "js" fn ffi_writer_sfixed64(writer : @ffi.Js, v : @ffi.Js) -> Unit =
+  #| (writer, v) => { writer.sfixed64(v) }
 
 ///|
 extern "js" fn ffi_writer_int64_str(writer : @ffi.Js, dec : String) -> @ffi.Js =
@@ -152,8 +184,32 @@ extern "js" fn ffi_reader_fixed32(reader : @ffi.Js) -> @ffi.Js =
   #| (reader) => reader.fixed32() | 0
 
 ///|
+extern "js" fn ffi_reader_fixed32_u(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => reader.fixed32() | 0
+
+///|
 extern "js" fn ffi_reader_sfixed32(reader : @ffi.Js) -> @ffi.Js =
   #| (reader) => reader.sfixed32() | 0
+
+///|
+extern "js" fn ffi_reader_int64(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => BigInt.asUintN(64, reader.int64())
+
+///|
+extern "js" fn ffi_reader_uint64(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => BigInt.asUintN(64, reader.uint64())
+
+///|
+extern "js" fn ffi_reader_sint64(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => BigInt.asUintN(64, reader.sint64())
+
+///|
+extern "js" fn ffi_reader_fixed64(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => BigInt.asUintN(64, reader.fixed64())
+
+///|
+extern "js" fn ffi_reader_sfixed64(reader : @ffi.Js) -> @ffi.Js =
+  #| (reader) => BigInt.asUintN(64, reader.sfixed64())
 
 ///|
 extern "js" fn ffi_reader_int64_str(reader : @ffi.Js) -> @ffi.Js =
@@ -225,6 +281,21 @@ extern "js" fn ffi_pb_msg_decode(
 ) -> (Bytes) -> @ffi.Js = "decode"
 
 ///|
+#module("effect/protobuf/ProtobufMessage")
+extern "js" fn ffi_pb_msg_get_extension(
+  message : @ffi.Js,
+  extension : @ffi.Js,
+) -> @ffi.Js = "getExtension"
+
+///|
+#module("effect/protobuf/ProtobufMessage")
+extern "js" fn ffi_pb_msg_set_extension(
+  message : @ffi.Js,
+  extension : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js = "setExtension"
+
+///|
 extern "js" fn ffi_pb_result_ok(res : @ffi.Js) -> Bool =
   #| (res) => res._tag === "Success"
 
@@ -234,7 +305,11 @@ extern "js" fn ffi_pb_result_val(res : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_pb_result_err(res : @ffi.Js) -> String =
-  #| (res) => (res.failure && typeof res.failure.message === "string") ? res.failure.message : String(res.failure)
+  #| (res) => {
+  #|   if (res && res.failure && typeof res.failure.message === "string") return res.failure.message;
+  #|   try { return String(res && res.failure); }
+  #|   catch { return Object.prototype.toString.call(res && res.failure); }
+  #| }
 
 ///|
 extern "js" fn ffi_pb_field_proto(
@@ -279,21 +354,66 @@ extern "js" fn ffi_pb_registry_get_message(
   #| (reg, typeName) => reg.getMessage(typeName)
 
 ///|
+extern "js" fn ffi_pb_registry_get_extension(
+  reg : @ffi.Js,
+  type_name : String,
+) -> @ffi.Js =
+  #| (reg, typeName) => reg.getExtension(typeName)
+
+///|
+extern "js" fn ffi_pb_registry_find_extension(
+  reg : @ffi.Js,
+  extendee : String,
+  number : Int32,
+) -> @ffi.Js =
+  #| (reg, extendee, number) => reg.findExtension(extendee, number)
+
+///|
+extern "js" fn ffi_pb_ext_number(ext : @ffi.Js) -> @ffi.Js =
+  #| (ext) => ext.field.number
+
+///|
 extern "js" fn ffi_pb_desc_field_names(desc : @ffi.Js) -> FixedArray[String] =
   #| (desc) => desc.fields.map((f) => f.name)
 
 ///|
-extern "js" fn ffi_pb_encode_opts(write_unknown : Bool) -> @ffi.Js =
-  #| (writeUnknownFields) => ({ writeUnknownFields })
+extern "js" fn ffi_pb_encode_opts(
+  write_unknown : Bool,
+  max_depth : Int32?,
+) -> @ffi.Js =
+  #| (writeUnknownFields, maxDepth) => maxDepth === undefined ? { writeUnknownFields } : { writeUnknownFields, maxDepth }
 
 ///|
-extern "js" fn ffi_pb_decode_opts(read_unknown : Bool) -> @ffi.Js =
-  #| (readUnknownFields) => ({ readUnknownFields })
+extern "js" fn ffi_pb_decode_opts(
+  read_unknown : Bool,
+  max_depth : Int32?,
+) -> @ffi.Js =
+  #| (readUnknownFields, maxDepth) => maxDepth === undefined ? { readUnknownFields } : { readUnknownFields, maxDepth }
 
 ///|
 extern "js" fn ffi_pb_json_parse(text : String) -> @ffi.Js =
   #| (text) => JSON.parse(text)
 
 ///|
-extern "js" fn ffi_pb_json_stringify(val : @ffi.Js) -> String =
-  #| (val) => JSON.stringify(val)
+extern "js" fn ffi_pb_json_stringify(val : @ffi.Js) -> @ffi.Js =
+  #| (val) => JSON.stringify(val, (_k, v) => typeof v === "bigint" ? v.toString() : v)
+
+///|
+extern "js" fn ffi_pb_desc_const(name : String) -> @ffi.Js =
+  #| (name) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/protobuf/ProtobufDescriptor")[name];
+  #| }
+
+///|
+extern "js" fn ffi_pb_file_desc_name(fd : @ffi.Js) -> String =
+  #| (fd) => String(fd.name ?? "")
+
+///|
+extern "js" fn ffi_pb_enum_code(enum_name : String, key : String) -> @ffi.Js =
+  #| (enumName, key) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const obj = req("effect/protobuf/ProtobufDescriptor")[enumName];
+  #|   const v = obj && obj[key];
+  #|   return typeof v === "number" ? (v | 0) : undefined;
+  #| }

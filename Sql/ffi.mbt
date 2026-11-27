@@ -14,6 +14,12 @@ extern "js" fn ffi_sql_schema_find_all(
 
 ///|
 #module("effect/sql/SqlSchema")
+extern "js" fn ffi_sql_schema_find_one(
+  options : @ffi.Js,
+) -> (@ffi.Js) -> @ffi.Js = "findOne"
+
+///|
+#module("effect/sql/SqlSchema")
 extern "js" fn ffi_sql_schema_find_one_opt(
   options : @ffi.Js,
 ) -> (@ffi.Js) -> @ffi.Js = "findOneOption"
@@ -21,6 +27,21 @@ extern "js" fn ffi_sql_schema_find_one_opt(
 ///|
 #module("effect/sql/SqlSchema")
 extern "js" fn ffi_sql_schema_void(options : @ffi.Js) -> (@ffi.Js) -> @ffi.Js = "void"
+
+///|
+#module("effect/sql/SqlResolver")
+extern "js" fn ffi_sql_resolver_ordered(options : @ffi.Js) -> @ffi.Js = "ordered"
+
+///|
+#module("effect/sql/SqlResolver")
+extern "js" fn ffi_sql_resolver_find_by_id(options : @ffi.Js) -> @ffi.Js = "findById"
+
+///|
+#module("effect/sql/SqlResolver")
+extern "js" fn ffi_sql_resolver_request(
+  payload : @ffi.Js,
+  resolver : @ffi.Js,
+) -> @ffi.Js = "request"
 
 ///|
 #module("effect/sql/Migrator")
@@ -95,6 +116,15 @@ extern "js" fn ffi_sql_schema_opts(
   #| (Request, Result, execute) => Result === undefined ? { Request, execute } : { Request, Result, execute }
 
 ///|
+extern "js" fn ffi_sql_resolver_find_by_id_opts(
+  id_schema : @ffi.Js,
+  res_schema : @ffi.Js,
+  result_id : (@ffi.Js) -> @ffi.Js,
+  execute : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (Id, Result, ResultId, execute) => ({ Id, Result, ResultId, execute })
+
+///|
 extern "js" fn ffi_migrator_opts(loader : @ffi.Js, table : String?) -> @ffi.Js =
   #| (loader, table) => table === undefined ? { loader } : { loader, table }
 
@@ -126,6 +156,7 @@ extern "js" fn ffi_build_mock_sql_layer(
   #|       execute: (sql, params) => execFn(sql, params ?? [], makeErr),
   #|       executeRaw: (sql, params) => execFn(sql, params ?? [], makeErr),
   #|       executeValues: () => succeedEff([]),
+  #|       executeValuesUnprepared: () => succeedEff([]),
   #|       executeUnprepared: (sql) => execFn(sql, [], makeErr),
   #|       executeStream: () => streamFromArr([]),
   #|     };
@@ -137,3 +168,67 @@ extern "js" fn ffi_build_mock_sql_layer(
   #|     }));
   #|     return layerProvide(layerEffect(sqlKey, clientEff), Reactivity.layer);
   #|   })
+
+///|
+extern "js" fn ffi_sql_stmt_compile(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+  without_transform : Bool,
+) -> @ffi.Js =
+  #| (client, sql, params, withoutTransform) => client.unsafe(sql, params).compile(withoutTransform)
+
+///|
+extern "js" fn ffi_sql_stmt_unprepared(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).unprepared
+
+///|
+extern "js" fn ffi_sql_stmt_without_transform(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).withoutTransform
+
+///|
+extern "js" fn ffi_sql_stmt_raw(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).raw
+
+///|
+extern "js" fn ffi_sql_stmt_values(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).values
+
+///|
+extern "js" fn ffi_sql_stmt_values_unprepared(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).valuesUnprepared
+
+///|
+extern "js" fn ffi_sql_stmt_stream(
+  client : @ffi.Js,
+  sql : String,
+  params : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (client, sql, params) => client.unsafe(sql, params).stream
+
+///|
+extern "js" fn ffi_migrator_from_glob_empty() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/sql/Migrator").fromGlob({});
+  #| }

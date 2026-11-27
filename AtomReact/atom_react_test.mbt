@@ -48,3 +48,78 @@ test "AtomReact: typed Effect construction is lazy without react installed" {
   )
   assert_eq(ok.run_sync(), "react-lazy")
 }
+
+///|
+extern "js" fn ffi_mock_react_hooks() -> @AtomReact.ReactHooks =
+  #| () => {
+  #|   const store = new WeakMap();
+  #|   const setters = new WeakMap();
+  #|   let lastSub = null;
+  #|   const getSetter = (atom) => {
+  #|     let s = setters.get(atom);
+  #|     if (!s) {
+  #|       s = (v) => {
+  #|         const prev = store.get(atom);
+  #|         const next = typeof v === "function" ? v(prev) : v;
+  #|         store.set(atom, next);
+  #|       };
+  #|       setters.set(atom, s);
+  #|     }
+  #|     return s;
+  #|   };
+  #|   return {
+  #|     useAtomValue: (atom) => store.get(atom),
+  #|     useAtom: (atom) => [store.get(atom), getSetter(atom)],
+  #|     useAtomSet: (atom) => getSetter(atom),
+  #|     useAtomSubscribe: (_atom, cb) => { lastSub = cb; },
+  #|     __lastSub: () => lastSub,
+  #|   };
+  #| }
+
+///|
+extern "js" fn ffi_setters_same(
+  a : ((Int32) -> Int32) -> Unit,
+  b : ((Int32) -> Int32) -> Unit,
+) -> Bool =
+  #| (a, b) => Object.is(a, b)
+
+///|
+extern "js" fn ffi_sub_matches(
+  hooks : @AtomReact.ReactHooks,
+  cb : ((Int32) -> Int32) -> Unit,
+) -> Bool =
+  #| (h, cb) => Object.is(h.__lastSub(), cb)
+
+///|
+test "AtomReact: curated ReactHooks stores function-valued atoms safely and preserves setter/callback identity" {
+  let hooks = ffi_mock_react_hooks()
+  let fn_atom : @Atom.Atom[(Int32) -> Int32, (Int32) -> Int32] = @Atom.state(fn(
+    x : Int32,
+  ) {
+    x + 1
+  })
+  let set1 = hooks.use_atom_set(fn_atom)
+  let set2 = hooks.use_atom_set(fn_atom)
+  assert_true(ffi_setters_same(set1, set2))
+  set1(fn(x) { x * 10 })
+  let stored = hooks.use_atom_value(fn_atom)
+  assert_eq(stored(3), 30)
+  let cb : ((Int32) -> Int32) -> Unit = fn(_) { () }
+  hooks.use_atom_subscribe(fn_atom, cb)
+  assert_true(ffi_sub_matches(hooks, cb))
+}
+
+///|
+async test "AtomReact: registry_context and react_hydration_hydration_boundary load live under Node" {
+  let ctx : @AtomReact.ReactRegistryContext = @AtomReact.registry_context()
+    |> @Async.wait
+  ignore(ctx.provider())
+  match ctx.default_value() {
+    Some(reg) => assert_true(reg.node_count() >= 0)
+    None => ()
+  }
+  let boundary : @AtomReact.FunctionComponentElement = @AtomReact.react_hydration_hydration_boundary(state=[],
+    )
+    |> @Async.wait
+  ignore(boundary)
+}

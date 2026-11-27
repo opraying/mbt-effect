@@ -153,3 +153,134 @@ async test "Testing: TestClock advances 60s sleep deterministically without wait
   let done = sleep_eff.provide_layer(@Testing.test_clock_layer()) |> @Async.wait
   assert_eq(done, true)
 }
+
+///|
+async test "Testing: test_clock_with, console_with, debug/trace lines, combinators, and Exhausted" {
+  // 1. test_clock_with handle methods (set_time, adjust, current_time_millis)
+  let clock_prog : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv] = @Testing.test_clock_with(fn(
+      tc,
+    ) {
+      @Effect.gen(g => {
+        tc.set_time(1000.0).bind(g)
+        tc.adjust(@Effect.millis(250)).bind(g)
+        tc.current_time_millis().bind(g)
+      })
+    },
+  )
+  let now = clock_prog.provide_layer(@Testing.test_clock_layer()) |> @Async.wait
+  assert_eq(now, 1250.0)
+
+  // 2. console_with handle methods + debug_lines / trace_lines
+  let con_prog : @Effect.Effect[
+    (Array[String], Array[String], Array[String]),
+    Error,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+      let inner : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Testing.console_with(fn(
+          c,
+        ) {
+          let step : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.gen(g2 => {
+            c.log("from-handle").bind(g2)
+            c.debug("dbg-1").bind(g2)
+            c.trace("trc-1").bind(g2)
+          })
+          step
+        },
+      )
+      inner.bind(g)
+      @Testing.console_debug("dbg-2").bind(g)
+      @Testing.console_trace("trc-2").bind(g)
+      let logs = @Testing.log_lines().bind(g)
+      let dbgs = @Testing.debug_lines().bind(g)
+      let trcs = @Testing.trace_lines().bind(g)
+      (logs, dbgs, trcs)
+    })
+    |> @Testing.with_test_console
+  assert_eq(
+    con_prog.run_sync(),
+    (["from-handle"], ["dbg-1", "dbg-2"], ["trc-1", "trc-2"]),
+  )
+
+  // 3. Arbitrary::{filter_map, tuple2, one_of}
+  let pos_even = @Testing.Arbitrary::from_schema(
+    @Schema.int() |> @Schema.int_between(1, 20),
+  ).filter_map(fn(n) { if n % 2 == 0 { Some(n / 2) } else { None } })
+  let tag_arb = @Testing.Arbitrary::one_of([
+    @Testing.Arbitrary::constant("red"),
+    @Testing.Arbitrary::constant("green"),
+    @Testing.Arbitrary::constant("blue"),
+  ])
+  let pair_arb = @Testing.Arbitrary::tuple2(pos_even, tag_arb)
+  let pair_prop : ((Int32, String)) -> @Effect.Effect[
+    Bool,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = fn(p) {
+    let (n, color) = p
+    let valid_color = color == "red" || color == "green" || color == "blue"
+    @Effect.succeed(n >= 1 && n <= 10 && valid_color)
+  }
+  let pair_outcome : @Testing.PropertyOutcome[(Int32, String)] = (
+      pair_arb.check_property(pair_prop, runs=20, seed=42) :
+      @Effect.Effect[
+        @Testing.PropertyOutcome[(Int32, String)],
+        @Effect.NoError,
+        @Effect.NoEnv,
+      ])
+    |> @Async.wait
+  match pair_outcome {
+    Passed(runs~) => assert_eq(runs, 20)
+    _ => fail("expected Passed outcome")
+  }
+
+  // 4. Exhausted detection when filter discards every generated value
+  let impossible = @Testing.Arbitrary::constant(1).filter(fn(_) { false })
+  let ex_prop : (Int32) -> @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = fn(
+    _,
+  ) {
+    @Effect.succeed(true)
+  }
+  let ex_outcome : @Testing.PropertyOutcome[Int32] = (
+      impossible.check_property(ex_prop, runs=10, seed=1) :
+      @Effect.Effect[
+        @Testing.PropertyOutcome[Int32],
+        @Effect.NoError,
+        @Effect.NoEnv,
+      ])
+    |> @Async.wait
+  match ex_outcome {
+    Exhausted(runs~, discards~, ..) => {
+      assert_eq(runs, 0)
+      assert_true(discards > 0)
+    }
+    _ => fail("expected Exhausted outcome")
+  }
+}
+
+///|
+test "Testing: Console clear, assert, dirxml, and time_log under with_test_console" {
+  let prog : @Effect.Effect[Array[String], @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+        @Testing.console_assert(false, "failed-check").bind(g)
+        @Testing.console_dirxml(@Schema.Unknown::from("xml-node")).bind(g)
+        @Testing.console_time_log(label="step-1").bind(g)
+        @Testing.console_clear().bind(g)
+        @Testing.console_log("after-clear").bind(g)
+        @Testing.log_lines().bind(g)
+      },
+    )
+    |> @Testing.with_test_console
+  assert_eq(prog.run_sync(), ["after-clear"])
+}
+
+///|
+test "Testing: Console::{group_collapsed, group_end, time_end} and test_console_make" {
+  let prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      let c = @Testing.test_console_make().bind(g)
+      c.group_collapsed(label="grp").bind(g)
+      c.log("inside").bind(g)
+      c.group_end().bind(g)
+      c.time_end(label="t1").bind(g)
+    },
+  )
+  assert_eq(prog.run_sync(), ())
+}

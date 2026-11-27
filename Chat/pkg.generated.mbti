@@ -2,10 +2,10 @@
 package "opraying/effect/Chat"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Data",
   "opraying/effect/Effect",
-  "opraying/effect/Process",
   "opraying/effect/Schema",
   "opraying/effect/Stream",
 }
@@ -13,15 +13,121 @@ import {
 // Values
 pub fn[R] adapter_check_message_length(Descriptor, String, String, actions? : ArrayView[ChatAdapterActionsItem]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
-pub fn[R, E, RIn] adapter_layer(@Effect.Effect[ChatAdapter, E, R]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasRegistry] adapter_layer(@Effect.Effect[ChatAdapter, E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[A, R] adapter_retry_safe(@Effect.Effect[A, ChatError, R]) -> @Effect.Effect[A, @Effect.UpstreamError, R]
+pub fn[E, RIn : HasRegistry] adapter_layer_in(@Effect.Effect[ChatAdapter, E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[A, R] adapter_retry_safe(@Effect.Effect[A, ChatErrorRaw, R]) -> @Effect.Effect[A, @Effect.UpstreamError, R]
+
+pub fn chat_error_capability_schema() -> @Schema.Schema[String, String]
+
+pub fn chat_error_file_refused() -> String
+
+pub fn chat_error_forbidden_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_interaction_expired() -> String
+
+pub fn chat_error_invalid_request_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_invalid_response_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_no_adapter_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_not_found_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_platform_unavailable_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_rate_limited_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_retry_schema() -> @Schema.Schema[String, String]
+
+pub fn chat_error_too_large_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_transport_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_unauthenticated_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_unknown_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_error_unsupported_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_event_message_created_schema() -> @Schema.Schema[ChatEventEvent, @Schema.Unknown]
+
+pub fn chat_event_reaction_added_schema() -> @Schema.Schema[ChatEventEvent, @Schema.Unknown]
+
+pub fn chat_event_reaction_removed_schema() -> @Schema.Schema[ChatEventEvent, @Schema.Unknown]
+
+pub fn chat_event_schema() -> @Schema.Schema[ChatEventEvent, @Schema.Unknown]
+
+pub fn chat_event_stop_requested_schema() -> @Schema.Schema[ChatEventEvent, @Schema.Unknown]
+
+pub fn chat_event_thread_kind_schema() -> @Schema.Schema[String, String]
 
 pub fn[E, R : HasChatHandler] chat_handler() -> @Effect.Effect[ChatHandler, E, R]
+
+pub fn chat_handler_not_accepted_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_interaction_ack_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_interaction_button_clicked_schema() -> @Schema.Schema[ChatInteractionEvent, @Schema.Unknown]
+
+pub fn chat_interaction_close_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_interaction_command_invoked_schema() -> @Schema.Schema[ChatInteractionEvent, @Schema.Unknown]
+
+pub fn chat_interaction_defer_schema() -> @Schema.Schema[ChatInteractionDeferOut, @Schema.Unknown]
+
+pub fn chat_interaction_errors_schema() -> @Schema.Schema[FieldErrors, @Schema.Unknown]
+
+pub fn chat_interaction_late_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_interaction_modal_submitted_schema() -> @Schema.Schema[ChatInteractionEvent, @Schema.Unknown]
+
+pub fn chat_interaction_open_modal_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_interaction_respond_schema() -> @Schema.Schema[ChatInteractionRespondOut, @Schema.Unknown]
+
+pub fn chat_interaction_schema() -> @Schema.Schema[ChatInteractionEvent, @Schema.Unknown]
+
+pub fn chat_interaction_select_changed_schema() -> @Schema.Schema[ChatInteractionEvent, @Schema.Unknown]
+
+pub fn chat_interaction_visibility_schema() -> @Schema.Schema[String, String]
+
+pub fn[E, RIn] chat_layer() -> @Effect.Layer[ChatEnv, E, RIn]
+
+pub fn chat_message_attachment_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_message_author_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_message_mention_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_message_reply_to_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_message_schema() -> @Schema.Schema[ChatMessageMessage, @Schema.Unknown]
 
 pub fn[E, R : HasChatService] chat_service() -> @Effect.Effect[ChatService, E, R]
 
 pub fn[E, R : HasChatTest] chat_test() -> @Effect.Effect[ChatTest, E, R]
+
+pub fn chat_test_conformance_failure_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn[E, RIn] chat_test_layer(platform? : String, self_id? : String, capabilities? : ArrayView[String], interaction_deadline? : @Effect.Duration) -> @Effect.Layer[ChatTestEnv, E, RIn]
+
+pub fn chat_test_no_such_element_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_thread_from_string_schema() -> @Schema.Schema[ChatThreadMakeOut, String]
+
+pub fn chat_thread_schema() -> @Schema.Schema[ChatThreadMakeOut, @Schema.Unknown]
+
+pub fn chat_ui_action_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_ui_button_style_schema() -> @Schema.Schema[String, String]
+
+pub fn chat_ui_link_button_schema() -> @Schema.Schema[ChatUiLinkButtonOut, @Schema.Unknown]
+
+pub fn chat_ui_modal_element_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn chat_ui_select_option_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[A] error_is_chat_error(A) -> Bool
 
@@ -29,13 +135,19 @@ pub fn event_dedupe_key(event? : ChatEventEvent) -> String
 
 pub fn[E, R : HasHandler] handler() -> @Effect.Effect[Handler, E, R]
 
-pub fn[E, RIn] handler_layer(handle? : ChatHandlerHandle, deliver_self? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[HE, LE, RIn] handler_layer((InboundEvent) -> @Effect.Effect[Unit, HE, @Effect.NoEnv], deliver_self? : Bool) -> @Effect.Layer[@Effect.Provided[ChatHandler], LE, RIn]
+
+pub fn[HE, LE, RIn] handler_layer_in((InboundEvent) -> @Effect.Effect[Unit, HE, RIn], deliver_self? : Bool) -> @Effect.Layer[@Effect.Provided[ChatHandler], LE, RIn]
+
+pub fn interaction_ack() -> ClickReply
 
 pub fn[V] interaction_button(String, label~ : String, style? : String, value? : V) -> Button
 
 pub fn interaction_choice(options? : ChatInteractionOptionsHandle) -> Choice
 
-pub fn interaction_command(String, options? : ChatInteractionOptions) -> @Process.Command
+pub fn interaction_close() -> SubmitReply
+
+pub fn interaction_command(String, options? : ChatInteractionOptions) -> Command
 
 pub fn[S] interaction_decode_value(S, String) -> ChatInteractionDecodeValueOutValue?
 
@@ -45,11 +157,15 @@ pub fn[S] interaction_encode_value(S, ChatInteractionValue) -> String
 
 pub fn[E] interaction_errors(E) -> FieldErrors
 
-pub fn[E, R, D : @Effect.ToDuration] interaction_handle(event? : ChatInteractionEvent, D) -> @Effect.Effect[ChatInteractionHandleResult, E, R]
+pub fn interaction_group(ArrayView[InteractionDefinition]) -> InteractionGroup
 
-pub fn[E, RIn] interaction_layer(options? : ChatInteractionOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R : HasHandler, D : @Effect.ToDuration] interaction_handle(event? : ChatInteractionEvent, D) -> @Effect.Effect[ChatInteractionHandleResult, E, R]
+
+pub fn[E, RIn] interaction_layer(unhandled? : (ChatInteractionEvent, @Schema.Unknown) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[InteractionEnv, E, RIn]
 
 pub fn interaction_modal(String, options? : ChatInteractionOptionsHandle) -> Modal
+
+pub fn[E, R : HasInteractionRegistry] interaction_registry() -> @Effect.Effect[InteractionRegistry, E, R]
 
 pub fn interaction_respond(options? : ChatInteractionOptions) -> ChatInteractionRespondOut
 
@@ -61,15 +177,15 @@ pub fn interaction_text(String) -> Text
 
 pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput
 
-pub fn[E, RIn] layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[R : HasChatService] markdown_post(platform~ : String, id~ : String, String, options? : ChatMarkdownOptions) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
 
-pub fn[R] markdown_post(platform~ : String, id~ : String, String, options? : ChatMarkdownOptions) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
-
-pub fn[E, R] markdown_stream(platform~ : String, id~ : String, @Stream.Stream[String, E, R], max_parts? : Double, min_write_interval? : @Effect.Duration, recipient? : String) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
+pub fn[E, R : HasChatService + HasRegistry] markdown_stream(platform~ : String, id~ : String, @Stream.Stream[String, E, R], max_parts? : Double, min_write_interval? : @Effect.Duration, recipient? : String) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
 
 pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool
 
 pub fn message_replies_to_self(message? : ChatMessageMessage) -> Bool
+
+pub fn[R : HasChatService] post_markdown(platform~ : String, id~ : String, String) -> @Effect.Effect[ChatResult, ChatError, R]
 
 pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R]
 
@@ -80,8 +196,6 @@ pub fn[R] test_check_interaction(interaction? : ChatTestInteraction, platform~ :
 pub fn[R] test_check_message(message? : ChatTestMessage, ChatTestOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
 pub fn test_conformance(options? : ChatTestOptionsHandle) -> ChatTestConformanceOut
-
-pub fn[E, RIn] test_layer(platform? : String, self_id? : String, capabilities? : ArrayView[String], interaction_deadline? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool
 
@@ -98,22 +212,67 @@ pub fn ui_link_button(label~ : String, url~ : String) -> ChatUiLinkButtonOut
 pub fn[A, E, R] without_retries(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ChatError {
+  ChatError(reason~ : ChatErrorReason, message~ : String)
+}
+pub fn ChatError::equal(Self, Self) -> Bool
+pub fn ChatError::from_raw(@Effect.RawError) -> Self
+pub fn ChatError::from_upstream(String, String?, String) -> Self
+pub fn ChatError::message(Self) -> String
+pub fn ChatError::not_equal(Self, Self) -> Bool
+pub fn ChatError::output(Self, &Logger) -> Unit
+pub fn ChatError::reason(Self) -> ChatErrorReason
+pub fn ChatError::to_repr(Self) -> @debug.Repr
+pub fn ChatError::to_string(Self) -> String
+pub impl Show for ChatError
 
 // Types and methods
 #external
 pub type Button
+pub fn Button::as_definition(Self) -> InteractionDefinition
 
 #external
 pub type ChatAdapter
+pub fn ChatAdapter::descriptor(Self) -> Descriptor
+pub fn ChatAdapter::native_stream(Self) -> NativeStream?
 
 #external
 pub type ChatAdapterActionsItem
 
-#external
-pub type ChatError
+pub struct ChatEnv {
+  chat : @Effect.Provided[ChatService]
+  registry : @Effect.Provided[Registry]
+}
+pub fn ChatEnv::chat_service_cap(Self) -> @Effect.Provided[ChatService]
+pub fn ChatEnv::registry_cap(Self) -> @Effect.Provided[Registry]
+pub impl HasChatService for ChatEnv
+pub impl HasRegistry for ChatEnv
 
 #external
-pub type ChatErrorReason
+pub type ChatErrorRaw
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ChatErrorReason {
+  RateLimited(retry_after_ms~ : Double?)
+  Unsupported(capability~ : String)
+  Transport(retry~ : String)
+  PlatformUnavailable(retry~ : String)
+  NoAdapter
+  Unauthenticated
+  Forbidden
+  NotFound
+  TooLarge(subject~ : String?)
+  InvalidRequest
+  InvalidResponse
+  Unknown(String)
+}
+pub fn ChatErrorReason::equal(Self, Self) -> Bool
+pub fn ChatErrorReason::not_equal(Self, Self) -> Bool
+pub fn ChatErrorReason::output(Self, &Logger) -> Unit
+pub fn ChatErrorReason::to_repr(Self) -> @debug.Repr
+pub fn ChatErrorReason::to_string(Self) -> String
+pub impl Show for ChatErrorReason
 
 #external
 pub type ChatEventEvent
@@ -126,9 +285,6 @@ pub impl @Effect.ServiceTag for ChatHandler
 
 #external
 pub type ChatHandlerEvent
-
-#external
-pub type ChatHandlerHandle
 
 #external
 pub type ChatInteractionCommand
@@ -166,8 +322,22 @@ pub fn ChatInteractionRespondOut::visibility(Self) -> String
 pub type ChatInteractionValue
 
 #external
+pub type ChatMarkdownError
+pub fn ChatMarkdownError::message(Self) -> String
+pub fn ChatMarkdownError::overflow(remaining~ : String, posted? : ArrayView[@Schema.Unknown], remaining_fence? : String, uncertain? : String) -> Self
+pub fn ChatMarkdownError::remaining(Self) -> String
+
+#external
 pub type ChatMarkdownOptions
 pub fn ChatMarkdownOptions::from_json(@json.Json) -> Self
+
+#external
+pub type ChatMessageInfo
+pub fn ChatMessageInfo::author_id(Self) -> String
+pub fn ChatMessageInfo::author_is_bot(Self) -> Bool
+pub fn ChatMessageInfo::author_is_self(Self) -> Bool
+pub fn ChatMessageInfo::id(Self) -> String
+pub fn ChatMessageInfo::text(Self) -> String
 
 #external
 pub type ChatMessageMessage
@@ -183,12 +353,14 @@ pub fn[R] ChatService::descriptor(Self, String) -> @Effect.Effect[Descriptor, @E
 pub fn[R] ChatService::download(Self, platform~ : String, id~ : String, attachment? : ChatServiceAttachment, max_bytes~ : Double) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R]
 pub fn[R] ChatService::edit(Self, platform~ : String, id~ : String, String, content? : ChatServiceContent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub fn[R] ChatService::fetch_message(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[ChatServiceFetchMessageResult, @Effect.UpstreamError, R]
+pub fn[R] ChatService::fetch_message_checked(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[ChatServiceFetchMessageResult, ChatError, R]
 pub fn[R] ChatService::follow_up(Self, ChatServiceDeferred, content? : ChatServiceContent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub fn[R] ChatService::get_thread(Self, platform~ : String, id~ : String) -> @Effect.Effect[ThreadInfo, @Effect.UpstreamError, R]
 pub fn[R] ChatService::get_user(Self, String, String, options? : ChatServiceOptions) -> @Effect.Effect[User, @Effect.UpstreamError, R]
 pub fn[R] ChatService::history(Self, platform~ : String, id~ : String, direction~ : String, from? : String) -> @Stream.Stream[ChatServiceHistoryElem, @Effect.UpstreamError, R]
 pub fn[R] ChatService::opener(Self, platform~ : String, id~ : String) -> @Effect.Effect[ChatServiceOpenerResultValue?, @Effect.UpstreamError, R]
 pub fn[R] ChatService::post(Self, platform~ : String, id~ : String, content? : ChatServiceContent) -> @Effect.Effect[Posted, @Effect.UpstreamError, R]
+pub fn[R] ChatService::post_text(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[Posted, ChatError, R]
 pub fn ChatService::service_id() -> String
 pub fn[R] ChatService::start_thread(Self, platform~ : String, id~ : String, String, name? : String) -> @Effect.Effect[ChatServiceStartThreadResult, @Effect.UpstreamError, R]
 pub impl @Effect.ServiceTag for ChatService
@@ -234,18 +406,24 @@ pub fn ChatServiceStartThreadResult::platform(Self) -> String
 
 #external
 pub type ChatTest
+pub fn[E, R] ChatTest::calls_json(Self) -> @Effect.Effect[Array[@json.Json], E, R]
 pub fn[R] ChatTest::click(Self, String, String, user_id? : String, option? : String) -> @Effect.Effect[ChatTestClickResult, @Effect.UpstreamError, R]
 pub fn[E, R] ChatTest::click_stop(Self, String) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] ChatTest::close_stream(Self, String) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] ChatTest::command(Self, platform~ : String, id~ : String, String, text? : String, user_id? : String) -> @Effect.Effect[ChatTestCommandResult, E, R]
-pub fn[R] ChatTest::deliver(Self, event? : ChatTestEvent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
-pub fn[E, R] ChatTest::fail_next(Self, String, ChatErrorReason, times? : Double, landed? : Bool) -> @Effect.Effect[Unit, E, R]
-pub fn[E, R] ChatTest::interact(Self, event? : ChatTestEvent) -> @Effect.Effect[ChatTestInteractResult, E, R]
+pub fn[R : HasChatHandler] ChatTest::deliver(Self, event? : ChatTestEvent) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R : HasChatHandler] ChatTest::deliver_event(Self, InboundEvent) -> @Effect.Effect[Unit, ChatError, R]
+pub fn[E, R] ChatTest::fail_next(Self, String, ChatErrorReason, times? : Int32, landed? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasHandler] ChatTest::interact(Self, event? : ChatTestEvent) -> @Effect.Effect[ChatTestInteractResult, E, R]
 pub fn[E, R] ChatTest::make_thread(Self, kind? : String) -> @Effect.Effect[ChatTestMakeThreadResult, E, R]
 pub fn[E, R] ChatTest::messages(Self, platform~ : String, id~ : String) -> @Effect.Effect[ChatTestMessagesResult, E, R]
+pub fn ChatTest::platform(Self) -> String
 pub fn[E, R] ChatTest::refuse_files(Self, times? : Double) -> @Effect.Effect[Unit, E, R]
+pub fn ChatTest::self_id(Self) -> String
 pub fn ChatTest::service_id() -> String
 pub fn[E, R] ChatTest::submit(Self, from? : ChatTestFrom, opened? : ChatTestOpened, ChatTestValues, user_id? : String) -> @Effect.Effect[ChatTestSubmitResult, E, R]
+pub fn[E, R] ChatTest::thread_messages(Self, platform~ : String, id~ : String) -> @Effect.Effect[Array[ChatMessageInfo], E, R]
+pub fn[E, R] ChatTest::user_post_text(Self, platform~ : String, id~ : String, text~ : String, author_id? : String, is_bot? : Bool, mentions_self? : Bool) -> @Effect.Effect[InboundEvent, E, R]
 pub fn[E, R] ChatTest::user_posts(Self, platform~ : String, id~ : String, message? : ChatTestMessage) -> @Effect.Effect[ChatTestUserPostsResult, E, R]
 pub impl @Effect.ServiceTag for ChatTest
 
@@ -267,6 +445,18 @@ pub fn ChatTestCommandResult::user_id(Self) -> String
 
 #external
 pub type ChatTestConformanceOut
+
+pub struct ChatTestEnv {
+  chat : @Effect.Provided[ChatService]
+  chat_test : @Effect.Provided[ChatTest]
+  registry : @Effect.Provided[Registry]
+}
+pub fn ChatTestEnv::chat_service_cap(Self) -> @Effect.Provided[ChatService]
+pub fn ChatTestEnv::chat_test_cap(Self) -> @Effect.Provided[ChatTest]
+pub fn ChatTestEnv::registry_cap(Self) -> @Effect.Provided[Registry]
+pub impl HasChatService for ChatTestEnv
+pub impl HasChatTest for ChatTestEnv
+pub impl HasRegistry for ChatTestEnv
 
 #external
 pub type ChatTestEvent
@@ -343,12 +533,25 @@ pub fn Choice::placeholder(Self) -> String?
 
 #external
 pub type ClickReply
+pub fn ClickReply::tag(Self) -> String
+pub fn ClickReply::to_unknown(Self) -> @Schema.Unknown
+
+#external
+pub type Command
+pub fn Command::as_definition(Self) -> InteractionDefinition
+pub fn Command::description(Self) -> String
+pub fn Command::kind(Self) -> String
 
 #external
 pub type CommandReply
+pub fn CommandReply::tag(Self) -> String
+pub fn CommandReply::to_unknown(Self) -> @Schema.Unknown
 
 #external
 pub type Descriptor
+pub fn Descriptor::capabilities(Self) -> Array[String]
+pub fn Descriptor::message_length(Self) -> Int32
+pub fn Descriptor::platform(Self) -> String
 
 #external
 pub type FieldErrors
@@ -358,7 +561,7 @@ pub fn FieldErrors::tag(Self) -> String
 pub type Handler
 pub fn[E, R] Handler::click(Self, event? : HandlerEvent) -> @Effect.Effect[ClickReply, E, R]
 pub fn[E, R] Handler::command(Self, HandlerEvent) -> @Effect.Effect[CommandReply, E, R]
-pub fn[E, R] Handler::refused(Self, event? : HandlerEvent, ChatError) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Handler::refused(Self, event? : HandlerEvent, ChatErrorRaw) -> @Effect.Effect[Unit, E, R]
 pub fn Handler::service_id() -> String
 pub fn[E, R] Handler::submit(Self, event? : HandlerEvent) -> @Effect.Effect[SubmitReply, E, R]
 pub impl @Effect.ServiceTag for Handler
@@ -368,10 +571,64 @@ pub type HandlerEvent
 pub fn HandlerEvent::from_json(@json.Json) -> Self
 
 #external
-pub type Modal
+pub type InboundEvent
+pub fn InboundEvent::author_id(Self) -> String
+pub fn InboundEvent::author_is_bot(Self) -> Bool
+pub fn InboundEvent::author_is_self(Self) -> Bool
+pub fn InboundEvent::kind(Self) -> String
+pub fn InboundEvent::message_id(Self) -> String
+pub fn InboundEvent::platform(Self) -> String
+pub fn InboundEvent::tag(Self) -> String
+pub fn InboundEvent::text(Self) -> String
+pub fn InboundEvent::thread_id(Self) -> String
 
 #external
-pub type NotAccepted
+pub type InteractionDefinition
+pub fn InteractionDefinition::id(Self) -> String
+pub fn InteractionDefinition::kind(Self) -> String
+
+pub(all) struct InteractionEnv {
+  handler : @Effect.Provided[Handler]
+  registry : @Effect.Provided[InteractionRegistry]
+}
+pub fn InteractionEnv::handler_cap(Self) -> @Effect.Provided[Handler]
+pub fn InteractionEnv::interaction_registry_cap(Self) -> @Effect.Provided[InteractionRegistry]
+pub impl HasHandler for InteractionEnv
+pub impl HasInteractionRegistry for InteractionEnv
+
+#external
+pub type InteractionGroup
+pub fn InteractionGroup::add(Self, ArrayView[InteractionDefinition]) -> Self
+pub fn InteractionGroup::ids(Self) -> Array[String]
+pub fn InteractionGroup::merge(Self, ArrayView[Self]) -> Self
+pub fn[E, RIn : HasInteractionRegistry] InteractionGroup::to_layer(Self, Map[String, (ChatInteractionEvent) -> @Effect.Effect[@Schema.Unknown, @Effect.NoError, @Effect.NoEnv]]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+#external
+pub type InteractionRegistered
+pub fn InteractionRegistered::definition(Self) -> InteractionDefinition
+pub fn InteractionRegistered::make(definition~ : InteractionDefinition, handle~ : (ChatInteractionEvent) -> @Effect.Effect[@Schema.Unknown, @Effect.NoError, @Effect.NoEnv]) -> Self
+
+#external
+pub type InteractionRegistry
+pub fn[E, R] InteractionRegistry::get(Self, String) -> @Effect.Effect[InteractionRegistered?, E, R]
+pub fn[E, R] InteractionRegistry::register(Self, ArrayView[InteractionRegistered]) -> @Effect.Effect[Unit, E, R]
+pub fn InteractionRegistry::service_id() -> String
+pub impl @Effect.ServiceTag for InteractionRegistry
+
+#external
+pub type Modal
+pub fn Modal::as_definition(Self) -> InteractionDefinition
+
+#external
+pub type NativeStream
+pub fn[R] NativeStream::append(Self, platform~ : String, id~ : String, message_id~ : String, markdown~ : String, flush? : Bool) -> @Effect.Effect[NativeStreamAppendResult, ChatError, R]
+pub fn[R] NativeStream::start(Self, platform~ : String, id~ : String, markdown~ : String, recipient? : String, continues? : String) -> @Effect.Effect[Posted, ChatError, R]
+pub fn[R] NativeStream::stop(Self, platform~ : String, id~ : String, message_id~ : String, end? : String) -> @Effect.Effect[Bool, ChatError, R]
+
+pub(all) struct NativeStreamAppendResult {
+  state : String
+  held : Int32
+}
 
 #external
 pub type Posted
@@ -380,6 +637,7 @@ pub fn Posted::timestamp(Self) -> @Data.Utc
 
 #external
 pub type Registry
+pub fn[E, R] Registry::descriptors(Self) -> @Effect.Effect[Array[Descriptor], E, R]
 pub fn[R] Registry::get(Self, String) -> @Effect.Effect[ChatAdapter, @Effect.UpstreamError, R]
 pub fn[E, R] Registry::register(Self, ChatAdapter) -> @Effect.Effect[Unit, E, R]
 pub fn Registry::service_id() -> String
@@ -387,6 +645,7 @@ pub impl @Effect.ServiceTag for Registry
 
 #external
 pub type Select
+pub fn Select::as_definition(Self) -> InteractionDefinition
 
 #external
 pub type SelectInput
@@ -396,6 +655,8 @@ pub fn SelectInput::placeholder(Self) -> String?
 
 #external
 pub type SubmitReply
+pub fn SubmitReply::tag(Self) -> String
+pub fn SubmitReply::to_unknown(Self) -> @Schema.Unknown
 
 #external
 pub type Text
@@ -447,6 +708,11 @@ pub(open) trait HasHandler {
   fn handler_cap(Self) -> @Effect.Provided[Handler]
 }
 pub impl HasHandler for @Effect.Provided[Handler]
+
+pub(open) trait HasInteractionRegistry {
+  fn interaction_registry_cap(Self) -> @Effect.Provided[InteractionRegistry]
+}
+pub impl HasInteractionRegistry for @Effect.Provided[InteractionRegistry]
 
 pub(open) trait HasRegistry {
   fn registry_cap(Self) -> @Effect.Provided[Registry]

@@ -42,3 +42,42 @@ pub fn[A, E, R] with_live_clock(
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_test_clock_with_live(@ffi.js(effect)))
 }
+
+///|
+/// Advance this `TestClock` instance by `duration` (`TestClock.adjust`).
+///
+/// - **Extension**: Typed `TestClock` handle method in `opraying/effect/Testing`.
+pub fn[D : @Effect.ToDuration, E, R] TestClock::adjust(
+  self : TestClock,
+  duration : D,
+) -> @Effect.Effect[Unit, E, R] {
+  let d = duration.to_duration()
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tc_adjust(@ffi.js(self), @ffi.js(d)), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Set this `TestClock` instance to `timestamp` milliseconds (`TestClock.setTime`).
+///
+/// - **Extension**: Typed `TestClock` handle method in `opraying/effect/Testing`.
+pub fn[E, R] TestClock::set_time(
+  self : TestClock,
+  timestamp : Double,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tc_set_time(@ffi.js(self), timestamp), fn(_) {
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Read the current timestamp in milliseconds from this `TestClock` instance.
+///
+/// - **Extension**: Typed `TestClock` handle method in `opraying/effect/Testing`.
+pub fn[E, R] TestClock::current_time_millis(
+  self : TestClock,
+) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tc_current_time_millis(@ffi.js(self)))
+}

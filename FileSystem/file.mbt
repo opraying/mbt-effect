@@ -147,8 +147,30 @@ pub fn[R] File::read_alloc(
   size : Int32,
   position? : Int64,
 ) -> @Effect.Effect[Bytes?, PlatformError, R] {
+  if size < 0 {
+    return @Effect.fail(
+      PlatformError(
+        reason=BadArgument,
+        operation="FileSystem.readAlloc",
+        path=None,
+        message="Negative read size: \{size}",
+      ),
+    )
+  }
   let pos_js = match position {
-    Some(p) => @ffi.ffi_i64_out(p)
+    Some(p) =>
+      if p < 0L || p > 9007199254740991L {
+        return @Effect.fail(
+          PlatformError(
+            reason=BadArgument,
+            operation="FileSystem.readAlloc",
+            path=None,
+            message="Invalid file position: \{p}",
+          ),
+        )
+      } else {
+        @ffi.ffi_i64_out(p)
+      }
     None => @ffi.ffi_undefined()
   }
   @Effect.Effect::decode_error_raw(
@@ -194,7 +216,19 @@ pub fn[R] File::read_bytes(
     )
   }
   let pos_js = match position {
-    Some(p) => @ffi.ffi_i64_out(p)
+    Some(p) =>
+      if p < 0L || p > 9007199254740991L {
+        return @Effect.fail(
+          PlatformError(
+            reason=BadArgument,
+            operation="FileSystem.read",
+            path=None,
+            message="Invalid file position: \{p}",
+          ),
+        )
+      } else {
+        @ffi.ffi_i64_out(p)
+      }
     None => @ffi.ffi_undefined()
   }
   @Effect.Effect::decode_error_raw(

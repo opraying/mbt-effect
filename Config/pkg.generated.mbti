@@ -10,7 +10,7 @@ import {
 }
 
 // Values
-pub fn[V, R] array(V, separator? : String) -> @Effect.Effect[ConfigArrayResult, ConfigError, R]
+pub fn[A, Enc] array(@Schema.Schema[A, Enc], name? : String, separator? : String) -> Config[Array[A]]
 
 pub fn[T] array_of(Config[T], name? : String) -> Config[Array[T]]
 
@@ -56,7 +56,7 @@ pub fn provider_make_record(ArrayView[String], value? : String) -> Node
 
 pub fn provider_make_value(String) -> Node
 
-pub fn[K, V, R] record(K, V, separator? : String, key_value_separator? : String, trim? : Bool, keep_empty_values? : Bool) -> @Effect.Effect[Type, ConfigError, R]
+pub fn[V, Enc] record(@Schema.Schema[String, String], @Schema.Schema[V, Enc], name? : String, separator? : String, key_value_separator? : String, trim? : Bool, keep_empty_values? : Bool) -> Config[Map[String, V]]
 
 pub fn[R] redacted(name? : String) -> @Effect.Effect[RedactedSecret, ConfigError, R]
 
@@ -106,9 +106,6 @@ pub fn[A] Config::with_default(Self[A], A) -> Self[A]
 pub fn[A, B, C, D] Config::zip4(Self[A], Self[B], Self[C], Self[D]) -> Self[(A, B, C, D)]
 
 #external
-pub type ConfigArrayResult
-
-#external
 pub type ConfigHandle
 pub fn[A, B, R] ConfigHandle::map_effect(Self, (A) -> @Effect.Effect[B, ConfigError, @Effect.NoEnv]) -> @Effect.Effect[B, ConfigError, R]
 
@@ -122,6 +119,7 @@ pub fn ConfigProvider::from_json_value(@json.Json, preserve_empty_strings? : Boo
 pub fn ConfigProvider::from_map(Map[String, String], preserve_empty_strings? : Bool) -> Self
 pub fn[E, RIn] ConfigProvider::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[E, RIn] ConfigProvider::layer_add(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[R] ConfigProvider::load(Self, ArrayView[String]) -> @Effect.Effect[Node?, ConfigError, R]
 pub fn ConfigProvider::map_input(Self, (Array[String]) -> Array[String]) -> Self
 pub fn ConfigProvider::nested(Self, String) -> Self
 pub fn ConfigProvider::or_else(Self, Self) -> Self
@@ -137,9 +135,6 @@ pub type RedactedSecret
 
 #external
 pub type SourceError
-
-#external
-pub type Type
 
 #external
 pub type Wrap

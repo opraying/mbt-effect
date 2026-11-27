@@ -69,3 +69,39 @@ pub impl ToByteSize for Double with fn to_byte_size_input(self) {
 pub impl ToByteSize for String with fn to_byte_size_input(self) {
   @ffi.js(self).cast()
 }
+
+///|
+/// The zero byte size (`0 B`).
+///
+/// - **Upstream**: `effect/ByteSize.zero`
+pub fn ByteSize::zero() -> ByteSize {
+  ByteSize::from(0)
+}
+
+///|
+/// Combine two `ByteSize` values by keeping the larger one (`ByteSize.CombinerMax`).
+///
+/// - **Upstream**: `effect/ByteSize.CombinerMax`
+pub fn ByteSize::combine_max(self : ByteSize, that : ByteSize) -> ByteSize {
+  self.max(that)
+}
+
+///|
+/// Combine two `ByteSize` values by keeping the smaller one (`ByteSize.CombinerMin`).
+///
+/// - **Upstream**: `effect/ByteSize.CombinerMin`
+pub fn ByteSize::combine_min(self : ByteSize, that : ByteSize) -> ByteSize {
+  self.min(that)
+}
+
+///|
+/// Sum a slice of `ByteSize` values starting from `ByteSize::zero()` (`ByteSize.ReducerSum`).
+///
+/// - **Upstream**: `effect/ByteSize.ReducerSum`
+pub fn ByteSize::reduce_sum(sizes : ArrayView[ByteSize]) -> ByteSize {
+  let mut acc = ByteSize::zero()
+  for s in sizes {
+    acc = acc.sum(s)
+  }
+  acc
+}

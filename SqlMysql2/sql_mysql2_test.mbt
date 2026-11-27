@@ -44,3 +44,41 @@ test "SqlMysql2: typed layer_url and layer_host construct lazily and discharge H
     l2,
   )
 }
+
+///|
+async test "SqlMysql2: MysqlMigrator make, from_glob, and MigrationError" {
+  let err = @SqlMysql2.mysql_migrator_migration_error(
+    "bad state",
+    kind="BadState",
+  )
+  assert_eq(err.tag(), "MigrationError")
+  assert_eq(err.message(), "bad state")
+
+  let ran : Array[String] = []
+  let mock_sql = @Sql.SqlClient::mock_layer_async(fn(sql, _params) {
+    ran.push(sql)
+    Ok([])
+  })
+  let loader : @Effect.Effect[
+    Array[@Sql.ResolvedMigration],
+    @Effect.UpstreamError,
+    @Effect.NoEnv,
+  ] = @SqlMysql2.mysql_migrator_from_glob({
+    "0001_init.js": fn() -> @Effect.Effect[
+      Unit,
+      @Sql.SqlError,
+      @Effect.Provided[@Sql.SqlClient],
+    ] {
+      @Sql.sql_client().flat_map(fn(sql) {
+        sql.execute("CREATE TABLE items (id INT)")
+      })
+    },
+  })
+  let run = @SqlMysql2.mysql_migrator_make()
+  let applied = run(@SqlMysql2.MigratorOptions::make(loader)).provide_layer(
+      mock_sql,
+    )
+    |> @Async.wait
+  assert_eq(applied, [(1.0, "init")])
+  assert_true(ran.contains("CREATE TABLE items (id INT)"))
+}

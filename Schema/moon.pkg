@@ -3,9 +3,9 @@
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
-  "opraying/effect/State",
 }
 
 supported_targets = "js"

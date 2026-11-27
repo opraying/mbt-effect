@@ -357,7 +357,11 @@ pub extern "js" fn ffi_error_message(e : Js) -> String =
   #|       if (typeof s === "string") return s;
   #|     } catch {}
   #|   }
-  #|   return String(e);
+  #|   try {
+  #|     return String(e);
+  #|   } catch {
+  #|     return Object.prototype.toString.call(e);
+  #|   }
   #| }
 
 ///|
@@ -1272,6 +1276,71 @@ pub extern "js" fn ffi_is_mbt_error(e : Js) -> Bool =
   #|   const p = Object.getPrototypeOf(e);
   #|   return p !== null && Object.hasOwn(p, "$tag") && typeof p.$tag === "number";
   #| }
+
+///|
+/// True iff `a` and `b` are non-null JS objects sharing the exact same prototype
+/// (`Object.getPrototypeOf(a) === Object.getPrototypeOf(b)`), used to guard
+/// concrete MoonBit `suberror` casts against unrelated suberrors and non-error enums.
+pub extern "js" fn ffi_same_proto(a : Js, b : Js) -> Bool =
+  #| (a, b) => {
+  #|   if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  #|   const pa = Object.getPrototypeOf(a);
+  #|   return pa !== null && pa === Object.getPrototypeOf(b);
+  #| }
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_internal_schema_encode_unknown_sync(
+  schema : Js,
+) -> (Js) -> Js = "encodeUnknownSync"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_internal_schema_decode_unknown_sync(
+  schema : Js,
+) -> (Js) -> Js = "decodeUnknownSync"
+
+///|
+extern "js" fn ffi_schema_roundtrip_check(
+  schema : Js,
+  value : Js,
+  encode_sync : (Js) -> (Js) -> Js,
+  decode_sync : (Js) -> (Js) -> Js,
+) -> Bool =
+  #| (s, v, encodeSync, decodeSync) => {
+  #|   if (!s) return false;
+  #|   try {
+  #|     const encoded = encodeSync(s)(v);
+  #|     const decoded = decodeSync(s)(encoded);
+  #|     if (decoded === null || typeof decoded !== "object") {
+  #|       return typeof v === typeof decoded && (decoded === null ? v === null : true);
+  #|     }
+  #|     if (v === null || typeof v !== "object") return false;
+  #|     if (Array.isArray(v) !== Array.isArray(decoded)) return false;
+  #|     const pv = Object.getPrototypeOf(v);
+  #|     const pd = Object.getPrototypeOf(decoded);
+  #|     if (pv !== pd) return false;
+  #|     if (!Array.isArray(decoded) && !ArrayBuffer.isView(decoded) && pd === Object.prototype) {
+  #|       const dKeys = Object.keys(decoded);
+  #|       for (let i = 0; i < dKeys.length; i++) {
+  #|         if (!Object.hasOwn(v, dKeys[i])) return false;
+  #|       }
+  #|     }
+  #|     return true;
+  #|   } catch (_) {
+  #|     return false;
+  #|   }
+  #| }
+
+///|
+/// Validate whether JS value `value` conforms to Effect `schema` by round-tripping
+/// `encodeUnknownSync` -> `decodeUnknownSync` and verifying JS runtime type,
+/// prototype, and own struct keys (closing false positives on all-optional `Schema.object`).
+pub fn ffi_schema_matches_value(schema : Js, value : Js) -> Bool {
+  ffi_schema_roundtrip_check(
+    schema, value, ffi_internal_schema_encode_unknown_sync, ffi_internal_schema_decode_unknown_sync,
+  )
+}
 
 ///|
 /// Coerce a JS value to a canonical JS boolean (`Boolean(v)`).

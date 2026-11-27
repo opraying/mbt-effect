@@ -5,7 +5,6 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Effect",
-  "opraying/effect/State",
 }
 
 // Values
@@ -15,15 +14,11 @@ pub fn[A] aead_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
 
 pub fn[A] aead_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
 
-pub fn annotate(Bottom) -> SchemaAnnotateOut
-
-pub fn annotate_encoded(Bottom) -> SchemaAnnotateEncodedOut
-
-pub fn annotate_key(Key) -> SchemaAnnotateKeyOut
+pub fn any() -> Schema[Unknown, Unknown]
 
 pub fn[T, E] array(Schema[T, E]) -> Schema[FixedArray[T], FixedArray[E]]
 
-pub fn[S] array_ensure(S) -> ArrayEnsure
+pub fn[T, E] array_ensure(Schema[T, E]) -> Schema[Array[T], Wire]
 
 pub fn[T, E] array_of(Schema[T, E]) -> Schema[Array[T], FixedArray[E]]
 
@@ -31,27 +26,41 @@ pub fn[S, I] asserts(S, I) -> Unit
 
 pub fn[Enc] between(Schema[Double, Enc], Double, Double) -> Schema[Double, Enc]
 
+pub fn big_decimal_from_string() -> Schema[BigDecimal, String]
+
+pub fn big_int() -> Schema[Int64, Unknown]
+
+pub fn big_int_from_string() -> Schema[Int64, String]
+
 pub fn bool() -> Schema[Bool, Bool]
+
+pub fn boolean_from_bit() -> Schema[Bool, Int32]
+
+pub fn boolean_literals() -> Schema[Bool, String]
 
 pub fn brand(String) -> SchemaBrandOut
 
+pub fn byte_size() -> Schema[Int64, Unknown]
+
+pub fn byte_size_from_big_int() -> Schema[Int64, Unknown]
+
+pub fn byte_size_from_number() -> Schema[Int64, Double]
+
+pub fn byte_size_from_string() -> Schema[Int64, String]
+
 pub fn bytes_base64() -> Schema[Bytes, String]
 
+pub fn bytes_base64_url() -> Schema[Bytes, String]
+
 pub fn bytes_hex() -> Schema[Bytes, String]
-
-pub fn catch_decoding(SchemaF) -> SchemaCatchDecodingOut
-
-pub fn catch_decoding_with_context(SchemaF) -> SchemaCatchDecodingWithContextOut
-
-pub fn catch_encoding(SchemaF) -> SchemaCatchEncodingOut
-
-pub fn catch_encoding_with_context(SchemaF) -> SchemaCatchEncodingWithContextOut
 
 pub fn[E, T] cause(E, T) -> Cause
 
 pub fn[E, T] cause_reason(E, T) -> CauseReason
 
-pub fn[V] chunk(V) -> @State.Chunk
+pub fn char() -> Schema[String, String]
+
+pub fn[V] chunk(V) -> Chunk
 
 pub fn[A] cipher_key(A) -> CipherKey
 
@@ -61,13 +70,41 @@ pub fn[A] cipher_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
 
 pub fn class_(String) -> SchemaClassOut
 
+pub fn cookie() -> Schema[Unknown, Unknown]
+
+pub fn cookies() -> Schema[Unknown, Unknown]
+
+pub fn date() -> Schema[Unknown, Unknown]
+
+pub fn date_from_millis() -> Schema[Double, Double]
+
+pub fn date_from_string() -> Schema[Double, String]
+
+pub fn date_time_utc() -> Schema[Unknown, Unknown]
+
+pub fn date_time_utc_from_date() -> Schema[Unknown, Unknown]
+
+pub fn date_time_utc_from_http_date() -> Schema[Unknown, String]
+
+pub fn date_time_utc_from_millis() -> Schema[Unknown, Double]
+
+pub fn date_time_utc_from_string() -> Schema[Unknown, String]
+
+pub fn date_time_zoned() -> Schema[Unknown, Unknown]
+
+pub fn date_time_zoned_from_string() -> Schema[Unknown, String]
+
 pub fn declare_constructor() -> SchemaDeclareConstructorOut
 
-pub fn decode(SchemaTransformation) -> SchemaDecodeOut
-
-pub fn[S] decode_effect(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeEffectOut
+pub fn[T] declare_type((Unknown) -> Bool, title? : String, description? : String, identifier? : String, expected? : String, message? : String) -> Schema[T, T]
 
 pub fn[S] decode_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeExitOut
+
+pub fn[T : HasSchema, R] decode_json_as(String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
+
+pub fn[T : HasSchema] decode_json_as_sync(String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
+
+pub fn[T : HasSchema] decode_json_value_as_sync(@json.Json, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
 
 pub fn[S] decode_option(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeOptionOut
 
@@ -75,23 +112,65 @@ pub fn[S] decode_promise(S, errors? : String, on_excess_property? : String, disa
 
 pub fn[S] decode_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeResultOut
 
-pub fn[S] decode_sync(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeSyncOut
-
 pub fn[S] decode_unknown_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownExitOut
-
-pub fn[S] decode_unknown_option(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownOptionOut
 
 pub fn[S] decode_unknown_promise(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownPromiseOut
 
-pub fn[S] decode_unknown_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownResultOut
-
 pub fn defect(include_stack? : Bool, exclude_cause? : Bool) -> Defect
+
+pub fn dns_a_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_aaaa_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_caa_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_cname_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_mx_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_naptr_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_ns_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_ptr_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_record_type() -> Schema[String, String]
+
+pub fn dns_soa_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_srv_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_tlsa_record() -> Schema[Unknown, Unknown]
+
+pub fn dns_txt_record() -> Schema[Unknown, Unknown]
+
+pub fn domain_name() -> Schema[String, String]
+
+pub fn domain_name_from_string() -> Schema[String, String]
+
+pub fn duration() -> Schema[@Effect.Duration, @Effect.Duration]
+
+pub fn duration_from_iso_string() -> Schema[@Effect.Duration, String]
+
+pub fn duration_from_millis() -> Schema[@Effect.Duration, Double]
+
+pub fn duration_from_nanos() -> Schema[@Effect.Duration, Unknown]
+
+pub fn duration_from_string() -> Schema[@Effect.Duration, String]
 
 pub fn encode(SchemaTransformation) -> SchemaEncodeOut
 
 pub fn[S] encode_effect(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeEffectOut
 
 pub fn[S] encode_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeExitOut
+
+pub fn[T : HasSchema, R] encode_json_as(T) -> @Effect.Effect[String, SchemaError, R]
+
+pub fn[T : HasSchema] encode_json_as_sync(T, indent? : Int32) -> String raise SchemaError
+
+pub fn[T : HasSchema] encode_json_value_as_sync(T) -> @json.Json raise SchemaError
 
 pub fn[M] encode_keys(M) -> SchemaEncodeKeysOut
 
@@ -102,8 +181,6 @@ pub fn[S] encode_promise(S, errors? : String, on_excess_property? : String, disa
 pub fn[S] encode_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeResultOut
 
 pub fn[S] encode_sync(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeSyncOut
-
-pub fn[T] encode_to(T, SchemaTransformation) -> SchemaEncodeToOut
 
 pub fn[S] encode_unknown_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownExitOut
 
@@ -125,19 +202,33 @@ pub fn[A, E, T] exit(A, E, T) -> Exit
 
 pub fn[T] extend_to(T, SchemaDerive) -> SchemaExtendToOut
 
+pub fn false_literals() -> Schema[String, String]
+
 pub fn[T, A, E] field(String, Schema[A, E], (T) -> A) -> Field[T, A]
 
 pub fn fields_assign(NewFields) -> FieldsAssign
 
-pub fn[S] flip(S) -> SchemaFlipOut
+pub fn file() -> Schema[Unknown, Unknown]
 
-pub fn from_ast(SchemaAst, options? : SchemaObject) -> Unknown
+pub fn finite() -> Schema[Double, Double]
+
+pub fn finite_from_string() -> Schema[Double, String]
+
+pub fn form_data() -> Schema[Unknown, Unknown]
+
+pub fn from_ast(SchemaAst) -> Schema[Unknown, Unknown]
 
 pub fn from_brand(SchemaIdentifier, Constructor) -> SchemaFromBrandOut
 
 pub fn[S] from_form_data(S) -> FromFormData
 
+pub fn[T : @json.FromJson + @json.ToJson] from_json_codec() -> Schema[T, Unknown]
+
+pub fn from_json_schema_document(@json.Json) -> Schema[Unknown, Unknown] raise SchemaError
+
 pub fn[T, E] from_json_string(Schema[T, E]) -> Schema[T, String]
+
+pub fn from_representation(@json.Json) -> Schema[Unknown, Unknown] raise SchemaError
 
 pub fn[S] from_url_search_params(S) -> FromURLSearchParams
 
@@ -147,123 +238,231 @@ pub fn[K, V] hash_map(K, V) -> HashMap
 
 pub fn[V] hash_set(V) -> HashSet
 
+pub fn headers() -> Schema[Unknown, Unknown]
+
+pub fn host() -> Schema[Unknown, Unknown]
+
+pub fn host_from_string() -> Schema[Unknown, String]
+
+pub fn host_port() -> Schema[Unknown, Unknown]
+
+pub fn host_port_from_string() -> Schema[Unknown, String]
+
+pub fn inet_address() -> Schema[Unknown, Unknown]
+
+pub fn inet_address_from_string() -> Schema[Unknown, String]
+
+pub fn inet_address_v4() -> Schema[Unknown, Unknown]
+
+pub fn inet_address_v6() -> Schema[Unknown, Unknown]
+
 pub fn[C] instance_of(C, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, message? : String, message_unexpected_key? : String, identifier? : String, http_api_status? : Double) -> InstanceOf
 
 pub fn int() -> Schema[Int32, Int32]
+
+pub fn int32() -> Schema[Int32, Int32]
 
 pub fn int64() -> Schema[Int64, String]
 
 pub fn[Enc] int_between(Schema[Int32, Enc], Int32, Int32) -> Schema[Int32, Enc]
 
-pub fn is_ascii(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn int_from_string() -> Schema[Int32, String]
 
-pub fn is_base64(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_address() -> Schema[Unknown, Unknown]
 
-pub fn is_base64_url(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_between_big_decimal(options? : SchemaOptionsHandle, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_interface() -> Schema[Unknown, Unknown]
 
-pub fn is_between_big_int(minimum~ : Int64, maximum~ : Int64, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_interface_from_string() -> Schema[Unknown, String]
 
-pub fn is_between_code_points(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_link_local_address() -> Schema[Unknown, Unknown]
 
-pub fn is_between_date(minimum~ : Double, maximum~ : Double, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_link_local_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_between_length(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_loopback_address() -> Schema[Unknown, Unknown]
 
-pub fn is_between_properties(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_loopback_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_between_size(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_multicast_address() -> Schema[Unknown, Unknown]
 
-pub fn is_capitalized(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_multicast_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_ending_with(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_network() -> Schema[Unknown, Unknown]
 
-pub fn is_finite(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_network_from_string() -> Schema[Unknown, String]
 
-pub fn is_greater_than_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_unicast_address() -> Schema[Unknown, Unknown]
 
-pub fn is_greater_than_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_unicast_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_greater_than_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_unspecified_address() -> Schema[Unknown, Unknown]
 
-pub fn is_greater_than_or_equal_to(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ip_unspecified_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_greater_than_or_equal_to_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_address() -> Schema[Unknown, Unknown]
 
-pub fn is_greater_than_or_equal_to_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_greater_than_or_equal_to_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_broadcast_address() -> Schema[Unknown, Unknown]
 
-pub fn is_guid(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_broadcast_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_including(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_interface() -> Schema[Unknown, Unknown]
 
-pub fn is_int32(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> FilterGroup
+pub fn ipv4_interface_from_string() -> Schema[Unknown, String]
 
-pub fn is_less_than(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_network() -> Schema[Unknown, Unknown]
 
-pub fn is_less_than_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_network_from_string() -> Schema[Unknown, String]
 
-pub fn is_less_than_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_private_address() -> Schema[Unknown, Unknown]
 
-pub fn is_less_than_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv4_private_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_less_than_or_equal_to(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_address() -> Schema[Unknown, Unknown]
 
-pub fn is_less_than_or_equal_to_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_less_than_or_equal_to_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_interface() -> Schema[Unknown, Unknown]
 
-pub fn is_less_than_or_equal_to_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_interface_from_string() -> Schema[Unknown, String]
 
-pub fn is_lowercased(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_network() -> Schema[Unknown, Unknown]
 
-pub fn is_max_code_points(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_network_from_string() -> Schema[Unknown, String]
 
-pub fn is_max_properties(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_unique_local_address() -> Schema[Unknown, Unknown]
 
-pub fn is_max_size(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn ipv6_unique_local_address_from_string() -> Schema[Unknown, String]
 
-pub fn is_min_code_points(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_ascii(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_min_properties(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_base64(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_min_size(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_base64_url(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_multiple_of(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_between(minimum~ : Double, maximum~ : Double, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
 
-pub fn is_property_names(Constraint, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_between_big_decimal(options? : SchemaOptionsHandle, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+
+pub fn is_between_big_int(minimum~ : Int64, maximum~ : Int64, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
+
+pub fn is_between_code_points(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_between_date(minimum~ : Double, maximum~ : Double, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn[T : HasLength] is_between_length(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[T]
+
+pub fn is_between_properties(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_between_size(Int32, Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_capitalized(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_ending_with(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_finite(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_greater_than(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_greater_than_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+
+pub fn is_greater_than_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
+
+pub fn is_greater_than_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_greater_than_or_equal_to(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_greater_than_or_equal_to_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+
+pub fn is_greater_than_or_equal_to_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
+
+pub fn is_greater_than_or_equal_to_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_guid(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_including(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_int(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_int32(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_less_than(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_less_than_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+
+pub fn is_less_than_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
+
+pub fn is_less_than_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_less_than_or_equal_to(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_less_than_or_equal_to_big_decimal(BigDecimal, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+
+pub fn is_less_than_or_equal_to_big_int(Int64, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
+
+pub fn is_less_than_or_equal_to_date(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn is_lowercased(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_max_code_points(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn[T : HasLength] is_max_length(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[T]
+
+pub fn is_max_properties(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_max_size(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_min_code_points(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn[T : HasLength] is_min_length(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[T]
+
+pub fn is_min_properties(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_min_size(Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
+
+pub fn is_multiple_of(Double, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
+
+pub fn[T : HasLength] is_non_empty(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[T]
+
+pub fn is_pattern(String, title? : String, description? : String, expected? : String, message? : String) -> Filter[String]
+
+pub fn is_property_names(Constraint, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
 
 pub fn[A] is_schema(A) -> Bool
 
 pub fn[A] is_schema_error(A) -> Bool
 
-pub fn is_starting_with(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_starting_with(String, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_string_big_int(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_string_big_int(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_string_finite(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_string_finite(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_string_symbol(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_string_symbol(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_uint32(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> FilterGroup
+pub fn is_trimmed(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_ulid(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_uint32(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
 
-pub fn is_uncapitalized(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_ulid(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_unique(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_uncapitalized(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
-pub fn is_unique_key(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn[T] is_unique(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[FixedArray[T]]
 
-pub fn is_uppercased(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_unique_key(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> RawFilter
 
-pub fn is_uuid(version? : Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter
+pub fn is_uppercased(message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
+
+pub fn is_uuid(version? : Int32, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[String]
 
 pub fn json() -> Schema[@json.Json, Unknown]
 
 pub fn json_from_url_params_field(String, options? : SchemaOptionsHandle) -> JsonFromUrlParamsField
+
+pub fn json_object() -> Schema[Map[String, @json.Json], Wire]
 
 pub fn json_to_unknown(@json.Json) -> Unknown
 
@@ -295,9 +494,19 @@ pub fn[A] key_wrap_public_key_from_format(Format, A) -> DecodeTo
 
 pub fn link() -> SchemaLinkOut
 
+pub fn link_decoding() -> SchemaLinkOut
+
 pub fn literal(String) -> Schema[String, String]
 
 pub fn literals(Array[String]) -> Schema[String, String]
+
+pub fn mac_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_address_from_string() -> Schema[Unknown, String]
+
+pub fn mac_broadcast_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_broadcast_address_from_string() -> Schema[Unknown, String]
 
 pub fn[A] mac_key(A) -> MacKey
 
@@ -305,7 +514,27 @@ pub fn[A] mac_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
 
 pub fn[A] mac_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
 
-pub fn make_filter_group(ArrayView[Check], message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> FilterGroup
+pub fn mac_locally_administered_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_locally_administered_address_from_string() -> Schema[Unknown, String]
+
+pub fn mac_multicast_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_multicast_address_from_string() -> Schema[Unknown, String]
+
+pub fn mac_unicast_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_unicast_address_from_string() -> Schema[Unknown, String]
+
+pub fn mac_universally_administered_address() -> Schema[Unknown, Unknown]
+
+pub fn mac_universally_administered_address_from_string() -> Schema[Unknown, String]
+
+pub fn[C, F] make_class_trusted(C, F) -> Unknown
+
+pub fn[T] make_filter((T) -> String?, title? : String, description? : String, expected? : String, message? : String, abort? : Bool) -> Filter[T]
+
+pub fn[T] make_filter_group(ArrayView[Filter[T]], title? : String, description? : String, expected? : String, message? : String) -> Filter[T]
 
 pub fn make_is_between(derive_options? : SchemaDeriveOptions) -> SchemaMakeIsBetweenOut
 
@@ -321,13 +550,33 @@ pub fn make_is_multiple_of(options? : SchemaOptionsHandle) -> SchemaMakeIsMultip
 
 pub fn[Enc] max_length(Schema[String, Enc], Int32) -> Schema[String, Enc]
 
-pub fn middleware_decoding(SchemaDecode) -> SchemaMiddlewareDecodingOut
-
-pub fn middleware_encoding(SchemaEncode) -> SchemaMiddlewareEncodingOut
-
 pub fn[Enc] min_length(Schema[String, Enc], Int32) -> Schema[String, Enc]
 
+pub fn model_boolean_sqlite() -> FieldRaw
+
 pub fn model_class_(String) -> ModelClassOut
+
+pub fn model_date() -> Schema[Unknown, String]
+
+pub fn model_date_time_from_date_with_now() -> Schema[Unknown, Unknown]
+
+pub fn model_date_time_from_number_with_now() -> Schema[Unknown, Double]
+
+pub fn model_date_time_insert() -> FieldRaw
+
+pub fn model_date_time_insert_from_date() -> FieldRaw
+
+pub fn model_date_time_insert_from_number() -> FieldRaw
+
+pub fn model_date_time_update() -> FieldRaw
+
+pub fn model_date_time_update_from_date() -> FieldRaw
+
+pub fn model_date_time_update_from_number() -> FieldRaw
+
+pub fn model_date_time_with_now() -> Schema[Unknown, String]
+
+pub fn model_date_with_now() -> Schema[Unknown, String]
 
 pub fn[A] model_extract(A, String) -> ModelExtractOut
 
@@ -355,6 +604,8 @@ pub fn[S] model_sensitive(S) -> Sensitive
 
 pub fn model_struct_(ModelFields) -> Struct
 
+pub fn model_uint8_array() -> Schema[Bytes, Bytes]
+
 pub fn model_union(Members) -> Union
 
 pub fn model_uuid_v4_bytes_insert(Brand) -> UuidV4BytesInsert
@@ -371,21 +622,39 @@ pub fn model_uuid_v7_with_generate(Brand) -> WithConstructorDefault
 
 pub fn[S] mutable(S) -> Mutable
 
+pub fn mutable_json() -> Schema[Unknown, Unknown]
+
 pub fn[S] mutable_key(S) -> MutableKey
+
+pub fn natural() -> Schema[Int32, Int32]
+
+pub fn never_() -> Schema[Unknown, Unknown]
 
 pub fn[Enc] non_empty(Schema[String, Enc]) -> Schema[String, Enc]
 
-pub fn[S] non_empty_array(S) -> Array[S]
+pub fn[T, E] non_empty_array(Schema[T, E]) -> Schema[Array[T], FixedArray[E]]
+
+pub fn non_empty_string() -> Schema[String, String]
+
+pub fn null_() -> Schema[Unit, Unknown]
 
 pub fn[T, E] nullable(Schema[T, E]) -> Schema[T?, Wire]
 
-pub fn[S] nullish_or(S) -> NullishOr
+pub fn[T, E] nullish_or(Schema[T, E]) -> Schema[T?, Wire]
 
 pub fn number() -> Schema[Double, Double]
 
+pub fn number_from_string() -> Schema[Double, String]
+
+pub fn[T] object((Obj[T]) -> () -> T, title? : String, description? : String, identifier? : String) -> Schema[T, Wire]
+
+pub fn object_keyword() -> Schema[Unknown, Unknown]
+
+pub fn[T, RD, RE] object_with((ObjWith[T, RD, RE]) -> () -> T, title? : String, description? : String, identifier? : String) -> SchemaWith[T, Wire, RD, RE]
+
 pub fn opaque_() -> SchemaOpaqueOut
 
-pub fn[A] option(A) -> A?
+pub fn[A] option(A) -> SchemaOption
 
 pub fn[S] option_from_null_or(S) -> OptionFromNullOr
 
@@ -401,7 +670,7 @@ pub fn[S] option_from_undefined_or(S) -> OptionFromUndefinedOr
 
 pub fn[T, A, E] optional_field(String, Schema[A, E], (T) -> A?) -> Field[T, A?]
 
-pub fn[S] optional_key(S) -> OptionalKey
+pub fn[T, A, E] optional_key_field(String, Schema[A, E], (T) -> A?) -> Field[T, A?]
 
 pub fn[A, E] optional_slot(String, Schema[A, E]) -> Slot[A?]
 
@@ -415,13 +684,27 @@ pub fn parse_json(String) -> @json.Json raise SchemaError
 
 pub fn[Enc] pattern(Schema[String, Enc], String) -> Schema[String, Enc]
 
+pub fn port() -> Schema[Int32, Int32]
+
 pub fn[Enc] positive(Schema[Double, Enc]) -> Schema[Double, Enc]
+
+pub fn property_key() -> Schema[Unknown, Unknown]
+
+pub fn rational() -> Schema[Unknown, Unknown]
+
+pub fn rational_from_string() -> Schema[Unknown, String]
 
 pub fn[K, V] readonly_map(K, V) -> SchemaReadonlyMapOut
 
 pub fn[V] readonly_set(V) -> SchemaReadonlySetOut
 
+pub fn record_from_cookies() -> Schema[Unknown, Unknown]
+
+pub fn record_from_url_params() -> Schema[Unknown, Unknown]
+
 pub fn[V, EV] record_map(Schema[V, EV]) -> Schema[Map[String, V], Wire]
+
+pub fn[T, Enc] recursive((Schema[T, Enc]) -> Schema[T, Enc]) -> Schema[T, Enc]
 
 pub fn[S] redacted(S, label? : String, disallow_json_encode? : Bool) -> RedactedSecret
 
@@ -429,15 +712,35 @@ pub fn[S] redacted_from_value(S, label? : String, disallow_encode? : Bool) -> Re
 
 pub fn refine(SchemaRefinement, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> SchemaRefineOut
 
+pub fn reg_exp() -> Schema[Unknown, Unknown]
+
 pub fn[S] resolve_annotations(S) -> Bottom?
 
 pub fn[S] resolve_annotations_key(S) -> Key?
 
-pub fn[A, E] result(A, E) -> Result[A, E]
+pub fn[A, E] result(A, E) -> SchemaResult
+
+pub fn retry_after() -> Schema[Unknown, Unknown]
+
+pub fn retry_after_from_string() -> Schema[Unknown, String]
 
 pub fn[S] reveal_bottom(S) -> Bottom
 
 pub fn[T, A] reveal_codec(Schema[T, A]) -> Schema[T, A]
+
+pub fn[T : HasSchema] schema_of() -> Schema[T, Wire]
+
+pub fn scoped_ipv6_literal() -> Schema[String, String]
+
+pub fn scoped_ipv6_literal_from_string() -> Schema[String, String]
+
+pub fn sem_ver() -> Schema[Unknown, Unknown]
+
+pub fn sem_ver_from_string() -> Schema[Unknown, String]
+
+pub fn sem_ver_range() -> Schema[Unknown, Unknown]
+
+pub fn sem_ver_range_from_string() -> Schema[Unknown, String]
 
 pub fn[A] signature_private_key(A) -> SignaturePrivateKey
 
@@ -453,7 +756,21 @@ pub fn[A] signature_public_key_from_format(Format, A) -> DecodeTo
 
 pub fn[A, E] slot(String, Schema[A, E]) -> Slot[A]
 
+pub fn socket_address() -> Schema[Unknown, Unknown]
+
+pub fn standard_schema_v1_failure_result() -> Schema[Unknown, Unknown]
+
 pub fn string() -> Schema[String, String]
+
+pub fn string_for_literal_autocomplete() -> Schema[String, String]
+
+pub fn string_from_base64() -> Schema[String, String]
+
+pub fn string_from_base64_url() -> Schema[String, String]
+
+pub fn string_from_hex() -> Schema[String, String]
+
+pub fn string_from_uri_component() -> Schema[String, String]
 
 pub fn stringify_json(@json.Json, indent? : Int32) -> String
 
@@ -487,7 +804,7 @@ pub fn[T, A, B, C, D, E, F, G, H, I] struct9((A, B, C, D, E, F, G, H, I) -> T, F
 
 pub fn[S] struct_with_rest(S, Records) -> StructWithRest
 
-pub fn[S] suspend(() -> S) -> Suspend
+pub fn[T, Enc] suspend(() -> Schema[T, Enc]) -> Schema[T, Enc]
 
 pub fn[T] tag(T) -> Tag
 
@@ -517,23 +834,25 @@ pub fn[T] template_literal(T) -> TemplateLiteral
 
 pub fn[T] template_literal_parser(T) -> TemplateLiteralParser
 
+pub fn time_zone() -> Schema[Unknown, Unknown]
+
+pub fn time_zone_from_string() -> Schema[Unknown, String]
+
+pub fn time_zone_named() -> Schema[Unknown, Unknown]
+
+pub fn time_zone_named_from_string() -> Schema[Unknown, String]
+
+pub fn time_zone_offset() -> Schema[Unknown, Unknown]
+
 pub fn[S] to_codec_array_from_single(S) -> ToCodecArrayFromSingle
 
-pub fn[S] to_codec_go_json(S) -> ToCodecGoJson
-
 pub fn[S] to_codec_iso(S) -> Schema[SchemaToCodecIsoOut, SchemaToCodecIsoOut]
-
-pub fn[S] to_codec_json(S) -> ToCodecJson
 
 pub fn[S] to_codec_string_tree(S) -> ToCodecStringTree
 
 pub fn[T, A] to_differ_json_patch(Schema[T, A]) -> Differ
 
 pub fn[T, A] to_encoder_xml(Schema[T, A], root_name? : String, array_item_name? : String, pretty? : Bool, indent? : String, sort_keys? : Bool) -> SchemaToEncoderXmlOut
-
-pub fn[T] to_equivalence(Schema[T, Unknown]) -> Equivalence
-
-pub fn[S] to_formatter(S, options? : SchemaOptionsHandle) -> Formatter
 
 pub fn[S] to_iso(S) -> Iso
 
@@ -549,11 +868,15 @@ pub fn[S] to_standard_schema_v1(S, options? : SchemaOptions) -> SchemaToStandard
 
 pub fn[T] to_tagged_union(T) -> SchemaToTaggedUnionOut
 
-pub fn[S] to_type(S) -> ToType
-
 pub fn[S] tree(S) -> Union
 
+pub fn trim() -> Schema[String, String]
+
 pub fn[Enc] trimmed(Schema[String, Enc]) -> Schema[String, Enc]
+
+pub fn trimmed_string() -> Schema[String, String]
+
+pub fn true_literals() -> Schema[String, String]
 
 pub fn[A, EA, B, EB] tuple2(Schema[A, EA], Schema[B, EB]) -> Schema[(A, B), Wire]
 
@@ -563,19 +886,43 @@ pub fn[A, EA, B, EB, C, EC, D, ED] tuple4(Schema[A, EA], Schema[B, EB], Schema[C
 
 pub fn[S, T] tuple_with_rest(S, T) -> TupleWithRest
 
-pub fn[S] undefined_or(S) -> UndefinedOr
+pub fn uint8_array() -> Schema[Bytes, Bytes]
 
-pub fn[S] unique_array(S) -> UniqueArray
+pub fn undefined_() -> Schema[Unit, Unit]
+
+pub fn[T, E] undefined_or(Schema[T, E]) -> Schema[T?, Wire]
+
+pub fn[T] union(ArrayView[UnionMember[T]], mode? : UnionMode) -> Schema[T, Wire]
+
+pub fn[T] union_guarded(ArrayView[UnionMember[T]], mode? : UnionMode) -> Schema[T, Wire]
+
+pub fn[T, Enc] union_member(Schema[T, Enc], (T) -> Bool) -> UnionMember[T]
+
+pub fn[T, E] unique_array(Schema[T, E]) -> Schema[Array[T], FixedArray[E]]
 
 pub fn unique_symbol(Sym) -> UniqueSymbol
 
+pub fn unix_path_address() -> Schema[Unknown, Unknown]
+
+pub fn unix_path_address_from_string() -> Schema[Unknown, String]
+
 pub fn unknown() -> Schema[Unknown, Unknown]
+
+pub fn unknown_from_json_string() -> Schema[Unknown, String]
 
 pub fn unknown_to_json(Unknown) -> @json.Json
 
 pub fn[V, T, Enc] unsafe_from_js(V) -> Schema[T, Enc]
 
 pub fn[V, T, Enc, RD, RE] unsafe_with_from_js(V) -> SchemaWith[T, Enc, RD, RE]
+
+pub fn url() -> Schema[Unknown, Unknown]
+
+pub fn url_from_string() -> Schema[String, String]
+
+pub fn url_params() -> Schema[Unknown, Unknown]
+
+pub fn url_search_params() -> Schema[Unknown, Unknown]
 
 pub fn[T] variant0(String, T, (T) -> Bool) -> Variant[T]
 
@@ -603,15 +950,11 @@ pub fn[A] variant_schema_override_(A) -> VariantSchemaOverrideOut
 
 pub fn[S] variant_schema_overrideable(S, VariantSchemaOptionsHandle) -> Overrideable
 
+pub fn void_() -> Schema[Unit, Unit]
+
+pub fn[T : HasLength, Enc] with_array_length_constraints(Schema[T, Enc], minimum? : Int32, maximum? : Int32) -> Schema[T, Enc]
+
 pub fn with_constructor_default(@Effect.Effect[SchemaDefaultValue, Issue, @Effect.NoEnv]) -> SchemaWithConstructorDefaultOut
-
-pub fn[R] with_decoding_default(@Effect.Effect[SchemaDefaultValue, SchemaError, R], encoding_strategy? : String) -> SchemaWithDecodingDefaultOut
-
-pub fn[R] with_decoding_default_key(@Effect.Effect[SchemaDefaultValue, SchemaError, R], encoding_strategy? : String) -> SchemaWithDecodingDefaultKeyOut
-
-pub fn[R] with_decoding_default_type(@Effect.Effect[SchemaDefaultValue, SchemaError, R], encoding_strategy? : String) -> SchemaWithDecodingDefaultTypeOut
-
-pub fn[R] with_decoding_default_type_key(@Effect.Effect[SchemaDefaultValue, SchemaError, R], encoding_strategy? : String) -> SchemaWithDecodingDefaultTypeKeyOut
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -632,9 +975,6 @@ pub impl Show for SchemaError
 pub type AeadKey
 
 #external
-pub type ArrayEnsure
-
-#external
 pub type BigDecimal
 
 #external
@@ -653,7 +993,7 @@ pub type Cause
 pub type CauseReason
 
 #external
-pub type Check
+pub type Chunk
 
 #external
 pub type CipherKey
@@ -676,6 +1016,12 @@ pub type Differ
 #external
 pub type Document
 
+#derive(Eq, @debug.Debug)
+pub(all) enum EncodingStrategy {
+  Passthrough
+  Omit
+}
+
 #external
 pub type Enum
 
@@ -684,6 +1030,12 @@ pub type Equivalence
 
 #external
 pub type ErrorInstance
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExcessProperty {
+  Ignore
+  Error
+}
 
 #external
 pub type Exit
@@ -699,10 +1051,11 @@ pub type FieldRaw
 pub type FieldsAssign
 
 #external
-pub type Filter
-
-#external
-pub type FilterGroup
+pub type Filter[T]
+pub fn[T] Filter::abort(Self[T]) -> Self[T]
+pub fn[T] Filter::and_(Self[T], Self[T]) -> Self[T]
+pub fn[T] Filter::annotate(Self[T], title? : String, description? : String, documentation? : String, identifier? : String, expected? : String, message? : String, format? : String) -> Self[T]
+pub fn Filter::for_int(Self[Double]) -> Self[Int32]
 
 #external
 pub type Format
@@ -723,6 +1076,20 @@ pub type GeneratedByApp
 pub type GeneratedByDb
 
 #external
+pub type Getter[T, E, R]
+pub fn[A, B, C, R] Getter::compose(Self[B, A, R], Self[C, B, R]) -> Self[C, A, R]
+pub fn[T, E, R] Getter::omit() -> Self[T, E, R]
+pub fn[T, R] Getter::passthrough() -> Self[T, T, R]
+pub fn[T, E, R] Getter::run(Self[T, E, R], E?) -> @Effect.Effect[T?, SchemaError, R]
+pub fn[T, E, R] Getter::succeed(T) -> Self[T, E, R]
+pub fn[T, E, R] Getter::transform((E) -> T) -> Self[T, E, R]
+pub fn[T, E, R] Getter::transform_effect((E) -> @Effect.Effect[T, SchemaError, R]) -> Self[T, E, R]
+pub fn[T, E, R] Getter::transform_optional((E?) -> T?) -> Self[T, E, R]
+pub fn[T, E, R] Getter::transform_optional_effect((E?) -> @Effect.Effect[T?, SchemaError, R]) -> Self[T, E, R]
+pub fn[T, E, R] Getter::transform_try((E) -> T raise SchemaError) -> Self[T, E, R]
+pub fn[T, R] Getter::with_default(() -> T) -> Self[T, T, R]
+
+#external
 pub type Graph
 
 #external
@@ -739,6 +1106,14 @@ pub type Iso
 
 #external
 pub type Issue
+
+#derive(Eq, @debug.Debug)
+pub struct IssueEntry {
+  path : Array[String]
+  message : String
+}
+pub fn IssueEntry::message(Self) -> String
+pub fn IssueEntry::path(Self) -> Array[String]
 
 #external
 pub type JsonFromString
@@ -807,8 +1182,23 @@ pub fn MutableKey::readonly_key(Self) -> Unknown
 #external
 pub type NewFields
 
-#external
-pub type NullishOr
+pub struct Obj[T] {
+  // private fields
+}
+pub fn[T, A, E] Obj::opt(Self[T], String, Schema[A, E], (T) -> A?, description? : String) -> () -> A?
+pub fn[T, A, E] Obj::opt_nullable(Self[T], String, Schema[A, E], (T) -> A?, description? : String) -> () -> A?
+pub fn[T, A, E] Obj::req(Self[T], String, Schema[A, E], (T) -> A, description? : String, message_missing_key? : String) -> () -> A
+pub fn[T] Obj::tag(Self[T], String) -> Unit
+pub fn[T, A, E] Obj::with_default(Self[T], String, Schema[A, E], () -> A, (T) -> A, description? : String) -> () -> A
+
+pub struct ObjWith[T, RD, RE] {
+  // private fields
+}
+pub fn[T, RD, RE, A, E] ObjWith::opt(Self[T, RD, RE], String, Schema[A, E], (T) -> A?, description? : String) -> () -> A?
+pub fn[T, RD, RE, A, E] ObjWith::opt_with(Self[T, RD, RE], String, SchemaWith[A, E, RD, RE], (T) -> A?, description? : String) -> () -> A?
+pub fn[T, RD, RE, A, E] ObjWith::req(Self[T, RD, RE], String, Schema[A, E], (T) -> A, description? : String, message_missing_key? : String) -> () -> A
+pub fn[T, RD, RE, A, E] ObjWith::req_with(Self[T, RD, RE], String, SchemaWith[A, E, RD, RE], (T) -> A, description? : String, message_missing_key? : String) -> () -> A
+pub fn[T, RD, RE] ObjWith::tag(Self[T, RD, RE], String) -> Unit
 
 #external
 pub type OptionFromNullOr
@@ -842,8 +1232,14 @@ pub type OptionalOption
 #external
 pub type Overrideable
 
+#derive(Eq, @debug.Debug)
+pub(all) enum ParseErrors {
+  First
+  All
+}
+
 #external
-pub type ParseOptions
+pub type RawFilter
 
 #external
 pub type Records
@@ -856,52 +1252,71 @@ pub type RedactedSecret
 
 #external
 pub type Schema[T, Enc]
-pub fn[T, Enc, R] Schema::decode(Self[T, Enc], Enc) -> @Effect.Effect[T, SchemaError, R]
-pub fn[T, Enc, R] Schema::decode_json(Self[T, Enc], String) -> @Effect.Effect[T, SchemaError, R]
-pub fn[T, Enc] Schema::decode_json_sync(Self[T, Enc], String) -> T raise SchemaError
-pub fn[T, Enc, R] Schema::decode_json_value(Self[T, Enc], @json.Json) -> @Effect.Effect[T, SchemaError, R]
-pub fn[T, Enc] Schema::decode_json_value_sync(Self[T, Enc], @json.Json) -> T raise SchemaError
+pub fn[T, Enc] Schema::annotate(Self[T, Enc], title? : String, description? : String, documentation? : String, identifier? : String, expected? : String, message? : String, format? : String, read_only? : Bool, write_only? : Bool) -> Self[T, Enc]
+pub fn[T, Enc] Schema::annotate_encoded(Self[T, Enc], title? : String, description? : String, documentation? : String, identifier? : String, expected? : String, message? : String, format? : String, read_only? : Bool, write_only? : Bool) -> Self[T, Enc]
+pub fn[T, Enc] Schema::annotate_key(Self[T, Enc], title? : String, description? : String, documentation? : String, message? : String, message_missing_key? : String) -> Self[T, Enc]
+pub fn[A, Enc] Schema::apply_transformation(Self[A, Enc], Transformation[A, A, @Effect.NoEnv, @Effect.NoEnv]) -> Self[A, Enc]
+pub fn[T, Enc] Schema::as_wire(Self[T, Enc]) -> Self[T, Wire]
+pub fn[T, Enc] Schema::ast(Self[T, Enc]) -> SchemaAst
+pub fn[T, Enc] Schema::catch_decoding(Self[T, Enc], (SchemaError) -> T raise SchemaError) -> Self[T, Enc]
+pub fn[T, Enc, R] Schema::catch_decoding_effect(Self[T, Enc], (SchemaError) -> @Effect.Effect[T, SchemaError, R]) -> SchemaWith[T, Enc, R, @Effect.NoEnv]
+pub fn[T, Enc] Schema::catch_encoding(Self[T, Enc], (SchemaError) -> Enc raise SchemaError) -> Self[T, Enc]
+pub fn[T, Enc, R] Schema::catch_encoding_effect(Self[T, Enc], (SchemaError) -> @Effect.Effect[Enc, SchemaError, R]) -> SchemaWith[T, Enc, @Effect.NoEnv, R]
+pub fn[T, Enc] Schema::check(Self[T, Enc], Filter[T]) -> Self[T, Enc]
+pub fn[T, Enc, R] Schema::decode(Self[T, Enc], Enc, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
+pub fn[T, Enc, X] Schema::decode_issues(Self[T, Enc], X, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> Array[IssueEntry]
+pub fn[T, Enc, R] Schema::decode_json(Self[T, Enc], String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
+pub fn[T, Enc] Schema::decode_json_sync(Self[T, Enc], String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
+pub fn[T, Enc, R] Schema::decode_json_value(Self[T, Enc], @json.Json, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
+pub fn[T, Enc] Schema::decode_json_value_sync(Self[T, Enc], @json.Json, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
 pub fn[T, Enc, X] Schema::decode_option(Self[T, Enc], X) -> T?
-pub fn[T, Enc] Schema::decode_sync(Self[T, Enc], Enc) -> T raise SchemaError
-pub fn[T, Enc, X, R] Schema::decode_unknown(Self[T, Enc], X) -> @Effect.Effect[T, SchemaError, R]
-pub fn[T, Enc, X] Schema::decode_unknown_sync(Self[T, Enc], X) -> T raise SchemaError
-pub fn[T, Enc, R] Schema::encode(Self[T, Enc], T) -> @Effect.Effect[Enc, SchemaError, R]
+pub fn[T, Enc] Schema::decode_sync(Self[T, Enc], Enc, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
+pub fn[Mid, T, Enc] Schema::decode_to(Self[Mid, Enc], Self[T, Mid]) -> Self[T, Enc]
+pub fn[A, Enc, B, T, RD, RE] Schema::decode_to_effect(Self[A, Enc], Self[T, B], (A) -> @Effect.Effect[B, SchemaError, RD], (B) -> @Effect.Effect[A, SchemaError, RE]) -> SchemaWith[T, Enc, RD, RE]
+pub fn[A, Enc, B, T] Schema::decode_to_with(Self[A, Enc], Self[T, B], (A) -> B raise SchemaError, (B) -> A raise SchemaError) -> Self[T, Enc]
+pub fn[T, Enc, X, R] Schema::decode_unknown(Self[T, Enc], X, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
+pub fn[T, Enc, X] Schema::decode_unknown_sync(Self[T, Enc], X, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
+pub fn[A, Enc, B, T] Schema::decode_via(Self[A, Enc], Self[T, B], Transformation[B, A, @Effect.NoEnv, @Effect.NoEnv]) -> Self[T, Enc]
+pub fn[A, Enc, B, T, RD, RE] Schema::decode_via_with(Self[A, Enc], Self[T, B], Transformation[B, A, RD, RE]) -> SchemaWith[T, Enc, RD, RE]
+pub fn[T, Enc, R] Schema::encode(Self[T, Enc], T, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[Enc, SchemaError, R]
 pub fn[T, Enc, R] Schema::encode_json(Self[T, Enc], T) -> @Effect.Effect[String, SchemaError, R]
 pub fn[T, Enc] Schema::encode_json_sync(Self[T, Enc], T, indent? : Int32) -> String raise SchemaError
 pub fn[T, Enc, R] Schema::encode_json_value(Self[T, Enc], T) -> @Effect.Effect[@json.Json, SchemaError, R]
 pub fn[T, Enc] Schema::encode_json_value_sync(Self[T, Enc], T) -> @json.Json raise SchemaError
-pub fn[T, Enc] Schema::encode_sync(Self[T, Enc], T) -> Enc raise SchemaError
+pub fn[T, Enc] Schema::encode_sync(Self[T, Enc], T, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> Enc raise SchemaError
+pub fn[T, Mid, Enc] Schema::encode_to(Self[T, Mid], Self[Mid, Enc]) -> Self[T, Enc]
+pub fn[T, Enc] Schema::equals(Self[T, Enc], T, T) -> Bool
 pub fn[T, Enc] Schema::filter(Self[T, Enc], (T) -> String?) -> Self[T, Enc]
+pub fn[T, Enc] Schema::flip(Self[T, Enc]) -> Self[Enc, T]
+pub fn[T, Enc] Schema::format(Self[T, Enc], T) -> String
 pub fn[T, Enc, X] Schema::is_valid(Self[T, Enc], X) -> Bool
+pub fn[T, Enc] Schema::to_codec_go_json(Self[T, Enc]) -> Self[T, Unknown]
+pub fn[T, Enc] Schema::to_codec_json(Self[T, Enc]) -> Self[T, Unknown]
+pub fn[T, Enc] Schema::to_encoded(Self[T, Enc]) -> Self[Enc, Enc]
 pub fn[T, Enc] Schema::to_json_schema(Self[T, Enc]) -> String
+pub fn[T, Enc] Schema::to_json_schema_document(Self[T, Enc]) -> @json.Json
+pub fn[T, Enc] Schema::to_representation(Self[T, Enc]) -> @json.Json raise SchemaError
+pub fn[T, Enc] Schema::to_type(Self[T, Enc]) -> Self[T, T]
 pub fn[A, B, Enc] Schema::transform(Self[A, Enc], (A) -> B, (B) -> A) -> Self[B, Enc]
-
-#external
-pub type SchemaAnnotateEncodedOut
-
-#external
-pub type SchemaAnnotateKeyOut
-
-#external
-pub type SchemaAnnotateOut
+pub fn[A, B, Enc] Schema::transform_decode_try(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A) -> Self[B, Enc]
+pub fn[A, B, Enc, RD, RE] Schema::transform_effect(Self[A, Enc], (A) -> @Effect.Effect[B, SchemaError, RD], (B) -> @Effect.Effect[A, SchemaError, RE]) -> SchemaWith[B, Enc, RD, RE]
+pub fn[A, B, Enc] Schema::transform_guarded(Self[A, Enc], (A) -> B, (B) -> A, (Unknown) -> Bool) -> Self[B, Enc]
+pub fn[A, B, Enc] Schema::transform_try(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A raise SchemaError) -> Self[B, Enc]
+pub fn[A, B, Enc] Schema::transform_try_guarded(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A raise SchemaError, (Unknown) -> Bool) -> Self[B, Enc]
+pub fn[T] Schema::typed_wire(Self[T, Wire]) -> Self[T, WireOf[T]]
+pub fn[T, Enc] Schema::with_decoding_default(Self[T, Enc], () -> Enc, encoding_strategy? : EncodingStrategy) -> Self[T, Wire]
+pub fn[T, Enc] Schema::with_decoding_default_key(Self[T, Enc], () -> Enc, encoding_strategy? : EncodingStrategy) -> Self[T, Wire]
+pub fn[T, Enc] Schema::with_decoding_default_type(Self[T, Enc], () -> T, encoding_strategy? : EncodingStrategy) -> Self[T, Wire]
+pub fn[T, Enc] Schema::with_decoding_default_type_key(Self[T, Enc], () -> T, encoding_strategy? : EncodingStrategy) -> Self[T, Wire]
+pub fn[T, Enc, RD, RE] Schema::with_services(Self[T, Enc]) -> SchemaWith[T, Enc, RD, RE]
 
 #external
 pub type SchemaAst
+pub fn SchemaAst::annotations(Self) -> @json.Json
+pub fn SchemaAst::tag(Self) -> String
 
 #external
 pub type SchemaBrandOut
-
-#external
-pub type SchemaCatchDecodingOut
-
-#external
-pub type SchemaCatchDecodingWithContextOut
-
-#external
-pub type SchemaCatchEncodingOut
-
-#external
-pub type SchemaCatchEncodingWithContextOut
 
 #external
 pub type SchemaClassOut
@@ -910,19 +1325,10 @@ pub type SchemaClassOut
 pub type SchemaDeclareConstructorOut
 
 #external
-pub type SchemaDecode
-
-#external
-pub type SchemaDecodeEffectOut
-
-#external
 pub type SchemaDecodeExitOut
 
 #external
 pub type SchemaDecodeOptionOut
-
-#external
-pub type SchemaDecodeOut
 
 #external
 pub type SchemaDecodePromiseOut
@@ -931,19 +1337,10 @@ pub type SchemaDecodePromiseOut
 pub type SchemaDecodeResultOut
 
 #external
-pub type SchemaDecodeSyncOut
-
-#external
 pub type SchemaDecodeUnknownExitOut
 
 #external
-pub type SchemaDecodeUnknownOptionOut
-
-#external
 pub type SchemaDecodeUnknownPromiseOut
-
-#external
-pub type SchemaDecodeUnknownResultOut
 
 #external
 pub type SchemaDefaultValue
@@ -953,9 +1350,6 @@ pub type SchemaDerive
 
 #external
 pub type SchemaDeriveOptions
-
-#external
-pub type SchemaEncode
 
 #external
 pub type SchemaEncodeEffectOut
@@ -982,9 +1376,6 @@ pub type SchemaEncodeResultOut
 pub type SchemaEncodeSyncOut
 
 #external
-pub type SchemaEncodeToOut
-
-#external
 pub type SchemaEncodeUnknownExitOut
 
 #external
@@ -1001,12 +1392,6 @@ pub type SchemaErrorOut
 
 #external
 pub type SchemaExtendToOut
-
-#external
-pub type SchemaF
-
-#external
-pub type SchemaFlipOut
 
 #external
 pub type SchemaFromBrandOut
@@ -1036,16 +1421,10 @@ pub type SchemaMakeIsLessThanOut
 pub type SchemaMakeIsMultipleOfOut
 
 #external
-pub type SchemaMiddlewareDecodingOut
-
-#external
-pub type SchemaMiddlewareEncodingOut
-
-#external
-pub type SchemaObject
-
-#external
 pub type SchemaOpaqueOut
+
+#external
+pub type SchemaOption
 
 #external
 pub type SchemaOptions
@@ -1076,6 +1455,9 @@ pub type SchemaRefineOut
 pub type SchemaRefinement
 
 #external
+pub type SchemaResult
+
+#external
 pub type SchemaTaggedClassOut
 
 #external
@@ -1101,24 +1483,24 @@ pub type SchemaTransformation
 
 #external
 pub type SchemaWith[T, Enc, RD, RE]
-pub fn[T, Enc, RD, RE, X] SchemaWith::decode_unknown_in(Self[T, Enc, RD, RE], X) -> @Effect.Effect[T, SchemaError, RD]
-pub fn[T, Enc, RD, RE] SchemaWith::encode_in(Self[T, Enc, RD, RE], T) -> @Effect.Effect[Enc, SchemaError, RE]
+pub fn[T, E, RD, RE] SchemaWith::array_of(Self[T, E, RD, RE]) -> Self[Array[T], FixedArray[E], RD, RE]
+pub fn[T, Enc, RD, RE] SchemaWith::ast(Self[T, Enc, RD, RE]) -> SchemaAst
+pub fn[T, Enc, RD, RE] SchemaWith::check(Self[T, Enc, RD, RE], Filter[T]) -> Self[T, Enc, RD, RE]
+pub fn[T, Enc, RD, RE] SchemaWith::decode_in(Self[T, Enc, RD, RE], Enc, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, RD]
+pub fn[T, Enc, RD, RE] SchemaWith::decode_json_in(Self[T, Enc, RD, RE], String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, RD]
+pub fn[Mid, T, Enc, RD, RE] SchemaWith::decode_to(Self[Mid, Enc, RD, RE], Self[T, Mid, RD, RE]) -> Self[T, Enc, RD, RE]
+pub fn[T, Enc, RD, RE, X] SchemaWith::decode_unknown_in(Self[T, Enc, RD, RE], X, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, RD]
+pub fn[T, Enc, RD, RE] SchemaWith::encode_in(Self[T, Enc, RD, RE], T, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[Enc, SchemaError, RE]
+pub fn[T, Enc, RD, RE] SchemaWith::encode_json_in(Self[T, Enc, RD, RE], T, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[String, SchemaError, RE]
+pub fn[T, Enc, RD, RE] SchemaWith::flip(Self[T, Enc, RD, RE]) -> Self[Enc, T, RE, RD]
+pub fn[T, Enc, RD, RE, RD2] SchemaWith::middleware_decoding(Self[T, Enc, RD, RE], (@Effect.Effect[T?, SchemaError, RD]) -> @Effect.Effect[T?, SchemaError, RD2]) -> Self[T, Enc, RD2, RE]
+pub fn[T, Enc, RD, RE, RE2] SchemaWith::middleware_encoding(Self[T, Enc, RD, RE], (@Effect.Effect[Enc?, SchemaError, RE]) -> @Effect.Effect[Enc?, SchemaError, RE2]) -> Self[T, Enc, RD, RE2]
+pub fn[T, E, RD, RE] SchemaWith::nullable(Self[T, E, RD, RE]) -> Self[T?, Wire, RD, RE]
 pub fn[T, Enc] SchemaWith::plain(Self[T, Enc, @Effect.NoEnv, @Effect.NoEnv]) -> Schema[T, Enc]
+pub fn[T, Enc, RD, RE] SchemaWith::to_json_schema(Self[T, Enc, RD, RE]) -> String
 
 #external
 pub type SchemaWithConstructorDefaultOut
-
-#external
-pub type SchemaWithDecodingDefaultKeyOut
-
-#external
-pub type SchemaWithDecodingDefaultOut
-
-#external
-pub type SchemaWithDecodingDefaultTypeKeyOut
-
-#external
-pub type SchemaWithDecodingDefaultTypeOut
 
 #external
 pub type Sensitive
@@ -1138,9 +1520,6 @@ pub type Struct
 
 #external
 pub type StructWithRest
-
-#external
-pub type Suspend
 
 #external
 pub type Sym
@@ -1164,31 +1543,42 @@ pub type TemplateLiteralParser
 pub type ToCodecArrayFromSingle
 
 #external
-pub type ToCodecGoJson
-
-#external
-pub type ToCodecJson
-
-#external
 pub type ToCodecStringTree
 
 #external
 pub type ToRepresentationOptions
 
 #external
-pub type ToType
+pub type Transformation[T, E, RD, RE]
+pub fn Transformation::capitalize() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
+pub fn[A, B, C, RD, RE] Transformation::compose(Self[B, A, RD, RE], Self[C, B, RD, RE]) -> Self[C, A, RD, RE]
+pub fn[T, E, RD, RE] Transformation::flip(Self[T, E, RD, RE]) -> Self[E, T, RE, RD]
+pub fn[T, E, RD, RE] Transformation::make(decode~ : Getter[T, E, RD], encode~ : Getter[E, T, RE]) -> Self[T, E, RD, RE]
+pub fn Transformation::snake_to_camel() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
+pub fn Transformation::to_lower_case() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
+pub fn Transformation::to_upper_case() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
+pub fn[T, E, RD, RE] Transformation::transform((E) -> T, (T) -> E) -> Self[T, E, RD, RE]
+pub fn[T, E, RD, RE] Transformation::transform_effect((E) -> @Effect.Effect[T, SchemaError, RD], (T) -> @Effect.Effect[E, SchemaError, RE]) -> Self[T, E, RD, RE]
+pub fn[T, E, RD, RE] Transformation::transform_optional((E?) -> T?, (T?) -> E?) -> Self[T, E, RD, RE]
+pub fn[T, E, RD, RE] Transformation::transform_try((E) -> T raise SchemaError, (T) -> E raise SchemaError) -> Self[T, E, RD, RE]
+pub fn Transformation::trim() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
+pub fn Transformation::uncapitalize() -> Self[String, String, @Effect.NoEnv, @Effect.NoEnv]
 
 #external
 pub type TupleWithRest
 
 #external
-pub type UndefinedOr
-
-#external
 pub type Union
 
-#external
-pub type UniqueArray
+pub struct UnionMember[T] {
+  // private fields
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum UnionMode {
+  AnyOf
+  OneOf
+}
 
 #external
 pub type UniqueSymbol
@@ -1225,6 +1615,11 @@ pub type VariantSchemaOverrideOut
 pub type Wire
 
 #external
+pub type WireOf[T]
+pub fn[T] WireOf::to_json(Self[T]) -> @json.Json
+pub fn[T] WireOf::to_wire(Self[T]) -> Wire
+
+#external
 pub type WithConstructorDefault
 
 #external
@@ -1233,3 +1628,12 @@ pub type WithDecodingDefaultKey
 // Type aliases
 
 // Traits
+pub trait HasLength {
+  fn _has_length_witness(Self) -> Unit
+}
+pub impl HasLength for String
+pub impl[T] HasLength for FixedArray[T]
+
+pub(open) trait HasSchema {
+  fn schema() -> Schema[Self, Wire]
+}

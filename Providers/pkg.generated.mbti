@@ -2,6 +2,7 @@
 package "opraying/effect/Providers"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
@@ -28,6 +29,18 @@ pub fn[A] terminal_is_quit_error(A) -> Bool
 pub fn terminal_make(TerminalImpl) -> Terminal
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror QuitError {
+  QuitError(message~ : String)
+}
+pub fn QuitError::equal(Self, Self) -> Bool
+pub fn QuitError::from_raw(@Effect.RawError) -> Self
+pub fn QuitError::message(Self) -> String
+pub fn QuitError::not_equal(Self, Self) -> Bool
+pub fn QuitError::output(Self, &Logger) -> Unit
+pub fn QuitError::to_repr(Self) -> @debug.Repr
+pub fn QuitError::to_string(Self) -> String
+pub impl Show for QuitError
 
 // Types and methods
 #external
@@ -63,6 +76,7 @@ pub impl HasTerminal for PlatformServices
 #external
 pub type Redacted[T]
 pub fn Redacted::key_hint(Self[String]) -> String
+pub fn[T] Redacted::label(Self[T]) -> String?
 pub fn[T] Redacted::make(T) -> Self[T]
 pub fn[T] Redacted::value(Self[T]) -> T
 pub fn[T] Redacted::wipe_unsafe(Self[T]) -> Bool
@@ -70,8 +84,14 @@ pub fn[T] Redacted::wipe_unsafe(Self[T]) -> Bool
 #external
 pub type Stdio
 pub fn[E, R] Stdio::args(Self) -> @Effect.Effect[Array[String], E, R]
+pub fn[R] Stdio::read_stdin_bytes(Self) -> @Effect.Effect[Array[Bytes], @FileSystem.PlatformError, R]
 pub fn Stdio::service_id() -> String
-pub fn[E, RIn] Stdio::test_layer(args? : Array[String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, R] Stdio::stderr_is_terminal(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Stdio::stdin_is_terminal(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Stdio::stdout_is_terminal(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, RIn] Stdio::test_layer(args? : ArrayView[String], on_stdout? : (String) -> Unit, on_stderr? : (String) -> Unit, stdin_is_terminal? : Bool, stdout_is_terminal? : Bool, stderr_is_terminal? : Bool) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[R] Stdio::write_stderr(Self, String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
+pub fn[R] Stdio::write_stdout(Self, String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
 pub impl @Effect.ServiceTag for Stdio
 
 #external
@@ -82,12 +102,46 @@ pub type Terminal
 pub fn[E, R] Terminal::columns(Self) -> @Effect.Effect[Int32, E, R]
 pub fn[R] Terminal::display(Self, String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
 pub fn[E, RIn] Terminal::make_layer(display~ : (String) -> Unit, columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, RIn] Terminal::make_layer_in(lines~ : ArrayView[String], columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, RIn] Terminal::make_layer_with(display~ : (String) -> Unit, lines? : ArrayView[String], columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[R] Terminal::read_input(Self) -> @Effect.Effect[UserInput, QuitError, R]
+pub fn[R] Terminal::read_line(Self) -> @Effect.Effect[String, QuitError, R]
 pub fn[E, R] Terminal::rows(Self) -> @Effect.Effect[Int32, E, R]
 pub fn Terminal::service_id() -> String
+pub fn[E, R] Terminal::size(Self) -> @Effect.Effect[TerminalSize, E, R]
 pub impl @Effect.ServiceTag for Terminal
 
 #external
 pub type TerminalImpl
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalKey {
+  name : String
+  ctrl : Bool
+  meta : Bool
+  shift : Bool
+}
+pub fn TerminalKey::equal(Self, Self) -> Bool
+pub fn TerminalKey::not_equal(Self, Self) -> Bool
+pub fn TerminalKey::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalSize {
+  columns : Int32
+  rows : Int32
+}
+pub fn TerminalSize::equal(Self, Self) -> Bool
+pub fn TerminalSize::not_equal(Self, Self) -> Bool
+pub fn TerminalSize::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UserInput {
+  input : String?
+  key : TerminalKey
+}
+pub fn UserInput::equal(Self, Self) -> Bool
+pub fn UserInput::not_equal(Self, Self) -> Bool
+pub fn UserInput::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

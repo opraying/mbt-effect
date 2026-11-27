@@ -3,7 +3,9 @@ package "opraying/effect/Workflow"
 
 import {
   "opraying/effect/Effect",
+  "opraying/effect/Schedule",
   "opraying/effect/Schema",
+  "opraying/effect/State",
 }
 
 // Values
@@ -17,9 +19,15 @@ pub fn[E, R] add_finalizer((@Effect.ExitRaw) -> @Effect.Effect[Unit, @Effect.NoE
 
 pub fn[E, R] capture_defects() -> @Effect.Effect[CaptureDefects, E, R]
 
+pub fn[Ok, Err, R : HasWorkflowInstance] compensate(@Effect.Effect[Ok, Err, R], (Ok) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Ok, Err, R]
+
+pub fn[Ok, Err, R : HasWorkflowInstance] compensate_with_cause(@Effect.Effect[Ok, Err, R], (Ok, @Effect.CauseRaw) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Ok, Err, R]
+
 pub fn[E, R] current_attempt() -> @Effect.Effect[CurrentAttempt, E, R]
 
 pub fn durable_clock_make(DurableClockOptionsHandle) -> DurableClock
+
+pub fn[Ok, Err, R : HasWorkflowEngine + HasWorkflowInstance] durable_deferred_into(@Effect.Effect[Ok, Err, R], DurableDeferred[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
 
 pub fn[R : HasWorkflowEngine] durable_deferred_race_all(DurableDeferredOptionsHandle) -> @Effect.Effect[Success, Error, R]
 
@@ -57,11 +65,19 @@ pub fn[E, R] suspend(instance? : WorkflowInstance) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] suspend_on_failure() -> @Effect.Effect[SuspendOnFailure, E, R]
 
-pub fn[A, E, R : @Effect.HasScope] with_compensation(@Effect.Effect[A, E, R], (A, @Effect.CauseRaw) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[A, E, R]
+pub fn workflow_annotation_key(String) -> @Effect.Key
 
 pub fn[E, R : HasWorkflowEngine] workflow_engine() -> @Effect.Effect[WorkflowEngine, E, R]
 
+pub fn[E] workflow_exit_fail(E) -> @Effect.ExitRaw
+
+pub fn[A] workflow_exit_succeed(A) -> @Effect.ExitRaw
+
 pub fn[E, R : HasWorkflowInstance] workflow_instance() -> @Effect.Effect[WorkflowInstance, E, R]
+
+pub fn workflow_result_encoded_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn[E, R : HasWorkflowInstance] workflow_scope() -> @Effect.Effect[@Effect.Closeable, E, R]
 
 pub fn[A, E, R] wrap_activity_result(@Effect.Effect[A, E, R], (A) -> Bool) -> @Effect.Effect[A, E, R]
 
@@ -72,7 +88,26 @@ pub fn[A, E, R] wrap_activity_result(@Effect.Effect[A, E, R], (A) -> Bool) -> @E
 pub type Activities
 
 #external
+pub type Activity[Ok, Err]
+pub fn[Ok, Err, S] Activity::annotate(Self[Ok, Err], @Effect.Key, S) -> Self[Ok, Err]
+pub fn[Ok, Err] Activity::annotate_merge(Self[Ok, Err], @Effect.Context) -> Self[Ok, Err]
+pub fn[Ok, Err] Activity::annotations(Self[Ok, Err]) -> @Effect.Context
+pub fn[Ok, Err] Activity::error_schema(Self[Ok, Err]) -> @Schema.Schema[Err, @Schema.Unknown]
+pub fn[Ok, Err, E, R : HasWorkflowEngine + HasWorkflowInstance] Activity::execute_encoded(Self[Ok, Err]) -> @Effect.Effect[@Schema.Unknown, E, R]
+pub fn[Ok, Err] Activity::exit_schema(Self[Ok, Err]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn[Ok, Err] Activity::exit_schema_partial(Self[Ok, Err]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn[Ok, SEnc, Err, EEnc, R] Activity::make(name~ : String, success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc], execute~ : @Effect.Effect[Ok, Err, R]) -> Self[Ok, Err]
+pub fn[Ok, Err] Activity::name(Self[Ok, Err]) -> String
+pub fn[Ok, Err] Activity::success_schema(Self[Ok, Err]) -> @Schema.Schema[Ok, @Schema.Unknown]
+pub fn[Ok, Err, R : HasWorkflowEngine + HasWorkflowInstance] Activity::to_effect(Self[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
+
+#external
 pub type ActivityRaceAllResult
+
+pub(all) struct ActivityState {
+  count : Int32
+  latch : @State.Latch
+}
 
 pub(all) struct CaptureDefects(Bool)
 pub fn CaptureDefects::default_value() -> Self
@@ -81,6 +116,12 @@ pub fn[A, E, R] CaptureDefects::provide(@Effect.Effect[A, E, R], Self) -> @Effec
 pub fn CaptureDefects::reference_id() -> String
 pub fn CaptureDefects::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for CaptureDefects
+
+#external
+pub type Complete
+pub fn Complete::exit(Self) -> @Effect.ExitRaw
+pub fn Complete::make(@Effect.ExitRaw) -> Self
+pub fn[Ok, OEnc, Err, EEnc] Complete::schema(success~ : @Schema.Schema[Ok, OEnc], error~ : @Schema.Schema[Err, EEnc]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub(all) struct CurrentAttempt(Double)
 pub fn CurrentAttempt::default_value() -> Self
@@ -95,6 +136,7 @@ pub type DeferredState
 
 #external
 pub type DurableClock
+pub fn DurableClock::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
 pub fn DurableClock::duration(Self) -> @Effect.Duration
 pub fn DurableClock::name(Self) -> String
 
@@ -104,23 +146,33 @@ pub type DurableClockOptionsHandle
 #external
 pub type DurableDeferred[Ok, Err]
 pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::done(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
-pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, Err] DurableDeferred::error_schema(Self[Ok, Err]) -> @Schema.Schema[Err, @Schema.Wire]
+pub fn[Ok, Err] DurableDeferred::exit_schema(Self[Ok, Err]) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail_cause(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::fail_with(Self[Ok, Err], token~ : String, error~ : Err) -> @Effect.Effect[Unit, E, R]
 pub fn[Ok, SEnc] DurableDeferred::infallible(String, success~ : @Schema.Schema[Ok, SEnc]) -> Self[Ok, @Effect.NoError]
 pub fn[Ok, SEnc, Err, EEnc] DurableDeferred::make(String, success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc]) -> Self[Ok, Err]
+pub fn[Ok, Err] DurableDeferred::name(Self[Ok, Err]) -> String
 pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::succeed(Self[Ok, Err], token~ : String, value~ : Ok) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, Err] DurableDeferred::success_schema(Self[Ok, Err]) -> @Schema.Schema[Ok, @Schema.Wire]
 pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::token(Self[Ok, Err]) -> @Effect.Effect[String, E, R]
 pub fn[E] DurableDeferred::token_from_execution_id(Self[Success, E], DurableDeferredOptionsHandle) -> Token
 pub fn[E2, E, R] DurableDeferred::token_from_payload(Self[Success, E2], DurableDeferredOptionsHandle) -> @Effect.Effect[Token, E, R]
 pub fn[Ok, Err, R : HasWorkflowEngine] DurableDeferred::wait(Self[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
+pub fn[Ok, Err, E, R] DurableDeferred::with_activity_attempt(Self[Ok, Err]) -> @Effect.Effect[Self[Ok, Err], E, R]
 
 #external
 pub type DurableDeferredOptionsHandle
 
 #external
 pub type DurableQueue
+pub fn DurableQueue::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
 pub fn[E, RIn : HasWorkflowEngine] DurableQueue::durable_queue_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Payload, PEnc] DurableQueue::from_schema(name~ : String, payload~ : @Schema.Schema[Payload, PEnc], idempotency_key~ : (Payload) -> String) -> Self
+pub fn DurableQueue::idempotency_key(Self, DurableQueuePayload) -> String
 pub fn[E, R : HasWorkflowEngine] DurableQueue::make_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Effect[Unit, E, R]
+pub fn DurableQueue::name(Self) -> String
+pub fn DurableQueue::payload_schema(Self) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 pub fn[R : HasWorkflowEngine] DurableQueue::process(Self, DurableQueuePayload, options? : DurableQueueOptionsHandle) -> @Effect.Effect[DurableQueueProcessResult, Error, R]
 
 #external
@@ -163,23 +215,61 @@ pub fn SuspendOnFailure::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for SuspendOnFailure
 
 #external
+pub type Suspended
+pub fn Suspended::cause(Self) -> @Effect.CauseRaw?
+pub fn Suspended::failed(Self) -> Bool
+pub fn Suspended::make(cause? : @Effect.CauseRaw, failed? : Bool) -> Self
+pub fn Suspended::schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+#external
 pub type Token
+
+#external
+pub type TokenParsed
+pub fn TokenParsed::deferred_name(Self) -> String
+pub fn TokenParsed::execution_id(Self) -> String
+pub fn TokenParsed::from_string_schema() -> @Schema.Schema[Self, String]
+pub fn TokenParsed::make(workflow_name~ : String, execution_id~ : String, deferred_name~ : String) -> Self
+pub fn TokenParsed::workflow_name(Self) -> String
 
 #external
 pub type Union
 
 #external
 pub type Workflow[Payload, Ok, Err]
+pub fn[Payload, Ok, Err, S] Workflow::annotate(Self[Payload, Ok, Err], @Effect.Key, S) -> Self[Payload, Ok, Err]
+pub fn[Payload, Ok, Err] Workflow::annotate_merge(Self[Payload, Ok, Err], @Effect.Context) -> Self[Payload, Ok, Err]
+pub fn[Payload, Ok, Err] Workflow::annotations(Self[Payload, Ok, Err]) -> @Effect.Context
+pub fn[Payload, Ok, Err] Workflow::error_schema(Self[Payload, Ok, Err]) -> @Schema.Schema[Err, @Schema.Wire]
 pub fn[Payload, Ok, Err, R : HasWorkflowEngine] Workflow::execute(Self[Payload, Ok, Err], Payload) -> @Effect.Effect[Ok, Err, R]
 pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(Self[Payload, Ok, @Effect.NoError], Payload) -> @Effect.Effect[Ok, E, R]
+pub fn[Payload, Ok, Err, E, R] Workflow::execution_id(Self[Payload, Ok, Err], Payload) -> @Effect.Effect[String, E, R]
+pub fn[Payload, Ok, Err] Workflow::idempotency_key(Self[Payload, Ok, Err], Payload) -> String
 pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(String, payload~ : @Schema.Schema[Payload, PEnc], success~ : @Schema.Schema[Ok, SEnc], idempotency_key~ : (Payload) -> String) -> Self[Payload, Ok, @Effect.NoError]
+pub fn[Payload, Ok, Err, E, R : HasWorkflowEngine] Workflow::interrupt(Self[Payload, Ok, Err], String) -> @Effect.Effect[Unit, E, R]
 pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] Workflow::make(String, payload~ : @Schema.Schema[Payload, PEnc], success~ : @Schema.Schema[Ok, SEnc], error~ : @Schema.Schema[Err, EEnc], idempotency_key~ : (Payload) -> String) -> Self[Payload, Ok, Err]
+pub fn[Payload, Ok, Err] Workflow::name(Self[Payload, Ok, Err]) -> String
+pub fn[Payload, Ok, Err] Workflow::payload_schema(Self[Payload, Ok, Err]) -> @Schema.Schema[Payload, @Schema.Wire]
+pub fn[Payload, Ok, Err, E, R : HasWorkflowEngine] Workflow::poll(Self[Payload, Ok, Err], String) -> @Effect.Effect[Result[Ok, Err]?, E, R]
+pub fn[Payload, Ok, Err, E, R : HasWorkflowEngine] Workflow::resume_(Self[Payload, Ok, Err], String) -> @Effect.Effect[Unit, E, R]
+pub fn[Payload, Ok, Err] Workflow::success_schema(Self[Payload, Ok, Err]) -> @Schema.Schema[Ok, @Schema.Wire]
+pub fn[Payload, Ok, Err, E, R] Workflow::suspended_retry_schedule(Self[Payload, Ok, Err]) -> @Schedule.Schedule[@Schema.Unknown, WorkflowInstance, E, R]?
 pub fn[Payload, Ok, Err, E, RIn : HasWorkflowEngine] Workflow::to_layer(Self[Payload, Ok, Err], (Payload) -> @Effect.Effect[Ok, Err, @Effect.Provided[WorkflowEngine]]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[Payload, Ok, Err, E, R, RIn : HasWorkflowEngine] Workflow::to_layer_in(Self[Payload, Ok, Err], (Payload) -> @Effect.Effect[Ok, Err, R], (RIn, @Effect.Provided[@Effect.Scope]) -> R) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[Payload, Ok, Err, E, R, RIn : HasWorkflowEngine] Workflow::to_layer_with_instance(Self[Payload, Ok, Err], (Payload) -> @Effect.Effect[Ok, Err, R], (RIn, @Effect.Provided[WorkflowInstance], @Effect.Provided[@Effect.Scope]) -> R) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 #external
 pub type WorkflowEngine
+pub fn[Ok, Err, E, R : HasWorkflowInstance] WorkflowEngine::activity_execute(Self, Activity[Ok, Err], Int32) -> @Effect.Effect[Result[Ok, Err]?, E, R]
+pub fn[Ok, Err, E, R] WorkflowEngine::deferred_done(Self, DurableDeferred[Ok, Err], workflow_name~ : String, execution_id~ : String, deferred_name~ : String, exit~ : @Effect.ExitRaw) -> @Effect.Effect[Unit, E, R]
+pub fn[Ok, Err, E, R : HasWorkflowInstance] WorkflowEngine::deferred_result(Self, DurableDeferred[Ok, Err]) -> @Effect.Effect[@Effect.Exit[Ok, Err]?, E, R]
+pub fn[Payload, Ok, Err, E, R] WorkflowEngine::interrupt(Self, Workflow[Payload, Ok, Err], String) -> @Effect.Effect[Unit, E, R]
+pub fn[Payload, Ok, Err, E, R] WorkflowEngine::interrupt_unsafe(Self, Workflow[Payload, Ok, Err], String) -> @Effect.Effect[Unit, E, R]
 pub fn[E, RIn] WorkflowEngine::memory_layer_async() -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[Payload, Ok, Err, E, R] WorkflowEngine::poll(Self, Workflow[Payload, Ok, Err], String) -> @Effect.Effect[Result[Ok, Err]?, E, R]
+pub fn[Payload, Ok, Err, E, RH, R : @Effect.HasScope] WorkflowEngine::register(Self, Workflow[Payload, Ok, Err], (Payload, String) -> @Effect.Effect[Ok, Err, RH]) -> @Effect.Effect[Unit, E, R]
+pub fn[Payload, Ok, Err, E, R] WorkflowEngine::resume_(Self, Workflow[Payload, Ok, Err], String) -> @Effect.Effect[Unit, E, R]
+pub fn[Payload, Ok, Err, E, R] WorkflowEngine::schedule_clock(Self, Workflow[Payload, Ok, Err], execution_id~ : String, clock~ : DurableClock) -> @Effect.Effect[Unit, E, R]
 pub fn WorkflowEngine::service_id() -> String
 pub impl @Effect.ServiceTag for WorkflowEngine
 
@@ -191,7 +281,18 @@ pub type WorkflowHttpApi
 
 #external
 pub type WorkflowInstance
+pub fn WorkflowInstance::abandoned(Self) -> Bool
+pub fn WorkflowInstance::activity_state(Self) -> ActivityState
+pub fn WorkflowInstance::awaited_deferreds(Self) -> Array[(String, Int32)]
+pub fn WorkflowInstance::cause(Self) -> @Effect.CauseRaw?
+pub fn WorkflowInstance::completed_deferreds(Self) -> Array[String]
+pub fn WorkflowInstance::execution_id(Self) -> String
+pub fn WorkflowInstance::failed(Self) -> Bool
+pub fn WorkflowInstance::interrupted(Self) -> Bool
+pub fn WorkflowInstance::scope(Self) -> @Effect.Closeable
 pub fn WorkflowInstance::service_id() -> String
+pub fn WorkflowInstance::suspended(Self) -> Bool
+pub fn WorkflowInstance::workflow(Self) -> Workflow[@Schema.Unknown, @Schema.Unknown, @Schema.Unknown]
 pub impl @Effect.ServiceTag for WorkflowInstance
 
 #external

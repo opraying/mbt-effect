@@ -374,4 +374,8 @@ test "Phase 6: Effect::catch_tag, catch_tags, tap_error_tag, catch_reason, unwra
     abort("expected unwrapped reason failure")
   }
   assert_eq(inner_err.tag(), Some("RateLimit"))
+  assert_eq(nested.get_string("_tag"), Some("AiError"))
+  assert_eq(nested.get_string("retryAfter"), None)
+  assert_eq(inner_err.get_int("retryAfter"), Some(15))
+  assert_eq(nested.get_int("_tag"), None)
 }

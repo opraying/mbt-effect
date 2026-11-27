@@ -5,15 +5,15 @@ extern "js" fn ffi_prompt_opts_with_validate(
   opts : @ffi.Js,
   validate : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (opts, validate) => ({ ...opts, validate })
+  #| (opts, validate) => ({ ...(opts ?? {}), validate })
 
 ///|
 extern "js" fn ffi_prompt_opts_message(opts : @ffi.Js) -> String =
-  #| (opts) => String(opts.message ?? "")
+  #| (opts) => String(opts?.message ?? "")
 
 ///|
 extern "js" fn ffi_prompt_opts_has_validate(opts : @ffi.Js) -> Bool =
-  #| (opts) => typeof opts.validate === "function"
+  #| (opts) => typeof opts?.validate === "function"
 
 ///|
 extern "js" fn ffi_prompt_opts_run_validate(

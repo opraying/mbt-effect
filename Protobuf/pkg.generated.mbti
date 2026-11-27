@@ -3,26 +3,138 @@ package "opraying/effect/Protobuf"
 
 import {
   "moonbitlang/core/debug",
-  "moonbitlang/core/json",
   "opraying/effect/Effect",
   "opraying/effect/Schema",
 }
 
 // Values
-pub fn message_get_extension(ProtobufObject, ExtensionDescriptor) -> Result[@Schema.Unknown, ProtobufMessageError]
+pub fn descriptor_file() -> FileDescriptor
 
-pub fn[A, V] message_set_extension(A, ExtensionDescriptor, V) -> Result[ProtobufMessageSetExtensionOutOk, ProtobufMessageError]
+pub fn descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn descriptor_proto_extension_range_descriptor() -> MessageDescriptor
+
+pub fn descriptor_proto_reserved_range_descriptor() -> MessageDescriptor
+
+pub fn edition_code(String) -> Int32?
+
+pub fn enum_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn enum_descriptor_proto_enum_reserved_range_descriptor() -> MessageDescriptor
+
+pub fn enum_options_descriptor() -> MessageDescriptor
+
+pub fn enum_value_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn enum_value_options_descriptor() -> MessageDescriptor
+
+pub fn extension_range_options_declaration_descriptor() -> MessageDescriptor
+
+pub fn extension_range_options_descriptor() -> MessageDescriptor
+
+pub fn extension_range_options_verification_state_code(String) -> Int32?
+
+pub fn feature_set_defaults_descriptor() -> MessageDescriptor
+
+pub fn feature_set_defaults_feature_set_edition_default_descriptor() -> MessageDescriptor
+
+pub fn feature_set_descriptor() -> MessageDescriptor
+
+pub fn feature_set_enforce_naming_style_code(String) -> Int32?
+
+pub fn feature_set_enum_type_code(String) -> Int32?
+
+pub fn feature_set_field_presence_code(String) -> Int32?
+
+pub fn feature_set_json_format_code(String) -> Int32?
+
+pub fn feature_set_message_encoding_code(String) -> Int32?
+
+pub fn feature_set_proto_limits_feature_descriptor() -> MessageDescriptor
+
+pub fn feature_set_proto_limits_feature_enforce_proto_limits_code(String) -> Int32?
+
+pub fn feature_set_repeated_field_encoding_code(String) -> Int32?
+
+pub fn feature_set_utf8_validation_code(String) -> Int32?
+
+pub fn feature_set_visibility_feature_default_symbol_visibility_code(String) -> Int32?
+
+pub fn feature_set_visibility_feature_descriptor() -> MessageDescriptor
+
+pub fn field_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn field_label_code(String) -> Int32?
+
+pub fn field_options_c_type_code(String) -> Int32?
+
+pub fn field_options_descriptor() -> MessageDescriptor
+
+pub fn field_options_edition_default_descriptor() -> MessageDescriptor
+
+pub fn field_options_feature_support_descriptor() -> MessageDescriptor
+
+pub fn field_options_js_type_code(String) -> Int32?
+
+pub fn field_options_option_retention_code(String) -> Int32?
+
+pub fn field_options_option_target_type_code(String) -> Int32?
+
+pub fn field_type_code(String) -> Int32?
+
+pub fn file_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn file_descriptor_set_descriptor() -> MessageDescriptor
+
+pub fn file_options_descriptor() -> MessageDescriptor
+
+pub fn file_options_optimize_mode_code(String) -> Int32?
+
+pub fn generated_code_info_annotation_descriptor() -> MessageDescriptor
+
+pub fn generated_code_info_annotation_semantic_code(String) -> Int32?
+
+pub fn generated_code_info_descriptor() -> MessageDescriptor
+
+pub fn message_options_descriptor() -> MessageDescriptor
+
+pub fn method_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn method_options_descriptor() -> MessageDescriptor
+
+pub fn method_options_idempotency_level_code(String) -> Int32?
+
+pub fn oneof_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn oneof_options_descriptor() -> MessageDescriptor
+
+pub fn service_descriptor_proto_descriptor() -> MessageDescriptor
+
+pub fn service_options_descriptor() -> MessageDescriptor
+
+pub fn source_code_info_descriptor() -> MessageDescriptor
+
+pub fn source_code_info_location_descriptor() -> MessageDescriptor
+
+pub fn symbol_visibility_code(String) -> Int32?
+
+pub fn uninterpreted_option_descriptor() -> MessageDescriptor
+
+pub fn uninterpreted_option_name_part_descriptor() -> MessageDescriptor
 
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror ProtobufError {
   ProtobufError(message~ : String)
 }
+pub fn ProtobufError::descriptor(String) -> Self
 pub fn ProtobufError::equal(Self, Self) -> Bool
 pub fn ProtobufError::from_raw(@Effect.RawError) -> Self
 pub fn ProtobufError::message(Self) -> String
+pub fn ProtobufError::message_error(String) -> Self
 pub fn ProtobufError::not_equal(Self, Self) -> Bool
 pub fn ProtobufError::output(Self, &Logger) -> Unit
+pub fn ProtobufError::reader_error(String) -> Self
 pub fn ProtobufError::to_repr(Self) -> @debug.Repr
 pub fn ProtobufError::to_string(Self) -> String
 pub impl Show for ProtobufError
@@ -30,6 +142,8 @@ pub impl Show for ProtobufError
 // Types and methods
 #external
 pub type DescriptorRegistry
+pub fn DescriptorRegistry::extension(Self, String) -> ExtensionDescriptor raise ProtobufError
+pub fn DescriptorRegistry::find_extension(Self, String, Int32) -> ExtensionDescriptor raise ProtobufError
 pub fn DescriptorRegistry::from_descriptor_set(Bytes) -> Self raise ProtobufError
 pub fn DescriptorRegistry::from_file_json(String) -> Self raise ProtobufError
 pub fn DescriptorRegistry::from_message_fields(String, Array[FieldSpec], package_name? : String) -> Self raise ProtobufError
@@ -37,7 +151,9 @@ pub fn DescriptorRegistry::message(Self, String) -> MessageDescriptor raise Prot
 
 #external
 pub type ExtensionDescriptor
-pub fn ExtensionDescriptor::from_json(@json.Json) -> Self
+pub fn ExtensionDescriptor::name(Self) -> String
+pub fn ExtensionDescriptor::number(Self) -> Int32
+pub fn ExtensionDescriptor::type_name(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FieldLabel {
@@ -87,6 +203,10 @@ pub fn FieldType::not_equal(Self, Self) -> Bool
 pub fn FieldType::to_repr(Self) -> @debug.Repr
 
 #external
+pub type FileDescriptor
+pub fn FileDescriptor::name(Self) -> String
+
+#external
 pub type MessageDescriptor
 pub fn MessageDescriptor::field_names(Self) -> Array[String]
 pub fn MessageDescriptor::name(Self) -> String
@@ -94,21 +214,15 @@ pub fn MessageDescriptor::type_name(Self) -> String
 
 #external
 pub type ProtobufMessage
-pub fn ProtobufMessage::decode_json(MessageDescriptor, Bytes) -> String raise ProtobufError
-pub fn[T, Enc, R] ProtobufMessage::decode_schema(MessageDescriptor, @Schema.Schema[T, Enc], Bytes) -> @Effect.Effect[T, Error, R]
-pub fn ProtobufMessage::decode_unknown(MessageDescriptor, Bytes, read_unknown_fields? : Bool) -> @Schema.Unknown raise ProtobufError
-pub fn ProtobufMessage::encode_json(MessageDescriptor, String) -> Bytes raise ProtobufError
-pub fn[T, Enc, R] ProtobufMessage::encode_schema(MessageDescriptor, @Schema.Schema[T, Enc], T) -> @Effect.Effect[Bytes, Error, R]
-pub fn ProtobufMessage::encode_unknown(MessageDescriptor, @Schema.Unknown, write_unknown_fields? : Bool) -> Bytes raise ProtobufError
-
-#external
-pub type ProtobufMessageError
-
-#external
-pub type ProtobufMessageSetExtensionOutOk
-
-#external
-pub type ProtobufObject
+pub fn ProtobufMessage::decode_json(MessageDescriptor, Bytes, max_depth? : Int32) -> String raise ProtobufError
+pub fn[T, Enc, R] ProtobufMessage::decode_schema(MessageDescriptor, @Schema.Schema[T, Enc], Bytes, max_depth? : Int32) -> @Effect.Effect[T, Error, R]
+pub fn ProtobufMessage::decode_unknown(MessageDescriptor, Bytes, read_unknown_fields? : Bool, max_depth? : Int32) -> @Schema.Unknown raise ProtobufError
+pub fn ProtobufMessage::encode_json(MessageDescriptor, String, max_depth? : Int32) -> Bytes raise ProtobufError
+pub fn[T, Enc, R] ProtobufMessage::encode_schema(MessageDescriptor, @Schema.Schema[T, Enc], T, max_depth? : Int32) -> @Effect.Effect[Bytes, Error, R]
+pub fn ProtobufMessage::encode_unknown(MessageDescriptor, @Schema.Unknown, write_unknown_fields? : Bool, max_depth? : Int32) -> Bytes raise ProtobufError
+pub fn ProtobufMessage::get_extension(@Schema.Unknown, ExtensionDescriptor) -> @Schema.Unknown? raise ProtobufError
+pub fn ProtobufMessage::set_extension(@Schema.Unknown, ExtensionDescriptor, @Schema.Unknown?) -> @Schema.Unknown raise ProtobufError
+pub fn ProtobufMessage::unknown_fields_symbol_key() -> String
 
 #external
 pub type ProtobufReader
@@ -117,20 +231,26 @@ pub fn ProtobufReader::bytes(Self) -> Bytes raise ProtobufError
 pub fn ProtobufReader::delimited(Self) -> Self raise ProtobufError
 pub fn ProtobufReader::double(Self) -> Double raise ProtobufError
 pub fn ProtobufReader::fixed32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::fixed32_u(Self) -> UInt32 raise ProtobufError
+pub fn ProtobufReader::fixed64(Self) -> UInt64 raise ProtobufError
 pub fn ProtobufReader::float(Self) -> Double raise ProtobufError
 pub fn ProtobufReader::from_bytes(Bytes) -> Self
 pub fn ProtobufReader::int32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::int64(Self) -> Int64 raise ProtobufError
 pub fn ProtobufReader::int64_str(Self) -> String raise ProtobufError
 pub fn ProtobufReader::is_done(Self) -> Bool
 pub fn ProtobufReader::len(Self) -> Int32
 pub fn ProtobufReader::pos(Self) -> Int32
 pub fn ProtobufReader::read_tag(Self) -> (Int32, WireType) raise ProtobufError
 pub fn ProtobufReader::sfixed32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::sfixed64(Self) -> Int64 raise ProtobufError
 pub fn ProtobufReader::sint32(Self) -> Int32 raise ProtobufError
+pub fn ProtobufReader::sint64(Self) -> Int64 raise ProtobufError
 pub fn ProtobufReader::skip_type(Self, WireType) -> Unit raise ProtobufError
 pub fn ProtobufReader::string(Self) -> String raise ProtobufError
 pub fn ProtobufReader::uint32(Self) -> Int32 raise ProtobufError
 pub fn ProtobufReader::uint32_u(Self) -> UInt32 raise ProtobufError
+pub fn ProtobufReader::uint64(Self) -> UInt64 raise ProtobufError
 pub fn ProtobufReader::uint64_str(Self) -> String raise ProtobufError
 
 #external
@@ -140,18 +260,24 @@ pub fn ProtobufWriter::bytes(Self, Bytes) -> Unit
 pub fn ProtobufWriter::double(Self, Double) -> Unit
 pub fn ProtobufWriter::finish(Self) -> Bytes raise ProtobufError
 pub fn ProtobufWriter::fixed32(Self, Int32) -> Unit
+pub fn ProtobufWriter::fixed32_u(Self, UInt32) -> Unit
+pub fn ProtobufWriter::fixed64(Self, UInt64) -> Unit
 pub fn ProtobufWriter::float(Self, Double) -> Unit
 pub fn ProtobufWriter::fork(Self) -> Unit
 pub fn ProtobufWriter::int32(Self, Int32) -> Unit
+pub fn ProtobufWriter::int64(Self, Int64) -> Unit
 pub fn ProtobufWriter::int64_str(Self, String) -> Unit raise ProtobufError
 pub fn ProtobufWriter::join(Self) -> Unit raise ProtobufError
 pub fn ProtobufWriter::make() -> Self
 pub fn ProtobufWriter::raw(Self, Bytes) -> Unit
 pub fn ProtobufWriter::sfixed32(Self, Int32) -> Unit
+pub fn ProtobufWriter::sfixed64(Self, Int64) -> Unit
 pub fn ProtobufWriter::sint32(Self, Int32) -> Unit
+pub fn ProtobufWriter::sint64(Self, Int64) -> Unit
 pub fn ProtobufWriter::string(Self, String) -> Unit
 pub fn ProtobufWriter::uint32(Self, Int32) -> Unit
 pub fn ProtobufWriter::uint32_u(Self, UInt32) -> Unit
+pub fn ProtobufWriter::uint64(Self, UInt64) -> Unit
 pub fn ProtobufWriter::uint64_str(Self, String) -> Unit raise ProtobufError
 pub fn ProtobufWriter::write_tag(Self, Int32, WireType) -> Unit raise ProtobufError
 

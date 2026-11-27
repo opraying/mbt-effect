@@ -1,45 +1,49 @@
 // ---- ParsedPath & FileUrl -------------------------------------------------------
 
 ///|
+extern "js" fn ffi_path_str_field(obj : @ffi.Js, key : String) -> String =
+  #| (obj, key) => (obj !== null && obj !== undefined && typeof obj[key] === "string") ? obj[key] : String(obj?.[key] ?? "")
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::root(self : ParsedPath) -> String {
-  @ffi.ffi_get(@ffi.js(self), "root").cast()
+  ffi_path_str_field(@ffi.js(self), "root")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::dir(self : ParsedPath) -> String {
-  @ffi.ffi_get(@ffi.js(self), "dir").cast()
+  ffi_path_str_field(@ffi.js(self), "dir")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::base(self : ParsedPath) -> String {
-  @ffi.ffi_get(@ffi.js(self), "base").cast()
+  ffi_path_str_field(@ffi.js(self), "base")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::ext(self : ParsedPath) -> String {
-  @ffi.ffi_get(@ffi.js(self), "ext").cast()
+  ffi_path_str_field(@ffi.js(self), "ext")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::name(self : ParsedPath) -> String {
-  @ffi.ffi_get(@ffi.js(self), "name").cast()
+  ffi_path_str_field(@ffi.js(self), "name")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn FileUrl::href(self : FileUrl) -> String {
-  @ffi.ffi_get(@ffi.js(self), "href").cast()
+  ffi_path_str_field(@ffi.js(self), "href")
 }
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn FileUrl::pathname(self : FileUrl) -> String {
-  @ffi.ffi_get(@ffi.js(self), "pathname").cast()
+  ffi_path_str_field(@ffi.js(self), "pathname")
 }
 
 ///|
@@ -184,7 +188,11 @@ extern "js" fn ffi_posix_impl(
   #|   };
   #|   const fromFileUrl = (u) => {
   #|     if (!u || u.protocol !== "file:") return fail(badArg({ module: "Path", method: "fromFileUrl", description: "URL must be of scheme file" }));
-  #|     return succeed(decodeURIComponent(u.pathname));
+  #|     try {
+  #|       return succeed(decodeURIComponent(u.pathname));
+  #|     } catch (_) {
+  #|       return fail(badArg({ module: "Path", method: "fromFileUrl", description: "Malformed file URL pathname" }));
+  #|     }
   #|   };
   #|   return { sep: "/", basename, dirname, extname, format, fromFileUrl, isAbsolute, join, normalize, parse, relative, resolve, toFileUrl, toNamespacedPath: (p) => p };
   #| }

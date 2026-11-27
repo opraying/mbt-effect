@@ -163,6 +163,16 @@ pub fn[K, A, E] TypedScopedCache::as_raw(
   self : TypedScopedCache[K, A, E],
 ) -> ScopedCache = "%identity"
 
+///|
+/// Return the maximum capacity configured for this `TypedScopedCache` (`ScopedCache.capacity`).
+///
+/// - **Upstream**: `effect/ScopedCache.ScopedCache.capacity`
+pub fn[K, A, E] TypedScopedCache::max_capacity(
+  self : TypedScopedCache[K, A, E],
+) -> Int32 {
+  @ffi.ffi_to_int32(ffi_curated_cache_capacity(@ffi.js(self.as_raw())))
+}
+
 // ---- Elastic TTL Pool (effect/Pool.makeWithTTL) -----------------------------
 
 ///|
@@ -255,4 +265,72 @@ pub fn[A, E, E2, R : @Effect.HasScope, D : @Effect.ToDuration] Pool::make_with_t
     strat_js,
   )
   ffi_cb_pool_make_with_ttl(opts).cast()
+}
+
+///|
+/// Lifecycle state of a `ScopedCache` (`Open` or `Closed`).
+#external
+pub type ScopedCacheState
+
+///|
+/// Return `true` while the owning scope is still open (`state._tag === "Open"`).
+///
+/// - **Extension**: MoonBit idiomatic accessor for `ScopedCacheState` in `opraying/effect/State`.
+pub fn ScopedCacheState::is_open(self : ScopedCacheState) -> Bool {
+  ffi_scoped_cache_state_tag(@ffi.js(self)) == "Open"
+}
+
+///|
+/// Return `true` after the owning scope has closed (`state._tag === "Closed"`).
+///
+/// - **Extension**: MoonBit idiomatic accessor for `ScopedCacheState` in `opraying/effect/State`.
+pub fn ScopedCacheState::is_closed(self : ScopedCacheState) -> Bool {
+  ffi_scoped_cache_state_tag(@ffi.js(self)) == "Closed"
+}
+
+///|
+/// Invoke the underlying scoped lookup effect for `key` directly (`ScopedCache.lookup`).
+///
+/// - **Upstream**: `effect/ScopedCache.ScopedCache.lookup`
+pub fn[K, A, E, R : @Effect.HasScope] TypedScopedCache::lookup(
+  self : TypedScopedCache[K, A, E],
+  key : K,
+) -> @Effect.Effect[A, E, R] {
+  let _cap : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  ignore(_cap)
+  @Effect.unsafe_from_js(ffi_scoped_cache_lookup(@ffi.js(self), @ffi.js(key)))
+}
+
+///|
+/// Access the internal lifecycle state of `self` (`ScopedCache.state`).
+///
+/// - **Upstream**: `effect/ScopedCache.ScopedCache.state`
+pub fn[K, A, E] TypedScopedCache::state(
+  self : TypedScopedCache[K, A, E],
+) -> ScopedCacheState {
+  ffi_scoped_cache_state(@ffi.js(self)).cast()
+}
+
+///|
+/// Compute the configured time-to-live duration for `exit` and `key` (`ScopedCache.timeToLive`).
+///
+/// - **Upstream**: `effect/ScopedCache.ScopedCache.timeToLive`
+pub fn[K, A, E] TypedScopedCache::time_to_live(
+  self : TypedScopedCache[K, A, E],
+  exit : @Effect.ExitRaw,
+  key : K,
+) -> @Effect.Duration {
+  ffi_scoped_cache_time_to_live(@ffi.js(self), @ffi.js(exit), @ffi.js(key)).cast()
+}
+
+///|
+/// Compute the configured time-to-live duration for a successful `value` and `key`.
+///
+/// - **Extension**: MoonBit idiomatic helper calling `TypedScopedCache::time_to_live` in `opraying/effect/State`.
+pub fn[K, A, E] TypedScopedCache::time_to_live_for_value(
+  self : TypedScopedCache[K, A, E],
+  value : A,
+  key : K,
+) -> @Effect.Duration {
+  self.time_to_live(ffi_exit_succeed(@ffi.js(value)).cast(), key)
 }

@@ -264,3 +264,105 @@ test "retry_layer: retries failing layer build according to schedule" {
   assert_eq(svc_eff.provide_layer(retried).run_sync(), 3)
   assert_eq(attempts, 3)
 }
+
+///|
+async test "Schedule: typed duration, during, fibonacci, windowed, and cron" {
+  let one : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
+    1,
+  )
+  let mut dur_step = -1.0
+  let d_out = one
+    |> @Schedule.repeat(
+      @Schedule.Schedule::duration(1).tap_output(fn(d) {
+        @Effect.sync(fn() { dur_step = d.to_millis() })
+      }),
+    )
+    |> @Async.wait
+  assert_eq(dur_step, 1.0)
+  assert_eq(d_out.to_millis(), 0.0)
+
+  let during_out = one
+    |> @Schedule.repeat(@Schedule.Schedule::during(2))
+    |> @Async.wait
+  assert_true(during_out.to_millis() >= 0.0)
+
+  let fib_out = one
+    |> @Schedule.repeat(
+      @Schedule.Schedule::fibonacci(1).while_output(fn(d) {
+        d.to_millis() < 2.0
+      }),
+    )
+    |> @Async.wait
+  assert_true(fib_out.to_millis() >= 1.0)
+
+  let win_out = one
+    |> @Schedule.repeat(
+      @Schedule.Schedule::windowed(1).while_output(fn(_) { false }),
+    )
+    |> @Async.wait
+  assert_eq(win_out, 0)
+
+  let bad_tz : @Effect.Effect[
+    @Schedule.Duration,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.succeed(1)
+    |> @Schedule.repeat(@Schedule.Schedule::cron("* * * * *", tz="Not/A_Zone"))
+  assert_true(bad_tz.run_sync_exit() is Failure(Die(_)))
+}
+
+///|
+async test "Schedule: concat, concat_result, and modify_delay" {
+  let c_outputs : Array[String] = []
+  let c_sched : @Schedule.Schedule[
+    String,
+    Int32,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Schedule.Schedule::recurs(1)
+    .as_("first")
+    .concat(@Schedule.Schedule::recurs(1).as_("second"))
+    .tap_output(fn(s) { @Effect.sync(fn() { c_outputs.push(s) }) })
+  let _ = (
+      @Effect.succeed(1) |> @Schedule.repeat(c_sched) :
+      @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv])
+    |> @Async.wait
+  assert_true(c_outputs.contains("first") && c_outputs.contains("second"))
+
+  let res_outputs : Array[Result[String, Int32]] = []
+  let cr_sched : @Schedule.Schedule[
+    Result[String, Int32],
+    Int32,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Schedule.Schedule::recurs(1)
+    .concat_result(@Schedule.Schedule::recurs(1).as_("done"))
+    .tap_output(fn(r) { @Effect.sync(fn() { res_outputs.push(r) }) })
+  let cr_last = (
+      @Effect.succeed(1) |> @Schedule.repeat(cr_sched) :
+      @Effect.Effect[Result[String, Int32], @Effect.NoError, @Effect.NoEnv])
+    |> @Async.wait
+  assert_eq(cr_last, Ok("done"))
+  assert_true(res_outputs.contains(Err(0)) && res_outputs.contains(Ok("done")))
+
+  let seen_delays : Array[Double] = []
+  let md_sched : @Schedule.Schedule[
+    Int32,
+    Int32,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Schedule.Schedule::spaced(1000)
+    .while_output(fn(n) { n < 1 })
+    .modify_delay(fn(d) {
+      @Effect.sync(fn() {
+        seen_delays.push(d.to_millis())
+        @Effect.Duration::millis(0)
+      })
+    })
+  let md_out = (
+      @Effect.succeed(1) |> @Schedule.repeat(md_sched) :
+      @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv])
+    |> @Async.wait
+  assert_true(md_out >= 0)
+  assert_true(seen_delays.length() >= 1 && seen_delays[0] == 1000.0)
+}

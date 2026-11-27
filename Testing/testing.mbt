@@ -44,13 +44,23 @@ pub fn PropertyFailure::shrinks(self : PropertyFailure) -> Int32 {
 }
 
 ///|
-/// Typed counterexample captured by `Arbitrary::find_counterexample`.
+/// Typed counterexample captured by `Arbitrary::find_counterexample` or
+/// `Arbitrary::check_property`.
 pub(all) struct Counterexample[A] {
   initial : A
   shrunk : A
   runs : Int32
   shrinks : Int32
   message : String
+}
+
+///|
+/// Explicit tri-state outcome returned by `Arbitrary::check_property`,
+/// distinguishing passing runs, a falsifying counterexample, and generator exhaustion.
+pub(all) enum PropertyOutcome[A] {
+  Passed(runs~ : Int32)
+  Failed(Counterexample[A])
+  Exhausted(runs~ : Int32, discards~ : Int32, message~ : String)
 }
 
 ///|
@@ -123,6 +133,64 @@ pub fn[A] Arbitrary::filter(
   pred : (A) -> Bool,
 ) -> Arbitrary[A] {
   ffi_arb_filter(@ffi.js(self), fn(a) { pred(a.cast()) }).cast()
+}
+
+///|
+/// Transform and selectively keep generated values and shrink candidates
+/// (`effect/Arbitrary.filterMap`).
+///
+/// - **Upstream**: `effect/Arbitrary.filterMap`
+pub fn[A, B] Arbitrary::filter_map(
+  self : Arbitrary[A],
+  f : (A) -> B?,
+) -> Arbitrary[B] {
+  ffi_arb_filter_map(@ffi.js(self), fn(a) {
+    match f(a.cast()) {
+      Some(b) => ffi_res_succeed(@ffi.js(b))
+      None => ffi_res_fail(@ffi.ffi_undefined())
+    }
+  }).cast()
+}
+
+///|
+/// Combine two independent generators into a tuple generator with shrinking.
+///
+/// - **Extension**: Typed tuple combinator in `opraying/effect/Testing`.
+pub fn[A, B] Arbitrary::tuple2(
+  first : Arbitrary[A],
+  second : Arbitrary[B],
+) -> Arbitrary[(A, B)] {
+  let pair_arr : FixedArray[@ffi.Js] = FixedArray::from_array([
+    @ffi.js(first),
+    @ffi.js(second),
+  ])
+  let combined = ffi_arbitrary_all(@ffi.js(pair_arr))
+  ffi_arb_map(@ffi.js(combined), fn(pair) {
+    let out : (A, B) = (
+      @ffi.ffi_tuple_at(pair, 0).cast(),
+      @ffi.ffi_tuple_at(pair, 1).cast(),
+    )
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+/// Choose uniformly among non-empty `choices`, shrinking toward earlier generators.
+///
+/// - **Extension**: Typed choice combinator in `opraying/effect/Testing`.
+pub fn[A] Arbitrary::one_of(choices : ArrayView[Arbitrary[A]]) -> Arbitrary[A] {
+  let n = choices.length()
+  if n == 0 {
+    abort("Arbitrary::one_of requires at least one generator")
+  }
+  if n == 1 {
+    return choices[0]
+  }
+  let owned = choices.to_owned()
+  let idx_arb = Arbitrary::from_schema(
+    @Schema.int() |> @Schema.int_between(0, n - 1),
+  )
+  idx_arb.flat_map(fn(i) { owned[i] })
 }
 
 ///|
@@ -229,8 +297,58 @@ pub fn[A, R] Arbitrary::check_pure(
 }
 
 ///|
+/// Run property checking and return an explicit `PropertyOutcome[A]`
+/// distinguishing `Passed`, `Failed(Counterexample[A])`, and `Exhausted`.
+///
+/// - **Extension**: Exhaustiveness-aware property checker in `opraying/effect/Testing`.
+pub fn[A, E, E2, R] Arbitrary::check_property(
+  self : Arbitrary[A],
+  prop : (A) -> @Effect.Effect[Bool, E, R],
+  runs? : Int32,
+  seed? : Int32,
+) -> @Effect.Effect[PropertyOutcome[A], E2, R] {
+  let raw = ffi_arb_check_effect(
+    @ffi.js(self),
+    fn(a) { @ffi.js(prop(a.cast())) },
+    ffi_arb_check_opts(runs, seed),
+  )
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(raw, fn(res) {
+      let tag = ffi_check_tag(res)
+      let out : PropertyOutcome[A] = if tag == "Passed" {
+        Passed(runs=ffi_check_runs(res))
+      } else if tag == "Falsified" {
+        let msg = match ffi_arb_format_failure(res) {
+          Some(m) => m
+          None => "Property falsified"
+        }
+        Failed({
+          initial: ffi_check_initial(res).cast(),
+          shrunk: ffi_check_shrunk(res).cast(),
+          runs: ffi_check_runs(res),
+          shrinks: ffi_check_shrinks(res),
+          message: msg,
+        })
+      } else {
+        let msg = match ffi_arb_format_failure(res) {
+          Some(m) => m
+          None => "Property generator exhausted"
+        }
+        Exhausted(
+          runs=ffi_check_runs(res),
+          discards=@ffi.ffi_to_int32(ffi_check_discards(res)),
+          message=msg,
+        )
+      }
+      @ffi.js(out)
+    }),
+  )
+}
+
+///|
 /// Run property checking and return `Some(Counterexample[A])` with the typed
-/// shrunk input if falsified, or `None` if all runs pass.
+/// shrunk input if falsified, or `None` if all runs pass (or are exhausted).
+/// Prefer `Arbitrary::check_property` when you need to distinguish exhaustion.
 ///
 /// - **Upstream**: `effect/Arbitrary.formatCheckFailure`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#formatCheckFailure
@@ -241,31 +359,14 @@ pub fn[A, E, E2, R] Arbitrary::find_counterexample(
   runs? : Int32,
   seed? : Int32,
 ) -> @Effect.Effect[Counterexample[A]?, E2, R] {
-  let raw = ffi_arb_check_effect(
-    @ffi.js(self),
-    fn(a) { @ffi.js(prop(a.cast())) },
-    ffi_arb_check_opts(runs, seed),
-  )
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(raw, fn(res) {
-      let out : Counterexample[A]? = if ffi_check_tag(res) == "Falsified" {
-        let msg = match ffi_arb_format_failure(res) {
-          Some(m) => m
-          None => "Property falsified"
-        }
-        Some({
-          initial: ffi_check_initial(res).cast(),
-          shrunk: ffi_check_shrunk(res).cast(),
-          runs: ffi_check_runs(res),
-          shrinks: ffi_check_shrinks(res),
-          message: msg,
-        })
-      } else {
-        None
-      }
-      @ffi.js(out)
-    }),
-  )
+  self
+  .check_property(prop, runs?, seed?)
+  .map(fn(outcome) {
+    match outcome {
+      Failed(ce) => Some(ce)
+      _ => None
+    }
+  })
 }
 
 // ---- TestConsole & Console ------------------------------------------------------
@@ -349,6 +450,118 @@ pub fn[E, R] console_info(msg : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Console.debug`
+pub fn[E, R] console_debug(msg : String) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_debug(msg), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// - **Upstream**: `effect/Console.trace`
+pub fn[E, R] console_trace(msg : String) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_trace(msg), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Write a log line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::log(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_log(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Write an error line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::error(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_error(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Write a warning line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::warn(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_warn(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Write an info line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::info(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_info(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Write a debug line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::debug(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_debug(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Write a trace line directly to this `Console` handle (from `console_with`).
+///
+/// - **Extension**: Typed `Console` handle method in `opraying/effect/Testing`.
+pub fn[E, R] Console::trace(
+  self : Console,
+  msg : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_trace(@ffi.js(self), msg)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
 fn[E, R] read_tc_lines(field : String) -> @Effect.Effect[Array[String], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_test_console_with(fn(tc) { ffi_tc_field(tc, field) }), fn(
@@ -397,4 +610,118 @@ pub fn[E, R] warn_lines() -> @Effect.Effect[Array[String], E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L446
 pub fn[E, R] info_lines() -> @Effect.Effect[Array[String], E, R] {
   read_tc_lines("infoLines")
+}
+
+///|
+/// Read all lines captured via `console_debug` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.debugLines`
+pub fn[E, R] debug_lines() -> @Effect.Effect[Array[String], E, R] {
+  read_tc_lines("debugLines")
+}
+
+///|
+/// Read all lines captured via `console_trace` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.traceLines`
+pub fn[E, R] trace_lines() -> @Effect.Effect[Array[String], E, R] {
+  read_tc_lines("traceLines")
+}
+
+///|
+/// Clear the active `Console` output (`Console.clear`).
+///
+/// - **Upstream**: `effect/Console.clear`
+pub fn[E, R] console_clear() -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_clear_eff(), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Log `message` if `condition` is `false` via `Console.assert`.
+///
+/// - **Upstream**: `effect/Console.assert`
+pub fn[E, R] console_assert(
+  condition : Bool,
+  message : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_assert(condition, message), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Inspect `value` using `Console.dirxml`.
+///
+/// - **Upstream**: `effect/Console.dirxml`
+pub fn[E, R] console_dirxml(
+  value : @Schema.Unknown,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_dirxml(@ffi.js(value)), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Emit an elapsed-time log entry on the active `Console` (`Console.timeLog`).
+///
+/// - **Upstream**: `effect/Console.timeLog`
+pub fn[E, R] console_time_log(label? : String) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_console_time_log(label), fn(_) { @ffi.js(()) }),
+  )
+}
+
+///|
+/// Start a collapsed log group on this `Console` handle (`Console.groupCollapsed`).
+///
+/// - **Upstream**: `effect/Console.Console.groupCollapsed`
+pub fn[E, R] Console::group_collapsed(
+  self : Console,
+  label? : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_group_collapsed(@ffi.js(self), label)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// End the current log group on this `Console` handle (`Console.groupEnd`).
+///
+/// - **Upstream**: `effect/Console.Console.groupEnd`
+pub fn[E, R] Console::group_end(self : Console) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_group_end(@ffi.js(self))
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// End a named timer on this `Console` handle (`Console.timeEnd`).
+///
+/// - **Upstream**: `effect/Console.Console.timeEnd`
+pub fn[E, R] Console::time_end(
+  self : Console,
+  label? : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_sync(fn() {
+      ffi_console_handle_time_end(@ffi.js(self), label)
+      @ffi.js(())
+    }),
+  )
+}
+
+///|
+/// Construct an isolated `TestConsole` instance as a `Console` handle (`TestConsole.make`).
+///
+/// - **Upstream**: `effect/testing/TestConsole.make`
+pub fn[E, R] test_console_make() -> @Effect.Effect[Console, E, R] {
+  @Effect.unsafe_from_js(ffi_test_console_make_eff())
 }

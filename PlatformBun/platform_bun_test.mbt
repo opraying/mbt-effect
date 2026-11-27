@@ -119,3 +119,185 @@ test "PlatformBun: curated bun_services_layer, fs_path_layer, crypto_services_la
     @Effect.NoEnv,
   ] = @PlatformBun.app_services_layer()
 }
+
+///|
+async test "PlatformBun: invalid ports and Node-runtime Bun layers fail cleanly in typed UpstreamError channel" {
+  // Invalid HTTP server ports fail with UpstreamError(tag="InvalidPort")
+  let neg_http_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@Http.HttpServer],
+      ])
+    .provide_layer(@PlatformBun.http_server_layer_port(port=-1))
+    .exit()
+  assert_true(
+    (neg_http_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(tag="InvalidPort", ..))),
+  )
+
+  let high_http_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@Http.HttpServer],
+      ])
+    .provide_layer(@PlatformBun.http_server_layer_port(port=65536))
+    .exit()
+  assert_true(
+    (high_http_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(tag="InvalidPort", ..))),
+  )
+
+  // Invalid Socket server ports fail with UpstreamError(tag="InvalidPort")
+  let neg_sock_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@Socket.SocketServer],
+      ])
+    .provide_layer(@PlatformBun.socket_server_layer_port(port=-1))
+    .exit()
+  assert_true(
+    (neg_sock_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(tag="InvalidPort", ..))),
+  )
+
+  let high_sock_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@Socket.SocketServer],
+      ])
+    .provide_layer(@PlatformBun.socket_server_layer_port(port=65536))
+    .exit()
+  assert_true(
+    (high_sock_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(tag="InvalidPort", ..))),
+  )
+
+  // redis_service_layer with invalid URL and under Node fails cleanly with UpstreamError (never defecting)
+  let bad_redis_url_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@PlatformBun.BunRedis],
+      ])
+    .provide_layer(@PlatformBun.redis_service_layer(url="not-a-valid-url"))
+    .exit()
+  assert_true(
+    (bad_redis_url_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(..))),
+  )
+
+  let node_redis_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[
+        String,
+        @Effect.UpstreamError,
+        @Effect.Provided[@PlatformBun.BunRedis],
+      ])
+    .provide_layer(
+      @PlatformBun.redis_service_layer(url="redis://127.0.0.1:6379"),
+    )
+    .exit()
+  assert_true(
+    (node_redis_eff |> @Async.wait) is Failure(Fail(@Effect.UpstreamError(..))),
+  )
+
+  // http_server_test_layer under Node fails cleanly in error channel with UpstreamError
+  let node_test_srv_eff : @Effect.Effect[
+    @Effect.Exit[String, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = (
+      @Effect.succeed("ok") :
+      @Effect.Effect[String, @Effect.UpstreamError, @PlatformBun.BunHttpTestEnv])
+    .provide_layer(@PlatformBun.http_server_test_layer())
+    .exit()
+  assert_true(
+    (node_test_srv_eff |> @Async.wait)
+    is Failure(Fail(@Effect.UpstreamError(..))),
+  )
+}
+
+///|
+extern "js" fn ffi_bun_test_make_writable() -> @Schema.Unknown =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const { Writable } = req("node:stream");
+  #|   const chunks = [];
+  #|   const w = new Writable({
+  #|     write(chunk, _enc, cb) { chunks.push(chunk.toString()); cb(); }
+  #|   });
+  #|   w.__chunks = chunks;
+  #|   return w;
+  #| }
+
+///|
+extern "js" fn ffi_bun_test_writable_output(w : @Schema.Unknown) -> String =
+  #| (w) => w.__chunks.join("")
+
+///|
+extern "js" fn ffi_bun_test_pull_once(text : String) -> @ffi.Js =
+  #| (text) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const Effect = req("effect/Effect");
+  #|   const Cause = req("effect/Cause");
+  #|   let sent = false;
+  #|   return Effect.suspend(() => {
+  #|     if (!sent) { sent = true; return Effect.succeed([text]); }
+  #|     return Cause.done();
+  #|   });
+  #| }
+
+///|
+async test "PlatformBun: MaxBytesError and sink_pull_into_writable work cleanly" {
+  let err = @PlatformBun.MaxBytesError::make(1024.0)
+  assert_eq(err.max_bytes(), 1024.0)
+  assert_eq(err.message(), "maxBytes exceeded")
+  let raw : @Effect.RawError = @ffi.js(err).cast()
+  assert_true(@PlatformBun.MaxBytesError::from_raw(raw) is Some(_))
+
+  let w = ffi_bun_test_make_writable()
+  let pull : @Effect.Effect[@Schema.Unknown, @Effect.NoError, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    ffi_bun_test_pull_once("bun-pull-ok"),
+  )
+  let exit_eff : @Effect.Effect[
+    @Effect.Exit[Unit, @Effect.UpstreamError],
+    Error,
+    @Effect.NoEnv,
+  ] = @PlatformBun.sink_pull_into_writable(pull, w).exit()
+  let exit = exit_eff |> @Async.wait
+  assert_true(exit is Failure(_))
+  assert_eq(ffi_bun_test_writable_output(w), "bun-pull-ok")
+}

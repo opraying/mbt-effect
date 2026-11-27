@@ -12,13 +12,29 @@ import {
 }
 
 // Values
+pub fn[R : @Crypto.HasSecureRandom] generate_dir_key(kid? : String) -> @Effect.Effect[SecretKey, JoseError, R]
+
 pub fn[R : @Crypto.HasSecureRandom] generate_hs256_key() -> @Effect.Effect[JwtSecretKey, JoseError, R]
+
+pub fn generate_key_pair_options(algorithm~ : String, kid? : String, modulus_length? : Int32) -> GenerateKeyPairOptions
 
 pub fn[R] import_hs256_secret(String) -> @Effect.Effect[JwtSecretKey, JoseError, R]
 
 pub fn[R : @Crypto.HasAead] jwe_decrypt(@Providers.Redacted[String], key? : JweKey) -> @Effect.Effect[Decrypted, Error, R]
 
+pub fn[R : @Crypto.HasAead] jwe_decrypt_in(@Providers.Redacted[String], (String?) -> @Effect.Effect[SecretKey, Error, R]) -> @Effect.Effect[Decrypted, Error, R]
+
+pub fn[R : @Crypto.HasAead] jwe_decrypt_with_key(@Providers.Redacted[String], SecretKey) -> @Effect.Effect[Bytes, JoseError, R]
+
 pub fn[R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt(Bytes, SecretKey, alg? : Unit, enc? : Unit, crit? : Unit, zip? : Unit, kid? : String, typ? : String, cty? : String) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+
+pub fn[R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt_compact(Bytes, SecretKey, kid? : String, typ? : String, cty? : String) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+
+pub fn jwe_protected_header_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
+
+pub fn jwk_algorithm_schema() -> @Schema.Schema[String, @Schema.Unknown]
+
+pub fn jwk_asymmetric_algorithm_schema() -> @Schema.Schema[String, @Schema.Unknown]
 
 pub fn[R] jwk_export_pkcs8(PrivateKey, format~ : String) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
 
@@ -44,31 +60,53 @@ pub fn[R : @Crypto.HasDigest] jwk_thumbprint_uri(ThumbprintInput, hash? : String
 
 pub fn[E, R : HasJwks] jwks() -> @Effect.Effect[Jwks, E, R]
 
-pub fn[E, RIn] jwks_layer_local(key_set? : JwksKeySet) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn jwks_key_set_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
-pub fn[RIn : @Http.HasHttpClient] jwks_layer_remote(RemoteOptions) -> @Effect.Layer[@Effect.NoEnv, JoseError, RIn]
+pub fn[E, RIn] jwks_layer_local(key_set? : JwksKeySet) -> @Effect.Layer[@Effect.Provided[Jwks], E, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] jwks_layer_remote(RemoteOptions) -> @Effect.Layer[@Effect.Provided[Jwks], JoseError, RIn]
 
 pub fn[E, R] jwks_make_local(key_set? : JwksKeySet) -> @Effect.Effect[JwksMakeLocalResult, E, R]
 
 pub fn[R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(RemoteOptions) -> @Effect.Effect[JwksMakeRemoteResult, JoseError, R]
 
-pub fn[K, R] jws_sign(Bytes, K, alg? : Unit, crit? : Unit, b64? : Unit, kid? : String, typ? : String, cty? : String) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+pub fn[R] jws_parse_payload(String) -> @Effect.Effect[Bytes, JoseError, R]
 
-pub fn[K, R] jws_verify(@Providers.Redacted[String], K) -> @Effect.Effect[Verified, JoseError, R]
+pub fn jws_protected_header_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
-pub fn[R : @Crypto.HasSignature] jws_verify_with_key_set(@Providers.Redacted[String], VerifyWithKeySetOptions) -> @Effect.Effect[JwsVerifyWithKeySetResult, JoseError, R]
+pub fn[R : @Crypto.HasMac] jws_sign(Bytes, JwtSecretKey) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+
+pub fn[R : @Crypto.HasMac] jws_verify(String, JwtSecretKey) -> @Effect.Effect[Bytes, JoseError, R]
+
+pub fn[R : HasJwks + @Crypto.HasSignature] jws_verify_with_key_set(@Providers.Redacted[String], VerifyWithKeySetOptions) -> @Effect.Effect[JwsVerifyWithKeySetResult, JoseError, R]
 
 pub fn[R] jwt_decode_unverified(@Providers.Redacted[String]) -> @Effect.Effect[Unverified, JoseError, R]
 
-pub fn[S, R : @Crypto.HasAead] jwt_decrypt(S, @Providers.Redacted[String], key? : JwtKey, issuer? : ArrayView[String], audience? : ArrayView[String], subject? : String, typ? : String, clock_tolerance? : @Effect.Duration, max_token_age? : @Effect.Duration) -> @Effect.Effect[Decrypted, Error, R]
+pub fn[Claims, Enc, R : @Crypto.HasAead] jwt_decrypt(@Schema.Schema[Claims, Enc], String, SecretKey, issuer? : String, subject? : String, audience? : String) -> @Effect.Effect[Claims, Error, R]
 
 pub fn[S, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt(S, JwtClaims, SecretKey, alg? : Unit, enc? : Unit, crit? : Unit, zip? : Unit, kid? : String, typ? : String, cty? : String) -> @Effect.Effect[@Providers.Redacted[String], @Effect.UpstreamError, R]
 
-pub fn[Claims, Enc, R : @Crypto.HasMac + @Crypto.HasSignature] jwt_sign(@Schema.Schema[Claims, Enc], Claims, JwtSecretKey) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+pub fn[Claims, Enc, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt_claims(@Schema.Schema[Claims, Enc], Claims, SecretKey, kid? : String, typ? : String) -> @Effect.Effect[@Providers.Redacted[String], Error, R]
 
-pub fn[Claims, Enc, R : @Crypto.HasMac + @Crypto.HasSignature] jwt_verify(@Schema.Schema[Claims, Enc], String, JwtSecretKey, issuer? : String, subject? : String) -> @Effect.Effect[Claims, JoseError, R]
+pub fn jwt_registered_claims_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
-pub fn[S, R : @Crypto.HasSignature] jwt_verify_with_key_set(S, @Providers.Redacted[String], VerifyWithKeySetOptions) -> @Effect.Effect[JwtVerifyWithKeySetResult, @Effect.UpstreamError, R]
+pub fn[Claims, Enc, R : @Crypto.HasMac] jwt_sign(@Schema.Schema[Claims, Enc], Claims, JwtSecretKey) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R]
+
+pub fn[Claims, Enc, R : @Crypto.HasSignature] jwt_sign_private(@Schema.Schema[Claims, Enc], Claims, PrivateKey) -> @Effect.Effect[@Providers.Redacted[String], Error, R]
+
+pub fn[Claims, Enc, R : @Crypto.HasMac] jwt_verify(@Schema.Schema[Claims, Enc], String, JwtSecretKey, issuer? : String, subject? : String, audience? : String) -> @Effect.Effect[Claims, JoseError, R]
+
+pub fn[Claims, Enc, R : @Crypto.HasSignature] jwt_verify_public(@Schema.Schema[Claims, Enc], String, PublicKey, issuer? : String, subject? : String, audience? : String) -> @Effect.Effect[Claims, Error, R]
+
+pub fn[Claims, Enc, R : HasJwks + @Crypto.HasSignature] jwt_verify_with_jwks(@Schema.Schema[Claims, Enc], String, algorithms~ : ArrayView[String], issuer? : String, subject? : String, audience? : String) -> @Effect.Effect[Claims, Error, R]
+
+pub fn[S, R : HasJwks + @Crypto.HasSignature] jwt_verify_with_key_set(S, @Providers.Redacted[String], VerifyWithKeySetOptions) -> @Effect.Effect[JwtVerifyWithKeySetResult, @Effect.UpstreamError, R]
+
+pub fn private_jwk_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
+
+pub fn public_jwk_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
+
+pub fn secret_jwk_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -91,10 +129,10 @@ pub impl Show for JoseError
 #external
 pub type Decrypted
 pub fn Decrypted::key(Self) -> SecretKey
+pub fn Decrypted::plaintext(Self) -> Bytes
 
 #external
 pub type GenerateKeyPairOptions
-pub fn GenerateKeyPairOptions::from_json(@json.Json) -> Self
 
 #external
 pub type JweKey
@@ -120,6 +158,7 @@ pub impl @Effect.ServiceTag for Jwks
 
 #external
 pub type JwksKeySet
+pub fn JwksKeySet::from_public_jwks(ArrayView[JwkJwk]) -> Self
 
 #external
 pub type JwksMakeLocalResult
@@ -136,9 +175,6 @@ pub fn JwsVerifyWithKeySetResult::payload(Self) -> Bytes
 pub type JwtClaims
 
 #external
-pub type JwtKey
-
-#external
 pub type JwtSecretKey
 
 #external
@@ -147,6 +183,8 @@ pub fn JwtVerifyWithKeySetResult::key(Self) -> PublicKey
 
 #external
 pub type KeyPair
+pub fn KeyPair::private_key(Self) -> @Providers.Redacted[JwkInputSecret]
+pub fn KeyPair::public_key(Self) -> JwkJwk
 
 #external
 pub type PrivateKey
@@ -176,10 +214,6 @@ pub type ThumbprintInput
 
 #external
 pub type Unverified
-
-#external
-pub type Verified
-pub fn Verified::payload(Self) -> Bytes
 
 #external
 pub type VerifyWithKeySetOptions

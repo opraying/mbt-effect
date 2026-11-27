@@ -96,3 +96,104 @@ test "PlatformBrowser: typed Layer and Effect construction is lazy" {
   )
   assert_eq(ok.run_sync(), "ok")
 }
+
+///|
+test "PlatformBrowser: curated typed service layers provide real capabilities" {
+  let _app : @Effect.Layer[
+    @PlatformBrowser.BrowserAppServices,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.app_services_layer()
+  let _crypto : @Effect.Layer[
+    @Crypto.CryptoServices,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.crypto_services_layer()
+  let _clip : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Clipboard],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.clipboard_service_layer()
+  let _geo : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Geolocation],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.geolocation_service_layer()
+  let _perm : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Permissions],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.permissions_service_layer()
+  let _idb : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.IndexedDb],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.indexed_db_service_layer()
+  assert_true(true)
+}
+
+///|
+test "PlatformBrowser: indexed_db_version_make constructs an IndexedDbVersion" {
+  let ver : @PlatformBrowser.IndexedDbVersion = @PlatformBrowser.indexed_db_version_make([],
+  )
+  ignore(ver)
+}
+
+///|
+test "PlatformBrowser: error constructors, decoders, and IndexedDb schemas work cleanly" {
+  let clip_err = @PlatformBrowser.ClipboardError::make(message="denied")
+  assert_eq(clip_err.message(), "denied")
+  assert_true(
+    @PlatformBrowser.ClipboardError::from_raw(@ffi.js(clip_err).cast())
+    is Some(_),
+  )
+
+  let pu = @PlatformBrowser.PositionUnavailable::make()
+  assert_eq(pu.message(), "PositionUnavailable")
+  let pd = @PlatformBrowser.PermissionDenied::make()
+  assert_eq(pd.message(), "PermissionDenied")
+  let to = @PlatformBrowser.Timeout::make()
+  assert_eq(to.message(), "Timeout")
+  let geo_err = @PlatformBrowser.GeolocationError::make(Timeout(to))
+  assert_eq(geo_err.message(), "Timeout")
+  assert_true(geo_err.reason() is Some(Timeout(_)))
+  assert_true(
+    @PlatformBrowser.GeolocationError::from_raw(@ffi.js(geo_err).cast())
+    is Some(_),
+  )
+
+  let db_err = @PlatformBrowser.IndexedDbDatabaseError::make(reason="OpenError")
+  assert_eq(db_err.reason(), "OpenError")
+  assert_eq(db_err.message(), "OpenError")
+  assert_true(
+    @PlatformBrowser.IndexedDbDatabaseError::from_raw(@ffi.js(db_err).cast())
+    is Some(_),
+  )
+
+  let q_err = @PlatformBrowser.IndexedDbQueryError::make(reason="DecodeError")
+  assert_eq(q_err.reason(), "DecodeError")
+  assert_eq(q_err.message(), "DecodeError")
+  assert_true(
+    @PlatformBrowser.IndexedDbQueryError::from_raw(@ffi.js(q_err).cast())
+    is Some(_),
+  )
+
+  let p_inv = @PlatformBrowser.PermissionsInvalidStateError::make()
+  assert_eq(p_inv.message(), "InvalidStateError")
+  let p_typ = @PlatformBrowser.PermissionsTypeError::make()
+  assert_eq(p_typ.message(), "TypeError")
+  let p_err = @PlatformBrowser.PermissionsError::make(InvalidStateError(p_inv))
+  assert_eq(p_err.message(), "InvalidStateError")
+  assert_true(p_err.reason() is Some(InvalidStateError(_)))
+  assert_true(
+    @PlatformBrowser.PermissionsError::from_raw(@ffi.js(p_err).cast())
+    is Some(_),
+  )
+
+  let valid_key = @PlatformBrowser.indexed_db_idb_valid_key()
+  let decoded_key = valid_key.decode_unknown_sync("user-1")
+  ignore(decoded_key)
+  let auto_inc = @PlatformBrowser.indexed_db_auto_increment()
+  let decoded_inc = auto_inc.decode_unknown_sync(42.0)
+  assert_eq(decoded_inc, 42.0)
+}

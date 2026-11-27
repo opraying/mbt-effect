@@ -2,14 +2,19 @@
 package "opraying/effect/DevTools"
 
 import {
+  "moonbitlang/core/json",
   "opraying/effect/Effect",
+  "opraying/effect/Observe",
+  "opraying/effect/Schema",
   "opraying/effect/Socket",
 }
 
 // Values
-pub fn[E, RIn : @Socket.HasSocket] client_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Socket.HasSocket] client_layer() -> @Effect.Layer[@Effect.Provided[DevToolsClient], E, RIn]
 
 pub fn[E, RIn : @Socket.HasSocket] client_layer_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn counter_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
 
 pub fn[E, R : HasDevToolsClient] dev_tools_client() -> @Effect.Effect[DevToolsClient, E, R]
 
@@ -17,24 +22,74 @@ pub fn[E, RIn : @Socket.HasSocket] devtools_socket_layer_async() -> @Effect.Laye
 
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] devtools_websocket_layer(url? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn external_span_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn frequency_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn gauge_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn histogram_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
 pub fn[E, RIn] layer(url? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, R] server_run((Client) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[E, R] make_in_memory_socket_pair() -> @Effect.Effect[(@Socket.Socket, @Socket.SocketServer), E, R]
+
+pub fn[E, R : HasDevToolsClient] make_tracer() -> @Effect.Effect[@Observe.Tracer, E, R]
+
+pub fn metric_label_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn metric_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn parent_span_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn request_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn response_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn[E : Error, R : @Socket.HasSocketServer] server_run_with((Client) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, Error, R]
+
+pub fn span_event_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn span_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn span_status_ended_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn span_status_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn span_status_started_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
+
+pub fn summary_schema() -> @Schema.Schema[DevToolsEvent, @Schema.Unknown]
 
 // Errors
 
 // Types and methods
 #external
 pub type Client
+pub fn[E, R] Client::send_metrics_request(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Client::send_pong(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Client::take_request_json(Self) -> @Effect.Effect[String?, E, R]
 
 #external
 pub type DevToolsClient
+pub fn[E, R : @Socket.HasSocket + @Effect.HasScope] DevToolsClient::make() -> @Effect.Effect[Self, E, R]
+pub fn DevToolsClient::send_event(Self, DevToolsEvent) -> Unit
 pub fn DevToolsClient::send_unsafe(Self, arg? : DevToolsClientT) -> Unit
 pub fn DevToolsClient::service_id() -> String
 pub impl @Effect.ServiceTag for DevToolsClient
 
 #external
 pub type DevToolsClientT
+
+#external
+pub type DevToolsEvent
+pub fn DevToolsEvent::metrics_request() -> Self
+pub fn DevToolsEvent::metrics_snapshot_empty() -> Self
+pub fn DevToolsEvent::ping() -> Self
+pub fn DevToolsEvent::pong() -> Self
+pub fn DevToolsEvent::span_ended(span_id~ : String, trace_id~ : String, name~ : String, start_time~ : Int64, end_time~ : Int64, sampled? : Bool, attributes? : Map[String, @json.Json]) -> Self
+pub fn DevToolsEvent::span_event(trace_id~ : String, span_id~ : String, name~ : String, start_time~ : Int64, attributes? : Map[String, @json.Json]) -> Self
+pub fn DevToolsEvent::span_started(span_id~ : String, trace_id~ : String, name~ : String, start_time~ : Int64, sampled? : Bool, attributes? : Map[String, @json.Json]) -> Self
+pub fn DevToolsEvent::to_json(Self) -> @json.Json
 
 // Type aliases
 

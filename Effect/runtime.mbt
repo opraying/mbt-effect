@@ -90,6 +90,74 @@ pub fn[A, E, R] Runtime::run_fork(
 }
 
 ///|
+/// Run a synchronous effect on `self`, returning its `Exit[A, Error]` without throwing
+/// (`ManagedRuntime.runSyncExit`).
+///
+/// - **Upstream**: `effect/ManagedRuntime.ManagedRuntime.runSyncExit`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ManagedRuntime#ManagedRuntime
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ManagedRuntime.ts#L153
+pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_sync_exit(
+  self : ManagedRuntime[R, ER],
+  effect : Effect[A, E, R],
+) -> Exit[A, Error] {
+  let _both_are_errors : ((E) -> Unit raise, (ER) -> Unit raise) = (
+    raise_it, raise_it,
+  )
+  decode_exit(@ffi.ffi_runtime_run_sync_exit(@ffi.js(self), @ffi.js(effect)))
+}
+
+///|
+/// Fork an effect on `self`, building the layer lazily if needed (`ManagedRuntime.runFork`).
+///
+/// - **Upstream**: `effect/ManagedRuntime.ManagedRuntime.runFork`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ManagedRuntime#ManagedRuntime
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ManagedRuntime.ts#L140
+pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_fork(
+  self : ManagedRuntime[R, ER],
+  effect : Effect[A, E, R],
+) -> Fiber[A, Error] {
+  let _both_are_errors : ((E) -> Unit raise, (ER) -> Unit raise) = (
+    raise_it, raise_it,
+  )
+  @ffi.ffi_runtime_run_fork(@ffi.js(self), @ffi.js(effect)).cast()
+}
+
+///|
+/// Execute an effect asynchronously on `self`, invoking `on_exit` upon completion
+/// and returning a cancel/interrupt thunk (`ManagedRuntime.runCallback`).
+///
+/// - **Upstream**: `effect/ManagedRuntime.ManagedRuntime.runCallback`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ManagedRuntime#ManagedRuntime
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ManagedRuntime.ts#L174
+pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_callback(
+  self : ManagedRuntime[R, ER],
+  effect : Effect[A, E, R],
+  on_exit : (Exit[A, Error]) -> Unit,
+) -> () -> Unit {
+  let _both_are_errors : ((E) -> Unit raise, (ER) -> Unit raise) = (
+    raise_it, raise_it,
+  )
+  ffi_core_runtime_run_callback(@ffi.js(self), @ffi.js(effect), fn(raw_exit) {
+    on_exit(decode_exit(raw_exit))
+  })
+}
+
+///|
+/// Execute an effect asynchronously on a built `Runtime`, invoking `on_exit`
+/// upon completion and returning a cancel/interrupt thunk (`ManagedRuntime.runCallback`).
+///
+/// - **Extension**: MoonBit built-runtime callback runner in `opraying/effect/Effect`.
+pub fn[A, E, R] Runtime::run_callback(
+  self : Runtime[R],
+  effect : Effect[A, E, R],
+  on_exit : (Exit[A, E]) -> Unit,
+) -> () -> Unit {
+  ffi_core_runtime_run_callback(@ffi.js(self), @ffi.js(effect), fn(raw_exit) {
+    on_exit(decode_exit(raw_exit))
+  })
+}
+
+///|
 /// Build the layer as an effect. A build failure is the failure of this
 /// effect; the result is the same runtime, typed as built. (Awaited from a
 /// `moonbitlang/async` task by `@Async.ready`.)

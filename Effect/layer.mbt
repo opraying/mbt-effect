@@ -302,6 +302,57 @@ pub fn[V, ROut, E, RIn] Layer::unsafe_from_promise(
   @ffi.ffi_layer_unwrap(@ffi.ffi_promise(fn() { @ffi.js(load()) })).cast()
 }
 
+///|
+#module("effect/Effect")
+extern "js" fn ffi_layer_eff_try_promise(opts : @ffi.Js) -> @ffi.Js = "tryPromise"
+
+///|
+extern "js" fn ffi_layer_try_promise_opts(load : () -> @ffi.Js) -> @ffi.Js =
+  #| (load) => ({ try: () => Promise.resolve().then(load), catch: (e) => e })
+
+///|
+extern "js" fn ffi_rich_error_message(e : @ffi.Js) -> String =
+  #| (e) => {
+  #|   const extract = (x, depth) => {
+  #|     if (!x || depth > 4) return "";
+  #|     if (typeof x === "string") return x;
+  #|     if (typeof x.message === "string" && x.message.length > 0) return x.message;
+  #|     if (typeof x.code === "string" && x.code.length > 0) return x.code;
+  #|     if (x.cause) {
+  #|       const c = extract(x.cause, depth + 1);
+  #|       if (c) return c;
+  #|     }
+  #|     if (x.originalError) {
+  #|       const o = extract(x.originalError, depth + 1);
+  #|       if (o) return o;
+  #|     }
+  #|     return "";
+  #|   };
+  #|   const m = extract(e, 0);
+  #|   return m.length > 0 ? m : String(e ?? "Unknown error");
+  #| }
+
+///|
+/// Like `Layer::unsafe_from_promise`, but catches both synchronous throws inside
+/// `load`, rejected dynamic `import()` promises (e.g. missing optional peers),
+/// and failures from the loaded layer into a decoded `UpstreamError` with rich
+/// `cause` message extraction.
+///
+/// - **Extension**: Fault-tolerant lazy peer Layer loader in `opraying/effect/Effect`.
+pub fn[V, ROut, RIn] Layer::unsafe_from_try_promise(
+  load : () -> V,
+) -> Layer[ROut, UpstreamError, RIn] {
+  let eff = ffi_layer_eff_try_promise(
+    ffi_layer_try_promise_opts(fn() { @ffi.js(load()) }),
+  )
+  let raw : Layer[ROut, RawError, RIn] = @ffi.ffi_layer_unwrap(eff).cast()
+  raw.map_error(fn(e) {
+    let raw_js = @ffi.js(e)
+    let msg = ffi_rich_error_message(raw_js)
+    UpstreamError(tag=e.tag(), reason=e.reason_tag(), message=msg, raw=e)
+  })
+}
+
 // ---- Phase 6: Layer Constructors, Error Recovery, Launch, Mock & MemoMap ------
 
 ///|
@@ -404,6 +455,36 @@ pub fn[ROut, E, RIn] Layer::unwrap(
   effect : Effect[Layer[ROut, E, RIn], E, RIn],
 ) -> Layer[ROut, E, RIn] {
   @ffi.ffi_layer_unwrap(@ffi.js(effect)).cast()
+}
+
+///|
+/// Lazily construct a layer on demand (`Layer.suspend`), useful for deferred
+/// initialization or mutually referencing layers.
+///
+/// - **Upstream**: `effect/Layer.suspend`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#suspend
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1581
+pub fn[ROut, E, RIn] Layer::suspend(
+  evaluate : () -> Layer[ROut, E, RIn],
+) -> Layer[ROut, E, RIn] {
+  ffi_core_layer_suspend(fn() { @ffi.js(evaluate()) }).cast()
+}
+
+///|
+/// Chain a dependent layer from the service `S` built by `self` (`Layer.flatMap`).
+///
+/// - **Upstream**: `effect/Layer.flatMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#flatMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L2937
+pub fn[S : ServiceTag, ROut2, E, RIn] Layer::flat_map(
+  self : Layer[Provided[S], E, RIn],
+  f : (S) -> Layer[ROut2, E, RIn],
+) -> Layer[ROut2, E, RIn] {
+  let key = @ffi.ffi_service_key_cached(S::service_id())
+  ffi_core_layer_flat_map(@ffi.js(self), fn(ctx) {
+    let svc : S = @ffi.ffi_context_get(ctx, key).cast()
+    @ffi.js(f(svc))
+  }).cast()
 }
 
 ///|

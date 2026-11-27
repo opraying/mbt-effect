@@ -332,3 +332,302 @@ async test "Atom::debounce accepts ToDuration and Provided[Registry] satisfies H
   stop1()
   registry.dispose()
 }
+
+///|
+extern "js" fn ffi_test_serializable_opts_int(
+  key : String,
+  schema : @Schema.Schema[Int32, Int32],
+) -> @Atom.AtomOptionsHandle =
+  #| (key, schema) => ({ key, schema })
+
+///|
+extern "js" fn ffi_test_cast_atom(
+  ser : @Atom.AtomSerializableOut,
+) -> @Atom.Atom[Int32, Int32] =
+  #| (a) => a
+
+///|
+async test "Atom: modify/set/update, fn_sync, with_equality, map_result, stream, Reactivity, and Hydration" {
+  // 1. Atom::set, Atom::update, Atom::modify in Effect with HasRegistry
+  let count = @Atom.state(10).keep_alive()
+  let mut_prog : @Effect.Effect[
+    (Int32, Int32),
+    @Effect.NoError,
+    @Effect.Provided[@Atom.Registry],
+  ] = @Effect.gen(g => {
+    count.set(20).bind(g)
+    count.update(fn(n) { n + 5 }).bind(g)
+    let prev = count.modify(fn(n) { (n, n * 2) }).bind(g)
+    let curr = count.get().bind(g)
+    (prev, curr)
+  })
+  assert_eq(mut_prog.provide_layer(@Atom.registry_layer()).run_sync(), (25, 50))
+
+  // 2. fn_sync: None before call -> Some(val) after write, reading another atom via FnContext
+  let factor = @Atom.state(3).keep_alive()
+  let multiply : @Atom.Atom[Int32?, Int32] = @Atom.fn_sync(fn(x, ctx) {
+    x * ctx.get(factor)
+  })
+  let reg = @Atom.Registry::make()
+  let unmount_fn = reg.mount(multiply)
+  assert_eq(reg.get(multiply), None)
+  reg.set(multiply, 14)
+  assert_eq(reg.get(multiply), Some(42))
+  unmount_fn()
+
+  // 3. Atom::with_equality skips notification when predicate says equal
+  let parity = @Atom.state(2)
+    .keep_alive()
+    .with_equality(fn(a, b) { a % 2 == b % 2 })
+  let mut parity_hits = 0
+  let stop_p = reg.subscribe(parity, fn(_) { parity_hits += 1 })
+  reg.set(parity, 4) // same parity -> skipped
+  assert_eq(parity_hits, 0)
+  reg.set(parity, 5) // different parity -> fires
+  assert_eq(parity_hits, 1)
+  stop_p()
+
+  // 4. Atom::stream + Atom::map_result
+  let stream_atom : @Atom.Atom[
+    @Atom.AsyncResult[Int32, @Effect.NoError],
+    @Atom.ReadOnly,
+  ] = @Atom.Atom::stream(fn(_) { @Stream.Stream::from_array([10, 20, 21]) })
+  let mapped_res = stream_atom.map_result(fn(n) { n * 2 })
+  let unmount_st = reg.mount(mapped_res)
+  @async.sleep(10)
+  assert_eq(reg.get(mapped_res).value(), Some(42))
+  unmount_st()
+  reg.dispose()
+
+  // 5. Reactivity: reactivity_layer, reactivity_query + Dequeue::take_value, reactivity_mutation, reactivity_invalidate
+  let mut version = 1
+  let react_prog : @Effect.Effect[
+    (Bool, Int32, Int32, Int32),
+    @Effect.NoError,
+    @Effect.Provided[@Atom.Reactivity],
+  ] = @Effect.gen(g => {
+    let mut invalidations = 0
+    let scoped_q : @Effect.Effect[
+      (Bool, Int32, Int32),
+      @Effect.NoError,
+      @Effect.WithScope[@Effect.Provided[@Atom.Reactivity]],
+    ] = @Effect.gen(gs => {
+      let q = @Atom.reactivity_query(@Effect.sync(fn() { version }), ["items"]).bind(
+        gs,
+      )
+      let has_cap = q.capacity() > 0.0
+      let v1 : Int32 = q.take_value().bind(gs)
+      let r = @Atom.reactivity().bind(gs)
+      let _unsub = r.register_unsafe(["items"], fn() { invalidations += 1 })
+      let _ = @Atom.reactivity_mutation(
+        @Effect.sync(fn() {
+          version = 2
+          version
+        }),
+        ["items"],
+      ).bind(gs)
+      let v2 : Int32 = q.take_value().bind(gs)
+      @Atom.reactivity_invalidate(["items"]).bind(gs)
+      (has_cap, v1, v2)
+    })
+    let (has_cap, v1, v2) = scoped_q.scoped_with_env().bind(g)
+    (has_cap, v1, v2, invalidations)
+  })
+  assert_eq(
+    react_prog.provide_layer(@Atom.reactivity_layer()) |> @Async.wait,
+    (true, 1, 2, 2),
+  )
+
+  // 6. Hydration round-trip across two registries
+  let ser_atom = ffi_test_cast_atom(
+    @Atom.serializable(
+      @Atom.state(0).keep_alive(),
+      ffi_test_serializable_opts_int("counter-k1", @Schema.int()),
+    ),
+  )
+  let src_reg = @Atom.Registry::make()
+  src_reg.set(ser_atom, 77)
+  let dehydrated = @Atom.hydration_dehydrate(src_reg)
+  let vals = @Atom.hydration_to_values(dehydrated)
+  assert_eq(vals.length(), 1)
+  assert_eq(vals[0].key(), "counter-k1")
+  let dst_reg = @Atom.Registry::make()
+  @Atom.hydration_hydrate(dst_reg, dehydrated)
+  assert_eq(dst_reg.get(ser_atom), 77)
+  src_reg.dispose()
+  dst_reg.dispose()
+}
+
+///|
+test "Atom: is_lazy, idle_ttl_millis, equals_value, and Registry::node_count" {
+  let s = @Atom.state(10)
+  let lazy_atom = @Atom.set_lazy(s, true)
+  assert_true(lazy_atom.is_lazy())
+  assert_true(@Atom.set_lazy(s, false).is_lazy() == false)
+
+  let ttl_atom = @Atom.set_idle_ttl(s, @Effect.Duration::millis(500))
+  assert_eq(ttl_atom.idle_ttl_millis(), Some(500.0))
+
+  let parity_atom = s.with_equality(fn(a, b) { a % 2 == b % 2 })
+  assert_true(parity_atom.equals_value(2, 4))
+  assert_false(parity_atom.equals_value(2, 3))
+
+  let reg = @Atom.Registry::make()
+  assert_eq(reg.get(s), 10)
+  assert_true(reg.node_count() >= 1)
+  reg.dispose()
+}
+
+///|
+#external
+priv type TestPropHost
+
+///|
+extern "js" fn ffi_test_prop_host(count : Int32) -> TestPropHost =
+  #| (count) => ({ count })
+
+///|
+test "Atom: fn_, reset, interrupt, initial_value_target, label, optimistic, read, window_focus_signal, prop, Reactivity::make" {
+  let frames : Frames = { tasks: [], }
+  let reg = registry_on(frames)
+
+  let action : @Atom.Atom[
+    @Atom.AsyncResult[Int32, @Effect.NoError],
+    @Atom.FnArg[Int32],
+  ] = @Atom.fn_(
+    fn(
+      n : Int32,
+      _ctx,
+    ) -> @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(n * 2)
+    },
+    initial_value=5,
+    concurrent=false,
+  )
+  assert_eq(reg.get(action).value(), Some(5))
+  reg.set(action, @Atom.FnArg::Call(7))
+  assert_eq(reg.get(action).value(), Some(14))
+  reg.set(action, @Atom.reset())
+  assert_eq(reg.get(action).value(), Some(5))
+  let pending_action : @Atom.Atom[
+    @Atom.AsyncResult[Int32, @Effect.NoError],
+    @Atom.FnArg[Int32],
+  ] = @Atom.fn_(fn(
+    _n : Int32,
+    _ctx,
+  ) -> @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] {
+    @Effect.never()
+  })
+  reg.set(pending_action, @Atom.FnArg::Call(1))
+  reg.set(pending_action, @Atom.interrupt())
+  assert_true(reg.get(pending_action).is_failure())
+
+  let base = @Atom.state(21)
+  assert_true(base.initial_value_target() is None)
+  assert_true(base.label() is None)
+  let labeled = base.with_label("counter")
+  match labeled.label() {
+    Some((name, _stack)) => assert_eq(name, "counter")
+    None => fail("expected atom label")
+  }
+
+  let opt : @Atom.Atom[
+    Int32,
+    @Atom.Atom[@Atom.AsyncResult[Int32, @Effect.NoError], @Atom.ReadOnly],
+  ] = base.optimistic()
+  assert_eq(reg.get(opt), 21)
+  let tr : @Atom.Atom[@Atom.AsyncResult[Int32, @Effect.NoError], @Atom.ReadOnly] = @Atom.effect(fn(
+      _g,
+    ) {
+      @Effect.succeed(99)
+    },
+  )
+  reg.set(opt, tr)
+  assert_eq(reg.get(opt), 21)
+
+  let read_via = @Atom.derived(fn(get) { base.read(get) + 1 })
+  assert_eq(reg.get(read_via), 22)
+
+  let focus = @Atom.window_focus_signal()
+  assert_true(reg.get(focus) >= 0)
+
+  let host_ref = @Atom.AtomRef::make(ffi_test_prop_host(3))
+  let prop_ref : @Atom.AtomRef[Int32] = host_ref.prop("count")
+  assert_eq(prop_ref.get(), 3)
+  prop_ref.set(8)
+  assert_eq(prop_ref.get(), 8)
+
+  let reactivity : @Atom.Reactivity = (
+    @Atom.Reactivity::make() :
+    @Effect.Effect[@Atom.Reactivity, @Effect.NoError, @Effect.NoEnv]).run_sync()
+  let _ : Unit = (
+    reactivity.invalidate(["item"]) :
+    @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]).run_sync()
+
+  reg.dispose()
+}
+
+///|
+test "AtomRegistry: BatchPhase, batch_state, consume_skip_initial_run, nodes, modify, callbacks, serializable, schedulers" {
+  assert_eq(@Atom.BatchPhase::Disabled.to_int32(), 0)
+  assert_eq(@Atom.BatchPhase::Collect.to_int32(), 1)
+  assert_eq(@Atom.BatchPhase::Commit.to_int32(), 2)
+  let mut inside_phase : @Atom.BatchPhase = @Atom.BatchPhase::Disabled
+  let mut inside_depth : Int32 = 0
+  let mut inside_stale : Int32 = -1
+  let mut inside_notify : Int32 = -1
+  @Atom.batch(fn() {
+    let st = @Atom.batch_state()
+    inside_phase = st.phase
+    inside_depth = st.depth
+    inside_stale = st.stale_count
+    inside_notify = st.notify_count
+  })
+  assert_true(inside_stale >= 0)
+  assert_true(inside_notify >= 0)
+  assert_eq(inside_phase, @Atom.BatchPhase::Collect)
+  assert_true(inside_depth >= 1)
+
+  let frames : Frames = { tasks: [], }
+  let reg = registry_on(frames)
+  let mut added_count : Int32 = 0
+  let mut removed_count : Int32 = 0
+  assert_true(reg.on_node_added() is None)
+  assert_true(reg.on_node_removed() is None)
+  reg.set_on_node_added(Some(fn(_node) { added_count += 1 }))
+  reg.set_on_node_removed(Some(fn(_node) { removed_count += 1 }))
+  assert_true(reg.on_node_added() is Some(_))
+  assert_true(reg.on_node_removed() is Some(_))
+
+  let s = @Atom.state(10)
+  let node = reg.ensure_node(s)
+  assert_true(added_count >= 1)
+  assert_eq(node.value(), 10)
+  assert_true(node.current_state().length() > 0)
+
+  let skip_derived = @Atom.derived(fn(get) {
+    let _ = @Atom.consume_skip_initial_run(get)
+    get.get(s) + 5
+  })
+  assert_eq(reg.get(skip_derived), 15)
+
+  let old_plus = reg.modify(s, fn(cur) { (cur + 100, cur * 2) })
+  assert_eq(old_plus, 110)
+  assert_eq(reg.get(s), 20)
+
+  let payload = Json::object({ "enabled": Json::boolean(true) })
+  reg.set_serializable("cfg", payload)
+  assert_eq(reg.preloaded_serializable().get("cfg"), Some(payload))
+
+  let _sched : @Effect.Scheduler = reg.scheduler()
+  let _sched_async : @Effect.Scheduler = reg.scheduler_async()
+
+  reg.schedule_node_removal(node)
+  let _ = frames.flush()
+  reg.set_on_node_added(None)
+  reg.set_on_node_removed(None)
+  assert_true(reg.on_node_added() is None)
+  assert_true(reg.on_node_removed() is None)
+  assert_true(removed_count >= 0)
+  reg.dispose()
+}

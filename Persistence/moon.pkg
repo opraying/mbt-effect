@@ -10,6 +10,8 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
   "opraying/effect/Config",
+  "opraying/effect/Sql",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

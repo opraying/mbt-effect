@@ -294,7 +294,8 @@ pub fn[A, E, R] Stream::grouped(
   self : Stream[A, E, R],
   size : Int32,
 ) -> Stream[Array[A], E, R] {
-  @ffi.ffi_stream_map(ffi_stream_grouped(@ffi.js(self), size), fn(xs) {
+  let safe_size = if size <= 0 { 1 } else { size }
+  @ffi.ffi_stream_map(ffi_stream_grouped(@ffi.js(self), safe_size), fn(xs) {
     let arr : FixedArray[A] = xs.cast()
     @ffi.js(Array::from_fixed_array(arr))
   }).cast()
@@ -564,8 +565,9 @@ pub fn[A, E, R, D : @Effect.ToDuration] Stream::grouped_within(
   window : D,
 ) -> Stream[Array[A], E, R] {
   let d = window.to_duration()
+  let safe_max = if max_size <= 0 { 1 } else { max_size }
   @ffi.ffi_stream_map(
-    ffi_stream_grouped_within(@ffi.js(self), max_size, @ffi.js(d)),
+    ffi_stream_grouped_within(@ffi.js(self), safe_max, @ffi.js(d)),
     fn(xs) {
       let arr : FixedArray[A] = xs.cast()
       @ffi.js(Array::from_fixed_array(arr))

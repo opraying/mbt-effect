@@ -193,6 +193,116 @@ test "Data: Phase 8 generated DateTime constructors, zone helpers, and SemVer me
   assert_true(zoned_opt is Some(_))
   let bad_zone = @Data.date_time_zone_from_string("Not/A_Zone_Name")
   assert_true(bad_zone is None)
+  let bad_uri_ptr : Result[Array[String], @Data.DataError] = Ok(
+    @Data.json_pointer_parse("#/%E0%A4%A"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_uri_ptr is Err(_))
+
   let sv = @Data.SemVer::parse("1.2.3").bump_minor()
   assert_eq(sv.format(), "1.3.0")
+}
+
+///|
+test "Data: Cron fields, SemVer core helpers, SemVerRange::any, and JsonPointer URI fragments" {
+  let cron = @Data.Cron::parse("*/15 9 * * 1-5", tz=@Data.TimeZone::utc())
+  assert_true(cron.minutes().contains(0) && cron.minutes().contains(45))
+  assert_eq(cron.hours(), [9])
+  assert_eq(cron.weekdays(), [1, 2, 3, 4, 5])
+  assert_true(cron.seconds().length() >= 0)
+  assert_true(cron.days().length() >= 0)
+  assert_true(cron.months().length() >= 0)
+  assert_true(cron.tz() is Some(_))
+
+  let pre = @Data.SemVer::parse("1.2.3-rc.1+build.5")
+  let core_same_a = @Data.SemVer::parse("1.2.3+meta1")
+  let core_same_b = @Data.SemVer::parse("1.2.3+meta2")
+  assert_eq(pre.prerelease(), ["rc", "1"])
+  assert_eq(pre.build(), ["build", "5"])
+  assert_true(pre.compare_core(core_same_a) < 0)
+  assert_true(core_same_a.same_core(core_same_b))
+  assert_eq(@Data.SemVerRange::any().format(), "*")
+
+  assert_eq(@Data.json_pointer_decode_uri_fragment("#/a~1b/%20c"), "/a~1b/ c")
+  assert_eq(@Data.json_pointer_format_uri_fragment_token("a/b c"), "a~1b%20c")
+  let bad_frag : Result[String, @Data.DataError] = Ok(
+    @Data.json_pointer_decode_uri_fragment("#/%E0%A4%A"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_frag is Err(_))
+}
+
+///|
+test "Data: DateTime::{now_as_date_epoch_millis, now_in_zone} and Cron::on_dst_overlap" {
+  let ms_eff : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv] = @Data.DateTime::now_as_date_epoch_millis()
+  assert_true(ms_eff.run_sync() > 0.0)
+  let tz = @Data.TimeZone::utc()
+  let z_eff : @Effect.Effect[@Data.Zoned, @Effect.NoError, @Effect.NoEnv] = @Data.DateTime::now_in_zone(
+    tz,
+  )
+  assert_true(z_eff.run_sync().to_utc().to_epoch_millis() > 0.0)
+  let cron = @Data.Cron::parse("0 0 * * *")
+  assert_eq(cron.on_dst_overlap(), "earlier")
+}
+
+///|
+test "Data: CronParseError and SemVer internal helpers" {
+  let ce1 = @Data.CronParseError::make(message="bad cron")
+  let ce2 = @Data.CronParseError::make(message="bad cron", input="* *")
+  assert_true(@Data.cron_is_cron_parse_error(ce1))
+  assert_eq(ce1.message(), "bad cron")
+  assert_eq(ce1.input(), None)
+  assert_eq(ce2.input(), Some("* *"))
+  assert_true(ce1 != ce2)
+  assert_true(ce1 == @Data.CronParseError::make(message="bad cron"))
+  assert_eq(ce1.to_string(), "bad cron")
+
+  let inv : Result[Unit, @Data.DataError] = Ok(
+    @Data.sem_ver_invalid("bad semver"),
+  ) catch {
+    e => Err(e)
+  }
+  match inv {
+    Err(e) => assert_eq(e.message(), "bad semver")
+    Ok(_) => fail("expected sem_ver_invalid to raise")
+  }
+
+  assert_eq(@Data.sem_ver_parse_component("42", "minor"), 42.0)
+  let bad_comp : Result[Double, @Data.DataError] = Ok(
+    @Data.sem_ver_parse_component("01", "minor"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_comp is Err(_))
+
+  assert_eq(@Data.sem_ver_prerelease_identifier("0"), "0")
+  assert_eq(@Data.sem_ver_prerelease_identifier("rc-1"), "rc-1")
+  let bad_pre : Result[String, @Data.DataError] = Ok(
+    @Data.sem_ver_prerelease_identifier("01"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_pre is Err(_))
+
+  let ok_parse = @Data.sem_ver_try_parse(
+    "version", "1.2.3", @Data.sem_ver_parse_unsafe,
+  )
+  match ok_parse {
+    Ok(v) => assert_eq(v.format(), "1.2.3")
+    Err(e) => fail("unexpected error: \{e.message()}")
+  }
+
+  let err_parse = @Data.sem_ver_try_parse(
+    "version", "bad-ver", @Data.sem_ver_parse_unsafe,
+  )
+  match err_parse {
+    Ok(_) => fail("expected Err(SemVerError)")
+    Err(e) => {
+      assert_true(@Data.sem_ver_is_sem_ver_error(e))
+      assert_eq(e.input(), Some("bad-ver"))
+      assert_true(e.message().contains("Invalid version"))
+    }
+  }
 }

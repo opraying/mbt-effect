@@ -183,3 +183,94 @@ async test "WS-2 Stream: switch_map, flat_map_with, map_effect_with, from_iterat
     [1, 2, 3, 4, 5],
   )
 }
+
+///|
+async test "Stream: Stage 9 chunk constants, Channel constructors, from_arrays, ignore, race_all, zip_latest_all, Sink::timed" {
+  assert_eq(@Stream.default_chunk_size(), 4096)
+  assert_eq(@Stream.channel_default_chunk_size(), 4096)
+  let _empty_ch = @Stream.channel_empty()
+  let _never_ch = @Stream.channel_never()
+  let _never_sink : @Stream.Sink[Int32, Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Sink::never()
+
+  let from_arrs : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_arrays([
+      [1, 2],
+      [3],
+    ],
+  )
+  assert_eq(from_arrs.run_collect() |> @Async.wait, [1, 2, 3])
+
+  let failing : @Stream.Stream[Int32, String, @Effect.NoEnv] = @Stream.Stream::fail(
+    "boom",
+  )
+  let ignored : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = failing.ignore()
+  assert_eq(ignored.run_collect() |> @Async.wait, [])
+  let ignored_cause : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = failing.ignore_cause()
+  assert_eq(ignored_cause.run_collect() |> @Async.wait, [])
+
+  let raced : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::race_all([
+      @Stream.Stream::from_array([10, 20]),
+      @Stream.Stream::never(),
+    ],
+  )
+  assert_eq(raced.run_collect() |> @Async.wait, [10, 20])
+
+  let zipped : @Stream.Stream[Array[Int32], @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::zip_latest_all([
+      @Stream.Stream::from_array([1]),
+      @Stream.Stream::from_array([2]),
+    ],
+  )
+  assert_eq(zipped.run_collect() |> @Async.wait, [[1, 2]])
+
+  let dur = (
+      @Stream.Stream::from_array([1, 2, 3]) :
+      @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv]).run(
+      @Stream.Sink::timed(),
+    )
+    |> @Async.wait
+  assert_true(dur.to_millis() >= 0.0)
+}
+
+///|
+async test "Stream: Channel::{ignore, ignore_cause, tap, on_first, map_effect, map_done_effect} and Stream::{channel, flatten_effect}" {
+  let eff_s : @Stream.Stream[
+    @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Stream.Stream::from_array([@Effect.succeed(10), @Effect.succeed(20)])
+  assert_eq(eff_s.flatten_effect().run_collect() |> @Async.wait, [10, 20])
+
+  let ch = (
+      @Stream.Stream::from_array([1, 2]) :
+      @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv])
+    .channel()
+    .ignore()
+    .ignore_cause()
+    .tap(fn(
+      _chunk : FixedArray[Int32],
+    ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.unit()
+    })
+    .on_first(fn(
+      _chunk : FixedArray[Int32],
+    ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.unit()
+    })
+    .map_effect(fn(
+      chunk : FixedArray[Int32],
+    ) -> @Effect.Effect[FixedArray[Int32], @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(chunk)
+    })
+    .map_done_effect(fn(
+      d : Unit,
+    ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(d)
+    })
+  let _ = (
+      ch.run_drain() :
+      @Effect.Effect[
+        @Stream.ChannelRunDrainResult,
+        @Effect.NoError,
+        @Effect.NoEnv,
+      ])
+    |> @Async.wait
+}

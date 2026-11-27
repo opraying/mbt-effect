@@ -18,12 +18,28 @@ extern "js" fn ffi_proc_err_msg(error : @ffi.Js) -> String =
   #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
 
 ///|
+extern "js" fn ffi_proc_err_path(error : @ffi.Js) -> String? =
+  #| (error) => {
+  #|   const p = (error && error.reason && typeof error.reason.path === "string")
+  #|     ? error.reason.path
+  #|     : (error && error.reason && typeof error.reason.pathOrDescriptor === "string")
+  #|     ? error.reason.pathOrDescriptor
+  #|     : (error && typeof error.path === "string")
+  #|     ? error.path
+  #|     : undefined;
+  #|   return (typeof p === "string" && p.length > 0) ? p : undefined;
+  #| }
+
+///|
 fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(error) {
+    return error
+  }
   @ffi.js(
     @FileSystem.PlatformError(
       reason=@FileSystem.Reason::from_name(ffi_proc_err_reason(error)),
       operation=ffi_proc_err_op(error),
-      path=None,
+      path=ffi_proc_err_path(error),
       message=ffi_proc_err_msg(error),
     ),
   )
@@ -387,9 +403,10 @@ extern "js" fn ffi_proc_system_error(options : @ffi.Js) -> @ffi.Js = "systemErro
 extern "js" fn ffi_proc_error_opts(
   reason : String,
   operation : String,
+  path : String,
   description : String,
 ) -> @ffi.Js =
-  #| (reason, operation, description) => ({ _tag: reason, module: "ChildProcess", method: operation, pathOrDescriptor: "", description })
+  #| (reason, operation, path, description) => ({ _tag: reason, module: "ChildProcess", method: operation, pathOrDescriptor: path, description })
 
 ///|
 extern "js" fn ffi_handle_params(
@@ -473,10 +490,15 @@ pub fn mock_spawner(
           )
           @ffi.ffi_succeed(handle)
         }
-        Err(@FileSystem.PlatformError(reason~, operation~, message~, ..)) =>
+        Err(@FileSystem.PlatformError(reason~, operation~, path~, message~)) =>
           @ffi.ffi_fail(
             ffi_proc_system_error(
-              ffi_proc_error_opts(reason.name(), operation, message),
+              ffi_proc_error_opts(
+                reason.name(),
+                operation,
+                path.unwrap_or(""),
+                message,
+              ),
             ),
           )
       }
@@ -490,4 +512,29 @@ pub fn[E, RIn] spawner_layer(
   spawner : ChildProcessSpawner,
 ) -> @Effect.Layer[@Effect.Provided[ChildProcessSpawner], E, RIn] {
   @Effect.Layer::succeed(spawner)
+}
+
+///|
+extern "js" fn ffi_cmd_line_template(line : String) -> @ffi.Js =
+  #| (line) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const res = req("effect/process/CommandLine").template([line]);
+  #|   return res._tag === "Success" ? { ok: true, value: res.success } : { ok: false, error: res.failure };
+  #| }
+
+///|
+/// Parse a POSIX shell command-line template string into words (`CommandLine.template`).
+///
+/// - **Upstream**: `effect/process/CommandLine.template`
+pub fn command_line_template(
+  template : String,
+) -> Result[Array[String], CommandLineError] {
+  let res = ffi_cmd_line_template(template)
+  let ok : Bool = @ffi.ffi_get(res, "ok").cast()
+  if ok {
+    let raw : FixedArray[String] = @ffi.ffi_get(res, "value").cast()
+    Ok(Array::from_fixed_array(raw))
+  } else {
+    Err(@ffi.ffi_get(res, "error").cast())
+  }
 }

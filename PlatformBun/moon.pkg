@@ -15,6 +15,13 @@ import {
   "opraying/effect/Stream",
   "opraying/effect/Config",
   "opraying/effect/Net",
+  "opraying/effect/Persistence",
+  "opraying/effect/Workers",
 }
 
 supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

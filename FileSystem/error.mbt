@@ -119,19 +119,23 @@ extern "js" fn ffi_error_path(error : @ffi.Js) -> String? =
   #| (error) => (error && error.reason && typeof error.reason.pathOrDescriptor === "string") ? error.reason.pathOrDescriptor : undefined
 
 ///|
-extern "js" fn ffi_error_text(error : @ffi.Js) -> String =
-  #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
+let sample_platform_error : PlatformError = PlatformError(
+  reason=Unknown,
+  operation="",
+  path=None,
+  message="",
+)
 
 ///|
 fn decode_platform_error_val(error : @ffi.Js) -> PlatformError {
-  if @ffi.ffi_is_mbt_error(error) {
+  if @ffi.ffi_same_proto(error, @ffi.js(sample_platform_error)) {
     error.cast()
   } else {
     PlatformError(
       reason=Reason::from_name(ffi_error_reason(error)),
       operation=ffi_error_operation(error),
       path=ffi_error_path(error),
-      message=ffi_error_text(error),
+      message=@ffi.ffi_error_message(error),
     )
   }
 }
@@ -143,6 +147,31 @@ fn decode_platform_error_val(error : @ffi.Js) -> PlatformError {
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/FileSystem`.
 pub fn PlatformError::from_raw(raw : @Effect.RawError) -> PlatformError {
   decode_platform_error_val(@ffi.js(raw))
+}
+
+///|
+/// Construct a `BadArgument` `PlatformError` (`PlatformError.BadArgument`).
+///
+/// - **Upstream**: `effect/PlatformError.BadArgument`
+pub fn PlatformError::bad_argument(
+  operation~ : String,
+  message~ : String,
+  path? : String,
+) -> PlatformError {
+  PlatformError(reason=BadArgument, operation~, path~, message~)
+}
+
+///|
+/// Construct a `SystemError` `PlatformError` (`PlatformError.SystemError`).
+///
+/// - **Upstream**: `effect/PlatformError.SystemError`
+pub fn PlatformError::system_error(
+  reason~ : Reason,
+  operation~ : String,
+  message~ : String,
+  path? : String,
+) -> PlatformError {
+  PlatformError(reason~, operation~, path~, message~)
 }
 
 ///|

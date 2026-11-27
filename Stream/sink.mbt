@@ -244,3 +244,53 @@ pub fn[In, E, R] Sink::find(pred : (In) -> Bool) -> Sink[In?, In, E, R] {
 pub fn[E, R] Sink::mk_string() -> Sink[String, String, E, R] {
   Sink::fold("", fn(acc, s) { acc + s })
 }
+
+///|
+/// Consume leading elements while `predicate` holds and return them in an `Array` (`Sink.takeWhile`).
+///
+/// - **Upstream**: `effect/Sink.takeWhile`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#takeWhile
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L1981
+pub fn[In, E, R] Sink::take_while(
+  predicate : (In) -> Bool,
+) -> Sink[Array[In], In, E, R] {
+  @ffi.ffi_sink_map(
+    ffi_curated_sink_take_while(fn(x) { predicate(x.cast()) }),
+    fn(arr) {
+      let fixed : FixedArray[In] = arr.cast()
+      @ffi.js(Array::from_fixed_array(fixed))
+    },
+  ).cast()
+}
+
+///|
+/// A `Sink` that awaits indefinitely without completing (`Sink.never`).
+///
+/// - **Upstream**: `effect/Sink.never`
+pub fn[Out, In, E, R] Sink::never() -> Sink[Out, In, E, R] {
+  unsafe_sink_from_js(ffi_curated_sink_const("never"))
+}
+
+///|
+/// Measure the total execution `Duration` taken to drain the upstream `Stream` (`Sink.timed`).
+///
+/// - **Upstream**: `effect/Sink.timed`
+pub fn[In, E, R] Sink::timed() -> Sink[@Effect.Duration, In, E, R] {
+  unsafe_sink_from_js(ffi_curated_sink_const("timed"))
+}
+
+///|
+/// Drive `self` directly with an upstream chunk `Pull` and `Scope`, producing its terminal `End`
+/// (`Sink.Sink.transform`).
+///
+/// - **Upstream**: `effect/Sink.Sink.transform`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#Sink
+pub fn[A, In, E, R] Sink::transform(
+  self : Sink[A, In, E, R],
+  upstream : Pull,
+  scope : @Effect.Scope,
+) -> @Effect.Effect[End, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_sink_transform(@ffi.js(self), upstream, @ffi.js(scope)),
+  )
+}

@@ -75,12 +75,14 @@ pub fn[E, R : HasWatchBackend] watch_backend() -> @Effect.Effect[WatchBackend, E
 pub(all) suberror PlatformError {
   PlatformError(reason~ : Reason, operation~ : String, path~ : String?, message~ : String)
 }
+pub fn PlatformError::bad_argument(operation~ : String, message~ : String, path? : String) -> Self
 pub fn PlatformError::from_raw(@Effect.RawError) -> Self
 pub fn PlatformError::message(Self) -> String
 pub fn PlatformError::operation(Self) -> String
 pub fn PlatformError::output(Self, &Logger) -> Unit
 pub fn PlatformError::path(Self) -> String?
 pub fn PlatformError::reason(Self) -> Reason
+pub fn PlatformError::system_error(reason~ : Reason, operation~ : String, message~ : String, path? : String) -> Self
 pub fn PlatformError::to_string(Self) -> String
 pub impl Show for PlatformError
 
@@ -89,6 +91,8 @@ pub impl Show for PlatformError
 pub type ByteSize
 pub fn ByteSize::between(Self, ByteSizeOptionsHandle) -> Bool
 pub fn ByteSize::clamp(Self, ByteSizeOptionsHandle) -> Self
+pub fn ByteSize::combine_max(Self, Self) -> Self
+pub fn ByteSize::combine_min(Self, Self) -> Self
 pub fn ByteSize::divide(Self, Int64) -> Self?
 pub fn ByteSize::equals(Self, Self) -> Bool
 pub fn ByteSize::equivalence(Self, Self) -> Bool
@@ -102,6 +106,7 @@ pub fn ByteSize::is_zero(Self) -> Bool
 pub fn ByteSize::max(Self, Self) -> Self
 pub fn ByteSize::min(Self, Self) -> Self
 pub fn ByteSize::order(Self, Self) -> Ordering
+pub fn ByteSize::reduce_sum(ArrayView[Self]) -> Self
 pub fn ByteSize::subtract(Self, Self) -> Self?
 pub fn ByteSize::subtract_unsafe(Self, Self) -> Self
 pub fn ByteSize::sum(Self, Self) -> Self
@@ -110,6 +115,7 @@ pub fn ByteSize::to_byte_size_input(Self) -> ByteSizeInput
 pub fn ByteSize::to_number(Self) -> Double?
 pub fn ByteSize::to_number_unsafe(Self) -> Double
 pub fn ByteSize::to_unit(Self, String) -> Double
+pub fn ByteSize::zero() -> Self
 pub impl ToByteSize for ByteSize
 
 #external

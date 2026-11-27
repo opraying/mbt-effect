@@ -309,18 +309,365 @@ extern "js" fn ffi_http_err_status(e : @ffi.Js) -> Int32 =
   #| (e) => (e && e.reason && e.reason.response && typeof e.reason.response.status === "number") ? (e.reason.response.status | 0) : (e && e.response && typeof e.response.status === "number") ? (e.response.status | 0) : 0
 
 ///|
-#module("effect/http/HttpClientError")
-extern "js" fn ffi_transport_error(props : @ffi.Js) -> @ffi.Js = "TransportError"
-
-///|
-#module("effect/http/HttpClientError")
-extern "js" fn ffi_http_client_error(props : @ffi.Js) -> @ffi.Js = "HttpClientError"
-
-///|
-extern "js" fn ffi_make_transport_http_error(
-  make_http_err : (@ffi.Js) -> @ffi.Js,
-  make_transport : (@ffi.Js) -> @ffi.Js,
+extern "js" fn ffi_fail_transport_http_error(
   req : @ffi.Js,
   description : String,
 ) -> @ffi.Js =
-  #| (HttpClientErr, TransportErr, request, description) => new HttpClientErr({ reason: new TransportErr({ request, description }) })
+  #| (request, description) => import("effect/http/HttpClientError").then((M) => new M.HttpClientError({ reason: new M.TransportError({ request, description }) }))
+
+///|
+extern "js" fn ffi_req_empty() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/http/HttpClientRequest").empty;
+  #| }
+
+///|
+extern "js" fn ffi_req_hash(req : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.hash
+
+///|
+extern "js" fn ffi_req_body(req : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.body
+
+///|
+extern "js" fn ffi_res_cookies(res : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.cookies
+
+///|
+extern "js" fn ffi_res_request(res : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.request
+
+///|
+extern "js" fn ffi_srv_req_original_url(req : @ffi.Js) -> String =
+  #| (r) => String(r.originalUrl ?? "")
+
+///|
+extern "js" fn ffi_srv_req_protocol(req : @ffi.Js) -> @ffi.Js =
+  #| (r) => typeof r.protocol === "string" ? r.protocol : undefined
+
+///|
+extern "js" fn ffi_srv_req_peer_address(req : @ffi.Js) -> @ffi.Js =
+  #| (r) => r.peerAddress
+
+///|
+extern "js" fn ffi_http_server_log_address() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/http/HttpServer").logAddress;
+  #| }
+
+// ---- Parity Completion FFI (Phase 12) -----------------------------------------
+
+///|
+extern "js" fn ffi_mod_export(mod_spec : String, name : String) -> @ffi.Js =
+  #| (modSpec, name) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req(modSpec)[name];
+  #| }
+
+///|
+extern "js" fn ffi_mod_new1(
+  mod_spec : String,
+  class_name : String,
+  arg : @ffi.Js,
+) -> @ffi.Js =
+  #| (modSpec, className, arg) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const C = req(modSpec)[className];
+  #|   return new C(arg);
+  #| }
+
+///|
+extern "js" fn ffi_mod_new3(
+  mod_spec : String,
+  class_name : String,
+  a0 : @ffi.Js,
+  a1 : @ffi.Js,
+  a2 : @ffi.Js,
+) -> @ffi.Js =
+  #| (modSpec, className, a0, a1, a2) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const C = req(modSpec)[className];
+  #|   return new C(a0, a1, a2);
+  #| }
+
+///|
+extern "js" fn ffi_mod_new4(
+  mod_spec : String,
+  class_name : String,
+  a0 : @ffi.Js,
+  a1 : @ffi.Js,
+  a2 : @ffi.Js,
+  a3 : @ffi.Js,
+) -> @ffi.Js =
+  #| (modSpec, className, a0, a1, a2, a3) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const C = req(modSpec)[className];
+  #|   return new C(a0, a1, a2, a3);
+  #| }
+
+///|
+extern "js" fn ffi_mod_call_spread(
+  mod_spec : String,
+  fn_name : String,
+  strings : FixedArray[String],
+  args : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (modSpec, fnName, strings, args) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req(modSpec)[fnName](strings, ...args);
+  #| }
+
+///|
+extern "js" fn ffi_make_error_props(
+  tag : String,
+  input : @ffi.Js,
+  cause : @ffi.Js,
+) -> @ffi.Js =
+  #| (tag, input, cause) => {
+  #|   const o = { _tag: tag };
+  #|   if (input !== undefined) o.input = input;
+  #|   if (cause !== undefined) o.cause = cause;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_make_hce_props(
+  request : @ffi.Js,
+  response : @ffi.Js,
+  description : @ffi.Js,
+  cause : @ffi.Js,
+) -> @ffi.Js =
+  #| (request, response, description, cause) => {
+  #|   const o = { request };
+  #|   if (response !== undefined) o.response = response;
+  #|   if (description !== undefined) o.description = description;
+  #|   if (cause !== undefined) o.cause = cause;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_make_hse_props(
+  request : @ffi.Js,
+  response : @ffi.Js,
+  reason : @ffi.Js,
+  description : @ffi.Js,
+  cause : @ffi.Js,
+) -> @ffi.Js =
+  #| (request, response, reason, description, cause) => {
+  #|   const o = {};
+  #|   if (request !== undefined) o.request = request;
+  #|   if (response !== undefined) o.response = response;
+  #|   if (reason !== undefined) o.reason = reason;
+  #|   if (description !== undefined) o.description = description;
+  #|   if (cause !== undefined) o.cause = cause;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_make_http_body_error_props(
+  reason_tag : String,
+  issue : @ffi.Js,
+  cause : @ffi.Js,
+) -> @ffi.Js =
+  #| (reasonTag, issue, cause) => {
+  #|   const reason = issue !== undefined ? { _tag: reasonTag, issue } : { _tag: reasonTag };
+  #|   const o = { reason };
+  #|   if (cause !== undefined) o.cause = cause;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_hce_schema_from_error(
+  request : @ffi.Js,
+  reason : @ffi.Js,
+) -> @ffi.Js =
+  #| (request, reason) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const M = req("effect/http/HttpClientError");
+  #|   const err = new M.HttpClientError({ reason: reason ?? new M.TransportError({ request }) });
+  #|   return M.HttpClientErrorSchema.fromHttpClientError(err);
+  #| }
+
+///|
+extern "js" fn ffi_hce_schema_props(kind : String, cause : @ffi.Js) -> @ffi.Js =
+  #| (kind, cause) => cause === undefined ? { kind } : { kind, cause }
+
+///|
+#module("effect/http/HttpClientError")
+extern "js" fn ffi_client_error_add_failure_redacted_names(
+  cause : @ffi.Js,
+  names : FixedArray[String],
+) -> Unit = "addFailureRedactedNames"
+
+///|
+#module("effect/http/HttpClientError")
+extern "js" fn ffi_client_error_add_response_redacted_names(
+  response : HttpClientResponse,
+  names : FixedArray[String],
+) -> Unit = "addResponseRedactedNames"
+
+///|
+extern "js" fn ffi_find_my_way_make_raw(options : @ffi.Js) -> @ffi.Js =
+  #| (options) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/http/FindMyWay").make(options);
+  #| }
+
+///|
+#module("effect/http/HttpEffect")
+extern "js" fn ffi_effect_to_web_handler(
+  effect : @ffi.Js,
+  middleware : @ffi.Js,
+) -> @ffi.Js = "toWebHandler"
+
+///|
+extern "js" fn ffi_call_web_handler(
+  handler : @ffi.Js,
+  request : @ffi.Js,
+  context : @ffi.Js,
+) -> @ffi.Js =
+  #| (handler, request, context) => context === undefined ? handler(request) : handler(request, context)
+
+///|
+extern "js" fn ffi_new_web_request(
+  url : String,
+  method_ : String,
+  headers : @ffi.Js,
+  body : @ffi.Js,
+) -> @ffi.Js =
+  #| (url, method, headers, body) => {
+  #|   const init = { method };
+  #|   if (headers !== undefined) init.headers = headers;
+  #|   if (body !== undefined) init.body = body;
+  #|   return new Request(url, init);
+  #| }
+
+///|
+extern "js" fn ffi_web_response_text_promise(res : @ffi.Js) -> @ffi.Js =
+  #| (res) => res.text()
+
+///|
+extern "js" fn ffi_is_string(v : @ffi.Js) -> Bool =
+  #| (v) => typeof v === "string"
+
+///|
+#module("effect/http/HttpMiddleware")
+extern "js" fn ffi_middleware_logger(http_app : @ffi.Js) -> @ffi.Js = "logger"
+
+///|
+#module("effect/http/HttpMiddleware")
+extern "js" fn ffi_middleware_tracer(http_app : @ffi.Js) -> @ffi.Js = "tracer"
+
+///|
+#module("effect/http/HttpServer")
+extern "js" fn ffi_http_server_address_formatted_with(
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "addressFormattedWith"
+
+///|
+#module("effect/http/HttpServer")
+extern "js" fn ffi_http_server_with_log_address(layer : @ffi.Js) -> @ffi.Js = "withLogAddress"
+
+///|
+extern "js" fn ffi_import_http_server_layer_test_client() -> @ffi.Js =
+  #| () => import("effect/http/HttpServer").then((m) => m.layerTestClient)
+
+///|
+extern "js" fn ffi_import_http_server_make_test_client() -> @ffi.Js =
+  #| () => import("effect/http/HttpServer").then((m) => m.makeTestClient)
+
+///|
+#module("effect/http/HttpServerResponse")
+extern "js" fn ffi_http_server_response_set_body_keep_headers(
+  self_ : HttpServerResponse,
+  body : HttpBody,
+) -> HttpServerResponse = "setBodyKeepHeaders"
+
+///|
+#module("effect/http/HttpServerResponse")
+extern "js" fn ffi_server_response_html_text(
+  html : String,
+) -> HttpServerResponse = "html"
+
+///|
+#module("effect/http/HttpServerResponse")
+extern "js" fn ffi_server_response_html_0(
+  strings : FixedArray[String],
+) -> @ffi.Js = "html"
+
+///|
+#module("effect/http/HttpServerResponse")
+extern "js" fn ffi_server_response_html_stream_0(
+  strings : FixedArray[String],
+) -> @ffi.Js = "htmlStream"
+
+///|
+#module("effect/http/Template")
+extern "js" fn ffi_template_make_0(strings : FixedArray[String]) -> @ffi.Js = "make"
+
+///|
+#module("effect/http/Template")
+extern "js" fn ffi_template_stream_0(strings : FixedArray[String]) -> @ffi.Js = "stream"
+
+///|
+#module("effect/http/ProblemDetails")
+extern "js" fn ffi_problem_details_fixed_member(value : @ffi.Js) -> @ffi.Js = "fixedMember"
+
+///|
+#module("effect/http/ProblemDetails")
+extern "js" fn ffi_problem_details_optional_member(schema : @ffi.Js) -> @ffi.Js = "optionalMember"
+
+///|
+extern "js" fn ffi_problem_details_make(
+  type_ : String,
+  status : @ffi.Js,
+  title : @ffi.Js,
+  detail : @ffi.Js,
+  instance : @ffi.Js,
+) -> @ffi.Js =
+  #| (type, status, title, detail, instance) => {
+  #|   const o = { type };
+  #|   if (status !== undefined) o.status = status;
+  #|   if (title !== undefined) o.title = title;
+  #|   if (detail !== undefined) o.detail = detail;
+  #|   if (instance !== undefined) o.instance = instance;
+  #|   return o;
+  #| }
+
+///|
+extern "js" fn ffi_json_stringify(v : @ffi.Js) -> String =
+  #| (v) => JSON.stringify(v) ?? "null"
+
+///|
+extern "js" fn ffi_set_has(s : @ffi.Js, v : String) -> Bool =
+  #| (s, v) => s.has(v)
+
+///|
+extern "js" fn ffi_set_to_array(s : @ffi.Js) -> FixedArray[String] =
+  #| (s) => Array.from(s)
+
+///|
+extern "js" fn ffi_array_to_fixed(arr : @ffi.Js) -> FixedArray[@ffi.Js] =
+  #| (arr) => Array.isArray(arr) ? arr : Array.from(arr)
+
+///|
+extern "js" fn ffi_pair_at(pair : @ffi.Js, idx : Int32) -> @ffi.Js =
+  #| (pair, idx) => pair[idx]
+
+///|
+extern "js" fn ffi_new_form_data() -> @ffi.Js =
+  #| () => new FormData()
+
+///|
+extern "js" fn ffi_form_data_append(
+  fd : @ffi.Js,
+  key : String,
+  value : String,
+) -> Unit =
+  #| (fd, key, value) => { fd.append(key, value); }
+
+///|
+extern "js" fn ffi_form_data_get(fd : @ffi.Js, key : String) -> @ffi.Js =
+  #| (fd, key) => fd.get(key)

@@ -9,20 +9,55 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Http",
   "opraying/effect/HttpApi",
+  "opraying/effect/Observe",
   "opraying/effect/Rpc",
+  "opraying/effect/Schedule",
   "opraying/effect/Schema",
   "opraying/effect/Socket",
   "opraying/effect/Sql",
   "opraying/effect/State",
+  "opraying/effect/Stream",
   "opraying/effect/Workflow",
 }
 
 // Values
 pub fn[E, R : HasAbandon] abandon() -> @Effect.Effect[Abandon, E, R]
 
+pub fn ack_chunk(id~ : Snowflake, address~ : EntityAddress, request_id~ : Snowflake, reply_id~ : Snowflake) -> AckChunk
+
+pub fn already_processing_message(envelope_id~ : Snowflake, address~ : EntityAddress) -> ClusterError
+
 pub fn[E, R] client_tracing_enabled() -> @Effect.Effect[ClientTracingEnabled, E, R]
 
 pub fn[E, R : HasCloseScope] close_scope() -> @Effect.Effect[CloseScope, E, R]
+
+pub fn cluster_exit_fail_cause(@Effect.CauseRaw) -> @Effect.ExitRaw
+
+pub fn[A] cluster_exit_succeed(A) -> @Effect.ExitRaw
+
+pub fn[E, R] cluster_gauge_update(@Observe.Gauge, Int64) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] cluster_gauge_value(@Observe.Gauge) -> @Effect.Effect[Int64, E, R]
+
+pub fn cluster_metric_entities() -> @Observe.Gauge
+
+pub fn cluster_metric_entity_mailbox_size() -> @Observe.Gauge
+
+pub fn cluster_metric_entity_mailbox_size_max() -> @Observe.Gauge
+
+pub fn cluster_metric_runners() -> @Observe.Gauge
+
+pub fn cluster_metric_runners_healthy() -> @Observe.Gauge
+
+pub fn cluster_metric_shard_release_duration() -> @Observe.Histogram
+
+pub fn cluster_metric_shards() -> @Observe.Gauge
+
+pub fn cluster_metric_shards_releasing() -> @Observe.Gauge
+
+pub fn cluster_metric_singletons() -> @Observe.Gauge
+
+pub fn[E, R : HasSharding + HasMessageStorage] cluster_workflow_engine_make() -> @Effect.Effect[@Workflow.WorkflowEngine, E, R]
 
 pub fn[E, RIn : HasSharding] cron_make(options? : ClusterCronOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -36,6 +71,8 @@ pub fn[E, R : HasCurrentScheduledTime] current_scheduled_time() -> @Effect.Effec
 
 pub fn[A] deliver_at_is_deliver_at(A) -> Bool
 
+pub fn deliver_at_symbol() -> String
+
 pub fn[V] deliver_at_to_millis(V) -> Double?
 
 pub fn[E, R] dynamic_override() -> @Effect.Effect[Dynamic?, E, R]
@@ -44,13 +81,19 @@ pub fn entity_address_make(EntityAddressOptionsHandle) -> EntityAddress
 
 pub fn[Req, Res, Err] entity_handler(@Rpc.Rpc[Req, Res, Err], (String, Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> EntityHandlerEntry
 
+pub fn[Req, Res, Err, R] entity_handler_in(@Rpc.Rpc[Req, Res, Err], (String, Req) -> @Effect.Effect[Res, Err, R]) -> EntityHandlerEntryIn[R]
+
 pub fn entity_id_make(String) -> String
+
+pub fn entity_id_schema() -> @Schema.Schema[String, String]
 
 pub fn[A] entity_is_entity(A) -> Bool
 
 pub fn[E, R : HasSharding] entity_keep_alive(Bool) -> @Effect.Effect[Unit, E, R]
 
 pub fn[T] entity_make(String, T) -> Entity
+
+pub fn entity_not_assigned_to_runner(address~ : EntityAddress) -> ClusterError
 
 pub fn[E, RIn : HasSharding] entity_proxy_server_layer_http_api(@HttpApi.HttpApi, String, Entity) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -66,13 +109,25 @@ pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(Pod, 
 
 pub fn entity_type_make(String) -> String
 
+pub fn entity_type_schema() -> @Schema.Schema[String, String]
+
 pub fn[A] envelope_is_envelope(A) -> Bool
 
 pub fn envelope_make_request(options? : EnvelopeOptionsHandle) -> Request
 
+pub fn envelope_opaque_hole() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn envelope_partial() -> @Schema.Schema[Envelope, Encoded]
+
+pub fn envelope_partial_array() -> @Schema.Schema[Array[Envelope], Encoded]
+
+pub fn envelope_partial_json() -> @Schema.Schema[Envelope, Encoded]
+
 pub fn envelope_primary_key(Envelope) -> String?
 
 pub fn envelope_primary_key_by_address(EnvelopeOptionsHandle) -> String
+
+pub fn envelope_request_transform() -> @Schema.Transformation[Request, @Schema.Unknown, @Effect.NoEnv, @Effect.NoEnv]
 
 pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R]
 
@@ -86,17 +141,23 @@ pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protoc
 
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protocol_websocket_default() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_http() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + @Http.HasHttpServer] http_runner_layer_http() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_http_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
-pub fn[E, RIn] http_runner_layer_http_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+pub fn[E, RIn : @HttpApi.HasHttpRouter] http_runner_layer_http_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
-pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_websocket() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+pub fn[E, RIn : @Http.HasHttpServer + @Socket.HasWebSocketConstructor] http_runner_layer_websocket() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_websocket_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
-pub fn[E, RIn] http_runner_layer_websocket_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+pub fn[E, RIn : @HttpApi.HasHttpRouter] http_runner_layer_websocket_options(HttpRunnerOptions) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+
+pub fn[R : @Effect.HasScope + @Rpc.HasRpcSerialization + HasSharding + HasMessageStorage, RHttp : @Effect.HasScope + @Http.HasHttpServerRequest] http_runner_to_http_effect() -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, @Effect.NoError, RHttp], @Effect.NoError, R]
+
+pub fn[R : @Effect.HasScope + @Rpc.HasRpcSerialization + HasSharding + HasMessageStorage, RHttp : @Effect.HasScope + @Http.HasHttpServerRequest] http_runner_to_http_effect_websocket() -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, @Effect.NoError, RHttp], @Effect.NoError, R]
+
+pub fn interrupt(id~ : Snowflake, address~ : EntityAddress, request_id~ : Snowflake) -> Interrupt
 
 pub fn[E, R] interrupt_on_termination() -> @Effect.Effect[InterruptOnTermination, E, R]
 
@@ -104,15 +165,33 @@ pub fn[E, R : HasK8sHttpClient] k8s_http_client() -> @Effect.Effect[K8sHttpClien
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Http.HasHttpClient] k8s_http_client_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[R : HasK8sHttpClient, RPod : @Effect.HasScope] k8s_http_client_make_create_pod() -> @Effect.Effect[(Pod) -> @Effect.Effect[PodStatus, @Effect.NoError, RPod], @Effect.NoError, R]
+
+pub fn[R : HasK8sHttpClient] k8s_http_client_make_get_pods(namespace_? : String, label_selector? : String) -> @Effect.Effect[@Effect.Effect[Map[String, Pod], Error, @Effect.NoEnv], @Effect.NoError, R]
+
 pub fn[E, R : HasKeepAliveHandler] keep_alive_handler() -> @Effect.Effect[KeepAliveHandler, E, R]
 
 pub fn[E, R : HasKeepAliveLatch] keep_alive_latch() -> @Effect.Effect[KeepAliveLatch, E, R]
 
+pub fn keep_alive_rpc() -> @Rpc.Rpc[Unit, Unit, @Effect.NoError]
+
 pub fn machine_id_make(Int32) -> Double
+
+pub fn machine_id_schema() -> @Schema.Schema[Int32, Int32]
+
+pub fn mailbox_full(address~ : EntityAddress) -> ClusterError
+
+pub fn malformed_message(cause~ : @Effect.RawError) -> ClusterError
+
+pub fn malformed_message_text(String) -> ClusterError
 
 pub fn[E, R : HasMemoryDriver] memory_driver() -> @Effect.Effect[MemoryDriver, E, R]
 
 pub fn[E, R] memory_transaction() -> @Effect.Effect[MemoryTransaction, E, R]
+
+pub fn message_incoming_envelope(Envelope) -> IncomingEnvelope
+
+pub fn message_incoming_request_local(envelope~ : Request, respond~ : (Reply) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], annotations~ : @Effect.Context, last_sent_reply? : Reply, caller_scope? : @Effect.Scope) -> IncomingRequestLocal
 
 pub fn[E, RIn : HasSharding] message_retention_make(options? : MessageRetentionOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -130,13 +209,25 @@ pub fn[E, R] message_storage_make(storage? : MessageStorageStorage) -> @Effect.E
 
 pub fn[E, R] message_storage_make_encoded(Encoded) -> @Effect.Effect[MessageStorageMakeEncodedResult, E, R]
 
+pub fn message_storage_noop() -> MessageStorage
+
+pub fn message_storage_save_result_encoded(SaveResultEncodedInput) -> SaveResult
+
 pub fn[E, R] persisted() -> @Effect.Effect[Persisted, E, R]
 
+pub fn persistence_error(cause~ : @Effect.RawError) -> ClusterError
+
+pub fn pod_status(phase~ : String, pod_ip~ : String, host_ip~ : String, conditions? : ArrayView[PodCondition]) -> PodStatus
+
 pub fn[R] reply(R, CodecFor) -> @Schema.Schema[@State.Chunk, Encoded]
+
+pub fn reply_chunk(id~ : Snowflake, request_id~ : Snowflake, sequence~ : Int32, values~ : ArrayView[@Schema.Unknown]) -> Chunk
 
 pub fn[A] reply_is_reply(A) -> Bool
 
 pub fn[R] reply_serialize_last_received(OutgoingRequest, CodecFor) -> @Effect.Effect[Encoded?, @Effect.UpstreamError, R]
+
+pub fn reply_with_exit(id~ : Snowflake, request_id~ : Snowflake, exit~ : @Effect.ExitRaw) -> WithExit
 
 pub fn[E, R : HasRpcClientProtocol] rpc_client_protocol() -> @Effect.Effect[RpcClientProtocol, E, R]
 
@@ -152,7 +243,11 @@ pub fn[E, RIn] runner_health_layer_ping() -> @Effect.Layer[@Effect.NoEnv, E, RIn
 
 pub fn[E, R] runner_health_make_k8s(namespace_? : String, label_selector? : String) -> @Effect.Effect[RunnerHealthMakeK8sResult, E, R]
 
+pub fn[E, R : HasRunners + @Effect.HasScope] runner_health_make_ping() -> @Effect.Effect[RunnerHealth, E, R]
+
 pub fn runner_make(RunnerProps) -> Runner
+
+pub fn runner_not_registered(address~ : RunnerAddress) -> ClusterError
 
 pub fn[E, RIn : HasSharding] runner_server_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -168,6 +263,10 @@ pub fn[E, RIn] runner_storage_layer_memory() -> @Effect.Layer[@Effect.NoEnv, E, 
 
 pub fn runner_storage_make_encoded(Encoded) -> RunnerStorageMakeEncodedOut
 
+pub fn[E, R] runner_storage_make_memory() -> @Effect.Effect[RunnerStorage, E, R]
+
+pub fn runner_unavailable(address~ : RunnerAddress) -> ClusterError
+
 pub fn[E, R : HasRunners] runners() -> @Effect.Effect[Runners, E, R]
 
 pub fn[E, RIn] runners_layer_noop() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
@@ -175,6 +274,14 @@ pub fn[E, RIn] runners_layer_noop() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[E, RIn] runners_layer_rpc() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : @Effect.HasScope] runners_make(options? : RunnersOptionsHandle) -> @Effect.Effect[RunnersMakeResult, E, R]
+
+pub fn[E, R : HasMessageStorage + HasGenerator + HasShardingConfig] runners_make_noop() -> @Effect.Effect[Runners, E, R]
+
+pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol + HasMessageStorage + HasGenerator + HasShardingConfig] runners_make_rpc() -> @Effect.Effect[Runners, E, R]
+
+pub fn[E, R : @Rpc.HasProtocol + @Effect.HasScope] runners_make_rpc_client() -> @Effect.Effect[@Rpc.RpcClient, E, R]
+
+pub fn runners_rpcs() -> @Rpc.RpcGroup
 
 pub fn schema_is_uninterruptible_for_client(@Effect.Context) -> Bool
 
@@ -196,6 +303,12 @@ pub fn[E, R : HasSharding] sharding() -> @Effect.Effect[Sharding, E, R]
 
 pub fn[E, R : HasShardingConfig] sharding_config() -> @Effect.Effect[ShardingConfig, E, R]
 
+pub fn sharding_config_config() -> @Config.Config[ShardingConfig]
+
+pub fn[R] sharding_config_config_from_env() -> @Effect.Effect[ShardingConfig, @Config.ConfigError, R]
+
+pub fn sharding_config_defaults() -> ShardingConfig
+
 pub fn[E, RIn] sharding_config_layer_defaults() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[RIn] sharding_config_layer_from_env(runner_shard_weight? : Double, available_shard_groups? : ArrayView[String], assigned_shard_groups? : ArrayView[String], shards_per_group? : Double, shard_lock_refresh_interval? : @Effect.Duration, shard_lock_expiration? : @Effect.Duration, shard_lock_disable_advisory? : Bool, preemptive_shutdown? : Bool, entity_mailbox_metrics? : Bool, unprocessed_message_batch_size? : Double, entity_max_idle_time? : @Effect.Duration, entity_registration_timeout? : @Effect.Duration, entity_termination_timeout? : @Effect.Duration, entity_message_poll_interval? : @Effect.Duration, entity_reply_poll_interval? : @Effect.Duration, refresh_assignments_interval? : @Effect.Duration, runner_join_debounce? : @Effect.Duration, send_retry_interval? : @Effect.Duration, runner_health_check_interval? : @Effect.Duration, simulate_remote_serialization? : Bool) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
@@ -208,15 +321,23 @@ pub fn sharding_registration_event_entity_registered(entity~ : Entity) -> Entity
 
 pub fn[T] sharding_registration_event_match_(ShardingRegistrationEvent, T) -> Unify
 
-pub fn sharding_registration_event_singleton_registered(ShardingRegistrationEventArgs) -> SingletonRegistered
+pub fn sharding_registration_event_singleton_registered(address~ : SingletonAddress) -> SingletonRegistered
 
 pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(runner_storage? : String) -> @Effect.Layer[@Effect.Provided[Sharding], @Config.ConfigError, RIn]
+
+pub fn singleton_address(shard_id~ : ShardId, name~ : String) -> SingletonAddress
 
 pub fn[R, E, RIn : HasSharding] singleton_make(String, @Effect.Effect[Unit, E, R], shard_group? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn snowflake(SnowflakeInput) -> Snowflake
 
+pub fn snowflake_const_epoch_millis() -> Double
+
 pub fn snowflake_date_time(Snowflake) -> @Data.Utc
+
+pub fn snowflake_from_big_int() -> @Schema.Schema[Snowflake, @Schema.Unknown]
+
+pub fn snowflake_from_string() -> @Schema.Schema[Snowflake, String]
 
 pub fn[E, RIn] snowflake_layer_generator() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -224,13 +345,15 @@ pub fn snowflake_machine_id(Snowflake) -> Double
 
 pub fn snowflake_make(machine_id~ : Double, sequence~ : Double, timestamp~ : Double) -> Snowflake
 
+pub fn[E, R] snowflake_make_generator() -> @Effect.Effect[Generator, E, R]
+
 pub fn snowflake_sequence(Snowflake) -> Double
 
 pub fn snowflake_timestamp(Snowflake) -> Double
 
 pub fn snowflake_to_parts(Snowflake) -> Parts
 
-pub fn[E, RIn] socket_runner_layer() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
+pub fn[E, RIn : @Socket.HasSocketServer] socket_runner_layer() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
 pub fn[E, RIn] socket_runner_layer_client_only() -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn]
 
@@ -273,12 +396,46 @@ pub fn[E, R] with_transaction() -> @Effect.Effect[WithTransaction, E, R]
 pub fn[E, RIn : HasSharding] workflow_engine_layer() -> @Effect.Layer[@Effect.Provided[@Workflow.WorkflowEngine], E, RIn]
 
 // Errors
+pub(all) suberror ClusterError {
+  AlreadyProcessingMessage(envelope_id~ : Snowflake, address~ : EntityAddress)
+  EntityNotAssignedToRunner(address~ : EntityAddress)
+  MailboxFull(address~ : EntityAddress)
+  MalformedMessage(cause~ : @Effect.RawError)
+  PersistenceError(cause~ : @Effect.RawError)
+  RunnerNotRegistered(address~ : RunnerAddress)
+  RunnerUnavailable(address~ : RunnerAddress)
+  Other(tag~ : String, message~ : String, raw~ : @Effect.RawError)
+}
+pub fn ClusterError::from_raw(@Effect.RawError) -> Self
+pub fn ClusterError::is_cluster_error(@Effect.RawError) -> Bool
+pub fn[A, R] ClusterError::to_effect(Self) -> @Effect.Effect[A, Error, R]
+pub fn ClusterError::to_raw(Self) -> @Effect.RawError
+pub fn ClusterError::to_string(Self) -> String
+pub fn ClusterError::try_from_raw(@Effect.RawError) -> Self?
+pub impl Show for ClusterError
 
 // Types and methods
 #external
 pub type Abandon
 pub fn Abandon::service_id() -> String
 pub impl @Effect.ServiceTag for Abandon
+
+#external
+pub type AckChunk
+pub fn AckChunk::address(Self) -> EntityAddress
+pub fn AckChunk::as_envelope(Self) -> Envelope
+pub fn AckChunk::id(Self) -> Snowflake
+pub fn AckChunk::reply_id(Self) -> Snowflake
+pub fn AckChunk::request_id(Self) -> Snowflake
+pub fn AckChunk::with_request_id(Self, Snowflake) -> Self
+
+#external
+pub type Chunk
+pub fn Chunk::as_reply(Self) -> Reply
+pub fn Chunk::id(Self) -> Snowflake
+pub fn Chunk::request_id(Self) -> Snowflake
+pub fn Chunk::sequence(Self) -> Int32
+pub fn Chunk::values(Self) -> Array[@Schema.Unknown]
 
 pub(all) struct ClientTracingEnabled(Bool)
 pub fn ClientTracingEnabled::default_value() -> Self
@@ -295,13 +452,17 @@ pub impl @Effect.ServiceTag for CloseScope
 
 #external
 pub type ClusterCronOptionsHandle
+pub fn[E, R] ClusterCronOptionsHandle::make(name~ : String, cron~ : @Data.Cron, execute~ : @Effect.Effect[Unit, E, R], shard_group? : String, calculate_next_run_from_previous? : Bool, skip_if_older_than? : @Effect.Duration) -> Self
 
 #external
 pub type CodecFor
 
 #external
 pub type CronSchedule
+pub fn CronSchedule::calculate_next_run_from_previous(Self) -> Bool
+pub fn CronSchedule::cron(Self) -> @Data.Cron
 pub fn CronSchedule::service_id() -> String
+pub fn CronSchedule::skip_if_older_than(Self) -> @Effect.Duration
 pub impl @Effect.ServiceTag for CronSchedule
 
 #external
@@ -336,10 +497,23 @@ pub type Encoded
 
 #external
 pub type Entity
+pub fn[S] Entity::annotate(Self, @Effect.Key, S) -> Self
+pub fn Entity::annotate_merge(Self, @Effect.Context) -> Self
+pub fn[S] Entity::annotate_rpcs(Self, @Effect.Key, S) -> Self
+pub fn Entity::annotate_rpcs_merge(Self, @Effect.Context) -> Self
+pub fn[E, R : HasSharding] Entity::client(Self) -> @Effect.Effect[(String) -> EntityClient, E, R]
+pub fn Entity::entity_type(Self) -> String
 pub fn Entity::from_rpc_group(String, @Rpc.RpcGroup) -> Self
+pub fn Entity::get_shard_group(Self, String) -> String
+pub fn[E, R : HasSharding] Entity::get_shard_id(Self, String) -> @Effect.Effect[ShardId, E, R]
 pub fn[E, R : @Effect.HasScope + HasSharding] Entity::make_test_client(Self, @Effect.Layer[@Effect.NoEnv, E, R]) -> @Effect.Effect[(String) -> @Effect.Effect[EntityClient, E, R], E, R]
+pub fn Entity::of(Self, ArrayView[EntityHandlerEntry]) -> EntityHandlers
+pub fn Entity::protocol(Self) -> @Rpc.RpcGroup
 pub fn[E, RIn : HasSharding] Entity::stateful_layer(Self, () -> @Effect.Effect[Array[EntityHandlerEntry], E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasSharding] Entity::stateful_layer_in(Self, () -> @Effect.Effect[Array[EntityHandlerEntryIn[RIn]], E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[E, RIn : HasSharding] Entity::stateless_layer(Self, Array[EntityHandlerEntry]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasSharding] Entity::stateless_layer_in(Self, ArrayView[EntityHandlerEntryIn[RIn]]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasSharding] Entity::to_layer_queue(Self, (@State.Queue[Request], Replier) -> @Effect.Effect[Unit, E, RIn], max_idle_time? : @Effect.Duration, mailbox_capacity? : Int32, mailbox_metrics? : Bool, disable_fatal_defects? : Bool, defect_retry_policy? : @Schedule.Schedule[@Schema.Unknown, @Schema.Unknown, @Effect.NoError, @Effect.NoEnv], span_attributes? : Map[String, String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 #external
 pub type EntityAddress
@@ -349,15 +523,25 @@ pub fn EntityAddress::shard_id(Self) -> ShardId
 
 #external
 pub type EntityAddressOptionsHandle
+pub fn EntityAddressOptionsHandle::make(shard_id~ : ShardId, entity_type~ : String, entity_id~ : String) -> Self
 
 #external
 pub type EntityClient
-pub fn[Req, Res, Err, R] EntityClient::call(Self, @Rpc.Rpc[Req, Res, Err], Req) -> @Effect.Effect[Res, Error, R]
+pub fn[Req, Res, Err : Error, R] EntityClient::call(Self, @Rpc.Rpc[Req, Res, Err], Req) -> @Effect.Effect[Res, Error, R]
 pub fn[Req, Res, R] EntityClient::call_infallible(Self, @Rpc.Rpc[Req, Res, @Effect.NoError], Req) -> @Effect.Effect[Res, Error, R]
+pub fn[Req, Res, Err, E2, R] EntityClient::call_result(Self, @Rpc.Rpc[Req, Res, Err], Req) -> @Effect.Effect[Result[Res, @Rpc.RpcFailure[Err]], E2, R]
 
 pub struct EntityHandlerEntry {
   // private fields
 }
+pub fn[R] EntityHandlerEntry::lift(Self) -> EntityHandlerEntryIn[R]
+
+pub struct EntityHandlerEntryIn[R] {
+  // private fields
+}
+
+#external
+pub type EntityHandlers
 
 #external
 pub type EntityRegistered
@@ -366,15 +550,19 @@ pub fn EntityRegistered::tag(Self) -> String
 
 #external
 pub type EntityResource
+pub fn[E, R] EntityResource::close(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[R : @Effect.HasScope] EntityResource::get(Self) -> @Effect.Effect[@Schema.Unknown, Error, R]
 
 #external
 pub type EntityResourceOptionsHandle
+pub fn[A, E, R] EntityResourceOptionsHandle::make(acquire~ : @Effect.Effect[A, E, R], idle_time_to_live? : @Effect.Duration) -> Self
 
 #external
 pub type Envelope
 
 #external
 pub type EnvelopeOptionsHandle
+pub fn EnvelopeOptionsHandle::make(address~ : EntityAddress, tag~ : String, request_id? : Snowflake, payload? : @Schema.Unknown, headers? : @Http.Headers, id? : String, trace_id? : String, span_id? : String, sampled? : Bool) -> Self
 
 #external
 pub type Generator
@@ -394,10 +582,31 @@ pub fn HttpRunnerOptions::from_json(@json.Json) -> Self
 pub type Incoming
 
 #external
+pub type IncomingEnvelope
+pub fn IncomingEnvelope::as_incoming(Self) -> Incoming
+pub fn IncomingEnvelope::as_incoming_local(Self) -> IncomingLocal
+pub fn IncomingEnvelope::envelope(Self) -> Envelope
+
+#external
 pub type IncomingLocal
 
 #external
 pub type IncomingRequest
+
+#external
+pub type IncomingRequestLocal
+pub fn IncomingRequestLocal::annotations(Self) -> @Effect.Context
+pub fn IncomingRequestLocal::as_incoming_local(Self) -> IncomingLocal
+pub fn IncomingRequestLocal::envelope(Self) -> Request
+pub fn IncomingRequestLocal::last_sent_reply(Self) -> Reply?
+
+#external
+pub type Interrupt
+pub fn Interrupt::address(Self) -> EntityAddress
+pub fn Interrupt::as_envelope(Self) -> Envelope
+pub fn Interrupt::id(Self) -> Snowflake
+pub fn Interrupt::request_id(Self) -> Snowflake
+pub fn Interrupt::with_request_id(Self, Snowflake) -> Self
 
 pub(all) struct InterruptOnTermination(Bool)
 pub fn InterruptOnTermination::default_value() -> Self
@@ -538,6 +747,26 @@ pub impl @Effect.UpstreamReference for Persisted
 pub type Pod
 pub fn Pod::from_json(@json.Json) -> Self
 
+pub(all) struct PodCondition {
+  type_ : String
+  status : String
+  last_transition_time : String?
+}
+
+#external
+pub type PodStatus
+pub fn PodStatus::conditions(Self) -> Array[PodCondition]
+pub fn PodStatus::host_ip(Self) -> String
+pub fn PodStatus::phase(Self) -> String
+pub fn PodStatus::pod_ip(Self) -> String
+
+#external
+pub type Replier
+pub fn[E, R] Replier::complete(Self, Request, @Effect.ExitRaw) -> @Effect.Effect[Unit, E, R]
+pub fn[Err, E, R] Replier::fail(Self, Request, Err) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Replier::fail_cause(Self, Request, @Effect.CauseRaw) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Replier::succeed(Self, Request, A) -> @Effect.Effect[Unit, E, R]
+
 #external
 pub type Reply
 
@@ -548,6 +777,11 @@ pub fn[E, R] ReplyWithContext::serialize_or_defect(Self, CodecFor) -> @Effect.Ef
 
 #external
 pub type Request
+pub fn Request::address(Self) -> EntityAddress
+pub fn Request::as_envelope(Self) -> Envelope
+pub fn Request::payload(Self) -> @Schema.Unknown
+pub fn Request::request_id(Self) -> Snowflake
+pub fn Request::tag(Self) -> String
 
 #external
 pub type RpcClientProtocol
@@ -591,6 +825,7 @@ pub type RunnerProps
 #external
 pub type RunnerStorage
 pub fn[R] RunnerStorage::acquire(Self, RunnerAddress, ArrayView[ShardId]) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R]
+pub fn[R] RunnerStorage::get_runners(Self) -> @Effect.Effect[Array[(Runner, Bool)], Error, R]
 pub fn[R] RunnerStorage::refresh(Self, RunnerAddress, ArrayView[ShardId]) -> @Effect.Effect[Array[ShardId], @Effect.UpstreamError, R]
 pub fn[R] RunnerStorage::register(Self, Runner, Bool) -> @Effect.Effect[Double, @Effect.UpstreamError, R]
 pub fn[R] RunnerStorage::release(Self, RunnerAddress, ShardId) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
@@ -622,6 +857,12 @@ pub type RunnersOptionsHandle
 
 #external
 pub type SaveResult
+pub fn SaveResult::tag(Self) -> String
+
+pub(all) enum SaveResultEncodedInput {
+  Success
+  Duplicate(original_id~ : Snowflake, last_received_reply~ : Encoded?)
+}
 
 #external
 pub type ShardGroup
@@ -642,12 +883,50 @@ pub fn ShardIdFromStringEncodedOut::id(Self) -> Double
 
 #external
 pub type Sharding
+pub fn[E, R] Sharding::active_entity_count(Self) -> @Effect.Effect[Int32, E, R]
+pub fn[E, R] Sharding::get_registration_events(Self) -> @Stream.Stream[ShardingRegistrationEvent, E, R]
+pub fn Sharding::get_shard_id(Self, String, String) -> ShardId
+pub fn[E, R] Sharding::get_snowflake(Self) -> @Effect.Effect[Snowflake, E, R]
+pub fn Sharding::has_shard_id(Self, ShardId) -> Bool
+pub fn[E, R] Sharding::make_client(Self, Entity) -> @Effect.Effect[(String) -> EntityClient, E, R]
+pub fn[R] Sharding::notify(Self, Incoming, wait_until_read? : Bool) -> @Effect.Effect[Unit, Error, R]
+pub fn[E, R] Sharding::poll_storage(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : @Effect.HasScope] Sharding::register_entity(Self, Entity, @Effect.Effect[EntityHandlers, E, @Effect.NoEnv], max_idle_time? : @Effect.Duration, concurrency? : Int32, mailbox_capacity? : Int32, mailbox_metrics? : Bool, disable_fatal_defects? : Bool, defect_retry_policy? : @Schedule.Schedule[@Schema.Unknown, @Schema.Unknown, @Effect.NoError, @Effect.NoEnv], span_attributes? : Map[String, String]) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : @Effect.HasScope] Sharding::register_singleton(Self, String, @Effect.Effect[Unit, E, R], shard_group? : String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Sharding::reset(Self, Snowflake, expected_reply_id? : Snowflake) -> @Effect.Effect[Bool, E, R]
+pub fn[R] Sharding::send(Self, Incoming) -> @Effect.Effect[Unit, Error, R]
+pub fn[R] Sharding::send_outgoing(Self, Outgoing, discard~ : Bool) -> @Effect.Effect[Unit, Error, R]
 pub fn Sharding::service_id() -> String
 pub impl @Effect.ServiceTag for Sharding
 
 #external
 pub type ShardingConfig
+pub fn ShardingConfig::as_config(Self) -> ShardingConfigConfig
+pub fn ShardingConfig::assigned_shard_groups(Self) -> Array[String]
+pub fn ShardingConfig::available_shard_groups(Self) -> Array[String]
+pub fn ShardingConfig::entity_mailbox_capacity(Self) -> Int32?
+pub fn ShardingConfig::entity_mailbox_metrics(Self) -> Bool
+pub fn ShardingConfig::entity_max_idle_time(Self) -> @Effect.Duration
+pub fn ShardingConfig::entity_message_poll_interval(Self) -> @Effect.Duration
+pub fn ShardingConfig::entity_registration_timeout(Self) -> @Effect.Duration
+pub fn ShardingConfig::entity_reply_poll_interval(Self) -> @Effect.Duration
+pub fn ShardingConfig::entity_termination_timeout(Self) -> @Effect.Duration
+pub fn ShardingConfig::max_resident_entities(Self) -> Int32?
+pub fn ShardingConfig::preemptive_shutdown(Self) -> Bool
+pub fn ShardingConfig::refresh_assignments_interval(Self) -> @Effect.Duration
+pub fn ShardingConfig::runner_address(Self) -> RunnerAddress?
+pub fn ShardingConfig::runner_health_check_interval(Self) -> @Effect.Duration
+pub fn ShardingConfig::runner_join_debounce(Self) -> @Effect.Duration
+pub fn ShardingConfig::runner_listen_address(Self) -> RunnerAddress?
+pub fn ShardingConfig::runner_shard_weight(Self) -> Double
+pub fn ShardingConfig::send_retry_interval(Self) -> @Effect.Duration
 pub fn ShardingConfig::service_id() -> String
+pub fn ShardingConfig::shard_lock_disable_advisory(Self) -> Bool
+pub fn ShardingConfig::shard_lock_expiration(Self) -> @Effect.Duration
+pub fn ShardingConfig::shard_lock_refresh_interval(Self) -> @Effect.Duration
+pub fn ShardingConfig::shards_per_group(Self) -> Int32
+pub fn ShardingConfig::simulate_remote_serialization(Self) -> Bool
+pub fn ShardingConfig::unprocessed_message_batch_size(Self) -> Int32
 pub impl @Effect.ServiceTag for ShardingConfig
 
 #external
@@ -660,10 +939,13 @@ pub type ShardingConfigShardGroupConfigOut
 pub type ShardingRegistrationEvent
 
 #external
-pub type ShardingRegistrationEventArgs
+pub type SingletonAddress
+pub fn SingletonAddress::name(Self) -> String
+pub fn SingletonAddress::shard_id(Self) -> ShardId
 
 #external
 pub type SingletonRegistered
+pub fn SingletonRegistered::address(Self) -> SingletonAddress
 pub fn SingletonRegistered::tag(Self) -> String
 
 #external
@@ -671,6 +953,8 @@ pub type Snowflake
 
 #external
 pub type SnowflakeInput
+pub fn SnowflakeInput::from_int64(Int64) -> Self
+pub fn SnowflakeInput::from_string(String) -> Self
 
 #external
 pub type SqlMessageStorageMakeResult
@@ -688,6 +972,13 @@ pub fn[A, E, R] Uninterruptible::provide(@Effect.Effect[A, E, R], Self) -> @Effe
 pub fn Uninterruptible::reference_id() -> String
 pub fn Uninterruptible::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for Uninterruptible
+
+#external
+pub type WithExit
+pub fn WithExit::as_reply(Self) -> Reply
+pub fn WithExit::exit(Self) -> @Effect.ExitRaw
+pub fn WithExit::id(Self) -> Snowflake
+pub fn WithExit::request_id(Self) -> Snowflake
 
 pub(all) struct WithTransaction(Bool)
 pub fn WithTransaction::default_value() -> Self

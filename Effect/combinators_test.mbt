@@ -248,7 +248,9 @@ async test "WS-2 Effect: uninterruptible_mask and interruptible_mask with rank-2
         },
       )
       let fiber = masked.fork().bind(g)
-      @Effect.sleep(5).bind(g)
+      while events.length() == 0 {
+        @Effect.sleep(2).bind(g)
+      }
       fiber.interrupt().bind(g)
     },
   )

@@ -9,6 +9,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Providers",
   "opraying/effect/Socket",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

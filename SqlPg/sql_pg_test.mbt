@@ -56,3 +56,48 @@ test "SqlPg: static #module PgTypes helpers execute synchronously without Effect
   // Unknown OID returns None synchronously
   assert_eq(@SqlPg.pg_types_array_oid_for(999999999, registry=reg), None)
 }
+
+///|
+async test "SqlPg: PgAuth SCRAM constant, PgProtocol defaultMaxMessageSize, and PgMigrator make/from_glob/MigrationError" {
+  assert_eq(@SqlPg.pg_auth_scram_sha_256(), "SCRAM-SHA-256")
+  let max_msg_size = @SqlPg.pg_protocol_default_max_message_size()
+  assert_eq(max_msg_size, 16777216.0)
+  let _parser = @SqlPg.pg_protocol_make_parser(max_message_size=max_msg_size)
+
+  let err = @SqlPg.pg_migrator_migration_error("lock held", kind="Locked")
+  assert_eq(err.tag(), "MigrationError")
+  assert_eq(err.message(), "lock held")
+
+  let ran : Array[String] = []
+  let mock_sql = @Sql.SqlClient::mock_layer_async(fn(sql, _params) {
+    ran.push(sql)
+    Ok([])
+  })
+  let loader : @Effect.Effect[
+    Array[@Sql.ResolvedMigration],
+    @Effect.UpstreamError,
+    @Effect.NoEnv,
+  ] = @SqlPg.pg_migrator_from_glob({
+    "./0002_posts.js": fn() -> @Effect.Effect[
+      Unit,
+      @Sql.SqlError,
+      @Effect.Provided[@Sql.SqlClient],
+    ] {
+      @Effect.succeed(())
+    },
+    "./0001_users.js": fn() -> @Effect.Effect[
+      Unit,
+      @Sql.SqlError,
+      @Effect.Provided[@Sql.SqlClient],
+    ] {
+      @Sql.sql_client().flat_map(fn(sql) {
+        sql.execute("CREATE TABLE users (id INT)")
+      })
+    },
+  })
+  let opts = @SqlPg.MigratorOptions::make(loader, table="pg_migrations_test")
+  let run = @SqlPg.pg_migrator_make()
+  let applied = run(opts).provide_layer(mock_sql) |> @Async.wait
+  assert_eq(applied, [(1.0, "users"), (2.0, "posts")])
+  assert_true(ran.contains("CREATE TABLE users (id INT)"))
+}

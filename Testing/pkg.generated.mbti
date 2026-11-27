@@ -15,11 +15,19 @@ pub fn arbitrary_configure_global(GlobalOptions) -> Unit
 
 pub fn[A] arbitrary_is_arbitrary(A) -> Bool
 
+pub fn[E, R] console_assert(Bool, String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_clear() -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R] console_count(label? : String) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] console_count_reset(label? : String) -> @Effect.Effect[Unit, E, R]
 
+pub fn[E, R] console_debug(String) -> @Effect.Effect[Unit, E, R]
+
 pub fn[V, U, E, R] console_dir(V, U) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_dirxml(@Schema.Unknown) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] console_error(String) -> @Effect.Effect[Unit, E, R]
 
@@ -35,6 +43,10 @@ pub fn[V, E, R] console_table(V, properties? : ArrayView[String]) -> @Effect.Eff
 
 pub fn[E, R : @Effect.HasScope] console_time(label? : String) -> @Effect.Effect[Unit, E, R]
 
+pub fn[E, R] console_time_log(label? : String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[E, R] console_trace(String) -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R] console_warn(String) -> @Effect.Effect[Unit, E, R]
 
 pub fn[A, E, R] console_with((Console) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
@@ -42,6 +54,8 @@ pub fn[A, E, R] console_with((Console) -> @Effect.Effect[A, E, R]) -> @Effect.Ef
 pub fn[A, E, R] console_with_group(@Effect.Effect[A, E, R], label? : String, collapsed? : Bool) -> @Effect.Effect[A, E, R]
 
 pub fn[A, E, R] console_with_time(@Effect.Effect[A, E, R], label? : String) -> @Effect.Effect[A, E, R]
+
+pub fn[E, R] debug_lines() -> @Effect.Effect[Array[String], E, R]
 
 pub fn[E, R] error_lines() -> @Effect.Effect[Array[String], E, R]
 
@@ -60,6 +74,10 @@ pub fn[E, R] test_clock_set_time(Double) -> @Effect.Effect[Unit, E, R]
 pub fn[A, E, R] test_clock_with((TestClock) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
 pub fn[E, RIn] test_console_layer_async() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R] test_console_make() -> @Effect.Effect[Console, E, R]
+
+pub fn[E, R] trace_lines() -> @Effect.Effect[Array[String], E, R]
 
 pub fn[E, R] warn_lines() -> @Effect.Effect[Array[String], E, R]
 
@@ -87,20 +105,34 @@ pub impl Show for PropertyFailure
 pub type Arbitrary[A]
 pub fn[A] Arbitrary::array(Self[A], min_length? : Int32, max_length? : Int32) -> Self[Array[A]]
 pub fn[A, E, R] Arbitrary::check(Self[A], (A) -> @Effect.Effect[Bool, E, R], runs? : Int32, seed? : Int32) -> @Effect.Effect[Unit, PropertyFailure, R]
+pub fn[A, E, E2, R] Arbitrary::check_property(Self[A], (A) -> @Effect.Effect[Bool, E, R], runs? : Int32, seed? : Int32) -> @Effect.Effect[PropertyOutcome[A], E2, R]
 pub fn[A, R] Arbitrary::check_pure(Self[A], (A) -> Bool, runs? : Int32, seed? : Int32) -> @Effect.Effect[Unit, PropertyFailure, R]
 pub fn[A] Arbitrary::constant(A) -> Self[A]
 pub fn[A] Arbitrary::filter(Self[A], (A) -> Bool) -> Self[A]
+pub fn[A, B] Arbitrary::filter_map(Self[A], (A) -> B?) -> Self[B]
 pub fn[A, E, E2, R] Arbitrary::find_counterexample(Self[A], (A) -> @Effect.Effect[Bool, E, R], runs? : Int32, seed? : Int32) -> @Effect.Effect[Counterexample[A]?, E2, R]
 pub fn[A, B] Arbitrary::flat_map(Self[A], (A) -> Self[B]) -> Self[B]
 pub fn[A, Enc] Arbitrary::from_schema(@Schema.Schema[A, Enc]) -> Self[A]
 pub fn[A, B] Arbitrary::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A] Arbitrary::one_of(ArrayView[Self[A]]) -> Self[A]
 pub fn[A, E, R] Arbitrary::sample(Self[A], count? : Int32, seed? : Int32) -> @Effect.Effect[Array[A], E, R]
+pub fn[A, B] Arbitrary::tuple2(Self[A], Self[B]) -> Self[(A, B)]
 
 #external
 pub type Console
+pub fn[E, R] Console::debug(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::error(Self, String) -> @Effect.Effect[Unit, E, R]
 pub fn Console::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[E, R] Console::group_collapsed(Self, label? : String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::group_end(Self) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::info(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::log(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[A, E, R] Console::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
 pub fn Console::reference_id() -> String
+pub fn[E, R] Console::time_end(Self, label? : String) -> @Effect.Effect[Unit, E, R]
 pub fn Console::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub fn[E, R] Console::trace(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::warn(Self, String) -> @Effect.Effect[Unit, E, R]
 pub impl @Effect.UpstreamReference for Console
 
 pub(all) struct Counterexample[A] {
@@ -115,12 +147,20 @@ pub(all) struct Counterexample[A] {
 pub type GlobalOptions
 pub fn GlobalOptions::from_json(@json.Json) -> Self
 
+pub(all) enum PropertyOutcome[A] {
+  Passed(runs~ : Int32)
+  Failed(Counterexample[A])
+  Exhausted(runs~ : Int32, discards~ : Int32, message~ : String)
+}
+
 #external
 pub type TestClock
+pub fn[D : @Effect.ToDuration, E, R] TestClock::adjust(Self, D) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] TestClock::current_time_millis(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TestClock::set_time(Self, Double) -> @Effect.Effect[Unit, E, R]
 
 #external
 pub type TestingArbitrary
-pub fn[T] TestingArbitrary::filter_map(Self, @Schema.Filter[T]) -> Self
 
 // Type aliases
 

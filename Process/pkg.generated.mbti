@@ -29,6 +29,8 @@ pub fn command_line_join(ArrayView[String], format? : Format) -> Result[String, 
 
 pub fn command_line_quote(String, format? : Format) -> Result[String, CommandLineError]
 
+pub fn command_line_template(String) -> Result[Array[String], CommandLineError]
+
 pub fn mock_spawner((Command) -> Result[MockOutput, @FileSystem.PlatformError]) -> ChildProcessSpawner
 
 pub fn[E, RIn] spawner_layer(ChildProcessSpawner) -> @Effect.Layer[@Effect.Provided[ChildProcessSpawner], E, RIn]

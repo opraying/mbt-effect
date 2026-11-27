@@ -29,6 +29,10 @@ pub fn[A, E, R] hooks_use_atom_subscribe(() -> @Atom.Atom[A, @Atom.ReadOnly], (A
 
 pub fn[A, B, E, R] hooks_use_atom_value(() -> @Atom.Atom[A, @Atom.ReadOnly], (A) -> B) -> @Effect.Effect[Accessor, E, R]
 
+pub fn[R] load_hooks() -> @Effect.Effect[SolidHooks, @Effect.UpstreamError, R]
+
+pub fn[R] registry_context() -> @Effect.Effect[SolidRegistryContext, @Effect.UpstreamError, R]
+
 pub fn[E, R] registry_context_registry_provider(schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[Element?, E, R]
 
 // Errors
@@ -57,6 +61,24 @@ pub type HooksUseAtomSetOut
 
 #external
 pub type ResourceReturn
+
+#external
+pub type SolidContextProvider
+
+#external
+pub type SolidHooks
+pub fn[A, W] SolidHooks::use_atom(Self, () -> @Atom.Atom[A, W]) -> (() -> A, (W) -> Unit)
+pub fn[A, W] SolidHooks::use_atom_mount(Self, () -> @Atom.Atom[A, W]) -> Unit
+pub fn[A] SolidHooks::use_atom_ref(Self, () -> @Atom.AtomRef[A]) -> () -> A
+pub fn[A, W] SolidHooks::use_atom_refresh(Self, () -> @Atom.Atom[A, W]) -> () -> Unit
+pub fn[A, W] SolidHooks::use_atom_set(Self, () -> @Atom.Atom[A, W]) -> (W) -> Unit
+pub fn[A, W] SolidHooks::use_atom_subscribe(Self, () -> @Atom.Atom[A, W], (A) -> Unit, immediate? : Bool) -> Unit
+pub fn[A, W] SolidHooks::use_atom_value(Self, () -> @Atom.Atom[A, W]) -> () -> A
+
+#external
+pub type SolidRegistryContext
+pub fn SolidRegistryContext::default_value(Self) -> @Atom.Registry
+pub fn SolidRegistryContext::provider(Self) -> SolidContextProvider
 
 // Type aliases
 

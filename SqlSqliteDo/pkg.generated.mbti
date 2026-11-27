@@ -3,6 +3,7 @@ package "opraying/effect/SqlSqliteDo"
 
 import {
   "moonbitlang/core/json",
+  "opraying/effect/Atom",
   "opraying/effect/Config",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
@@ -23,7 +24,7 @@ pub fn[E, RIn] sqlite_client_layer(SqliteClientConfig) -> @Effect.Layer[@Effect.
 
 pub fn[RIn] sqlite_client_layer_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Effect.HasScope] sqlite_client_make(SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, E, R]
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, E, R]
 
 pub fn sqlite_config_db(SqlStorage) -> SqliteClientConfig
 
@@ -33,9 +34,15 @@ pub fn[V, R] sqlite_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[A
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
+pub fn[V, R] sqlite_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
 pub fn[E, R] sqlite_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[RIn : @Sql.HasSqlClient] sqlite_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Sql.HasSqlClient] sqlite_migrator_make(transform_writes? : (@Effect.Effect[@Schema.Unknown, Error, R]) -> @Effect.Effect[@Schema.Unknown, Error, R], dump_schema? : (String, String) -> @Effect.Effect[Unit, Error, R]) -> (MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+pub fn sqlite_migrator_migration_error(String, kind? : String) -> @Effect.UpstreamError
 
 pub fn[R : @Sql.HasSqlClient] sqlite_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
@@ -57,6 +64,7 @@ pub type DurableObjectStorage
 
 #external
 pub type MigratorOptions
+pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R], schema_directory? : String, table? : String) -> Self
 
 #external
 pub type RecordInsertHelper

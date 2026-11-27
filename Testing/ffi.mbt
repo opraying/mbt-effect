@@ -139,6 +139,10 @@ extern "js" fn ffi_check_initial(res : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_check_shrunk(res : @ffi.Js) -> @ffi.Js =
   #| (res) => res.shrunkInput
 
+///|
+extern "js" fn ffi_check_discards(res : @ffi.Js) -> @ffi.Js =
+  #| (res) => res.discards ?? 0
+
 // ---- Console & TestConsole ------------------------------------------------------
 
 ///|
@@ -156,6 +160,57 @@ extern "js" fn ffi_console_warn(msg : String) -> @ffi.Js = "warn"
 ///|
 #module("effect/Console")
 extern "js" fn ffi_console_info(msg : String) -> @ffi.Js = "info"
+
+///|
+#module("effect/Console")
+extern "js" fn ffi_console_debug(msg : String) -> @ffi.Js = "debug"
+
+///|
+#module("effect/Console")
+extern "js" fn ffi_console_trace(msg : String) -> @ffi.Js = "trace"
+
+///|
+#module("effect/Console")
+extern "js" fn ffi_console_assert(condition : Bool, msg : String) -> @ffi.Js = "assert"
+
+///|
+#module("effect/Console")
+extern "js" fn ffi_console_dirxml(value : @ffi.Js) -> @ffi.Js = "dirxml"
+
+///|
+#module("effect/Console")
+extern "js" fn ffi_console_time_log(label : String?) -> @ffi.Js = "timeLog"
+
+///|
+extern "js" fn ffi_console_clear_eff() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/Console").clear;
+  #| }
+
+///|
+extern "js" fn ffi_console_handle_log(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.log(msg); }
+
+///|
+extern "js" fn ffi_console_handle_error(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.error(msg); }
+
+///|
+extern "js" fn ffi_console_handle_warn(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.warn(msg); }
+
+///|
+extern "js" fn ffi_console_handle_info(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.info(msg); }
+
+///|
+extern "js" fn ffi_console_handle_debug(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.debug(msg); }
+
+///|
+extern "js" fn ffi_console_handle_trace(c : @ffi.Js, msg : String) -> Unit =
+  #| (c, msg) => { c.trace(msg); }
 
 ///|
 #module("effect/testing/TestConsole")
@@ -213,3 +268,40 @@ extern "js" fn ffi_test_clock_set_time(timestamp : Double) -> @ffi.Js = "setTime
 ///|
 #module("effect/testing/TestClock")
 extern "js" fn ffi_test_clock_with_live(eff : @ffi.Js) -> @ffi.Js = "withLive"
+
+///|
+extern "js" fn ffi_tc_adjust(tc : @ffi.Js, duration : @ffi.Js) -> @ffi.Js =
+  #| (tc, duration) => tc.adjust(duration)
+
+///|
+extern "js" fn ffi_tc_set_time(tc : @ffi.Js, timestamp : Double) -> @ffi.Js =
+  #| (tc, timestamp) => tc.setTime(timestamp)
+
+///|
+extern "js" fn ffi_tc_current_time_millis(tc : @ffi.Js) -> @ffi.Js =
+  #| (tc) => tc.currentTimeMillis
+
+///|
+extern "js" fn ffi_console_handle_group_collapsed(
+  c : @ffi.Js,
+  label : String?,
+) -> Unit =
+  #| (c, label) => { if (typeof c.groupCollapsed === "function") { label === undefined ? c.groupCollapsed() : c.groupCollapsed(label); } }
+
+///|
+extern "js" fn ffi_console_handle_group_end(c : @ffi.Js) -> Unit =
+  #| (c) => { if (typeof c.groupEnd === "function") c.groupEnd(); }
+
+///|
+extern "js" fn ffi_console_handle_time_end(
+  c : @ffi.Js,
+  label : String?,
+) -> Unit =
+  #| (c, label) => { if (typeof c.timeEnd === "function") { label === undefined ? c.timeEnd() : c.timeEnd(label); } }
+
+///|
+extern "js" fn ffi_test_console_make_eff() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/testing/TestConsole").make;
+  #| }

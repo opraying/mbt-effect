@@ -222,3 +222,68 @@ extern "js" fn ffi_prov_from_json_eff(
   #|     return fail(e);
   #|   }
   #| }
+
+///|
+#module("effect/Config")
+extern "js" fn ffi_curated_cfg_array(
+  value : @ffi.Js,
+  path_or_options : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "Array"
+
+///|
+#module("effect/Config")
+extern "js" fn ffi_curated_cfg_record(
+  key : @ffi.Js,
+  value : @ffi.Js,
+  path_or_options : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "Record"
+
+///|
+extern "js" fn ffi_curated_cfg_array_opts(separator : @ffi.Js) -> @ffi.Js =
+  #| (separator) => {
+  #|   if (separator === undefined) return undefined;
+  #|   return { separator };
+  #| }
+
+///|
+extern "js" fn ffi_curated_cfg_record_opts(
+  separator : @ffi.Js,
+  key_value_separator : @ffi.Js,
+  trim : @ffi.Js,
+  keep_empty_values : @ffi.Js,
+) -> @ffi.Js =
+  #| (separator, keyValueSeparator, trim, keepEmptyValues) => {
+  #|   const _o = {};
+  #|   if (separator !== undefined) _o["separator"] = separator;
+  #|   if (keyValueSeparator !== undefined) _o["keyValueSeparator"] = keyValueSeparator;
+  #|   if (trim !== undefined) _o["trim"] = trim;
+  #|   if (keepEmptyValues !== undefined) _o["keepEmptyValues"] = keepEmptyValues;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+extern "js" fn ffi_curated_record_keys(obj : @ffi.Js) -> FixedArray[String] =
+  #| (obj) => (obj && typeof obj === "object") ? Object.keys(obj) : []
+
+///|
+extern "js" fn ffi_curated_record_val(obj : @ffi.Js, key : String) -> @ffi.Js =
+  #| (obj, key) => (obj && Object.prototype.hasOwnProperty.call(obj, key)) ? obj[key] : undefined
+
+///|
+extern "js" fn ffi_cfg_error_message(e : @ffi.Js) -> String =
+  #| (e) => {
+  #|   if (e && typeof e.message === "string" && e.message.length > 0) return e.message;
+  #|   if (e && e.error && typeof e.error.message === "string" && e.error.message.length > 0) return e.error.message;
+  #|   if (e && e.cause && typeof e.cause.message === "string" && e.cause.message.length > 0) return e.cause.message;
+  #|   if (typeof e === "string") return e;
+  #|   try { return JSON.stringify(e) ?? String(e); } catch (_) { return String(e); }
+  #| }
+
+///|
+extern "js" fn ffi_prov_load(
+  provider : @ffi.Js,
+  path : FixedArray[String],
+) -> @ffi.Js =
+  #| (p, path) => p.load(path)

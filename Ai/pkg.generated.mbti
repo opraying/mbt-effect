@@ -15,6 +15,128 @@ import {
 // Values
 pub fn[E, R] ag_ui_from_stream_parts(@Stream.Stream[AnyPart, E, R]) -> @Stream.Stream[AgUiFromStreamPartsElem, E, R]
 
+pub fn ag_ui_schema_activity_delta_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_activity_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_activity_snapshot_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_assistant_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_audio_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_content_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_custom_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_data_source() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_developer_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_document_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_file_source() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_image_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_interrupt() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_json_patch_operation() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_messages_snapshot_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_metadata() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_part_source() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_protocol_version() -> String
+
+pub fn ag_ui_schema_raw_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_encrypted_value_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_end_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_message_chunk_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_message_content_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_message_end_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_message_start_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_reasoning_start_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_resume_entry() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_run_agent_input() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_run_error_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_run_finished_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_run_finished_outcome() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_run_started_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_state_delta_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_state_snapshot_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_step_finished_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_step_started_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_subagent_error_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_subagent_finished_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_subagent_started_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_system_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_text_message_chunk_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_text_message_content_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_text_message_end_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_text_message_role() -> @Schema.Schema[String, String]
+
+pub fn ag_ui_schema_text_message_start_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_text_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_token_usage() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call_args_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call_chunk_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call_end_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call_result_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_call_start_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_tool_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_url_source() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_user_message() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn ag_ui_schema_video_part() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn ag_ui_server_agent(toolkit~ : Toolkit, system? : String, max_steps? : Double) -> Agent
 
 pub fn[E, R] ag_ui_server_agent_handler(Agent) -> @Effect.Effect[AgUiServerAgentHandlerResult, E, R]
@@ -49,6 +171,8 @@ pub fn[R : HasDecisionModel] decision_model_decide_settled(Definition, DecideOpt
 
 pub fn[E, R] decision_model_make(params? : DecisionModelParams) -> @Effect.Effect[DecisionModel, E, R]
 
+pub fn default_id_generator() -> IdGenerator
+
 pub fn[E, R] destructive() -> @Effect.Effect[Destructive, E, R]
 
 pub fn[E, R : HasDimensions] dimensions() -> @Effect.Effect[Dimensions, E, R]
@@ -65,7 +189,13 @@ pub fn[T, Enc, R : HasLanguageModel] generate_object(Prompt, schema~ : @Schema.S
 
 pub fn[R : HasLanguageModel] generate_text(Prompt, tool_choice? : String) -> @Effect.Effect[TextResponse, AiError, R]
 
+pub fn[R : HasLanguageModel] generate_text_detailed(Prompt, tool_choice? : String) -> @Effect.Effect[DetailedTextResponse, AiError, R]
+
 pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Effect.Effect[TextResponse, Error, R]
+
+pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools_detailed(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Effect.Effect[DetailedTextResponse, Error, R]
+
+pub fn[T, Enc] get_object_name(@Schema.Schema[T, Enc], object_name? : String) -> String
 
 pub fn[E, R : HasIdGenerator] id_generator() -> @Effect.Effect[IdGenerator, E, R]
 
@@ -89,6 +219,12 @@ pub fn[E, R] open_world() -> @Effect.Effect[OpenWorld, E, R]
 
 pub fn[E, R] preliminary_buffer() -> @Effect.Effect[PreliminaryBuffer, E, R]
 
+pub fn prompt_assistant_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn prompt_assistant_message_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn prompt_content_from_string_schema() -> @Schema.Schema[@Schema.Unknown, String]
+
 pub fn prompt_file_part(PartConstructorParams) -> FilePart
 
 pub fn prompt_from_messages(ArrayView[Message]) -> Prompt
@@ -105,7 +241,15 @@ pub fn prompt_make_message(String, params? : PromptParams) -> PromptMakeMessageO
 
 pub fn prompt_make_part(String, params? : PromptParams) -> PromptMakePartOut
 
+pub fn prompt_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn prompt_provider_options_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn prompt_reasoning_part(PartConstructorParams) -> ReasoningPart
+
+pub fn prompt_system_message_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn prompt_text_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn prompt_tool_approval_request_part(PartConstructorParams) -> ToolApprovalRequestPart
 
@@ -115,9 +259,15 @@ pub fn prompt_tool_call_part(PartConstructorParams) -> ToolCallPart
 
 pub fn prompt_tool_message(MessageConstructorParams) -> ToolMessage
 
+pub fn prompt_tool_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn prompt_tool_model_output_to_text(ArrayView[ToolModelOutputPart]) -> String
 
 pub fn prompt_tool_result_part(PartConstructorParams) -> ToolResultPart
+
+pub fn prompt_user_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn prompt_user_message_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[E, R : HasProviderName] provider_name() -> @Effect.Effect[ProviderName, E, R]
 
@@ -128,6 +278,8 @@ pub fn[E, R] record_tool_arguments() -> @Effect.Effect[RecordToolArguments, E, R
 pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R]
 
 pub fn[R : HasLanguageModel] stream_text(Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
+
+pub fn[R : HasLanguageModel + HasToolHandlers] stream_text_with_tools(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Stream.Stream[StreamChunk, Error, R]
 
 pub fn[E, R] strict_override() -> @Effect.Effect[Strict?, E, R]
 
@@ -142,6 +294,10 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R]
 pub fn tokenizer_make(tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv]) -> Service
 
 pub fn tool_dynamic(String, ToolOptionsHandle) -> Dynamic
+
+pub fn tool_empty_params() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn tool_execution_failure_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[T] tool_failure_result_schema(T) -> Union
 
@@ -165,6 +321,10 @@ pub fn tool_provider_defined(options? : ToolOptionsHandle) -> ToolProviderDefine
 
 pub fn tool_unsafe_secure_json_parse(String) -> @Schema.Unknown
 
+pub fn toolkit_stringify_tool_arguments(@json.Json) -> String
+
+pub fn toolkit_stringify_tool_arguments_unknown(@Schema.Unknown) -> String
+
 pub fn[E, R : @Http.HasHttpClient] workload_identity_make(options? : WorkloadIdentityOptionsHandle) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
 
 // Errors
@@ -178,12 +338,48 @@ pub fn AiError::output(Self, &Logger) -> Unit
 pub fn AiError::to_string(Self) -> String
 pub impl Show for AiError
 
+#derive(Eq, @debug.Debug)
+pub(all) suberror ChatNotFoundError {
+  ChatNotFoundError(chat_id~ : String)
+}
+pub fn ChatNotFoundError::chat_id(Self) -> String
+pub fn ChatNotFoundError::equal(Self, Self) -> Bool
+pub fn ChatNotFoundError::from_raw(@Effect.RawError) -> Self?
+pub fn ChatNotFoundError::make(String) -> Self
+pub fn ChatNotFoundError::not_equal(Self, Self) -> Bool
+pub fn ChatNotFoundError::output(Self, &Logger) -> Unit
+pub fn ChatNotFoundError::schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+pub fn ChatNotFoundError::to_raw_error(Self) -> @Effect.RawError
+pub fn ChatNotFoundError::to_repr(Self) -> @debug.Repr
+pub fn ChatNotFoundError::to_string(Self) -> String
+pub impl Show for ChatNotFoundError
+
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AgUiContextEntry {
+  description : String
+  value : String
+}
+pub fn AgUiContextEntry::equal(Self, Self) -> Bool
+pub fn AgUiContextEntry::not_equal(Self, Self) -> Bool
+pub fn AgUiContextEntry::to_repr(Self) -> @debug.Repr
+
 #external
 pub type AgUiFromStreamPartsElem
 
 #external
 pub type AgUiInput
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgUiResumeEntry {
+  interrupt_id : String
+  status : String
+  payload : @json.Json?
+  metadata : @json.Json?
+}
+pub fn AgUiResumeEntry::equal(Self, Self) -> Bool
+pub fn AgUiResumeEntry::not_equal(Self, Self) -> Bool
+pub fn AgUiResumeEntry::to_repr(Self) -> @debug.Repr
 
 #external
 pub type AgUiServerAgentHandlerResult
@@ -196,6 +392,17 @@ pub type AgUiServerOptionsHandle
 
 #external
 pub type AgUiServerRun
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgUiTool {
+  name : String
+  description : String
+  parameters : @json.Json?
+  metadata : @json.Json?
+}
+pub fn AgUiTool::equal(Self, Self) -> Bool
+pub fn AgUiTool::not_equal(Self, Self) -> Bool
+pub fn AgUiTool::to_repr(Self) -> @debug.Repr
 
 #external
 pub type AgUiWithRunLifecycleOut
@@ -238,16 +445,27 @@ pub impl @Effect.ServiceTag for AiPersistence
 
 #external
 pub type AnyPart
+pub fn AnyPart::from_json(@json.Json) -> Self
+pub fn AnyPart::to_json(Self) -> @json.Json
+
+#external
+pub type AnyTool
+pub fn AnyTool::id(Self) -> String
+pub fn AnyTool::name(Self) -> String
 
 #external
 pub type Chat
 pub fn[E, R] Chat::empty() -> @Effect.Effect[Self, E, R]
 pub fn[R] Chat::export_json(Self) -> @Effect.Effect[String, Error, R]
+pub fn[R] Chat::export_value(Self) -> @Effect.Effect[@json.Json, AiError, R]
 pub fn[R] Chat::from_json(String) -> @Effect.Effect[Self, Error, R]
 pub fn[E, R] Chat::from_prompt(Prompt) -> @Effect.Effect[Self, E, R]
 pub fn[T, Enc, R : HasLanguageModel] Chat::generate_object(Self, Prompt, schema~ : @Schema.Schema[T, Enc], object_name? : String) -> @Effect.Effect[T, Error, R]
 pub fn[R : HasLanguageModel] Chat::generate_text(Self, Prompt, tool_choice? : String) -> @Effect.Effect[TextResponse, AiError, R]
+pub fn[R : HasLanguageModel + HasToolHandlers] Chat::generate_text_with_tools(Self, Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Effect.Effect[TextResponse, Error, R]
+pub fn[E, R] Chat::history_prompt(Self) -> @Effect.Effect[Prompt, E, R]
 pub fn[R : HasLanguageModel] Chat::stream_text(Self, Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
+pub fn[R : HasLanguageModel + HasToolHandlers] Chat::stream_text_with_tools(Self, Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Stream.Stream[StreamChunk, Error, R]
 
 #external
 pub type CurrentSpanTransformer
@@ -304,6 +522,17 @@ pub type DecisionSpec[In]
 pub fn[In, R : HasDecisionModel] DecisionSpec::decide(Self[In], In) -> @Effect.Effect[DecisionResult, AiError, R]
 pub fn[In, Enc] DecisionSpec::new(input~ : @Schema.Schema[In, Enc], ArrayView[(String, Decision)]) -> Self[In]
 
+#derive(Eq, @debug.Debug)
+pub(all) struct DecisionUsage {
+  input_tokens : Double?
+  output_tokens : Double?
+}
+pub fn DecisionUsage::equal(Self, Self) -> Bool
+pub fn DecisionUsage::make(input_tokens? : Double, output_tokens? : Double) -> Self
+pub fn DecisionUsage::not_equal(Self, Self) -> Bool
+pub fn DecisionUsage::schema() -> @Schema.Schema[Self, @Schema.Wire]
+pub fn DecisionUsage::to_repr(Self) -> @debug.Repr
+
 #external
 pub type Definition
 
@@ -315,18 +544,67 @@ pub fn Destructive::reference_id() -> String
 pub fn Destructive::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for Destructive
 
+pub(all) struct DetailedTextResponse {
+  text : String
+  reasoning_text : String?
+  finish_reason : String
+  usage : Usage
+  tool_calls : Array[ToolCallDetail]
+  tool_results : Array[ToolResultDetail]
+}
+
 pub(all) struct Dimensions(Double)
 pub fn Dimensions::service_id() -> String
 pub impl @Effect.ServiceTag for Dimensions
 
 #external
 pub type Dynamic
+pub fn Dynamic::as_any(Self) -> AnyTool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmbedManyResponse {
+  embeddings : Array[EmbedResponse]
+  usage : EmbeddingUsage
+}
+pub fn EmbedManyResponse::equal(Self, Self) -> Bool
+pub fn EmbedManyResponse::make(ArrayView[EmbedResponse], EmbeddingUsage) -> Self
+pub fn EmbedManyResponse::not_equal(Self, Self) -> Bool
+pub fn EmbedManyResponse::schema() -> @Schema.Schema[Self, @Schema.Wire]
+pub fn EmbedManyResponse::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmbedResponse {
+  vector : Array[Double]
+}
+pub fn EmbedResponse::equal(Self, Self) -> Bool
+pub fn EmbedResponse::make(ArrayView[Double]) -> Self
+pub fn EmbedResponse::not_equal(Self, Self) -> Bool
+pub fn EmbedResponse::schema() -> @Schema.Schema[Self, @Schema.Wire]
+pub fn EmbedResponse::to_repr(Self) -> @debug.Repr
 
 #external
 pub type EmbeddingModel
 pub fn[E, RIn] EmbeddingModel::mock_layer((Array[String]) -> Array[Array[Double]], tokens_per_input? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn EmbeddingModel::resolver(Self) -> @Effect.RequestResolver
 pub fn EmbeddingModel::service_id() -> String
 pub impl @Effect.ServiceTag for EmbeddingModel
+
+#external
+pub type EmbeddingRequest
+pub fn EmbeddingRequest::as_raw(Self) -> @Effect.RequestRaw
+pub fn EmbeddingRequest::input(Self) -> String
+pub fn EmbeddingRequest::make(String) -> Self
+pub fn EmbeddingRequest::tag(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmbeddingUsage {
+  input_tokens : Double?
+}
+pub fn EmbeddingUsage::equal(Self, Self) -> Bool
+pub fn EmbeddingUsage::make(input_tokens? : Double) -> Self
+pub fn EmbeddingUsage::not_equal(Self, Self) -> Bool
+pub fn EmbeddingUsage::schema() -> @Schema.Schema[Self, @Schema.Wire]
+pub fn EmbeddingUsage::to_repr(Self) -> @debug.Repr
 
 pub(all) struct FailureOrigin(String)
 pub fn FailureOrigin::default_value() -> Self
@@ -345,6 +623,23 @@ pub fn FilePart::type_(Self) -> String
 #external
 pub type GenAITelemetryAttributeOptions
 pub fn GenAITelemetryAttributeOptions::from_json(@json.Json) -> Self
+
+#external
+pub type GenerateObjectResponse[T]
+pub fn[T] GenerateObjectResponse::as_text_response(Self[T]) -> GenerateTextResponse
+pub fn[T] GenerateObjectResponse::make(T, ArrayView[AnyPart]) -> Self[T]
+pub fn[T] GenerateObjectResponse::text(Self[T]) -> String
+pub fn[T] GenerateObjectResponse::value(Self[T]) -> T
+
+#external
+pub type GenerateTextResponse
+pub fn GenerateTextResponse::content(Self) -> Array[AnyPart]
+pub fn GenerateTextResponse::finish_reason(Self) -> String
+pub fn GenerateTextResponse::make(ArrayView[AnyPart]) -> Self
+pub fn GenerateTextResponse::reasoning_text(Self) -> String?
+pub fn GenerateTextResponse::text(Self) -> String
+pub fn GenerateTextResponse::to_detailed_text_response(Self) -> DetailedTextResponse
+pub fn GenerateTextResponse::to_text_response(Self) -> TextResponse
 
 #external
 pub type HttpApiEndpoint
@@ -372,7 +667,9 @@ pub type JsonSchema
 #external
 pub type LanguageModel
 pub fn[E, RIn] LanguageModel::mock_layer((Array[String]) -> Array[MockPart], on_stream? : () -> Array[String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, RIn] LanguageModel::mock_layer_with_options((Array[String]) -> Array[MockPart], on_stream? : () -> Array[String], supports_system_messages_in_history? : Bool) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn LanguageModel::service_id() -> String
+pub fn[E, R] LanguageModel::supports_system_messages_in_history(Self) -> @Effect.Effect[Bool, E, R]?
 pub impl @Effect.ServiceTag for LanguageModel
 
 #external
@@ -386,6 +683,8 @@ pub fn MakeOptions::from_json(@json.Json) -> Self
 
 #external
 pub type Message
+pub fn Message::role(Self) -> String
+pub fn Message::to_json(Self) -> @json.Json
 
 #external
 pub type MessageConstructorParams
@@ -400,9 +699,24 @@ pub(all) enum MockPart {
   ToolCallJson(id~ : String, name~ : String, params_json~ : String)
 }
 
+#external
+pub type Model[Provides, Requires]
+pub fn[Provides, Requires] Model::as_layer(Self[Provides, Requires]) -> @Effect.Layer[Provides, @Effect.NoError, Requires]
+pub fn[Provides, Requires, E] Model::capture_requirements(Self[Provides, Requires]) -> @Effect.Effect[@Effect.Layer[Provides, @Effect.NoError, @Effect.NoEnv], E, Requires]
+pub fn[Provides, Requires] Model::make(String, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> Self[Provides, Requires]
+pub fn[Provides, Requires] Model::provider(Self[Provides, Requires]) -> String
+
 pub(all) struct ModelName(String)
 pub fn ModelName::service_id() -> String
 pub impl @Effect.ServiceTag for ModelName
+
+#external
+pub type NameMapper
+pub fn NameMapper::custom_names(Self) -> Array[String]
+pub fn NameMapper::get_custom_name(Self, String) -> String
+pub fn NameMapper::get_provider_name(Self, String) -> String
+pub fn NameMapper::make(ArrayView[AnyTool]) -> Self
+pub fn NameMapper::provider_names(Self) -> Array[String]
 
 pub(all) struct OpenWorld(Bool)
 pub fn OpenWorld::default_value() -> Self
@@ -444,10 +758,13 @@ pub type Prompt
 pub fn Prompt::append_system(Self, String) -> Self
 pub fn Prompt::assistant(String) -> Self
 pub fn Prompt::concat(Self, Self) -> Self
+pub fn Prompt::content(Self) -> Array[Message]
+pub fn Prompt::empty() -> Self
 pub fn Prompt::from_text(String) -> Self
 pub fn Prompt::prepend_system(Self, String) -> Self
 pub fn Prompt::set_system(Self, String) -> Self
 pub fn Prompt::system(String) -> Self
+pub fn Prompt::to_json(Self) -> @json.Json
 pub fn Prompt::user(String) -> Self
 
 #external
@@ -461,6 +778,7 @@ pub type PromptParams
 
 #external
 pub type Provider
+pub fn Provider::from_string(String) -> Self
 
 pub(all) struct ProviderName(String)
 pub fn ProviderName::service_id() -> String
@@ -495,7 +813,19 @@ pub type Requires
 
 #external
 pub type RunInput
+pub fn RunInput::context(Self) -> Array[AgUiContextEntry]
+pub fn RunInput::forwarded_props(Self) -> @json.Json?
+pub fn RunInput::from_json(@json.Json) -> Self raise @Schema.SchemaError
+pub fn RunInput::messages(Self) -> Array[@json.Json]
+pub fn RunInput::parent_run_id(Self) -> String?
+pub fn RunInput::protocol_version(Self) -> String?
+pub fn RunInput::resume_(Self) -> Array[AgUiResumeEntry]?
+pub fn RunInput::run_id(Self) -> String
 pub fn RunInput::service_id() -> String
+pub fn RunInput::state(Self) -> @json.Json?
+pub fn RunInput::thread_id(Self) -> String
+pub fn RunInput::to_json(Self) -> @json.Json
+pub fn RunInput::tools(Self) -> Array[AgUiTool]
 pub impl @Effect.ServiceTag for RunInput
 
 #external
@@ -541,10 +871,31 @@ pub impl @Effect.ServiceTag for Tokenizer
 
 #external
 pub type Tool[Params, Out, Err]
+pub fn[P, O, E] Tool::add_dependency(Self[P, O, E], @Effect.Key) -> Self[P, O, E]
+pub fn[P, O, E, S] Tool::annotate(Self[P, O, E], @Effect.Key, S) -> Self[P, O, E]
+pub fn[P, O, E] Tool::annotate_merge(Self[P, O, E], @Effect.Context) -> Self[P, O, E]
+pub fn[P, O, E] Tool::annotations(Self[P, O, E]) -> @Effect.Context
+pub fn[P, O, E] Tool::as_any(Self[P, O, E]) -> AnyTool
+pub fn[P, O, E] Tool::description(Self[P, O, E]) -> String?
+pub fn[P, O, E] Tool::execution(Self[P, O, E]) -> String?
+pub fn[P, O, E] Tool::failure_mode(Self[P, O, E]) -> String
+pub fn[Params, Out, Err] Tool::failure_schema(Self[Params, Out, Err]) -> @Schema.Schema[Err, @Schema.Wire]
 pub fn[Params, Out, Err] Tool::handler(Self[Params, Out, Err], (Params) -> @Effect.Effect[Out, Err, @Effect.NoEnv]) -> ToolHandler
+pub fn[Params, Out, Err, R] Tool::handler_in(Self[Params, Out, Err], (Params) -> @Effect.Effect[Out, Err, R]) -> ToolHandlerIn[R]
+pub fn[P, O, E] Tool::id(Self[P, O, E]) -> String
 pub fn[Params, PEnc, Out, SEnc] Tool::make(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc]) -> Self[Params, Out, @Effect.NoError]
-pub fn[Params, PEnc, Out, SEnc, Err, EEnc] Tool::make_fallible(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc], failure~ : @Schema.Schema[Err, EEnc]) -> Self[Params, Out, Err]
+pub fn[Params, PEnc, Out, SEnc, Err : Error, EEnc] Tool::make_fallible(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc], failure~ : @Schema.Schema[Err, EEnc]) -> Self[Params, Out, Err]
+pub fn[Params, PEnc, Out, SEnc] Tool::make_with_model_output(String, description~ : String, parameters~ : @Schema.Schema[Params, PEnc], success~ : @Schema.Schema[Out, SEnc], to_model_output~ : (Out) -> Array[ToolModelOutputPart]) -> Self[Params, Out, @Effect.NoError]
 pub fn[P, O, E] Tool::name(Self[P, O, E]) -> String
+pub fn[P, O, E] Tool::needs_approval(Self[P, O, E]) -> Bool
+pub fn[Params, Out, Err] Tool::parameters_schema(Self[Params, Out, Err]) -> @Schema.Schema[Params, @Schema.Wire]
+pub fn[P, O, E, E2 : Error, E2Enc] Tool::set_failure(Self[P, O, E], @Schema.Schema[E2, E2Enc]) -> Self[P, O, E2]
+pub fn[P, O, E] Tool::set_needs_approval(Self[P, O, E], Bool) -> Self[P, O, E]
+pub fn[P, O, E] Tool::set_needs_approval_fn(Self[P, O, E], (P) -> Bool) -> Self[P, O, E]
+pub fn[P, O, E, P2, P2Enc] Tool::set_parameters(Self[P, O, E], @Schema.Schema[P2, P2Enc]) -> Self[P2, O, E]
+pub fn[P, O, E, O2, O2Enc] Tool::set_success(Self[P, O, E], @Schema.Schema[O2, O2Enc]) -> Self[P, O2, E]
+pub fn[Params, Out, Err] Tool::success_schema(Self[Params, Out, Err]) -> @Schema.Schema[Out, @Schema.Wire]
+pub fn[P, O, E] Tool::to_model_output(Self[P, O, E]) -> ((O) -> Array[ToolModelOutputPart])?
 
 #external
 pub type ToolApprovalRequestPart
@@ -559,6 +910,16 @@ pub fn ToolApprovalResponsePart::approved(Self) -> Bool
 pub fn ToolApprovalResponsePart::reason(Self) -> String?
 pub fn ToolApprovalResponsePart::type_(Self) -> String
 
+#derive(Eq, @debug.Debug)
+pub(all) struct ToolCallDetail {
+  id : String
+  name : String
+  params_json : String
+}
+pub fn ToolCallDetail::equal(Self, Self) -> Bool
+pub fn ToolCallDetail::not_equal(Self, Self) -> Bool
+pub fn ToolCallDetail::to_repr(Self) -> @debug.Repr
+
 #external
 pub type ToolCallPart
 pub fn ToolCallPart::id(Self) -> String
@@ -567,6 +928,11 @@ pub fn ToolCallPart::provider_executed(Self) -> Bool
 pub fn ToolCallPart::type_(Self) -> String
 
 pub struct ToolHandler {
+  // private fields
+}
+pub fn[R] ToolHandler::lift(Self) -> ToolHandlerIn[R]
+
+pub struct ToolHandlerIn[R] {
   // private fields
 }
 
@@ -579,12 +945,27 @@ pub fn ToolMessage::role(Self) -> String
 
 #external
 pub type ToolModelOutputPart
+pub fn ToolModelOutputPart::from_json(@json.Json) -> Self
+pub fn ToolModelOutputPart::to_json(Self) -> @json.Json
 
 #external
 pub type ToolOptionsHandle
+pub fn ToolOptionsHandle::from_json(@json.Json) -> Self
 
 #external
 pub type ToolProviderDefinedOut
+pub fn ToolProviderDefinedOut::call_with_json(Self, @json.Json) -> AnyTool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToolResultDetail {
+  id : String
+  name : String
+  result_json : String
+  is_failure : Bool
+}
+pub fn ToolResultDetail::equal(Self, Self) -> Bool
+pub fn ToolResultDetail::not_equal(Self, Self) -> Bool
+pub fn ToolResultDetail::to_repr(Self) -> @debug.Repr
 
 #external
 pub type ToolResultPart
@@ -599,10 +980,27 @@ pub fn ToolResultPart::type_(Self) -> String
 pub type Toolkit
 pub fn[P, O, E] Toolkit::add(Self, Tool[P, O, E]) -> Self
 pub fn Toolkit::empty() -> Self
+pub fn Toolkit::merge(Self, Self) -> Self
+pub fn Toolkit::of(Self, ArrayView[ToolHandler]) -> Array[ToolHandler]
+pub fn[E, R] Toolkit::to_handlers(Self, ArrayView[ToolHandler]) -> @Effect.Effect[@Effect.Context, E, R]
+pub fn[E, R] Toolkit::to_handlers_in(Self, ArrayView[ToolHandlerIn[R]]) -> @Effect.Effect[@Effect.Context, E, R]
 pub fn[E, RIn] Toolkit::to_layer(Self, Array[ToolHandler]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
+pub fn[E, RIn] Toolkit::to_layer_in(Self, ArrayView[ToolHandlerIn[RIn]]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
+pub fn Toolkit::tools(Self) -> Map[String, AnyTool]
 
 #external
 pub type Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Usage {
+  input_tokens : Int32?
+  output_tokens : Int32?
+  reasoning_tokens : Int32?
+  total_tokens : Int32?
+}
+pub fn Usage::equal(Self, Self) -> Bool
+pub fn Usage::not_equal(Self, Self) -> Bool
+pub fn Usage::to_repr(Self) -> @debug.Repr
 
 #external
 pub type WorkloadIdentityMakeResult

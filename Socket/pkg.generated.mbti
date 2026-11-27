@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Effect",
+  "opraying/effect/Stream",
 }
 
 // Values
@@ -16,17 +17,11 @@ pub fn datagram_socket_make(DatagramSocketOptionsHandle) -> DatagramSocket
 
 pub fn[E, R] datagram_socket_make_from_backing_socket((BackingEvents) -> @Effect.Effect[BackingSocket, DatagramSocketError, R], options? : DatagramSocketOptions) -> @Effect.Effect[DatagramSocket, E, R]
 
-pub fn[A, R2, E, R] from_web_socket(@Effect.Effect[A, SocketError, R2], open_timeout? : @Effect.Duration, high_water_mark? : Double, disable_reconnects? : Bool) -> @Effect.Effect[Socket, E, R]
-
 pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[@Effect.Provided[WebSocketConstructor], E, RIn]
-
-pub fn[A] is_close_event(A) -> Bool
 
 pub fn[A] is_socket(A) -> Bool
 
 pub fn[A] is_socket_error(A) -> Bool
-
-pub fn make(SocketOptionsHandle) -> Socket
 
 pub fn make_channel() -> Channel
 
@@ -46,19 +41,59 @@ pub fn[E, RIn : HasWebSocketConstructor] websocket_layer(String) -> @Effect.Laye
 
 // Errors
 #derive(Eq, @debug.Debug)
+pub(all) suberror DatagramSocketError {
+  DatagramSocketError(reason~ : DatagramSocketErrorReason, message~ : String)
+}
+pub fn DatagramSocketError::closed(message? : String) -> Self
+pub fn DatagramSocketError::equal(Self, Self) -> Bool
+pub fn DatagramSocketError::from_raw(@Effect.RawError) -> Self
+pub fn DatagramSocketError::message(Self) -> String
+pub fn DatagramSocketError::not_equal(Self, Self) -> Bool
+pub fn DatagramSocketError::open(kind? : String, message~ : String) -> Self
+pub fn DatagramSocketError::output(Self, &Logger) -> Unit
+pub fn DatagramSocketError::read(kind? : String, message~ : String) -> Self
+pub fn DatagramSocketError::reason(Self) -> DatagramSocketErrorReason
+pub fn DatagramSocketError::to_repr(Self) -> @debug.Repr
+pub fn DatagramSocketError::to_string(Self) -> String
+pub fn DatagramSocketError::unsupported(capability~ : String, runtime~ : String, message? : String) -> Self
+pub fn DatagramSocketError::write(kind? : String, message~ : String) -> Self
+pub impl Show for DatagramSocketError
+
+#derive(Eq, @debug.Debug)
 pub(all) suberror SocketError {
   SocketError(reason~ : SocketErrorReason, message~ : String)
 }
+pub fn SocketError::close(code~ : Int32, close_reason? : String, message? : String) -> Self
 pub fn SocketError::equal(Self, Self) -> Bool
 pub fn SocketError::from_raw(@Effect.RawError) -> Self
 pub fn SocketError::from_upstream(String, String?, String) -> Self
 pub fn SocketError::message(Self) -> String
 pub fn SocketError::not_equal(Self, Self) -> Bool
+pub fn SocketError::open(message~ : String, timeout? : Bool) -> Self
 pub fn SocketError::output(Self, &Logger) -> Unit
+pub fn SocketError::read(message~ : String) -> Self
 pub fn SocketError::reason(Self) -> SocketErrorReason
 pub fn SocketError::to_repr(Self) -> @debug.Repr
 pub fn SocketError::to_string(Self) -> String
+pub fn SocketError::upgrade(message~ : String) -> Self
+pub fn SocketError::write(message~ : String) -> Self
 pub impl Show for SocketError
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror SocketServerError {
+  SocketServerError(reason~ : SocketServerErrorReason, message~ : String)
+}
+pub fn SocketServerError::equal(Self, Self) -> Bool
+pub fn SocketServerError::from_raw(@Effect.RawError) -> Self
+pub fn SocketServerError::message(Self) -> String
+pub fn SocketServerError::not_equal(Self, Self) -> Bool
+pub fn SocketServerError::open(message~ : String) -> Self
+pub fn SocketServerError::output(Self, &Logger) -> Unit
+pub fn SocketServerError::reason(Self) -> SocketServerErrorReason
+pub fn SocketServerError::to_repr(Self) -> @debug.Repr
+pub fn SocketServerError::to_string(Self) -> String
+pub fn SocketServerError::unknown(tag? : String, message~ : String) -> Self
+pub impl Show for SocketServerError
 
 // Types and methods
 #external
@@ -71,12 +106,33 @@ pub type BackingSocket
 pub type Channel
 
 #external
-pub type DatagramSocket
-pub fn DatagramSocket::service_id() -> String
-pub impl @Effect.ServiceTag for DatagramSocket
+pub type Datagram
+pub fn Datagram::host(Self) -> String
+pub fn Datagram::payload(Self) -> Bytes
+pub fn Datagram::port(Self) -> Int32
 
 #external
-pub type DatagramSocketError
+pub type DatagramSocket
+pub fn[R : @Effect.HasScope] DatagramSocket::reader(Self) -> @Effect.Effect[DatagramSocketReader, DatagramSocketError, R]
+pub fn DatagramSocket::service_id() -> String
+pub fn[E, R : @Effect.HasScope] DatagramSocket::writer(Self) -> @Effect.Effect[DatagramSocketWriter, E, R]
+pub impl @Effect.ServiceTag for DatagramSocket
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DatagramSocketErrorReason {
+  Open(kind~ : String)
+  Read(kind~ : String)
+  Write(kind~ : String)
+  Closed
+  Unsupported(capability~ : String, runtime~ : String)
+  Unknown(String)
+}
+pub fn DatagramSocketErrorReason::equal(Self, Self) -> Bool
+pub fn DatagramSocketErrorReason::not_equal(Self, Self) -> Bool
+pub fn DatagramSocketErrorReason::output(Self, &Logger) -> Unit
+pub fn DatagramSocketErrorReason::to_repr(Self) -> @debug.Repr
+pub fn DatagramSocketErrorReason::to_string(Self) -> String
+pub impl Show for DatagramSocketErrorReason
 
 #external
 pub type DatagramSocketOptions
@@ -86,15 +142,28 @@ pub fn DatagramSocketOptions::from_json(@json.Json) -> Self
 pub type DatagramSocketOptionsHandle
 
 #external
+pub type DatagramSocketReader
+pub fn DatagramSocketReader::dropped(Self) -> Int32
+pub fn[R] DatagramSocketReader::pull(Self) -> @Effect.Effect[Array[Datagram], DatagramSocketError, R]
+
+#external
+pub type DatagramSocketWriter
+pub fn[R] DatagramSocketWriter::reply_bytes(Self, Datagram, Bytes) -> @Effect.Effect[Unit, DatagramSocketError, R]
+pub fn[R] DatagramSocketWriter::write_bytes(Self, Bytes, host? : String, port? : Int32) -> @Effect.Effect[Unit, DatagramSocketError, R]
+pub fn[R] DatagramSocketWriter::write_string(Self, String, host? : String, port? : Int32) -> @Effect.Effect[Unit, DatagramSocketError, R]
+
+#external
 pub type Socket
+pub fn[R : @Effect.HasScope] Socket::from_web_socket(@Effect.Effect[WebSocket, SocketError, R]) -> @Effect.Effect[Self, SocketError, R]
+pub fn[E, R] Socket::make_duplex() -> @Effect.Effect[(Self, Self), E, R]
 pub fn[E, R] Socket::mock_duplex(Array[String], (String) -> Unit) -> @Effect.Effect[Self, E, R]
 pub fn[R : @Effect.HasScope] Socket::reader(Self) -> @Effect.Effect[SocketReader, SocketError, R]
 pub fn[R : @Effect.HasScope] Socket::reader_bytes(Self) -> @Effect.Effect[@Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv], SocketError, R]
 pub fn[R : @Effect.HasScope] Socket::reader_string(Self, encoding? : String) -> @Effect.Effect[@Effect.Effect[Array[String], SocketError, @Effect.NoEnv], SocketError, R]
 pub fn Socket::service_id() -> String
+pub fn[R] Socket::to_bytes_stream(Self) -> @Stream.Stream[Bytes, SocketError, R]
 pub fn Socket::to_channel(Self) -> Channel
 pub fn Socket::to_channel_string(Self, encoding? : String) -> Channel
-pub fn Socket::to_stream(Self) -> SocketStream
 pub fn[E, R : @Effect.HasScope] Socket::writer(Self) -> @Effect.Effect[SocketWriter, E, R]
 pub impl @Effect.ServiceTag for Socket
 
@@ -116,27 +185,50 @@ pub fn SocketErrorReason::to_string(Self) -> String
 pub impl Show for SocketErrorReason
 
 #external
-pub type SocketOptionsHandle
-
-#external
 pub type SocketReader
 pub fn[R] SocketReader::pull_bytes(Self) -> @Effect.Effect[Array[Bytes], SocketError, R]
 pub fn[R] SocketReader::pull_strings(Self) -> @Effect.Effect[Array[String], SocketError, R]
 
 #external
 pub type SocketServer
+pub fn SocketServer::address(Self) -> SocketServerAddress
 pub fn[E, R] SocketServer::run(Self, (Socket) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub fn SocketServer::service_id() -> String
 pub impl @Effect.ServiceTag for SocketServer
 
-#external
-pub type SocketStream
+#derive(Eq, @debug.Debug)
+pub(all) enum SocketServerAddress {
+  Inet(host~ : String, port~ : Int32)
+  Unix(path~ : String)
+  Other(String)
+}
+pub fn SocketServerAddress::equal(Self, Self) -> Bool
+pub fn SocketServerAddress::not_equal(Self, Self) -> Bool
+pub fn SocketServerAddress::output(Self, &Logger) -> Unit
+pub fn SocketServerAddress::to_repr(Self) -> @debug.Repr
+pub fn SocketServerAddress::to_string(Self) -> String
+pub impl Show for SocketServerAddress
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SocketServerErrorReason {
+  Open
+  Unknown(String)
+}
+pub fn SocketServerErrorReason::equal(Self, Self) -> Bool
+pub fn SocketServerErrorReason::not_equal(Self, Self) -> Bool
+pub fn SocketServerErrorReason::output(Self, &Logger) -> Unit
+pub fn SocketServerErrorReason::to_repr(Self) -> @debug.Repr
+pub fn SocketServerErrorReason::to_string(Self) -> String
+pub impl Show for SocketServerErrorReason
 
 #external
 pub type SocketToChannelWithOut
 
 #external
 pub type SocketWriter
+pub fn[R] SocketWriter::close(Self, code? : Int32, reason? : String) -> @Effect.Effect[Unit, SocketError, R]
+pub fn[R] SocketWriter::write_all(Self, ArrayView[Bytes]) -> @Effect.Effect[Unit, SocketError, R]
+pub fn[R] SocketWriter::write_all_strings(Self, ArrayView[String]) -> @Effect.Effect[Unit, SocketError, R]
 pub fn[R] SocketWriter::write_bytes(Self, Bytes) -> @Effect.Effect[Unit, SocketError, R]
 pub fn[R] SocketWriter::write_string(Self, String) -> @Effect.Effect[Unit, SocketError, R]
 

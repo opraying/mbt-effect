@@ -195,3 +195,7 @@ extern "js" fn ffi_sink_every(pred : (@ffi.Js) -> Bool) -> @ffi.Js = "every"
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_find(pred : (@ffi.Js) -> Bool) -> @ffi.Js = "find"
+
+///|
+#module("effect/Sink")
+extern "js" fn ffi_curated_sink_take_while(pred : (@ffi.Js) -> Bool) -> @ffi.Js = "takeWhile"

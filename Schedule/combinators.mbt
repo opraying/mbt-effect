@@ -182,3 +182,54 @@ pub fn[Out, Out2, In, E, R] Schedule::either_pair(
   )
   ffi_schedule_from_step(step_eff).cast()
 }
+
+///|
+/// Sleep once for `duration_input`, emit that `Duration`, and stop (`Schedule.duration`).
+///
+/// - **Upstream**: `effect/Schedule.duration`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#duration
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L926
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::duration(
+  duration_input : D,
+) -> Schedule[Duration, In, E, R] {
+  ffi_curated_sched_duration(@ffi.js(duration_input.to_duration())).cast()
+}
+
+///|
+/// Recur until total elapsed time reaches `duration` (`Schedule.during`).
+///
+/// - **Upstream**: `effect/Schedule.during`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#during
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L957
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::during(
+  duration : D,
+) -> Schedule[Duration, In, E, R] {
+  ffi_curated_sched_during(@ffi.js(duration.to_duration())).cast()
+}
+
+///|
+/// Recur forever with Fibonacci backoff delays starting from `one` (`Schedule.fibonacci`).
+///
+/// - **Upstream**: `effect/Schedule.fibonacci`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#fibonacci
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1092
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::fibonacci(
+  one : D,
+) -> Schedule[Duration, In, E, R] {
+  ffi_curated_sched_fibonacci(@ffi.js(one.to_duration())).cast()
+}
+
+///|
+/// Sleep until the start of each successive `interval` window and output the count (`Schedule.windowed`).
+///
+/// - **Upstream**: `effect/Schedule.windowed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#windowed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1902
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::windowed(
+  interval : D,
+) -> Schedule[Int32, In, E, R] {
+  let raw : Schedule[@ffi.Js, In, E, R] = ffi_curated_sched_windowed(
+    @ffi.js(interval.to_duration()),
+  ).cast()
+  raw.map(fn(n) { @ffi.ffi_to_int32(n) })
+}

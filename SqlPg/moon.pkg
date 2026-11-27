@@ -11,6 +11,13 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Stream",
   "opraying/effect/Config",
+  "opraying/effect/Chat",
+  "opraying/effect/Atom",
 }
 
 supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

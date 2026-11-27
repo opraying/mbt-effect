@@ -3,6 +3,7 @@ package "opraying/effect/SqlD1"
 
 import {
   "moonbitlang/core/json",
+  "opraying/effect/Atom",
   "opraying/effect/Config",
   "opraying/effect/Effect",
   "opraying/effect/Schema",
@@ -21,7 +22,7 @@ pub fn[RIn] layer_config(config? : D1ClientConfig) -> @Effect.Layer[@Effect.Prov
 
 pub fn[RIn] layer_db(D1Database, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[E, R : @Effect.HasScope] make(D1ClientConfig) -> @Effect.Effect[D1ClientMakeResult, E, R]
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] make(D1ClientConfig) -> @Effect.Effect[D1ClientMakeResult, E, R]
 
 // Errors
 

@@ -3,6 +3,8 @@ package "opraying/effect/SqlPg"
 
 import {
   "moonbitlang/core/json",
+  "opraying/effect/Atom",
+  "opraying/effect/Chat",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
@@ -26,6 +28,8 @@ pub fn pg_auth_scram_finish(ScramFinal, Bytes) -> Result[Unit, AuthError]
 
 pub fn pg_auth_scram_init(password~ : String, nonce~ : String) -> Result[PgAuthScramInitOutOk, AuthError]
 
+pub fn pg_auth_scram_sha_256() -> String
+
 pub fn[E, R : HasPgClient] pg_client() -> @Effect.Effect[PgClient, E, R]
 
 pub fn[RIn] pg_client_layer(PgPoolConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
@@ -34,9 +38,9 @@ pub fn[RIn] pg_client_layer_config(config? : PgClientConfig) -> @Effect.Layer[@E
 
 pub fn[R, E, RIn] pg_client_layer_from(@Effect.Effect[PgClientAcquire, E, R]) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn]
 
-pub fn[R : @Effect.HasScope] pg_client_make(PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] pg_client_make(PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R]
 
-pub fn[R : @Effect.HasScope] pg_client_make_client(url? : @Providers.Redacted[String], host? : String, port? : Double, path? : String, database? : String, username? : String, connect_timeout? : @Effect.Duration, keep_alive? : @Effect.Duration, application_name? : String, startup_options? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String, transform_json? : Bool, multiplex? : Bool, multiplex_concurrency? : Double, prepare? : Bool, prepared_statement_cache_size? : Double, max_message_size? : Double, on_acquire? : @Effect.Effect[Unit, @Effect.NoError, R], acquire_for_stream? : Bool) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] pg_client_make_client(url? : @Providers.Redacted[String], host? : String, port? : Double, path? : String, database? : String, username? : String, connect_timeout? : @Effect.Duration, keep_alive? : @Effect.Duration, application_name? : String, startup_options? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String, transform_json? : Bool, types? : @Chat.Registry, multiplex? : Bool, multiplex_concurrency? : Double, prepare? : Bool, prepared_statement_cache_size? : Double, max_message_size? : Double, on_acquire? : @Effect.Effect[Unit, @Effect.NoError, R], acquire_for_stream? : Bool) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R]
 
 pub fn pg_client_make_compiler(transform? : (String) -> String, transform_json? : Bool) -> Compiler
 
@@ -50,9 +54,15 @@ pub fn[V, R] pg_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
+pub fn[V, R] pg_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
 pub fn[E, R] pg_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Sql.HasSqlClient] pg_migrator_make(transform_writes? : (@Effect.Effect[@Schema.Unknown, Error, R]) -> @Effect.Effect[@Schema.Unknown, Error, R], dump_schema? : (String, String) -> @Effect.Effect[Unit, Error, R]) -> (MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+pub fn pg_migrator_migration_error(String, kind? : String) -> @Effect.UpstreamError
 
 pub fn[R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
@@ -61,6 +71,8 @@ pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R]
 pub fn[R : @Effect.HasScope] pg_pool_make(SqlPgConfig) -> @Effect.Effect[PgPool, @Sql.SqlError, R]
 
 pub fn pg_protocol_decode_ssl_response(Int32) -> Result[String, ParseError]
+
+pub fn pg_protocol_default_max_message_size() -> Double
 
 pub fn pg_protocol_encode(FrontendMessage) -> Result[Bytes, EncodeError]
 
@@ -96,9 +108,9 @@ pub fn[A, E] pg_protocol_make_bind_encoder((ValueSink, A) -> Result[Unit, E], te
 
 pub fn pg_protocol_make_parser(max_message_size? : Double) -> Parser
 
-pub fn[V] pg_types_array(ArrayView[V], Int32, registry? : Registry) -> Result[Parameter, CodecError]
+pub fn[V] pg_types_array(ArrayView[V], Int32, registry? : @Chat.Registry) -> Result[Parameter, CodecError]
 
-pub fn pg_types_array_oid_for(Int32, registry? : Registry) -> Double?
+pub fn pg_types_array_oid_for(Int32, registry? : @Chat.Registry) -> Double?
 
 pub fn pg_types_bool(Bool?) -> Parameter
 
@@ -110,11 +122,11 @@ pub fn pg_types_cidr(String?) -> Parameter
 
 pub fn pg_types_date(String?) -> Parameter
 
-pub fn pg_types_decode(Bytes, Int32, Int32, registry? : Registry) -> Result[@Schema.Unknown, CodecError]
+pub fn pg_types_decode(Bytes, Int32, Int32, registry? : @Chat.Registry) -> Result[@Schema.Unknown, CodecError]
 
-pub fn[V] pg_types_encode(V, Int32, registry? : Registry) -> Result[Bytes, CodecError]
+pub fn[V] pg_types_encode(V, Int32, registry? : @Chat.Registry) -> Result[Bytes, CodecError]
 
-pub fn pg_types_encode_parameter(Parameter, registry? : Registry) -> Result[PgTypesEncodeParameterOutOk, CodecError]
+pub fn pg_types_encode_parameter(Parameter, registry? : @Chat.Registry) -> Result[PgTypesEncodeParameterOutOk, CodecError]
 
 pub fn pg_types_float4(Double?) -> Parameter
 
@@ -138,9 +150,9 @@ pub fn[V] pg_types_json(V) -> Parameter
 
 pub fn[V] pg_types_jsonb(V) -> Parameter
 
-pub fn pg_types_make_field_reader(ArrayView[Column], registry? : Registry) -> Result[FieldReader, CodecError]
+pub fn pg_types_make_field_reader(ArrayView[Column], registry? : @Chat.Registry) -> Result[FieldReader, CodecError]
 
-pub fn pg_types_make_registry() -> Registry
+pub fn pg_types_make_registry() -> @Chat.Registry
 
 pub fn pg_types_name(String?) -> Parameter
 
@@ -166,7 +178,7 @@ pub fn pg_types_uuid(String?) -> Parameter
 
 pub fn pg_types_varchar(String?) -> Parameter
 
-pub fn pg_types_write_parameter(ValueSink, Parameter, registry? : Registry) -> Result[Unit, CodecError]
+pub fn pg_types_write_parameter(ValueSink, Parameter, registry? : @Chat.Registry) -> Result[Unit, CodecError]
 
 // Errors
 
@@ -207,6 +219,7 @@ pub type Interval
 
 #external
 pub type MigratorOptions
+pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R], schema_directory? : String, table? : String) -> Self
 
 #external
 pub type Parameter
@@ -313,9 +326,6 @@ pub type RecordUpdateHelper
 
 #external
 pub type RecordUpdateHelperSingle
-
-#external
-pub type Registry
 
 #external
 pub type ScramFinal

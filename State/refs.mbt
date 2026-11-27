@@ -193,3 +193,27 @@ pub fn[A, B, E, R] SynchronizedRef::modify_effect(
     })
   }).cast()
 }
+
+///|
+/// Access the underlying `PubSub[A]` broadcasting changes for `self` (`SubscriptionRef.pubsub`).
+///
+/// - **Upstream**: `effect/SubscriptionRef.SubscriptionRef.pubsub`
+pub fn[A] SubscriptionRef::pubsub(self : SubscriptionRef[A]) -> PubSub[A] {
+  ffi_subscription_ref_pubsub(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `Semaphore` serializing updates to `self` (`SubscriptionRef.semaphore`).
+///
+/// - **Upstream**: `effect/SubscriptionRef.SubscriptionRef.semaphore`
+pub fn[A] SubscriptionRef::semaphore(self : SubscriptionRef[A]) -> Semaphore {
+  ffi_subscription_ref_semaphore(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `Semaphore` serializing effectful updates to `self` (`SynchronizedRef.semaphore`).
+///
+/// - **Upstream**: `effect/SynchronizedRef.SynchronizedRef.semaphore`
+pub fn[A] SynchronizedRef::semaphore(self : SynchronizedRef[A]) -> Semaphore {
+  ffi_synchronized_ref_semaphore(@ffi.js(self)).cast()
+}

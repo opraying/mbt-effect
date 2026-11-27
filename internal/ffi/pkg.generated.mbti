@@ -396,6 +396,8 @@ pub fn ffi_runtime_run_sync_exit(Js, Js) -> Js
 
 pub fn ffi_same(Js, Js) -> Bool
 
+pub fn ffi_same_proto(Js, Js) -> Bool
+
 pub fn ffi_schedule_exponential(Js, Double) -> Js
 
 pub fn ffi_schedule_fixed(Js) -> Js
@@ -413,6 +415,8 @@ pub fn ffi_schedule_spaced(Js) -> Js
 pub fn ffi_schedule_while(Js, (Js) -> Bool) -> Js
 
 pub fn ffi_scheduler_new_from_default(Js, String) -> Js
+
+pub fn ffi_schema_matches_value(Js, Js) -> Bool
 
 pub fn ffi_scoped(Js) -> Js
 

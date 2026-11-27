@@ -3,6 +3,7 @@ package "opraying/effect/SqlClickhouse"
 
 import {
   "moonbitlang/core/json",
+  "opraying/effect/Atom",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
@@ -19,7 +20,7 @@ pub fn[RIn] clickhouse_client_layer(ClickhouseClientConfig) -> @Effect.Layer[@Ef
 
 pub fn[RIn] clickhouse_client_layer_config(config? : ClickhouseClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Effect.HasScope] clickhouse_client_make(ClickhouseClientConfig) -> @Effect.Effect[ClickhouseClientMakeResult, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] clickhouse_client_make(ClickhouseClientConfig) -> @Effect.Effect[ClickhouseClientMakeResult, @Sql.SqlError, R]
 
 pub fn[E, R] clickhouse_client_make_compiler(transform? : (String) -> String) -> @Effect.Effect[Compiler, E, R]
 
@@ -29,9 +30,15 @@ pub fn[V, R] clickhouse_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effe
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] clickhouse_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
+pub fn[V, R] clickhouse_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+
 pub fn[E, R] clickhouse_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[RIn : @Sql.HasSqlClient] clickhouse_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+
+pub fn[R : @Sql.HasSqlClient] clickhouse_migrator_make(transform_writes? : (@Effect.Effect[@Schema.Unknown, Error, R]) -> @Effect.Effect[@Schema.Unknown, Error, R], dump_schema? : (String, String) -> @Effect.Effect[Unit, Error, R]) -> (MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
+
+pub fn clickhouse_migrator_migration_error(String, kind? : String) -> @Effect.UpstreamError
 
 pub fn[R : @Sql.HasSqlClient] clickhouse_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
@@ -135,6 +142,7 @@ pub fn InsertResult::query_id(Self) -> String
 
 #external
 pub type MigratorOptions
+pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R], schema_directory? : String, table? : String) -> Self
 
 #external
 pub type QueryId

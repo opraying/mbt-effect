@@ -1141,10 +1141,11 @@ pub fn HttpClient::make(
       match handler(req) {
         Ok(res) => @ffi.ffi_succeed(@ffi.js(res))
         Err(msg) =>
-          @ffi.ffi_fail(
-            ffi_make_transport_http_error(
-              ffi_http_client_error, ffi_transport_error, raw_req, msg,
-            ),
+          @ffi.ffi_flat_map(
+            @ffi.ffi_promise(fn() {
+              ffi_fail_transport_http_error(raw_req, msg)
+            }),
+            @ffi.ffi_fail,
           )
       }
     })
@@ -1173,4 +1174,100 @@ pub fn[E, RIn] fetch_layer_async() -> @Effect.Layer[
   RIn,
 ] {
   @Effect.Layer::unsafe_from_promise(ffi_import_fetch_layer)
+}
+
+///|
+/// An empty `GET` `HttpClientRequest` with no URL, query parameters, hash, headers, or body.
+///
+/// - **Upstream**: `effect/http/HttpClientRequest.empty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#empty
+pub fn HttpClientRequest::empty() -> HttpClientRequest {
+  ffi_req_empty().cast()
+}
+
+///|
+/// Return the URL hash fragment of an `HttpClientRequest`, if set.
+///
+/// - **Upstream**: `effect/http/HttpClientRequest.HttpClientRequest.hash`
+pub fn HttpClientRequest::hash(self : HttpClientRequest) -> String? {
+  let o = ffi_req_hash(@ffi.js(self))
+  if @ffi.ffi_option_is_some(o) {
+    Some(@ffi.ffi_option_value(o).cast())
+  } else {
+    None
+  }
+}
+
+///|
+/// Return the structured `HttpBody` attached to this `HttpClientRequest`.
+///
+/// - **Upstream**: `effect/http/HttpClientRequest.HttpClientRequest.body`
+pub fn HttpClientRequest::body(self : HttpClientRequest) -> HttpBody {
+  ffi_req_body(@ffi.js(self)).cast()
+}
+
+///|
+/// Return the parsed `Cookies` jar carried on this `HttpClientResponse`.
+///
+/// - **Upstream**: `effect/http/HttpClientResponse.HttpClientResponse.cookies`
+pub fn HttpClientResponse::cookies(self : HttpClientResponse) -> Cookies {
+  ffi_res_cookies(@ffi.js(self)).cast()
+}
+
+///|
+/// Return the `HttpClientRequest` associated with this `HttpClientResponse`.
+///
+/// - **Upstream**: `effect/http/HttpClientResponse.HttpClientResponse.request`
+pub fn HttpClientResponse::request(
+  self : HttpClientResponse,
+) -> HttpClientRequest {
+  ffi_res_request(@ffi.js(self)).cast()
+}
+
+///|
+/// Return the original pre-rewrite URL string from an `HttpServerRequest`.
+///
+/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.originalUrl`
+pub fn HttpServerRequest::original_url(self : HttpServerRequest) -> String {
+  ffi_srv_req_original_url(@ffi.js(self))
+}
+
+///|
+/// Return the request protocol (`"http"` or `"https"`), if known on this `HttpServerRequest`.
+///
+/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.protocol`
+pub fn HttpServerRequest::protocol(self : HttpServerRequest) -> String? {
+  let raw = ffi_srv_req_protocol(@ffi.js(self))
+  if @ffi.ffi_is_undefined(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Return the peer network address reported for this `HttpServerRequest`, if available.
+///
+/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.peerAddress`
+pub fn HttpServerRequest::peer_address(self : HttpServerRequest) -> String? {
+  let o = ffi_srv_req_peer_address(@ffi.js(self))
+  if @ffi.ffi_option_is_some(o) {
+    Some(@ffi.ffi_option_value(o).cast())
+  } else {
+    None
+  }
+}
+
+///|
+/// Log the bound address of the ambient `HttpServer` service (`HttpServer.logAddress`).
+///
+/// - **Upstream**: `effect/http/HttpServer.logAddress`
+pub fn[E, R : HasHttpServer] http_server_log_address() -> @Effect.Effect[
+  Unit,
+  E,
+  R,
+] {
+  let _cap : (R) -> @Effect.Provided[HttpServer] = HasHttpServer::http_server_cap
+  ignore(_cap)
+  @Effect.unsafe_from_js(ffi_http_server_log_address())
 }

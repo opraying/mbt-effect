@@ -33,23 +33,21 @@ pub fn[Req, REnc, R] execute_schema(request~ : @Schema.Schema[Req, REnc], execut
 
 pub fn[Req, REnc, Res, OutEnc, R] find_all(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Array[Res], Error, R]
 
+pub fn[Req, REnc, Res, OutEnc, R] find_one(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Res, Error, R]
+
 pub fn[Req, REnc, Res, OutEnc, R] find_one_option(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Res?, Error, R]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(String) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[V, R] migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
 
+pub fn[R] migrator_from_glob_empty() -> @Effect.Effect[Array[(Int32, String)], SqlError, R]
+
 pub fn[S, E, R : HasSqlClient] model_make_repository(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R]
 
 pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeResolversResult, E, R]
 
-pub fn resolver_find_by_id(SqlResolverOptionsHandle) -> RequestResolver
-
 pub fn resolver_grouped(SqlResolverOptionsHandle) -> RequestResolver
-
-pub fn resolver_ordered(SqlResolverOptionsHandle) -> RequestResolver
-
-pub fn[T, R] resolver_request(T, RequestResolver) -> @Effect.Effect[@Schema.Unknown, Error, R]
 
 pub fn[T] resolver_sql_request(T) -> SqlRequest
 
@@ -60,8 +58,6 @@ pub fn[R : HasSqlClient] run_migrations(Map[String, @Effect.Effect[Unit, SqlErro
 pub fn[E, R] safe_integers() -> @Effect.Effect[SafeIntegers, E, R]
 
 pub fn schema_find_non_empty(SqlSchemaOptionsHandle) -> SqlSchemaFindNonEmptyOut
-
-pub fn schema_find_one(SqlSchemaOptionsHandle) -> SqlSchemaFindOneOut
 
 pub fn[E, R] span_propagation_enabled() -> @Effect.Effect[SpanPropagationEnabled, E, R]
 
@@ -122,14 +118,27 @@ pub fn[A, E, R] with_begin_transaction(@Effect.Effect[A, E, R], String) -> @Effe
 pub(all) suberror SqlError {
   SqlError(kind~ : SqlErrorKind, message~ : String)
 }
+pub fn SqlError::authentication(String) -> Self
+pub fn SqlError::authorization(String) -> Self
+pub fn SqlError::connection(String) -> Self
+pub fn SqlError::constraint(String) -> Self
+pub fn SqlError::deadlock(String) -> Self
 pub fn SqlError::equal(Self, Self) -> Bool
 pub fn SqlError::from_raw(@Effect.RawError) -> Self
 pub fn SqlError::kind(Self) -> SqlErrorKind
+pub fn SqlError::lock_timeout(String) -> Self
 pub fn SqlError::message(Self) -> String
+pub fn SqlError::migration(String) -> Self
 pub fn SqlError::not_equal(Self, Self) -> Bool
 pub fn SqlError::output(Self, &Logger) -> Unit
+pub fn SqlError::result_length_mismatch(expected~ : Int32, actual~ : Int32) -> Self
+pub fn SqlError::serialization(String) -> Self
+pub fn SqlError::statement_timeout(String) -> Self
+pub fn SqlError::syntax(String) -> Self
 pub fn SqlError::to_repr(Self) -> @debug.Repr
 pub fn SqlError::to_string(Self) -> String
+pub fn SqlError::unique_violation(String) -> Self
+pub fn SqlError::unknown(String) -> Self
 pub impl Show for SqlError
 
 // Types and methods
@@ -266,12 +275,19 @@ pub impl @Effect.UpstreamReference for SpanPropagationEnabled
 
 #external
 pub type SqlClient
+pub fn SqlClient::compile(Self, String, params? : ArrayView[SqlParam], without_transform? : Bool) -> (String, Array[SqlParam])
 pub fn SqlClient::driver(Self) -> String
 pub fn[R] SqlClient::execute(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Unit, SqlError, R]
 pub fn[R] SqlClient::execute_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Unit, SqlError, R]
 pub fn[E, RIn] SqlClient::mock_layer_async((String, Array[SqlParam]) -> Result[Array[Row], String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[R] SqlClient::query(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query_raw_json(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[@json.Json, SqlError, R]
+pub fn[R] SqlClient::query_stream(Self, String, params? : ArrayView[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
+pub fn[R] SqlClient::query_unprepared(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query_values(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R]
+pub fn[R] SqlClient::query_values_unprepared(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R]
 pub fn[R] SqlClient::query_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query_without_transform(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
 pub fn SqlClient::service_id() -> String
 pub fn[R] SqlClient::stream(Self, String, params? : Array[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
 pub fn[R] SqlClient::stream_with(Self, String, Array[&ToSqlParam]) -> @Stream.Stream[Row, SqlError, R]
@@ -345,13 +361,16 @@ pub impl ToSqlParam for SqlParam
 pub type SqlRequest
 
 #external
+pub type SqlResolver[Req, Res, R]
+pub fn[Req, Res, R] SqlResolver::execute(Self[Req, Res, R], Req) -> @Effect.Effect[Res, Error, R]
+pub fn[Id, IdEnc, Res, OutEnc, R] SqlResolver::find_by_id(id~ : @Schema.Schema[Id, IdEnc], result~ : @Schema.Schema[Res, OutEnc], result_id~ : (Res) -> Id, execute~ : (Array[IdEnc]) -> @Effect.Effect[Array[Row], SqlError, R]) -> Self[Id, Res, R]
+pub fn[Req, REnc, Res, OutEnc, R] SqlResolver::ordered(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (Array[REnc]) -> @Effect.Effect[Array[Row], SqlError, R]) -> Self[Req, Res, R]
+
+#external
 pub type SqlResolverOptionsHandle
 
 #external
 pub type SqlSchemaFindNonEmptyOut
-
-#external
-pub type SqlSchemaFindOneOut
 
 #external
 pub type SqlSchemaOptionsHandle

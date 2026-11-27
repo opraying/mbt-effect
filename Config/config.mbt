@@ -42,7 +42,7 @@ fn decode_config_error_val(e : @ffi.Js) -> ConfigError {
   if @ffi.ffi_is_mbt_error(e) {
     e.cast()
   } else {
-    ConfigError(message=@ffi.ffi_error_message(e))
+    ConfigError(message=ffi_cfg_error_message(e))
   }
 }
 
@@ -155,6 +155,88 @@ pub fn[T] array_of(item : Config[T], name? : String) -> Config[Array[T]] {
     ffi_cfg_res_succeed,
   ).cast()
   raw_arr.map(Array::from_fixed_array)
+}
+
+///|
+/// Parse an array of `A` values decoded by a `@Schema.Schema[A, Enc]` from
+/// structured array values or separator-delimited strings (`Config.Array`).
+///
+/// - **Upstream**: `effect/Config.Array`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Array
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1582
+pub fn[A, Enc] array(
+  value : @Schema.Schema[A, Enc],
+  name? : String,
+  separator? : String,
+) -> Config[Array[A]] {
+  let opts = ffi_curated_cfg_array_opts(
+    match separator {
+      Some(s) => @ffi.js(s)
+      None => @ffi.ffi_undefined()
+    },
+  )
+  let raw = match name {
+    Some(path) => ffi_curated_cfg_array(@ffi.js(value), @ffi.js(path), opts)
+    None => ffi_curated_cfg_array(@ffi.js(value), opts, @ffi.ffi_undefined())
+  }
+  let arr_cfg : Config[FixedArray[A]] = raw.cast()
+  arr_cfg.map(Array::from_fixed_array)
+}
+
+///|
+/// Parse a string-keyed map decoded by `key` and `value` schemas from either
+/// a nested record/object or a separated key-value string (`Config.Record`).
+///
+/// - **Upstream**: `effect/Config.Record`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Record
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1654
+pub fn[V, Enc] record(
+  key : @Schema.Schema[String, String],
+  value : @Schema.Schema[V, Enc],
+  name? : String,
+  separator? : String,
+  key_value_separator? : String,
+  trim? : Bool,
+  keep_empty_values? : Bool,
+) -> Config[Map[String, V]] {
+  let opts = ffi_curated_cfg_record_opts(
+    match separator {
+      Some(s) => @ffi.js(s)
+      None => @ffi.ffi_undefined()
+    },
+    match key_value_separator {
+      Some(s) => @ffi.js(s)
+      None => @ffi.ffi_undefined()
+    },
+    match trim {
+      Some(b) => @ffi.js(b)
+      None => @ffi.ffi_undefined()
+    },
+    match keep_empty_values {
+      Some(b) => @ffi.js(b)
+      None => @ffi.ffi_undefined()
+    },
+  )
+  let raw = match name {
+    Some(path) =>
+      ffi_curated_cfg_record(@ffi.js(key), @ffi.js(value), @ffi.js(path), opts)
+    None =>
+      ffi_curated_cfg_record(
+        @ffi.js(key),
+        @ffi.js(value),
+        opts,
+        @ffi.ffi_undefined(),
+      )
+  }
+  let obj_cfg : Config[@ffi.Js] = raw.cast()
+  obj_cfg.map(fn(obj) {
+    let out : Map[String, V] = Map([])
+    let keys = ffi_curated_record_keys(obj)
+    for k in keys {
+      out[k] = ffi_curated_record_val(obj, k).cast()
+    }
+    out
+  })
 }
 
 ///|
@@ -555,6 +637,34 @@ pub fn[A, E, R] with_provider(
       @ffi.js(effect),
       @ffi.ffi_service_key_cached("effect/ConfigProvider"),
       @ffi.js(provider),
+    ),
+  )
+}
+
+///|
+/// Load raw configuration data at `path`, returning `None` when absent.
+///
+/// - **Upstream**: `effect/ConfigProvider.ConfigProvider.load`
+pub fn[R] ConfigProvider::load(
+  self : ConfigProvider,
+  path : ArrayView[String],
+) -> @Effect.Effect[Node?, ConfigError, R] {
+  let path_arr = FixedArray::makei(path.length(), fn(i) { path[i] })
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_prov_load(@ffi.js(self), path_arr),
+        decode_config_error,
+      ),
+      fn(raw) {
+        if @ffi.ffi_is_undefined(raw) {
+          let none : Node? = None
+          @ffi.js(none)
+        } else {
+          let some : Node? = Some(raw.cast())
+          @ffi.js(some)
+        }
+      },
     ),
   )
 }

@@ -9,6 +9,8 @@ import {
 // Values
 pub fn[E, R] inject_registry() -> @Effect.Effect[@Atom.Registry, E, R]
 
+pub fn[R] load_hooks() -> @Effect.Effect[VueHooks, @Effect.UpstreamError, R]
+
 pub fn[W, E, R] use_atom(() -> @Atom.Atom[R, W], options? : AtomVueOptionsHandle) -> @Effect.Effect[AtomVueUseAtomOut, E, R]
 
 pub fn[A, E, R] use_atom_ref(() -> @Atom.AtomRef[A]) -> @Effect.Effect[AtomVueUseAtomRefOut, E, R]
@@ -20,6 +22,30 @@ pub fn[A, E, R] use_atom_value(() -> @Atom.Atom[A, @Atom.ReadOnly]) -> @Effect.E
 // Errors
 
 // Types and methods
+#external
+pub type AsyncResultNamespace
+pub fn[A, E] AsyncResultNamespace::success(Self, A) -> @Atom.AsyncResult[A, E]
+
+#external
+pub type AtomHttpApiNamespace
+pub fn AtomHttpApiNamespace::has_service(Self) -> Bool
+
+#external
+pub type AtomNamespace
+pub fn[A] AtomNamespace::make(Self, A) -> @Atom.Atom[A, A]
+
+#external
+pub type AtomRefNamespace
+pub fn[A] AtomRefNamespace::make(Self, A) -> @Atom.AtomRef[A]
+
+#external
+pub type AtomRegistryNamespace
+pub fn AtomRegistryNamespace::make(Self) -> @Atom.Registry
+
+#external
+pub type AtomRpcNamespace
+pub fn AtomRpcNamespace::has_service(Self) -> Bool
+
 #external
 pub type AtomVueOptionsHandle
 
@@ -34,6 +60,29 @@ pub type AtomVueUseAtomSetOut
 
 #external
 pub type AtomVueUseAtomValueOut
+
+#external
+pub type RegistryInjectionKey
+
+#external
+pub type VueHooks
+pub fn VueHooks::async_result(Self) -> AsyncResultNamespace
+pub fn VueHooks::atom(Self) -> AtomNamespace
+pub fn VueHooks::atom_http_api(Self) -> AtomHttpApiNamespace
+pub fn VueHooks::atom_ref(Self) -> AtomRefNamespace
+pub fn VueHooks::atom_registry(Self) -> AtomRegistryNamespace
+pub fn VueHooks::atom_rpc(Self) -> AtomRpcNamespace
+pub fn VueHooks::default_registry(Self) -> @Atom.Registry
+pub fn VueHooks::inject_registry(Self) -> @Atom.Registry?
+pub fn VueHooks::registry_key(Self) -> RegistryInjectionKey
+pub fn[A, W] VueHooks::use_atom(Self, () -> @Atom.Atom[A, W]) -> (VueRef[A], (W) -> Unit)
+pub fn[A] VueHooks::use_atom_ref(Self, () -> @Atom.AtomRef[A]) -> VueRef[A]
+pub fn[A, W] VueHooks::use_atom_set(Self, () -> @Atom.Atom[A, W]) -> (W) -> Unit
+pub fn[A, W] VueHooks::use_atom_value(Self, () -> @Atom.Atom[A, W]) -> VueRef[A]
+
+#external
+pub type VueRef[A]
+pub fn[A] VueRef::value(Self[A]) -> A
 
 // Type aliases
 

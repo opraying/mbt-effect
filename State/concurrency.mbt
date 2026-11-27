@@ -110,7 +110,9 @@ pub fn[A, E, R] Subscription::take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L672
 pub fn[A, E, R] PubSub::size(self : PubSub[A]) -> @Effect.Effect[Int32, E, R] {
-  ffi_pubsub_size(@ffi.js(self)).cast()
+  @ffi.ffi_map(ffi_pubsub_size(@ffi.js(self)), fn(n) {
+    @ffi.js(@ffi.ffi_to_int32(n))
+  }).cast()
 }
 
 ///|
@@ -269,7 +271,9 @@ pub fn[A, E, E2, R] FiberSet::run(
 pub fn[A, E, E2, R] FiberSet::size(
   self : FiberSet[A, E],
 ) -> @Effect.Effect[Int32, E2, R] {
-  ffi_fset_size(@ffi.js(self)).cast()
+  @ffi.ffi_map(ffi_fset_size(@ffi.js(self)), fn(n) {
+    @ffi.js(@ffi.ffi_to_int32(n))
+  }).cast()
 }
 
 ///|
@@ -379,7 +383,9 @@ pub fn[K, A, E, E2, R] FiberMap::clear(
 pub fn[K, A, E, E2, R] FiberMap::size(
   self : FiberMap[K, A, E],
 ) -> @Effect.Effect[Int32, E2, R] {
-  ffi_fmap_size(@ffi.js(self)).cast()
+  @ffi.ffi_map(ffi_fmap_size(@ffi.js(self)), fn(n) {
+    @ffi.js(@ffi.ffi_to_int32(n))
+  }).cast()
 }
 
 ///|
@@ -629,4 +635,292 @@ pub fn[A, B, E, R] TxRef::modify(
     let (b, next) = f(a.cast())
     @ffi.ffi_pair(@ffi.js(b), @ffi.js(next))
   }).cast()
+}
+
+// ---- PubSub Strategies, Internal Fields, FiberSet/FiberMap & Pool Config -------
+
+///|
+/// Abstract delivery strategy for `PubSub` (`PubSub.Strategy<A>`).
+#external
+pub type PubSubStrategy[A]
+
+///|
+/// Backpressure strategy suspending publishers when `PubSub` is full (`PubSub.BackPressureStrategy`).
+#external
+pub type BackPressureStrategy[A]
+
+///|
+/// Construct a `BackPressureStrategy[A]` instance (`PubSub.BackPressureStrategy`).
+///
+/// - **Upstream**: `effect/PubSub.BackPressureStrategy`
+pub fn[A] BackPressureStrategy::make() -> BackPressureStrategy[A] {
+  ffi_pubsub_back_pressure_strategy_make().cast()
+}
+
+///|
+/// Upcast `BackPressureStrategy[A]` to `PubSubStrategy[A]`.
+///
+/// - **Extension**: MoonBit zero-cost strategy upcast in `opraying/effect/State`.
+pub fn[A] BackPressureStrategy::as_strategy(
+  self : BackPressureStrategy[A],
+) -> PubSubStrategy[A] {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Dropping strategy discarding new messages when `PubSub` is full (`PubSub.DroppingStrategy`).
+#external
+pub type DroppingStrategy[A]
+
+///|
+/// Construct a `DroppingStrategy[A]` instance (`PubSub.DroppingStrategy`).
+///
+/// - **Upstream**: `effect/PubSub.DroppingStrategy`
+pub fn[A] DroppingStrategy::make() -> DroppingStrategy[A] {
+  ffi_pubsub_dropping_strategy_make().cast()
+}
+
+///|
+/// Upcast `DroppingStrategy[A]` to `PubSubStrategy[A]`.
+///
+/// - **Extension**: MoonBit zero-cost strategy upcast in `opraying/effect/State`.
+pub fn[A] DroppingStrategy::as_strategy(
+  self : DroppingStrategy[A],
+) -> PubSubStrategy[A] {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Sliding strategy evicting oldest buffered messages when `PubSub` is full (`PubSub.SlidingStrategy`).
+#external
+pub type SlidingStrategy[A]
+
+///|
+/// Construct a `SlidingStrategy[A]` instance (`PubSub.SlidingStrategy`).
+///
+/// - **Upstream**: `effect/PubSub.SlidingStrategy`
+pub fn[A] SlidingStrategy::make() -> SlidingStrategy[A] {
+  ffi_pubsub_sliding_strategy_make().cast()
+}
+
+///|
+/// Upcast `SlidingStrategy[A]` to `PubSubStrategy[A]`.
+///
+/// - **Extension**: MoonBit zero-cost strategy upcast in `opraying/effect/State`.
+pub fn[A] SlidingStrategy::as_strategy(
+  self : SlidingStrategy[A],
+) -> PubSubStrategy[A] {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Return `true` when `self` is a `BackPressureStrategy`.
+///
+/// - **Extension**: MoonBit runtime strategy check in `opraying/effect/State`.
+pub fn[A] PubSubStrategy::is_back_pressure(self : PubSubStrategy[A]) -> Bool {
+  ffi_pubsub_strategy_is_back_pressure(@ffi.js(self))
+}
+
+///|
+/// Return `true` when `self` is a `DroppingStrategy`.
+///
+/// - **Extension**: MoonBit runtime strategy check in `opraying/effect/State`.
+pub fn[A] PubSubStrategy::is_dropping(self : PubSubStrategy[A]) -> Bool {
+  ffi_pubsub_strategy_is_dropping(@ffi.js(self))
+}
+
+///|
+/// Return `true` when `self` is a `SlidingStrategy`.
+///
+/// - **Extension**: MoonBit runtime strategy check in `opraying/effect/State`.
+pub fn[A] PubSubStrategy::is_sliding(self : PubSubStrategy[A]) -> Bool {
+  ffi_pubsub_strategy_is_sliding(@ffi.js(self))
+}
+
+///|
+/// Build a `PubSubOptionsHandle` for `pub_sub_make` from lazy `atomic_pub_sub` and `strategy` builders.
+///
+/// - **Extension**: MoonBit idiomatic builder for `PubSubOptionsHandle` in `opraying/effect/State`.
+pub fn[A] pub_sub_options(
+  atomic_pub_sub~ : () -> Atomic,
+  strategy~ : () -> PubSubStrategy[A],
+) -> PubSubOptionsHandle {
+  ffi_pubsub_options_make(fn() { @ffi.js(atomic_pub_sub()) }, fn() {
+    @ffi.js(strategy())
+  }).cast()
+}
+
+///|
+/// Closeable Effect scope handle (`Scope.Closeable`).
+#external
+pub type CloseableScope
+
+///|
+/// Return the internal state tag (`"Empty"`, `"Open"`, or `"Closed"`) of `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `CloseableScope` in `opraying/effect/State`.
+pub fn CloseableScope::state_tag(self : CloseableScope) -> String {
+  ffi_closeable_scope_state_tag(@ffi.js(self))
+}
+
+///|
+/// Subscriber registry map of a `PubSub` (`PubSub.Subscribers<A>`).
+#external
+pub type PubSubSubscribers[A]
+
+///|
+/// Return the number of active subscribers registered in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PubSubSubscribers` in `opraying/effect/State`.
+pub fn[A] PubSubSubscribers::size(self : PubSubSubscribers[A]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_js_map_size(@ffi.js(self)))
+}
+
+///|
+/// Return the configured capacity of an `Atomic` `PubSub` storage buffer.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `Atomic` in `opraying/effect/State`.
+pub fn Atomic::capacity(self : Atomic) -> Double {
+  ffi_pubsub_atomic_capacity(@ffi.js(self))
+}
+
+///|
+/// Access the `MutableRef` holding the optional terminal value of `self` (`PubSub.ended`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.ended`
+pub fn[A] PubSub::ended(self : PubSub[A]) -> MutableRef[EffectOption[A]] {
+  ffi_pubsub_ended(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the underlying `Atomic` ring/buffer storage of `self` (`PubSub.pubsub`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.pubsub`
+pub fn[A] PubSub::pubsub(self : PubSub[A]) -> Atomic {
+  ffi_pubsub_raw_pubsub(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `CloseableScope` governing `self` (`PubSub.scope`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.scope`
+pub fn[A] PubSub::scope(self : PubSub[A]) -> CloseableScope {
+  ffi_pubsub_scope(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `MutableRef[Bool]` indicating whether `self` has been shut down (`PubSub.shutdownFlag`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.shutdownFlag`
+pub fn[A] PubSub::shutdown_flag(self : PubSub[A]) -> MutableRef[Bool] {
+  ffi_pubsub_shutdown_flag(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `Latch` opened when `self` shuts down (`PubSub.shutdownHook`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.shutdownHook`
+pub fn[A] PubSub::shutdown_hook(self : PubSub[A]) -> Latch {
+  ffi_pubsub_shutdown_hook(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the `PubSubStrategy[A]` governing surplus handling for `self` (`PubSub.strategy`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.strategy`
+pub fn[A] PubSub::strategy(self : PubSub[A]) -> PubSubStrategy[A] {
+  ffi_pubsub_strategy(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the active subscriber registry of `self` (`PubSub.subscribers`).
+///
+/// - **Upstream**: `effect/PubSub.PubSub.subscribers`
+pub fn[A] PubSub::subscribers(self : PubSub[A]) -> PubSubSubscribers[A] {
+  ffi_pubsub_subscribers(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the completion `Deferred` associated with `self` (`FiberMap.deferred`).
+///
+/// - **Upstream**: `effect/FiberMap.FiberMap.deferred`
+pub fn[K, A, E] FiberMap::deferred(
+  self : FiberMap[K, A, E],
+) -> Deferred[Unit, @Effect.UpstreamError] {
+  ffi_fiber_map_deferred(@ffi.js(self)).cast()
+}
+
+///|
+/// Access the completion `Deferred` associated with `self` (`FiberSet.deferred`).
+///
+/// - **Upstream**: `effect/FiberSet.FiberSet.deferred`
+pub fn[A, E] FiberSet::deferred(
+  self : FiberSet[A, E],
+) -> Deferred[Unit, @Effect.UpstreamError] {
+  ffi_fiber_set_deferred(@ffi.js(self)).cast()
+}
+
+///|
+/// Normalized configuration object for a `Pool[A, E]` (`Pool.Config<A, E>`).
+#external
+pub type PoolConfig[A, E]
+
+///|
+/// Access the normalized `PoolConfig[A, E]` of `self` (`Pool.config`).
+///
+/// - **Upstream**: `effect/Pool.Pool.config`
+pub fn[A, E] Pool::config(self : Pool[A, E]) -> PoolConfig[A, E] {
+  ffi_pool_config(@ffi.js(self)).cast()
+}
+
+///|
+/// Return the minimum pool size configured in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E] PoolConfig::min_size(self : PoolConfig[A, E]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_pool_config_min(@ffi.js(self)))
+}
+
+///|
+/// Return the maximum pool size configured in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E] PoolConfig::max_size(self : PoolConfig[A, E]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_pool_config_max(@ffi.js(self)))
+}
+
+///|
+/// Return the per-item concurrency limit configured in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E] PoolConfig::concurrency(self : PoolConfig[A, E]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_pool_config_concurrency(@ffi.js(self)))
+}
+
+///|
+/// Return `true` when `self` represents a fixed-size pool.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E] PoolConfig::is_fixed(self : PoolConfig[A, E]) -> Bool {
+  ffi_pool_config_is_fixed(@ffi.js(self))
+}
+
+///|
+/// Return the target utilization ratio configured in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E] PoolConfig::target_utilization(self : PoolConfig[A, E]) -> Double {
+  ffi_pool_config_target_utilization(@ffi.js(self))
+}
+
+///|
+/// Access the scoped resource acquisition effect configured in `self`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `PoolConfig` in `opraying/effect/State`.
+pub fn[A, E, R : @Effect.HasScope] PoolConfig::acquire(
+  self : PoolConfig[A, E],
+) -> @Effect.Effect[A, E, R] {
+  let _cap : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  ignore(_cap)
+  @Effect.unsafe_from_js(ffi_pool_config_acquire(@ffi.js(self)))
 }

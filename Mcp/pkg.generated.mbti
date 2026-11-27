@@ -6,6 +6,7 @@ import {
   "opraying/effect/Ai",
   "opraying/effect/Effect",
   "opraying/effect/Http",
+  "opraying/effect/HttpApi",
   "opraying/effect/Process",
   "opraying/effect/Providers",
   "opraying/effect/Schema",
@@ -22,6 +23,8 @@ pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(options? : McpC
 
 pub fn[R : @Effect.HasScope] client_make(options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
 
+pub fn[R : @Effect.HasScope] client_make_with_transport(Transport, options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
+
 pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(options? : McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
 
 pub fn[R] client_toolkit(McpClient, prefix? : String) -> @Effect.Effect[WithHandler, McpError, R]
@@ -30,7 +33,25 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(@Effect.Layer[@Effect.NoE
 
 pub fn[E, R : HasMcpServer] mcp_server() -> @Effect.Effect[McpServer, E, R]
 
+pub fn[E, RIn : HasMcpServer] prompt_layer(name~ : String, description? : String, @Effect.Effect[String, E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn protocol_adapter_version(@Schema.Unknown) -> String
+
+pub fn protocol_v2024_11_05() -> @Schema.Unknown
+
+pub fn protocol_v2025_03_26() -> @Schema.Unknown
+
+pub fn protocol_v2025_06_18() -> @Schema.Unknown
+
+pub fn protocol_v2025_11_25() -> @Schema.Unknown
+
+pub fn protocol_v2026_07_28() -> @Schema.Unknown
+
 pub fn[E, RIn : HasMcpServer] resource_layer(uri~ : String, name~ : String, description? : String, @Effect.Effect[String, E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : HasMcpServer] resource_layer_in(uri~ : String, name~ : String, description? : String, @Effect.Effect[String, E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[R] server_client_capabilities() -> @Effect.Effect[@json.Json, @Effect.NoError, R]
 
 pub fn server_decode_name_header(String) -> String?
 
@@ -38,15 +59,15 @@ pub fn[S, R] server_elicit(message~ : String, schema~ : S) -> @Effect.Effect[Mcp
 
 pub fn[RIn] server_layer(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[RIn] server_layer_http(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[RIn] server_layer_http_request_scoped(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http_request_scoped(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
 pub fn[RIn : @Providers.HasStdio] server_layer_stdio(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[E, R] server_middleware(@Effect.Effect[Fn, E, R], global? : Bool) -> Made
+pub fn[E, R : @Effect.HasScope] server_layer_to_web_client(@Effect.Layer[@Effect.Provided[McpServer], E, @Effect.Provided[@HttpApi.HttpRouter]]) -> @Effect.Effect[@Http.HttpClient, E, R]
 
-pub fn[E, RIn] server_prompt(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R] server_middleware(@Effect.Effect[Fn, E, R], global? : Bool) -> Made
 
 pub fn[E, R] server_register_prompt(options? : McpServerOptionsHandle) -> @Effect.Effect[Unit, E, R]
 
@@ -60,13 +81,15 @@ pub fn[R : HasMcpServer] server_run(options? : McpServerOptionsHandle) -> @Effec
 
 pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
 
-pub fn[T, E, R] server_visibility(@Effect.Effect[@Schema.Filter[T], E, R], global? : Bool) -> Made
+pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
 
 pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(@Effect.Layer[A, E, R2], options? : McpTestOptionsHandle) -> @Effect.Effect[Client, Error, R]
 
 pub fn[E, R : HasToolDescriptor] tool_descriptor() -> @Effect.Effect[ToolDescriptor, E, R]
 
 pub fn[E, RIn : HasMcpServer] toolkit_layer(@Ai.Toolkit, @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : HasMcpServer] toolkit_layer_in(@Ai.Toolkit, @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : HasTransport] transport() -> @Effect.Effect[Transport, E, R]
 
@@ -82,7 +105,11 @@ pub impl Show for McpError
 
 // Types and methods
 #external
+pub type Check
+
+#external
 pub type Client
+pub fn Client::server(Self) -> McpServer
 
 #external
 pub type Fn
@@ -100,21 +127,49 @@ pub type Made
 #external
 pub type McpClient
 pub fn[R] McpClient::call_tool_text(Self, name~ : String, arguments_json~ : String) -> @Effect.Effect[(Array[String], Bool), McpError, R]
+pub fn McpClient::capabilities_json(Self) -> @json.Json
+pub fn[R] McpClient::get_prompt_json(Self, name~ : String) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn[R] McpClient::get_prompt_texts(Self, name~ : String) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::get_skill(Self, uri~ : String, timeout? : @Effect.Duration) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn McpClient::instructions(Self) -> String?
+pub fn[R] McpClient::list_prompt_names(Self) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::list_prompts_json(Self) -> @Effect.Effect[Array[@json.Json], McpError, R]
 pub fn[R] McpClient::list_resource_uris(Self) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::list_skills(Self, timeout? : @Effect.Duration, max_pages? : Int32, max_items? : Int32, on_invalid_skill? : (@json.Json, McpError) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Array[@json.Json], McpError, R]
 pub fn[R] McpClient::list_tool_names(Self) -> @Effect.Effect[Array[String], McpError, R]
 pub fn[R] McpClient::ping(Self) -> @Effect.Effect[Unit, McpError, R]
+pub fn McpClient::protocol_version(Self) -> String
+pub fn[R] McpClient::read_resource_directory(Self, uri~ : String, timeout? : @Effect.Duration, max_pages? : Int32, max_items? : Int32) -> @Effect.Effect[Array[@json.Json], McpError, R]
 pub fn[R] McpClient::read_resource_text(Self, String) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R] McpClient::read_skill_resource(Self, skill~ : @json.Json, uri~ : String, timeout? : @Effect.Duration) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn McpClient::server_info_json(Self) -> @json.Json?
 
 #external
 pub type McpClientOptions
-pub fn McpClientOptions::from_json(@json.Json) -> Self
+pub fn McpClientOptions::make(name~ : String, version~ : String, skills? : Bool) -> Self
 
 #external
 pub type McpClientOptionsHandle
+pub fn McpClientOptionsHandle::http(name~ : String, version~ : String, url~ : String, protocol~ : @Schema.Unknown, skills? : Bool) -> Self
 
 #external
 pub type McpServer
+pub fn[R] McpServer::add_prompt(Self, name~ : String, description? : String, arguments? : @json.Json, annotations? : @Effect.Context, services? : @Effect.Context, completions? : Map[String, (String, @json.Json) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]], (Map[String, String]) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] McpServer::add_resource(Self, uri~ : String, name~ : String, description? : String, mime_type? : String, annotations? : @Effect.Context, services? : @Effect.Context, @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] McpServer::add_resource_template(Self, uri_template~ : String, name~ : String, router_path~ : String, description? : String, mime_type? : String, annotations? : @Effect.Context, services? : @Effect.Context, completions? : Map[String, (String, @json.Json) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]], (String, Array[String]) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] McpServer::add_tool(Self, name~ : String, description? : String, input_schema? : @json.Json, annotations? : @Effect.Context, services? : @Effect.Context, (@json.Json) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv]) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn[R] McpServer::call_tool(Self, name~ : String, arguments? : @json.Json) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn[R] McpServer::completion(Self, ref_json~ : @json.Json, argument_name~ : String, argument_value~ : String, context_arguments? : Map[String, String]) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn[R] McpServer::find_resource(Self, String) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn[R] McpServer::get_prompt_result(Self, name~ : String, arguments? : Map[String, String]) -> @Effect.Effect[@json.Json, McpError, R]
+pub fn McpServer::notifications(Self) -> @Schema.Unknown
+pub fn[R] McpServer::notify_elicitation_complete(Self, client_id~ : Int32, elicitation_id~ : String) -> @Effect.Effect[Unit, @Effect.NoError, R]
+pub fn McpServer::prompts(Self) -> Array[@json.Json]
+pub fn McpServer::resource_templates(Self) -> Array[@json.Json]
+pub fn McpServer::resources(Self) -> Array[@json.Json]
+pub fn[R] McpServer::send_notification(Self, method_name~ : String, payload? : @json.Json) -> @Effect.Effect[Unit, @Effect.NoError, R]
 pub fn McpServer::service_id() -> String
+pub fn McpServer::tools(Self) -> Array[@json.Json]
 pub impl @Effect.ServiceTag for McpServer
 
 #external
@@ -122,12 +177,15 @@ pub type McpServerElicitResult
 
 #external
 pub type McpServerOptionsHandle
+pub fn[E, ROut, RIn] McpServerOptionsHandle::make(name~ : String, version~ : String, path? : String, protocols? : ArrayView[@Schema.Unknown], registrations? : @Effect.Layer[ROut, E, RIn]) -> Self
 
 #external
 pub type McpTestOptionsHandle
+pub fn McpTestOptionsHandle::make(protocols~ : ArrayView[@Schema.Unknown], skills? : Bool) -> Self
 
 #external
 pub type SkillOptions
+pub fn SkillOptions::make(uri~ : String, files~ : Map[String, String], annotations? : @Effect.Context) -> Self
 
 #external
 pub type Tool

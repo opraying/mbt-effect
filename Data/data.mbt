@@ -694,3 +694,312 @@ pub impl Show for Zoned with fn output(self, logger) {
 
 ///|
 pub extend Zoned with Show::{to_string, output}
+
+///|
+fn cron_int_field(cron : Cron, key : String) -> Array[Int32] {
+  let raw = ffi_cron_int_set(@ffi.js(cron), key)
+  Array::makei(raw.length(), fn(i) { @ffi.ffi_to_int32(raw[i]) })
+}
+
+///|
+/// Return the matched second values (`0–59`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.seconds`
+pub fn Cron::seconds(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "seconds")
+}
+
+///|
+/// Return the matched minute values (`0–59`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.minutes`
+pub fn Cron::minutes(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "minutes")
+}
+
+///|
+/// Return the matched hour values (`0–23`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.hours`
+pub fn Cron::hours(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "hours")
+}
+
+///|
+/// Return the matched day-of-month values (`1–31`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.days`
+pub fn Cron::days(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "days")
+}
+
+///|
+/// Return the matched month values (`1–12`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.months`
+pub fn Cron::months(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "months")
+}
+
+///|
+/// Return the matched day-of-week values (`0–6`) for this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.weekdays`
+pub fn Cron::weekdays(self : Cron) -> Array[Int32] {
+  cron_int_field(self, "weekdays")
+}
+
+///|
+/// Return the optional `TimeZone` bound to this `Cron` schedule.
+///
+/// - **Upstream**: `effect/Cron.Cron.tz`
+pub fn Cron::tz(self : Cron) -> TimeZone? {
+  let opt = ffi_cron_tz(@ffi.js(self))
+  if @ffi.ffi_option_is_some(opt) {
+    Some(@ffi.ffi_option_value(opt).cast())
+  } else {
+    None
+  }
+}
+
+///|
+/// Return the pre-release identifier segments of a `SemVer` as strings.
+///
+/// - **Upstream**: `effect/SemVer.SemVer.prerelease`
+pub fn SemVer::prerelease(self : SemVer) -> Array[String] {
+  Array::from_fixed_array(ffi_semver_str_arr(@ffi.js(self), "prerelease"))
+}
+
+///|
+/// Return the `+build` metadata segments of a `SemVer`.
+///
+/// - **Upstream**: `effect/SemVer.SemVer.build`
+pub fn SemVer::build(self : SemVer) -> Array[String] {
+  Array::from_fixed_array(ffi_semver_str_arr(@ffi.js(self), "build"))
+}
+
+///|
+/// Compare `self` and `other` using SemVer 2.0.0 core precedence, ignoring build metadata.
+///
+/// - **Upstream**: `effect/SemVer.compareCore`
+pub fn SemVer::compare_core(self : SemVer, other : SemVer) -> Int32 {
+  @ffi.ffi_to_int32(ffi_semver_compare_core(@ffi.js(self), @ffi.js(other)))
+}
+
+///|
+/// Return `true` when `self` and `other` match in major, minor, patch, and pre-release.
+///
+/// - **Upstream**: `effect/SemVer.sameCore`
+pub fn SemVer::same_core(self : SemVer, other : SemVer) -> Bool {
+  ffi_semver_same_core(@ffi.js(self), @ffi.js(other))
+}
+
+///|
+/// Wildcard semantic version range matching any stable version (`*`).
+///
+/// - **Upstream**: `effect/SemVerRange.any`
+pub fn SemVerRange::any() -> SemVerRange {
+  ffi_semver_range_any().cast()
+}
+
+///|
+/// Decode an RFC 6901 JSON Pointer URI fragment (`#/...`), raising `DataError` on malformed percent escapes.
+///
+/// - **Upstream**: `effect/JsonPointer.decodeUriFragment`
+pub fn json_pointer_decode_uri_fragment(
+  fragment : String,
+) -> String raise DataError {
+  let res = ffi_jp_decode_uri_fragment(fragment)
+  if ffi_try_ok(res) {
+    ffi_try_val(res).cast()
+  } else {
+    raise DataError(message=ffi_try_err(res))
+  }
+}
+
+///|
+/// Escape and percent-encode a single RFC 6901 JSON Pointer reference token for URI fragments.
+///
+/// - **Upstream**: `effect/JsonPointer.formatUriFragmentToken`
+pub fn json_pointer_format_uri_fragment_token(token : String) -> String {
+  ffi_jp_format_uri_fragment_token(token)
+}
+
+///|
+/// Read the current wall-clock time as a JS `Date` and return its epoch milliseconds (`DateTime.nowAsDate`).
+///
+/// - **Upstream**: `effect/DateTime.nowAsDate`
+pub fn[E, R] DateTime::now_as_date_epoch_millis() -> @Effect.Effect[
+  Double,
+  E,
+  R,
+] {
+  @Effect.unsafe_from_js(ffi_dt_now_as_date_millis())
+}
+
+///|
+/// Read the current `Zoned` date-time in the given `TimeZone` (`DateTime.nowInCurrentZone`).
+///
+/// - **Upstream**: `effect/DateTime.nowInCurrentZone`
+pub fn[E, R] DateTime::now_in_zone(
+  zone : TimeZone,
+) -> @Effect.Effect[Zoned, E, R] {
+  @Effect.unsafe_from_js(ffi_dt_now_in_zone(@ffi.js(zone)))
+}
+
+///|
+/// Return the DST overlap resolution policy (`"earlier"` | `"later"`) of `self` (`Cron.onDstOverlap`).
+///
+/// - **Upstream**: `effect/Cron.Cron.onDstOverlap`
+pub fn Cron::on_dst_overlap(self : Cron) -> String {
+  ffi_cron_on_dst_overlap(@ffi.js(self))
+}
+
+///|
+/// Parse error produced by `effect/Cron` (`Cron.CronParseError`).
+#external
+pub type CronParseError
+
+///|
+/// Construct a `CronParseError` instance (`Cron.CronParseError`).
+///
+/// - **Upstream**: `effect/Cron.CronParseError`
+pub fn CronParseError::make(
+  message~ : String,
+  input? : String,
+) -> CronParseError {
+  ffi_cron_parse_error_make(
+    message,
+    match input {
+      Some(s) => @ffi.js(s)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
+}
+
+///|
+/// Read the `message` field of a `CronParseError`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `CronParseError` in `opraying/effect/Data`.
+pub fn CronParseError::message(self : CronParseError) -> String {
+  ffi_data_err_message(@ffi.js(self))
+}
+
+///|
+/// Read the optional `input` field of a `CronParseError`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `CronParseError` in `opraying/effect/Data`.
+pub fn CronParseError::input(self : CronParseError) -> String? {
+  let raw = @ffi.js(self)
+  if ffi_data_err_has_input(raw) {
+    Some(ffi_data_err_input(raw))
+  } else {
+    None
+  }
+}
+
+///|
+pub impl Eq for CronParseError with fn equal(self, other) {
+  self.message() == other.message() && self.input() == other.input()
+}
+
+///|
+pub extend CronParseError with Eq::{equal, not_equal}
+
+///|
+pub impl Show for CronParseError with fn output(self, logger) {
+  logger.write_string(self.message())
+}
+
+///|
+pub extend CronParseError with Show::{to_string, output}
+
+///|
+/// Read the `message` field of a `SemVerError`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `SemVerError` in `opraying/effect/Data`.
+pub fn SemVerError::message(self : SemVerError) -> String {
+  ffi_data_err_message(@ffi.js(self))
+}
+
+///|
+/// Read the optional `input` field of a `SemVerError`.
+///
+/// - **Extension**: MoonBit idiomatic accessor for `SemVerError` in `opraying/effect/Data`.
+pub fn SemVerError::input(self : SemVerError) -> String? {
+  let raw = @ffi.js(self)
+  if ffi_data_err_has_input(raw) {
+    Some(ffi_data_err_input(raw))
+  } else {
+    None
+  }
+}
+
+///|
+pub impl Show for SemVerError with fn output(self, logger) {
+  logger.write_string(self.message())
+}
+
+///|
+pub extend SemVerError with Show::{to_string, output}
+
+///|
+/// Raise a `DataError` via `effect/SemVer.invalid`.
+///
+/// - **Upstream**: `effect/SemVer.invalid`
+pub fn sem_ver_invalid(message : String) -> Unit raise DataError {
+  let r = ffi_semver_invalid_try(ffi_semver_invalid_raw, message)
+  if !ffi_try_ok(r) {
+    raise DataError(message=ffi_try_err(r))
+  }
+}
+
+///|
+/// Parse a strict non-negative integer SemVer component without leading zeros (`SemVer.parseComponent`).
+///
+/// - **Upstream**: `effect/SemVer.parseComponent`
+pub fn sem_ver_parse_component(
+  value : String,
+  label : String,
+) -> Double raise DataError {
+  let r = ffi_semver_parse_component_try(
+    ffi_semver_parse_component_raw, value, label,
+  )
+  if ffi_try_ok(r) {
+    ffi_try_val(r).cast()
+  } else {
+    raise DataError(message=ffi_try_err(r))
+  }
+}
+
+///|
+/// Validate and normalize a SemVer pre-release identifier string (`SemVer.prereleaseIdentifier`).
+///
+/// - **Upstream**: `effect/SemVer.prereleaseIdentifier`
+pub fn sem_ver_prerelease_identifier(
+  identifier : String,
+) -> String raise DataError {
+  let r = ffi_semver_prerelease_id_try(ffi_semver_prerelease_id_raw, identifier)
+  if ffi_try_ok(r) {
+    ffi_try_val(r).cast()
+  } else {
+    raise DataError(message=ffi_try_err(r))
+  }
+}
+
+///|
+/// Run `parse(input)` and wrap any thrown `SemVerError` with `label` and `input` into `Result[A, SemVerError]` (`SemVer.tryParse`).
+///
+/// - **Upstream**: `effect/SemVer.tryParse`
+pub fn[A] sem_ver_try_parse(
+  label : String,
+  input : String,
+  parse : (String) -> A,
+) -> Result[A, SemVerError] {
+  let res = ffi_semver_try_parse(label, input, fn(s) { @ffi.js(parse(s)) })
+  if @ffi.ffi_result_is_ok(res) {
+    Ok(@ffi.ffi_result_ok(res).cast())
+  } else {
+    Err(@ffi.ffi_result_err(res).cast())
+  }
+}

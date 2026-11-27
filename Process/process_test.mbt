@@ -120,3 +120,63 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
   assert_eq(out.stderr, "warn\n")
   assert_true(out.combined().contains("warn"))
 }
+
+///|
+async test "Process: error decoding preserves PlatformError path and reason" {
+  let spawner = @Process.mock_spawner(fn(cmd) {
+    Err(
+      @FileSystem.PlatformError(
+        reason=@FileSystem.PermissionDenied,
+        operation="spawn",
+        path=Some(cmd.program()),
+        message="permission denied",
+      ),
+    )
+  })
+  let layer : @Effect.Layer[
+    SpawnerOnly,
+    @FileSystem.PlatformError,
+    @Effect.NoEnv,
+  ] = @Process.spawner_layer(spawner).prove(fn(spawner) {
+    SpawnerOnly::{ spawner, }
+  })
+  let bad : @Effect.Effect[String, @FileSystem.PlatformError, SpawnerOnly] = @Effect.gen(g => {
+      let s = @Process.child_process_spawner().bind(g)
+      s.string(@Process.Command::make("/usr/local/bin/denied")).bind(g)
+    },
+  )
+  let caught = try {
+    let _ = @Async.wait(bad.provide_layer(layer))
+    ("", "", None, "")
+  } catch {
+    @FileSystem.PlatformError(
+      reason=@FileSystem.PermissionDenied,
+      operation~,
+      path~,
+      message~,
+    ) => ("PermissionDenied", operation, path, message)
+    _ => ("other", "", None, "")
+  }
+  assert_eq(
+    caught,
+    (
+      "PermissionDenied",
+      "ChildProcess.spawn",
+      Some("/usr/local/bin/denied"),
+      "PermissionDenied: ChildProcess.spawn (/usr/local/bin/denied): permission denied",
+    ),
+  )
+}
+
+///|
+test "Process: command_line_template parses POSIX arguments and rejects unterminated quotes" {
+  let ok = @Process.command_line_template("git commit -m \"hello world\"")
+  assert_true(
+    match ok {
+      Ok(parts) => parts == ["git", "commit", "-m", "hello world"]
+      Err(_) => false
+    },
+  )
+  let bad = @Process.command_line_template("git \"unterminated")
+  assert_true(bad is Err(_))
+}

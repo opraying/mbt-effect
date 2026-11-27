@@ -155,20 +155,18 @@ pub fn json() -> Schema[Json, Unknown] {
 
 ///|
 /// Lossless 64-bit signed integer (`Int64`) encoded as a decimal `String` on JSON wires.
+/// Uses single-pass fallible decoding (`transform_decode_try`).
 ///
 /// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn int64() -> Schema[Int64, String] {
-  let checked = string().filter(fn(s) {
-    match parse_i64_decimal(s) {
-      Some(_) => None
-      None => Some("Expected a valid 64-bit signed integer string")
-    }
-  })
-  checked.transform(
-    fn(s) {
+  string().transform_decode_try(
+    s => {
       match parse_i64_decimal(s) {
         Some(v) => v
-        None => 0L
+        None =>
+          raise SchemaError(
+            message="Expected a valid 64-bit signed integer string",
+          )
       }
     },
     fn(n) { @ffi.ffi_to_string(@ffi.ffi_i64_out(n)) },
@@ -177,46 +175,64 @@ pub fn int64() -> Schema[Int64, String] {
 
 ///|
 /// Binary `Bytes` encoded as standard Base64 `String` on JSON wires.
+/// Uses single-pass fallible decoding (`transform_decode_try`).
 ///
 /// - **Upstream**: `effect/Schema.Uint8ArrayFromBase64`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Uint8ArrayFromBase64
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10743
 pub fn bytes_base64() -> Schema[Bytes, String] {
-  let checked = string().filter(fn(s) {
-    let res = ffi_b64_decode_try(s)
-    if ffi_sync_ok(res) {
-      None
-    } else {
-      Some(ffi_sync_err(res))
-    }
-  })
-  checked.transform(fn(s) { ffi_sync_val(ffi_b64_decode_try(s)).cast() }, fn(
-    b,
-  ) {
-    ffi_b64_encode(b)
-  })
+  string().transform_decode_try(
+    s => {
+      let res = ffi_b64_decode_try(s)
+      if ffi_sync_ok(res) {
+        ffi_sync_val(res).cast()
+      } else {
+        raise SchemaError(message=ffi_sync_err(res))
+      }
+    },
+    fn(b) { ffi_b64_encode(b) },
+  )
+}
+
+///|
+/// Binary `Bytes` encoded as Base64URL `String` on JSON wires (`Schema.Uint8ArrayFromBase64Url`).
+///
+/// - **Upstream**: `effect/Schema.Uint8ArrayFromBase64Url`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Uint8ArrayFromBase64Url
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts
+pub fn bytes_base64_url() -> Schema[Bytes, String] {
+  string().transform_decode_try(
+    s => {
+      let res = ffi_b64url_decode_try(s)
+      if ffi_sync_ok(res) {
+        ffi_sync_val(res).cast()
+      } else {
+        raise SchemaError(message=ffi_sync_err(res))
+      }
+    },
+    fn(b) { ffi_b64url_encode(b) },
+  )
 }
 
 ///|
 /// Binary `Bytes` encoded as lowercase hexadecimal `String` on JSON wires.
+/// Uses single-pass fallible decoding (`transform_decode_try`).
 ///
 /// - **Upstream**: `effect/Schema.Uint8ArrayFromHex`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Uint8ArrayFromHex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10806
 pub fn bytes_hex() -> Schema[Bytes, String] {
-  let checked = string().filter(fn(s) {
-    let res = ffi_hex_decode_try(s)
-    if ffi_sync_ok(res) {
-      None
-    } else {
-      Some(ffi_sync_err(res))
-    }
-  })
-  checked.transform(fn(s) { ffi_sync_val(ffi_hex_decode_try(s)).cast() }, fn(
-    b,
-  ) {
-    ffi_hex_encode(b)
-  })
+  string().transform_decode_try(
+    s => {
+      let res = ffi_hex_decode_try(s)
+      if ffi_sync_ok(res) {
+        ffi_sync_val(res).cast()
+      } else {
+        raise SchemaError(message=ffi_sync_err(res))
+      }
+    },
+    fn(b) { ffi_hex_encode(b) },
+  )
 }
 
 ///|
@@ -266,6 +282,9 @@ pub fn[A, EA, B, EB, C, EC, D, ED] tuple4(
 
 ///|
 /// Synchronously validate and decode an unknown input (`Schema.decodeUnknownSync`).
+/// Raises `SchemaError` for schema validation failures; programming defects and
+/// async-effect schemas propagate as uncaught JS exceptions instead of being
+/// disguised as `SchemaError`.
 ///
 /// - **Upstream**: `effect/Schema.decodeUnknownSync`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
@@ -273,9 +292,23 @@ pub fn[A, EA, B, EB, C, EC, D, ED] tuple4(
 pub fn[T, Enc, X] Schema::decode_unknown_sync(
   self : Schema[T, Enc],
   input : X,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> T raise SchemaError {
-  let res = ffi_try_sync(fn() {
-    ffi_decode_unknown_sync(@ffi.js(self))(@ffi.js(input))
+  let opts = build_parse_options(
+    errors,
+    on_excess_property,
+    disable_checks,
+    None,
+    report_input,
+  )
+  let res = ffi_try_sync(ffi_is_schema_error, fn() {
+    match opts {
+      None => ffi_decode_unknown_sync(@ffi.js(self))(@ffi.js(input))
+      Some(o) => ffi_decode_unknown_sync_opts(@ffi.js(self), o)(@ffi.js(input))
+    }
   })
   if ffi_sync_ok(res) {
     ffi_sync_val(res).cast()
@@ -286,15 +319,28 @@ pub fn[T, Enc, X] Schema::decode_unknown_sync(
 
 ///|
 /// Synchronously decode an `Enc` value (`Schema.decodeSync`).
+/// Raises `SchemaError` for schema validation failures; programming defects and
+/// async-effect schemas propagate as uncaught JS exceptions instead of being
+/// disguised as `SchemaError`.
 ///
-/// - **Upstream**: `effect/Schema.decodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
+/// - **Upstream**: `effect/Schema.decodeSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1908
 pub fn[T, Enc] Schema::decode_sync(
   self : Schema[T, Enc],
   input : Enc,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> T raise SchemaError {
-  self.decode_unknown_sync(input)
+  self.decode_unknown_sync(
+    input,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    report_input?,
+  )
 }
 
 ///|
@@ -306,9 +352,23 @@ pub fn[T, Enc] Schema::decode_sync(
 pub fn[T, Enc] Schema::encode_sync(
   self : Schema[T, Enc],
   value : T,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> Enc raise SchemaError {
-  let res = ffi_try_sync(fn() {
-    ffi_encode_unknown_sync(@ffi.js(self))(@ffi.js(value))
+  let opts = build_parse_options(
+    errors,
+    on_excess_property,
+    disable_checks,
+    None,
+    report_input,
+  )
+  let res = ffi_try_sync(ffi_is_schema_error, fn() {
+    match opts {
+      None => ffi_encode_unknown_sync(@ffi.js(self))(@ffi.js(value))
+      Some(o) => ffi_encode_unknown_sync_opts(@ffi.js(self), o)(@ffi.js(value))
+    }
   })
   if ffi_sync_ok(res) {
     ffi_sync_val(res).cast()
@@ -320,11 +380,11 @@ pub fn[T, Enc] Schema::encode_sync(
 ///|
 /// Decode `input` into `Some(t)` or `None` without raising (`Schema.decodeUnknownOption`).
 ///
-/// - **Upstream**: `effect/Schema.decodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
+/// - **Upstream**: `effect/Schema.decodeUnknownOption`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownOption
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1664
 pub fn[T, Enc, X] Schema::decode_option(self : Schema[T, Enc], input : X) -> T? {
-  let res = ffi_try_sync(fn() {
+  let res = ffi_try_sync(ffi_is_schema_error, fn() {
     ffi_decode_unknown_sync(@ffi.js(self))(@ffi.js(input))
   })
   if ffi_sync_ok(res) {
@@ -353,8 +413,20 @@ pub fn[T, Enc, X] Schema::is_valid(self : Schema[T, Enc], value : X) -> Bool {
 pub fn[T, Enc, R] Schema::decode_json(
   self : Schema[T, Enc],
   json_text : String,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
 ) -> @Effect.Effect[T, SchemaError, R] {
-  from_json_string(self).decode(json_text)
+  from_json_string(self).decode(
+    json_text,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    concurrency?,
+    report_input?,
+  )
 }
 
 ///|
@@ -373,22 +445,28 @@ pub fn[T, Enc, R] Schema::encode_json(
 ///|
 /// Synchronously parse and decode a JSON text string.
 ///
-/// - **Upstream**: `effect/Schema.decodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
+/// - **Extension**: Synchronous JSON text decode helper in `opraying/effect/Schema`.
 pub fn[T, Enc] Schema::decode_json_sync(
   self : Schema[T, Enc],
   json_text : String,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> T raise SchemaError {
-  from_json_string(self).decode_sync(json_text)
+  from_json_string(self).decode_sync(
+    json_text,
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    report_input?,
+  )
 }
 
 ///|
 /// Synchronously encode `value` into a JSON text string (with optional `indent`).
 ///
-/// - **Upstream**: `effect/Schema.encodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2288
+/// - **Extension**: Synchronous JSON text encode helper in `opraying/effect/Schema`.
 pub fn[T, Enc] Schema::encode_json_sync(
   self : Schema[T, Enc],
   value : T,
@@ -406,35 +484,51 @@ pub fn[T, Enc] Schema::encode_json_sync(
 ///|
 /// Decode directly from a MoonBit `Json` value.
 ///
-/// - **Upstream**: `effect/Schema.decodeUnknownEffect`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1536
+/// - **Extension**: Effectful `Json` AST decode helper in `opraying/effect/Schema`.
 pub fn[T, Enc, R] Schema::decode_json_value(
   self : Schema[T, Enc],
   value : Json,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  concurrency? : @Effect.Concurrency,
+  report_input? : Bool,
 ) -> @Effect.Effect[T, SchemaError, R] {
-  self.decode_unknown(json_to_js(value))
+  self.decode_unknown(
+    json_to_js(value),
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    concurrency?,
+    report_input?,
+  )
 }
 
 ///|
 /// Synchronously decode from a MoonBit `Json` value.
 ///
-/// - **Upstream**: `effect/Schema.decodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
+/// - **Extension**: Synchronous `Json` AST decode helper in `opraying/effect/Schema`.
 pub fn[T, Enc] Schema::decode_json_value_sync(
   self : Schema[T, Enc],
   value : Json,
+  errors? : ParseErrors,
+  on_excess_property? : ExcessProperty,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> T raise SchemaError {
-  self.decode_unknown_sync(json_to_js(value))
+  self.decode_unknown_sync(
+    json_to_js(value),
+    errors?,
+    on_excess_property?,
+    disable_checks?,
+    report_input?,
+  )
 }
 
 ///|
 /// Encode `value` into a MoonBit `Json` value.
 ///
-/// - **Upstream**: `effect/Schema.encodeUnknownEffect`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1953
+/// - **Extension**: Effectful `Json` AST encode helper in `opraying/effect/Schema`.
 pub fn[T, Enc, R] Schema::encode_json_value(
   self : Schema[T, Enc],
   value : T,
@@ -445,9 +539,7 @@ pub fn[T, Enc, R] Schema::encode_json_value(
 ///|
 /// Synchronously encode `value` into a MoonBit `Json` value.
 ///
-/// - **Upstream**: `effect/Schema.encodeUnknownSync`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownSync
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2288
+/// - **Extension**: Synchronous `Json` AST encode helper in `opraying/effect/Schema`.
 pub fn[T, Enc] Schema::encode_json_value_sync(
   self : Schema[T, Enc],
   value : T,

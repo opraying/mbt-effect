@@ -490,3 +490,82 @@ async test "memory FileSystem emits live WatchEvent streams and supports make_te
     ("Remove", "/app/new.mbt"),
   ])
 }
+
+///|
+async test "FileSystem: read_alloc/read_bytes validation and memory stream large bytes_to_read" {
+  let fs = @FileSystem.memory(files={ "/blob.txt": "abcdefgh" })
+  let dummy_file : @FileSystem.File = @ffi.ffi_undefined().cast()
+  assert_true(
+    (
+      dummy_file.read_alloc(-1) :
+      @Effect.Effect[Bytes?, @FileSystem.PlatformError, @Effect.NoEnv]).run_sync_exit()
+    is Failure(Fail(PlatformError(reason=BadArgument, ..))),
+  )
+  assert_true(
+    (
+      dummy_file.read_alloc(4, position=-1L) :
+      @Effect.Effect[Bytes?, @FileSystem.PlatformError, @Effect.NoEnv]).run_sync_exit()
+    is Failure(Fail(PlatformError(reason=BadArgument, ..))),
+  )
+  assert_true(
+    (
+      dummy_file.read_bytes(4, position=-1L) :
+      @Effect.Effect[Bytes, @FileSystem.PlatformError, @Effect.NoEnv]).run_sync_exit()
+    is Failure(Fail(PlatformError(reason=BadArgument, ..))),
+  )
+
+  let big_stream : @Effect.Effect[Array[Bytes], @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fsys = @FileSystem.file_system().bind(g)
+      fsys
+      .stream(
+        "/blob.txt",
+        offset=@FileSystem.ByteSizeInput::from(3),
+        bytes_to_read=@FileSystem.ByteSizeInput::from(2147483647),
+        chunk_size=16,
+      )
+      .run_collect()
+      .bind(g)
+    },
+  )
+  let chunks = run(fs, big_stream)
+  guard chunks is Success([b]) else {
+    abort("expected single trailing slice from large bytes_to_read")
+  }
+  assert_eq(b, b"defgh")
+}
+
+///|
+test "FileSystem: ByteSize::zero and PlatformError constructors" {
+  let zero = @FileSystem.ByteSize::zero()
+  assert_true(zero.is_zero())
+
+  let bad = @FileSystem.PlatformError::bad_argument(
+    operation="File.read",
+    message="negative length",
+    path="/tmp/x",
+  )
+  assert_true(bad.reason() is @FileSystem.BadArgument)
+  assert_eq(bad.operation(), "File.read")
+  assert_eq(bad.path(), Some("/tmp/x"))
+  assert_eq(bad.message(), "negative length")
+
+  let sys = @FileSystem.PlatformError::system_error(
+    reason=@FileSystem.NotFound,
+    operation="FileSystem.stat",
+    message="no such file",
+  )
+  assert_true(sys.reason() is @FileSystem.NotFound)
+  assert_eq(sys.operation(), "FileSystem.stat")
+  assert_eq(sys.path(), None)
+  assert_eq(sys.message(), "no such file")
+}
+
+///|
+test "FileSystem: ByteSize::{combine_max, combine_min, reduce_sum}" {
+  let a = @FileSystem.ByteSize::from(10)
+  let b = @FileSystem.ByteSize::from(25)
+  assert_true(a.combine_max(b).equals(b))
+  assert_true(a.combine_min(b).equals(a))
+  let total = @FileSystem.ByteSize::reduce_sum([a, b])
+  assert_true(total.equals(@FileSystem.ByteSize::from(35)))
+}

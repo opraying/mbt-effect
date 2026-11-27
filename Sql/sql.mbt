@@ -65,7 +65,7 @@ pub impl Show for SqlError with fn output(self, logger) {
 pub extend SqlError with Show::{to_string, output}
 
 ///|
-/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+/// - **Upstream**: `effect/sql/SqlError.SqlErrorReason`
 pub fn SqlError::kind(self : SqlError) -> SqlErrorKind {
   let SqlError(kind~, ..) = self
   kind
@@ -123,8 +123,12 @@ fn decode_sql_or_schema_error(e : @ffi.Js) -> @ffi.Js {
     return e
   }
   match @ffi.ffi_error_tag(e) {
-    Some("SqlError") | Some("MigrationError") => {
+    Some("SqlError") | Some("MigrationError") | Some("ResultLengthMismatch") => {
       let err : Error = decode_sql_error_val(e)
+      @ffi.js(err)
+    }
+    Some("NoSuchElementError") => {
+      let err : Error = @Effect.NoSuchElementError
       @ffi.js(err)
     }
     _ => {
@@ -724,6 +728,116 @@ pub fn[Req, REnc, R] execute_schema(
   }
 }
 
+///|
+/// Build a Schema-validated query returning the required first decoded row,
+/// failing with `@Effect.NoSuchElementError` if no row is returned (`SqlSchema.findOne`).
+///
+/// - **Upstream**: `effect/sql/SqlSchema.findOne`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findOne
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L123
+pub fn[Req, REnc, Res, OutEnc, R] find_one(
+  request~ : @Schema.Schema[Req, REnc],
+  result~ : @Schema.Schema[Res, OutEnc],
+  execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R],
+) -> (Req) -> @Effect.Effect[Res, Error, R] {
+  let runner = ffi_sql_schema_find_one(
+    ffi_sql_schema_opts(@ffi.js(request), @ffi.js(result), fn(enc_req) {
+      @ffi.ffi_map(@ffi.js(execute(enc_req.cast())), fn(rows) {
+        let arr : Array[Row] = rows.cast()
+        @ffi.js(FixedArray::from_array(arr))
+      })
+    }),
+  )
+  fn(req : Req) -> @Effect.Effect[Res, Error, R] {
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(runner(@ffi.js(req)), decode_sql_or_schema_error),
+    )
+  }
+}
+
+// ---- Batched SqlResolver (N+1-free SQL RequestResolver) -------------------------
+
+///|
+/// A batched SQL `RequestResolver` that automatically merges concurrent
+/// lookups into a single SQL query (`effect/sql/SqlResolver`).
+#external
+pub type SqlResolver[Req, Res, R]
+
+///|
+/// Build a batched ordered SQL resolver where `execute` receives the encoded
+/// batch of requests and must return results in the exact same order
+/// (`SqlResolver.ordered`).
+///
+/// - **Upstream**: `effect/sql/SqlResolver.ordered`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#ordered
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts
+pub fn[Req, REnc, Res, OutEnc, R] SqlResolver::ordered(
+  request~ : @Schema.Schema[Req, REnc],
+  result~ : @Schema.Schema[Res, OutEnc],
+  execute~ : (Array[REnc]) -> @Effect.Effect[Array[Row], SqlError, R],
+) -> SqlResolver[Req, Res, R] {
+  ffi_sql_resolver_ordered(
+    ffi_sql_schema_opts(@ffi.js(request), @ffi.js(result), fn(raw_reqs) {
+      let fixed : FixedArray[REnc] = raw_reqs.cast()
+      @ffi.ffi_map(@ffi.js(execute(Array::from_fixed_array(fixed))), fn(rows) {
+        let arr : Array[Row] = rows.cast()
+        @ffi.js(FixedArray::from_array(arr))
+      })
+    }),
+  ).cast()
+}
+
+///|
+/// Build a batched ID-indexed SQL resolver that matches returned rows back to
+/// their caller by `result_id` and fails missing IDs with
+/// `@Effect.NoSuchElementError` (`SqlResolver.findById`).
+///
+/// - **Upstream**: `effect/sql/SqlResolver.findById`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#findById
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L256
+pub fn[Id, IdEnc, Res, OutEnc, R] SqlResolver::find_by_id(
+  id~ : @Schema.Schema[Id, IdEnc],
+  result~ : @Schema.Schema[Res, OutEnc],
+  result_id~ : (Res) -> Id,
+  execute~ : (Array[IdEnc]) -> @Effect.Effect[Array[Row], SqlError, R],
+) -> SqlResolver[Id, Res, R] {
+  ffi_sql_resolver_find_by_id(
+    ffi_sql_resolver_find_by_id_opts(
+      @ffi.js(id),
+      @ffi.js(result),
+      fn(res_js) { @ffi.js(result_id(res_js.cast())) },
+      fn(raw_ids) {
+        let fixed : FixedArray[IdEnc] = raw_ids.cast()
+        @ffi.ffi_map(@ffi.js(execute(Array::from_fixed_array(fixed))), fn(
+          rows,
+        ) {
+          let arr : Array[Row] = rows.cast()
+          @ffi.js(FixedArray::from_array(arr))
+        })
+      },
+    ),
+  ).cast()
+}
+
+///|
+/// Execute one request through `self`, automatically participating in request
+/// batching with concurrent callers (`SqlResolver.request`).
+///
+/// - **Upstream**: `effect/sql/SqlResolver.request`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#request
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L77
+pub fn[Req, Res, R] SqlResolver::execute(
+  self : SqlResolver[Req, Res, R],
+  req : Req,
+) -> @Effect.Effect[Res, Error, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map_error(
+      ffi_sql_resolver_request(@ffi.js(req), @ffi.js(self)),
+      decode_sql_or_schema_error,
+    ),
+  )
+}
+
 // ---- Migrator -------------------------------------------------------------------
 
 ///|
@@ -810,4 +924,291 @@ pub fn[E, RIn] SqlClient::mock_layer_async(
     },
   )
   @Effect.Layer::unsafe_from_promise(load)
+}
+
+///|
+fn sql_params_to_js(params : ArrayView[SqlParam]) -> FixedArray[@ffi.Js] {
+  FixedArray::makei(params.length(), fn(i) { params[i].to_js() })
+}
+
+///|
+fn[R] decode_sql_rows_eff(
+  eff : @ffi.Js,
+) -> @Effect.Effect[Array[Row], SqlError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(@ffi.ffi_map_error(eff, decode_sql_error), fn(raw_rows) {
+      let fixed : FixedArray[Row] = raw_rows.cast()
+      @ffi.js(Array::from_fixed_array(fixed))
+    }),
+  )
+}
+
+///|
+fn[R] decode_sql_values_eff(
+  eff : @ffi.Js,
+) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(@ffi.ffi_map_error(eff, decode_sql_error), fn(raw_rows) {
+      let rows : FixedArray[FixedArray[@ffi.Js]] = raw_rows.cast()
+      let out = Array::makei(rows.length(), fn(i) {
+        let row = rows[i]
+        Array::makei(row.length(), fn(j) { SqlParam::from_js(row[j]) })
+      })
+      @ffi.js(out)
+    }),
+  )
+}
+
+///|
+/// Compile `sql` and `params` through this `SqlClient`'s dialect compiler into
+/// `(compiled_sql, bound_params)` (`Statement.compile`).
+///
+/// - **Upstream**: `effect/sql/Statement.Compiler.compile`
+pub fn SqlClient::compile(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+  without_transform~ : Bool = false,
+) -> (String, Array[SqlParam]) {
+  let pair = ffi_sql_stmt_compile(
+    @ffi.js(self),
+    sql,
+    sql_params_to_js(params),
+    without_transform,
+  )
+  let compiled_sql : String = @ffi.ffi_tuple_at(pair, 0).cast()
+  let raw_params : FixedArray[@ffi.Js] = @ffi.ffi_tuple_at(pair, 1).cast()
+  let out_params = Array::makei(raw_params.length(), fn(i) {
+    SqlParam::from_js(raw_params[i])
+  })
+  (compiled_sql, out_params)
+}
+
+///|
+/// Execute an unprepared statement without prepared-statement caching
+/// (`Statement.unprepared`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.unprepared`
+pub fn[R] SqlClient::query_unprepared(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Effect.Effect[Array[Row], SqlError, R] {
+  decode_sql_rows_eff(
+    ffi_sql_stmt_unprepared(@ffi.js(self), sql, sql_params_to_js(params)),
+  )
+}
+
+///|
+/// Execute a statement bypassing row and parameter transformers
+/// (`Statement.withoutTransform`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.withoutTransform`
+pub fn[R] SqlClient::query_without_transform(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Effect.Effect[Array[Row], SqlError, R] {
+  decode_sql_rows_eff(
+    ffi_sql_stmt_without_transform(@ffi.js(self), sql, sql_params_to_js(params)),
+  )
+}
+
+///|
+/// Execute a raw driver statement and return the driver result as `Json`
+/// (`Statement.raw`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.raw`
+pub fn[R] SqlClient::query_raw_json(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Effect.Effect[Json, SqlError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_sql_stmt_raw(@ffi.js(self), sql, sql_params_to_js(params)),
+        decode_sql_error,
+      ),
+      fn(raw) { @ffi.js(@ffi.ffi_js_to_json(raw)) },
+    ),
+  )
+}
+
+///|
+/// Execute a query and return positional column arrays (`Array[Array[SqlParam]]`)
+/// instead of keyed row objects (`Statement.values`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.values`
+pub fn[R] SqlClient::query_values(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R] {
+  decode_sql_values_eff(
+    ffi_sql_stmt_values(@ffi.js(self), sql, sql_params_to_js(params)),
+  )
+}
+
+///|
+/// Execute an unprepared query and return positional column arrays
+/// (`Statement.valuesUnprepared`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.valuesUnprepared`
+pub fn[R] SqlClient::query_values_unprepared(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R] {
+  decode_sql_values_eff(
+    ffi_sql_stmt_values_unprepared(@ffi.js(self), sql, sql_params_to_js(params)),
+  )
+}
+
+///|
+/// Construct a `SqlError` representing a connection failure (`effect/sql/SqlError.ConnectionError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.ConnectionError`
+pub fn SqlError::connection(message : String) -> SqlError {
+  SqlError(kind=Connection, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a SQL syntax error (`effect/sql/SqlError.SqlSyntaxError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.SqlSyntaxError`
+pub fn SqlError::syntax(message : String) -> SqlError {
+  SqlError(kind=Syntax, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a constraint violation (`effect/sql/SqlError.ConstraintError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.ConstraintError`
+pub fn SqlError::constraint(message : String) -> SqlError {
+  SqlError(kind=Constraint, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a unique index violation (`effect/sql/SqlError.UniqueViolation`).
+///
+/// - **Upstream**: `effect/sql/SqlError.UniqueViolation`
+pub fn SqlError::unique_violation(message : String) -> SqlError {
+  SqlError(kind=UniqueViolation, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a deadlock failure (`effect/sql/SqlError.DeadlockError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.DeadlockError`
+pub fn SqlError::deadlock(message : String) -> SqlError {
+  SqlError(kind=Deadlock, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a transaction serialization failure (`effect/sql/SqlError.SerializationError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.SerializationError`
+pub fn SqlError::serialization(message : String) -> SqlError {
+  SqlError(kind=Serialization, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a lock acquisition timeout (`effect/sql/SqlError.LockTimeoutError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.LockTimeoutError`
+pub fn SqlError::lock_timeout(message : String) -> SqlError {
+  SqlError(kind=LockTimeout, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a statement execution timeout (`effect/sql/SqlError.StatementTimeoutError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.StatementTimeoutError`
+pub fn SqlError::statement_timeout(message : String) -> SqlError {
+  SqlError(kind=StatementTimeout, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a result row count mismatch (`effect/sql/SqlError.ResultLengthMismatch`).
+///
+/// - **Upstream**: `effect/sql/SqlError.ResultLengthMismatch`
+pub fn SqlError::result_length_mismatch(
+  expected~ : Int32,
+  actual~ : Int32,
+) -> SqlError {
+  SqlError(
+    kind=ResultLengthMismatch,
+    message="Expected \{expected} row(s), got \{actual}",
+  )
+}
+
+///|
+/// Construct a `SqlError` representing an authentication failure (`effect/sql/SqlError.AuthenticationError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.AuthenticationError`
+pub fn SqlError::authentication(message : String) -> SqlError {
+  SqlError(kind=Unknown, message~)
+}
+
+///|
+/// Construct a `SqlError` representing an authorization failure (`effect/sql/SqlError.AuthorizationError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.AuthorizationError`
+pub fn SqlError::authorization(message : String) -> SqlError {
+  SqlError(kind=Unknown, message~)
+}
+
+///|
+/// Construct an unknown `SqlError` (`effect/sql/SqlError.UnknownError`).
+///
+/// - **Upstream**: `effect/sql/SqlError.UnknownError`
+pub fn SqlError::unknown(message : String) -> SqlError {
+  SqlError(kind=Unknown, message~)
+}
+
+///|
+/// Construct a `SqlError` representing a SQL migration failure (`effect/sql/Migrator.MigrationError`).
+///
+/// - **Upstream**: `effect/sql/Migrator.MigrationError`
+pub fn SqlError::migration(message : String) -> SqlError {
+  SqlError(kind=Migration, message~)
+}
+
+///|
+/// Stream rows returned by a parameterized statement (`Statement.stream`).
+///
+/// - **Upstream**: `effect/sql/Statement.Statement.stream`
+pub fn[R] SqlClient::query_stream(
+  self : SqlClient,
+  sql : String,
+  params~ : ArrayView[SqlParam] = [],
+) -> @Stream.Stream[Row, SqlError, R] {
+  let raw = ffi_sql_stmt_stream(@ffi.js(self), sql, sql_params_to_js(params))
+  @Stream.unsafe_from_js(@ffi.ffi_stream_map_error(raw, decode_sql_error))
+}
+
+///|
+/// Load an empty glob migration set via `effect/sql/Migrator.fromGlob`.
+///
+/// - **Upstream**: `effect/sql/Migrator.fromGlob`
+pub fn[R] migrator_from_glob_empty() -> @Effect.Effect[
+  Array[(Int32, String)],
+  SqlError,
+  R,
+] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(ffi_migrator_from_glob_empty(), decode_sql_error),
+      fn(raw) {
+        let entries : FixedArray[FixedArray[@ffi.Js]] = raw.cast()
+        let out = Array::from_fixed_array(entries).map(fn(pair) {
+          let id_num : Double = pair[0].cast()
+          let name : String = pair[1].cast()
+          (id_num.to_int(), name)
+        })
+        @ffi.js(out)
+      },
+    ),
+  )
 }

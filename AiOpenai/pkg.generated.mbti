@@ -18,6 +18,10 @@ pub fn[E, R : HasAiOpenaiConfig] ai_openai_config() -> @Effect.Effect[AiOpenaiCo
 
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[OpenAiClient], E, RIn]
 
+pub fn[E, RIn : @Http.HasHttpClient] decision_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient] decision_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
 pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String]) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
 
 pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn]
@@ -115,36 +119,46 @@ pub type GeneratedOptionsHandle
 
 #external
 pub type OpenAiClient
-pub fn[E, R] OpenAiClient::create_decisions(Self, OpenAiClientCreateDecisionsOptions) -> @Effect.Effect[OpenAiClientCreateDecisionsResult, E, R]
-pub fn[E, R] OpenAiClient::create_embedding(Self, options? : OpenAiClientCreateEmbeddingOptions) -> @Effect.Effect[OpenAiClientCreateEmbeddingResult, E, R]
-pub fn[E, R] OpenAiClient::create_response(Self, options? : OpenAiClientCreateResponseOptions) -> @Effect.Effect[OpenAiClientCreateResponseResult, E, R]
-pub fn[E, R] OpenAiClient::create_response_stream(Self, options? : OpenAiClientCreateResponseStreamOptions) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, E, R]
+pub fn[R] OpenAiClient::create_decisions(Self, OpenAiClientCreateDecisionsOptions) -> @Effect.Effect[OpenAiClientCreateDecisionsResult, @Ai.AiError, R]
+pub fn[R] OpenAiClient::create_embedding(Self, OpenAiClientCreateEmbeddingOptions) -> @Effect.Effect[OpenAiClientCreateEmbeddingResult, @Ai.AiError, R]
+pub fn[R] OpenAiClient::create_response(Self, OpenAiClientCreateResponseOptions) -> @Effect.Effect[OpenAiClientCreateResponseResult, @Ai.AiError, R]
+pub fn[R] OpenAiClient::create_response_stream(Self, OpenAiClientCreateResponseStreamOptions) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, @Ai.AiError, R]
 pub fn OpenAiClient::service_id() -> String
 pub impl @Effect.ServiceTag for OpenAiClient
 
 #external
 pub type OpenAiClientCreateDecisionsOptions
+pub fn OpenAiClientCreateDecisionsOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenAiClientCreateDecisionsResult
+pub fn OpenAiClientCreateDecisionsResult::body_json(Self) -> @json.Json
 
 #external
 pub type OpenAiClientCreateEmbeddingOptions
+pub fn OpenAiClientCreateEmbeddingOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenAiClientCreateEmbeddingResult
+pub fn OpenAiClientCreateEmbeddingResult::body_json(Self) -> @json.Json
 
 #external
 pub type OpenAiClientCreateResponseOptions
+pub fn OpenAiClientCreateResponseOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenAiClientCreateResponseResult
+pub fn OpenAiClientCreateResponseResult::body_json(Self) -> @json.Json
+pub fn OpenAiClientCreateResponseResult::response(Self) -> @Http.HttpClientResponse
 
 #external
 pub type OpenAiClientCreateResponseStreamOptions
+pub fn OpenAiClientCreateResponseStreamOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenAiClientCreateResponseStreamResult
+pub fn OpenAiClientCreateResponseStreamResult::response(Self) -> @Http.HttpClientResponse
+pub fn[R] OpenAiClientCreateResponseStreamResult::stream(Self) -> @Stream.Stream[@json.Json, @Ai.AiError, R]
 
 #external
 pub type OpenAiClientError

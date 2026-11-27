@@ -63,7 +63,7 @@ pub fn Flag::string(name : String) -> Flag[String] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Int
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L101
 pub fn Flag::int(name : String) -> Flag[Int32] {
-  { raw: ffi_flag_int(name), decode: fn(v) { v.cast() }, }
+  { raw: ffi_flag_int(name), decode: fn(v) { @ffi.ffi_to_int32(v) }, }
 }
 
 ///|
@@ -72,6 +72,42 @@ pub fn Flag::int(name : String) -> Flag[Int32] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L82
 pub fn Flag::bool(name : String) -> Flag[Bool] {
   { raw: ffi_flag_bool(name), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// - **Upstream**: `effect/cli/Flag.Finite`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Finite
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L120
+pub fn Flag::float(name : String) -> Flag[Double] {
+  { raw: ffi_curated_flag_finite(name), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// - **Upstream**: `effect/cli/Flag.Redacted`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Redacted
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L323
+pub fn Flag::redacted(name : String) -> Flag[@Providers.Redacted[String]] {
+  { raw: ffi_curated_flag_redacted(name), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// - **Upstream**: `effect/cli/Flag.KeyValuePair`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#KeyValuePair
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L431
+pub fn Flag::key_value_pair(name : String) -> Flag[Map[String, String]] {
+  {
+    raw: ffi_curated_flag_key_value_pair(name),
+    decode: fn(v) {
+      let out : Map[String, String] = Map([])
+      let entries = ffi_cli_entries(v)
+      for pair in entries {
+        let k : String = @ffi.ffi_tuple_at(pair, 0).cast()
+        let val : String = @ffi.ffi_tuple_at(pair, 1).cast()
+        out[k] = val
+      }
+      out
+    },
+  }
 }
 
 ///|
@@ -200,7 +236,25 @@ pub fn Argument::string(name : String) -> Argument[String] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Int
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L82
 pub fn Argument::int(name : String) -> Argument[Int32] {
-  { raw: ffi_arg_int(name), decode: fn(v) { v.cast() }, }
+  { raw: ffi_arg_int(name), decode: fn(v) { @ffi.ffi_to_int32(v) }, }
+}
+
+///|
+/// - **Upstream**: `effect/cli/Argument.Finite`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Finite
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L141
+pub fn Argument::float(name : String) -> Argument[Double] {
+  { raw: ffi_curated_arg_finite(name), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// - **Upstream**: `effect/cli/Argument.Redacted`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Redacted
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L219
+pub fn Argument::redacted(
+  name : String,
+) -> Argument[@Providers.Redacted[String]] {
+  { raw: ffi_curated_arg_redacted(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
@@ -706,4 +760,139 @@ pub fn[E, R : @Providers.HasStdio] Command::run_argv(
     let args = io.args().bind(g)
     self.run_with_args(version~, args).bind(g)
   })
+}
+
+///|
+/// Return the configured default CLI configuration (`CliConfig.defaults`).
+///
+/// - **Upstream**: `effect/cli/CliConfig.defaults`
+pub fn CliConfig::defaults() -> CliConfig {
+  ffi_cli_config_defaults().cast()
+}
+
+///|
+/// Return the primary subcommand or binary name of this `Command`.
+///
+/// - **Upstream**: `effect/cli/Command.Command.name`
+pub fn[E, R] Command::name(self : Command[E, R]) -> String {
+  ffi_cmd_name(@ffi.js(self))
+}
+
+///|
+/// Return the optional long description attached to this `Command`.
+///
+/// - **Upstream**: `effect/cli/Command.Command.description`
+pub fn[E, R] Command::description(self : Command[E, R]) -> String? {
+  let raw = ffi_cmd_str_field(@ffi.js(self), "description")
+  if @ffi.ffi_is_undefined(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Return the optional short summary attached to this `Command`.
+///
+/// - **Upstream**: `effect/cli/Command.Command.shortDescription`
+pub fn[E, R] Command::short_description(self : Command[E, R]) -> String? {
+  let raw = ffi_cmd_str_field(@ffi.js(self), "shortDescription")
+  if @ffi.ffi_is_undefined(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Return the optional command alias string attached to this `Command`.
+///
+/// - **Upstream**: `effect/cli/Command.Command.alias`
+pub fn[E, R] Command::alias_(self : Command[E, R]) -> String? {
+  let raw = ffi_cmd_str_field(@ffi.js(self), "alias")
+  if @ffi.ffi_is_undefined(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Built-in `--help` / `-h` global CLI action (`GlobalFlag.Help`).
+///
+/// - **Upstream**: `effect/cli/GlobalFlag.Help`
+pub fn global_flag_help() -> Action {
+  ffi_global_flag_const("Help").cast()
+}
+
+///|
+/// Built-in `--version` global CLI action (`GlobalFlag.Version`).
+///
+/// - **Upstream**: `effect/cli/GlobalFlag.Version`
+pub fn global_flag_version() -> Action {
+  ffi_global_flag_const("Version").cast()
+}
+
+///|
+/// Built-in `--wizard` global CLI action (`GlobalFlag.Wizard`).
+///
+/// - **Upstream**: `effect/cli/GlobalFlag.Wizard`
+pub fn global_flag_wizard() -> Action {
+  ffi_global_flag_const("Wizard").cast()
+}
+
+///|
+/// Built-in `--completions` global CLI action (`GlobalFlag.Completions`).
+///
+/// - **Upstream**: `effect/cli/GlobalFlag.Completions`
+pub fn global_flag_completions() -> Action {
+  ffi_global_flag_const("Completions").cast()
+}
+
+///|
+/// Built-in default set of global CLI flags (`GlobalFlag.BuiltIns`).
+///
+/// - **Upstream**: `effect/cli/GlobalFlag.BuiltIns`
+pub fn global_flag_built_ins() -> GlobalFlags {
+  ffi_global_flag_const("BuiltIns").cast()
+}
+
+///|
+/// A CLI `Flag` that never succeeds (`Flag.Never`).
+///
+/// - **Upstream**: `effect/cli/Flag.Never`
+pub fn[A] Flag::never() -> Flag[A] {
+  { raw: ffi_flag_never(), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// A positional CLI `Argument` that never succeeds (`Argument.Never`).
+///
+/// - **Upstream**: `effect/cli/Argument.Never`
+pub fn[A] Argument::never() -> Argument[A] {
+  { raw: ffi_arg_never(), decode: fn(v) { v.cast() }, }
+}
+
+///|
+/// Return the total number of registered subcommands on `self` (`Command.subcommands`).
+///
+/// - **Upstream**: `effect/cli/Command.Command.subcommands`
+pub fn[E, R] Command::subcommands_count(self : Command[E, R]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_command_subcommands_count(@ffi.js(self)))
+}
+
+///|
+/// Return the number of usage examples attached to `self` (`Command.examples`).
+///
+/// - **Upstream**: `effect/cli/Command.Command.examples`
+pub fn[E, R] Command::examples_count(self : Command[E, R]) -> Int32 {
+  @ffi.ffi_to_int32(ffi_command_examples_count(@ffi.js(self)))
+}
+
+///|
+/// Read the annotation `Context` attached to `self` (`Command.annotations`).
+///
+/// - **Upstream**: `effect/cli/Command.Command.annotations`
+pub fn[E, R] Command::annotations(self : Command[E, R]) -> @Effect.Context {
+  ffi_command_annotations(@ffi.js(self)).cast()
 }

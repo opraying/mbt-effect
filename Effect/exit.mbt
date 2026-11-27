@@ -655,3 +655,87 @@ pub impl Show for NoSuchElementError with fn output(self, logger) {
 
 ///|
 pub extend NoSuchElementError with Show::{to_string, output}
+
+///|
+/// Effect v4's standard invalid-argument error (`Cause.IllegalArgumentError`).
+#derive(Eq, @debug.Debug)
+pub(all) suberror IllegalArgumentError {
+  IllegalArgumentError(message~ : String)
+}
+
+///|
+pub extend IllegalArgumentError with Eq::{equal, not_equal}
+
+///|
+pub extend IllegalArgumentError with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for IllegalArgumentError with fn output(self, logger) {
+  let IllegalArgumentError(message~) = self
+  logger.write_string(
+    if message == "" {
+      "IllegalArgumentError"
+    } else {
+      "IllegalArgumentError: " + message
+    },
+  )
+}
+
+///|
+pub extend IllegalArgumentError with Show::{to_string, output}
+
+///|
+/// Effect v4's standard capacity-exceeded error (`Cause.ExceededCapacityError`).
+#derive(Eq, @debug.Debug)
+pub(all) suberror ExceededCapacityError {
+  ExceededCapacityError(message~ : String)
+}
+
+///|
+pub extend ExceededCapacityError with Eq::{equal, not_equal}
+
+///|
+pub extend ExceededCapacityError with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for ExceededCapacityError with fn output(self, logger) {
+  let ExceededCapacityError(message~) = self
+  logger.write_string(
+    if message == "" {
+      "ExceededCapacityError"
+    } else {
+      "ExceededCapacityError: " + message
+    },
+  )
+}
+
+///|
+pub extend ExceededCapacityError with Show::{to_string, output}
+
+///|
+/// Effect v4's standard unknown error wrapper (`Cause.UnknownError`).
+#derive(Eq, @debug.Debug)
+pub(all) suberror UnknownError {
+  UnknownError(message~ : String)
+}
+
+///|
+pub extend UnknownError with Eq::{equal, not_equal}
+
+///|
+pub extend UnknownError with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for UnknownError with fn output(self, logger) {
+  let UnknownError(message~) = self
+  logger.write_string(
+    if message == "" {
+      "UnknownError"
+    } else {
+      "UnknownError: " + message
+    },
+  )
+}
+
+///|
+pub extend UnknownError with Show::{to_string, output}

@@ -17,11 +17,17 @@ pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[AiAn
 
 pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[AnthropicClient, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(AnthropicClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(AnthropicClientOptions) -> @Effect.Layer[@Effect.Provided[AnthropicClient], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_2(AnthropicClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(AnthropicClientOptions) -> @Effect.Effect[Service, E, R]
+pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.Provided[AnthropicClient], @Config.ConfigError, RIn]
+
+pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config_2(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+
+pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(AnthropicClientOptions) -> @Effect.Effect[AnthropicClient, E, R]
+
+pub fn[E, R : @Http.HasHttpClient] anthropic_client_make_2(AnthropicClientOptions) -> @Effect.Effect[Service, E, R]
 
 pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[AnthropicConfig, E, R]
 
@@ -29,9 +35,13 @@ pub fn[A, E, R] anthropic_config_with_client_transform(@Effect.Effect[A, E, R], 
 
 pub fn[E, RIn] anthropic_language_model_layer(options? : AnthropicLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
-pub fn[E, R] anthropic_language_model_make(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+pub fn[E, R : HasAnthropicClient] anthropic_language_model_make(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
 
-pub fn[E, RIn] anthropic_language_model_model(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, R] anthropic_language_model_make_2(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+
+pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_model(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+
+pub fn[E, RIn] anthropic_language_model_model_2(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[A, E, R] anthropic_language_model_with_config_override(@Effect.Effect[A, E, R], model? : String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Effect[A, E, R]
 
@@ -103,6 +113,8 @@ pub impl @Effect.ServiceTag for AnthropicClient
 
 #external
 pub type AnthropicClientCreateMessageResult
+pub fn AnthropicClientCreateMessageResult::body_json(Self) -> @json.Json
+pub fn AnthropicClientCreateMessageResult::response(Self) -> @Http.HttpClientResponse
 
 #external
 pub type AnthropicClientError
@@ -152,6 +164,7 @@ pub type GeneratedOptionsHandle
 
 #external
 pub type MessageStreamEvent
+pub fn MessageStreamEvent::to_json(Self) -> @json.Json
 
 #external
 pub type ProviderDefined

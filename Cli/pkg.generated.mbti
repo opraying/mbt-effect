@@ -22,13 +22,9 @@ pub fn[A] argument_file_schema(String, @Schema.Schema[A, @Schema.Unknown], forma
 
 pub fn argument_file_text(String) -> ArgumentRaw
 
-pub fn argument_finite(String) -> ArgumentRaw
-
 pub fn argument_literals(String, Choices) -> ArgumentRaw
 
 pub fn argument_path(String, path_type? : String, must_exist? : Bool) -> ArgumentRaw
-
-pub fn argument_redacted(String) -> ArgumentRaw
 
 pub fn[E, R] cli_config_override() -> @Effect.Effect[CliConfig?, E, R]
 
@@ -36,7 +32,7 @@ pub fn[A] command_is_command(A) -> Bool
 
 pub fn[E : Error, R] command_run(Command[E, R], version~ : String, render_errors? : Bool) -> @Effect.Effect[Unit, Error, R]
 
-pub fn[E, R] command_wizard(Command[E, R], prefix? : ArrayView[String]) -> @Effect.Effect[Array[String], Error, R]
+pub fn[E, R, REnv] command_wizard(Command[E, R], prefix? : ArrayView[String]) -> @Effect.Effect[Array[String], Error, REnv]
 
 pub fn completions_from_command(CliAny) -> CommandDescriptor
 
@@ -56,19 +52,23 @@ pub fn[A] flag_file_schema(String, @Schema.Schema[A, @Schema.Unknown], format? :
 
 pub fn flag_file_text(String) -> FlagRaw
 
-pub fn flag_finite(String) -> FlagRaw
-
-pub fn flag_key_value_pair(String) -> FlagRaw
-
 pub fn flag_literals(String, Literals) -> FlagRaw
 
 pub fn flag_path(String, path_type? : String, must_exist? : Bool, type_name? : String) -> FlagRaw
 
-pub fn flag_redacted(String) -> FlagRaw
-
 pub fn global_flag_action(GlobalFlagOptionsHandle) -> Action
 
+pub fn global_flag_built_ins() -> GlobalFlags
+
+pub fn global_flag_completions() -> Action
+
+pub fn global_flag_help() -> Action
+
 pub fn global_flag_setting(String) -> GlobalFlagSettingOut
+
+pub fn global_flag_version() -> Action
+
+pub fn global_flag_wizard() -> Action
 
 pub fn[E, R : HasLogLevel] log_level() -> @Effect.Effect[LogLevel, E, R]
 
@@ -128,10 +128,13 @@ pub struct Argument[A] {
   // private fields
 }
 pub fn[A] Argument::choice(String, Array[(String, A)]) -> Self[A]
+pub fn Argument::float(String) -> Self[Double]
 pub fn Argument::int(String) -> Self[Int32]
 pub fn[A, B] Argument::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A] Argument::never() -> Self[A]
 pub fn[A] Argument::optional(Self[A]) -> Self[A?]
 pub fn[A] Argument::param(Self[A]) -> Param[A]
+pub fn Argument::redacted(String) -> Self[@Providers.Redacted[String]]
 pub fn Argument::string(String) -> Self[String]
 pub fn[A] Argument::variadic(Self[A]) -> Self[Array[A]]
 pub fn[A] Argument::with_default(Self[A], A) -> Self[A]
@@ -165,7 +168,9 @@ pub type CliAny
 
 #external
 pub type CliConfig
+pub fn CliConfig::defaults() -> Self
 pub fn CliConfig::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] CliConfig::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
 pub fn CliConfig::reference_id() -> String
 pub fn CliConfig::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for CliConfig
@@ -175,8 +180,12 @@ pub type CliConfigOptionsHandle
 
 #external
 pub type Command[E, R]
-pub fn[S, E, R] Command::annotate(Self[E, R], Key, S) -> @Effect.Effect[ContextInput, E, R]
-pub fn[E, R] Command::annotate_merge(Self[E, R], @Effect.Context) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::alias_(Self[E, R]) -> String?
+pub fn[S, R, E, REnv] Command::annotate(Self[E, R], Key, S) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::annotate_merge(Self[E, R], @Effect.Context) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[E, R] Command::annotations(Self[E, R]) -> @Effect.Context
+pub fn[E, R] Command::description(Self[E, R]) -> String?
+pub fn[E, R] Command::examples_count(Self[E, R]) -> Int32
 pub fn[E, R] Command::make(String) -> Self[E, R]
 pub fn[E, R] Command::make0(String, () -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
 pub fn[A, E, R] Command::make1(String, Param[A], (A) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
@@ -189,21 +198,24 @@ pub fn[A, B, C, D, F, G, E, R] Command::make6(String, Param[A], Param[B], Param[
 pub fn[A, B, C, D, F, G, H, E, R] Command::make7(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], (A, B, C, D, F, G, H) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
 pub fn[A, B, C, D, F, G, H, I, E, R] Command::make8(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], (A, B, C, D, F, G, H, I) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
 pub fn[A, B, C, D, F, G, H, I, J, E, R] Command::make9(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], Param[J], (A, B, C, D, F, G, H, I, J) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
-pub fn[E, R] Command::provide(Self[E, R], CommandLayer, local_? : Bool) -> @Effect.Effect[ContextInput, E, R]
-pub fn[E, R] Command::provide_effect(Self[E, R], Key, CommandEffect) -> @Effect.Effect[ContextInput, E, R]
-pub fn[E, R] Command::provide_effect_discard(Self[E, R], CommandEffect) -> @Effect.Effect[ContextInput, E, R]
-pub fn[E, R] Command::provide_sync(Self[E, R], Key, CommandImplementation) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::name(Self[E, R]) -> String
+pub fn[R, E, REnv] Command::provide(Self[E, R], CommandLayer, local_? : Bool) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::provide_effect(Self[E, R], Key, CommandEffect) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::provide_effect_discard(Self[E, R], CommandEffect) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::provide_sync(Self[E, R], Key, CommandImplementation) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R : @Providers.HasStdio] Command::run_argv(Self[E, R], version~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[E, R] Command::run_with_args(Self[E, R], version~ : String, Array[String]) -> @Effect.Effect[Unit, Error, R]
-pub fn[E, R] Command::unlisted(Self[E, R]) -> @Effect.Effect[ContextInput, E, R]
-pub fn[T, E, R] Command::validate(Self[E, R], (T) -> @Effect.Effect[Unit, @Schema.Unknown, Environment]) -> @Effect.Effect[ContextInput, E, R]
+pub fn[E, R] Command::short_description(Self[E, R]) -> String?
+pub fn[E, R] Command::subcommands_count(Self[E, R]) -> Int32
+pub fn[R, E, REnv] Command::unlisted(Self[E, R]) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[T, R, E, REnv] Command::validate(Self[E, R], (T) -> @Effect.Effect[Unit, @Schema.Unknown, Environment]) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R] Command::with_alias(Self[E, R], String) -> Self[E, R]
 pub fn[E, R] Command::with_description(Self[E, R], String) -> Self[E, R]
-pub fn[E, R] Command::with_examples(Self[E, R], CommandExamples) -> @Effect.Effect[ContextInput, E, R]
-pub fn[E, R] Command::with_global_flags(Self[E, R], GlobalFlags) -> @Effect.Effect[ContextInput, E, R]
+pub fn[R, E, REnv] Command::with_examples(Self[E, R], CommandExamples) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::with_global_flags(Self[E, R], GlobalFlags) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R] Command::with_handler(Self[E, R], () -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
-pub fn[E, R] Command::with_shared_flags(Self[E, R], SharedFlags) -> @Effect.Effect[Simplify, E, R]
-pub fn[E, R] Command::with_short_description(Self[E, R], String) -> @Effect.Effect[ContextInput, E, R]
+pub fn[R, E, REnv] Command::with_shared_flags(Self[E, R], SharedFlags) -> @Effect.Effect[Simplify, E, REnv]
+pub fn[R, E, REnv] Command::with_short_description(Self[E, R], String) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R] Command::with_subcommands(Self[E, R], Array[Self[E, R]]) -> Self[E, R]
 pub fn[E, R] Command::with_subcommands_view(Self[E, R], ArrayView[Self[E, R]]) -> Self[E, R]
 
@@ -261,10 +273,14 @@ pub struct Flag[A] {
 }
 pub fn Flag::bool(String) -> Self[Bool]
 pub fn[A] Flag::choice(String, Array[(String, A)]) -> Self[A]
+pub fn Flag::float(String) -> Self[Double]
 pub fn Flag::int(String) -> Self[Int32]
+pub fn Flag::key_value_pair(String) -> Self[Map[String, String]]
 pub fn[A, B] Flag::map(Self[A], (A) -> B) -> Self[B]
+pub fn[A] Flag::never() -> Self[A]
 pub fn[A] Flag::optional(Self[A]) -> Self[A?]
 pub fn[A] Flag::param(Self[A]) -> Param[A]
+pub fn Flag::redacted(String) -> Self[@Providers.Redacted[String]]
 pub fn Flag::string(String) -> Self[String]
 pub fn[A] Flag::with_alias(Self[A], String) -> Self[A]
 pub fn[A] Flag::with_default(Self[A], A) -> Self[A]

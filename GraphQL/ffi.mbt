@@ -59,14 +59,46 @@ extern "js" fn ffi_gql_resolver_ordered(
 
 ///|
 #module("effect/graphql/GraphQLResolver")
+extern "js" fn ffi_gql_resolver_find_by_id(
+  method_fn : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "findById"
+
+///|
+#module("effect/graphql/GraphQLResolver")
 extern "js" fn ffi_gql_resolver_request(
   key : @ffi.Js,
   resolver : @ffi.Js,
 ) -> @ffi.Js = "request"
 
 ///|
+#module("effect/graphql/GraphQLClient")
+extern "js" fn ffi_gql_client_pages(
+  method_fn : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "pages"
+
+///|
+#module("effect/graphql/GraphQLClient")
+extern "js" fn ffi_gql_client_items(
+  method_fn : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "items"
+
+///|
 #module("effect/graphql/GraphQLClientError")
 extern "js" fn ffi_is_gql_client_error(err : @ffi.Js) -> Bool = "isGraphQLClientError"
+
+///|
+#module("effect/Cause")
+extern "js" fn ffi_is_no_such_element_error(err : @ffi.Js) -> Bool = "isNoSuchElementError"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_gql_stream_provide(
+  stream : @ffi.Js,
+  ctx : @ffi.Js,
+) -> @ffi.Js = "provide"
 
 ///|
 extern "js" fn ffi_gql_op_opts(
@@ -132,6 +164,77 @@ extern "js" fn ffi_gql_ordered_resolver(
   #| }
 
 ///|
+extern "js" fn ffi_gql_find_by_id_resolver(
+  find_by_id_fn : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  client : @ffi.Js,
+  name : String,
+  key_fn : (@ffi.Js) -> @ffi.Js,
+  vars_fn : (FixedArray[@ffi.Js]) -> @ffi.Js,
+  extract_fn : (@ffi.Js) -> FixedArray[@ffi.Js],
+  map_eff : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (findById, client, name, key, variables, extract, mapEff) => {
+  #|   const orig = client[name];
+  #|   const wrapped = Object.assign(
+  #|     (vars, opts) => mapEff(orig(vars, opts), (res) =>
+  #|       opts && opts.partial === true
+  #|         ? { data: { items: extract(res.data) }, errors: res.errors }
+  #|         : { items: extract(res) }
+  #|     ),
+  #|     { operation: orig.operation }
+  #|   );
+  #|   return findById(wrapped, { key, variables, path: ["items"] });
+  #| }
+
+///|
+extern "js" fn ffi_gql_wrap_handler_ctx(
+  handler : @ffi.Js,
+  ctx : @ffi.Js,
+  provide_fn : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (handler, ctx, provide) => (vars) => provide(handler(vars), ctx)
+
+///|
+extern "js" fn ffi_gql_make_js_page_conn(
+  has_next_page : Bool,
+  end_cursor : @ffi.Js,
+  mbt_conn : @ffi.Js,
+) -> @ffi.Js =
+  #| (hasNextPage, endCursor, mbtConn) => ({ pageInfo: { hasNextPage, endCursor }, _mbtConn: mbtConn })
+
+///|
+extern "js" fn ffi_gql_unwrap_js_page_conn(conn : @ffi.Js) -> @ffi.Js =
+  #| (conn) => conn._mbtConn
+
+///|
+extern "js" fn ffi_gql_make_js_items_conn(
+  has_next_page : Bool,
+  end_cursor : @ffi.Js,
+  nodes : FixedArray[@ffi.Js],
+) -> @ffi.Js =
+  #| (hasNextPage, endCursor, nodes) => ({ pageInfo: { hasNextPage, endCursor }, nodes })
+
+///|
+extern "js" fn ffi_gql_paginate(
+  paginate_fn : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  client : @ffi.Js,
+  name : String,
+  build_vars : (@ffi.Js) -> @ffi.Js,
+  extract_conn : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (paginateFn, client, name, buildVars, extractConn) => {
+  #|   const orig = client[name];
+  #|   const wrapped = Object.assign(
+  #|     (vars, opts) => {
+  #|       const after = vars && typeof vars.after === "string" ? vars.after : undefined;
+  #|       return orig(buildVars(after), opts);
+  #|     },
+  #|     { operation: orig.operation }
+  #|   );
+  #|   return paginateFn(wrapped, { variables: {}, connection: extractConn });
+  #| }
+
+///|
 extern "js" fn ffi_gql_http_opts(url : String, query_get : Bool) -> @ffi.Js =
   #| (url, queryGet) => ({ url, queryMethod: queryGet ? "GET" : "POST" })
 
@@ -167,7 +270,7 @@ extern "js" fn ffi_gql_err_message(err : @ffi.Js) -> String =
   #| (err) => {
   #|   if (err && err.reason && typeof err.reason.message === "string") return err.reason.message;
   #|   if (err && typeof err.message === "string") return err.message;
-  #|   return String(err);
+  #|   try { return String(err); } catch { return Object.prototype.toString.call(err); }
   #| }
 
 ///|
@@ -176,7 +279,10 @@ extern "js" fn ffi_gql_partial_data(res : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_gql_partial_errors(res : @ffi.Js) -> FixedArray[String] =
-  #| (res) => Array.isArray(res.errors) ? res.errors.map((e) => typeof e.message === "string" ? e.message : String(e)) : []
+  #| (res) => Array.isArray(res.errors) ? res.errors.map((e) => {
+  #|   if (e && typeof e.message === "string") return e.message;
+  #|   try { return String(e); } catch { return Object.prototype.toString.call(e); }
+  #| }) : []
 
 ///|
 extern "js" fn ffi_gql_req_op_name(req : @ffi.Js) -> String =
@@ -199,11 +305,52 @@ extern "js" fn ffi_gql_scripted_answer(
   body_json : String,
   status : Int32,
 ) -> @ffi.Js =
-  #| (bodyJson, status) => ({ body: JSON.parse(bodyJson), status })
+  #| (bodyJson, status) => {
+  #|   try { return { body: JSON.parse(bodyJson), status }; }
+  #|   catch (_) { return { body: bodyJson, status }; }
+  #| }
 
 ///|
 extern "js" fn ffi_gql_scripted_protocol(
   exec_fn : (@ffi.Js) -> @ffi.Js,
-  empty_stream : @ffi.Js,
+  sub_fn : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (execute, emptyStream) => ({ execute, subscribe: () => emptyStream })
+  #| (execute, subscribe) => ({ execute, subscribe })
+
+///|
+extern "js" fn ffi_gql_group_mw_keys(group : @ffi.Js) -> FixedArray[String] =
+  #| (g) => Array.isArray(g.middlewares) ? g.middlewares.map((m) => String(m && (m.key ?? m._tag ?? ""))) : []
+
+///|
+extern "js" fn ffi_gql_protocol_execute(
+  proto : @ffi.Js,
+  query : String,
+  operation_name : String?,
+) -> @ffi.Js =
+  #| (p, query, operationName) => p.execute(operationName === undefined ? { kind: "query", query, variables: {} } : { kind: "query", operationName, query, variables: {} })
+
+///|
+extern "js" fn ffi_gql_const(
+  mod_name : String,
+  export_name : String,
+) -> @ffi.Js =
+  #| (modName, exportName) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/graphql/" + modName)[exportName];
+  #| }
+
+///|
+extern "js" fn ffi_gql_group_middleware(g : @ffi.Js, mw : @ffi.Js) -> @ffi.Js =
+  #| (g, mw) => g.middleware(mw)
+
+///|
+extern "js" fn ffi_gql_protocol_subscribe(
+  proto : @ffi.Js,
+  query : String,
+  operation_name : String?,
+) -> @ffi.Js =
+  #| (p, query, operationName) => p.subscribe(operationName === undefined ? { kind: "subscription", query, variables: {} } : { kind: "subscription", operationName, query, variables: {} })
+
+///|
+extern "js" fn ffi_gql_protocol_has_url(proto : @ffi.Js) -> Bool =
+  #| (p) => typeof (p && p.url) === "function"

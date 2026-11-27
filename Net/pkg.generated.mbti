@@ -50,6 +50,8 @@ pub fn address_ip_from_string(String) -> Result[IpAddress, NetAddressError]
 
 pub fn address_ip_from_string_unsafe(String) -> IpAddress
 
+pub fn address_ipv4_broadcast() -> Ipv4Address
+
 pub fn address_ipv4_from_bytes_unsafe(Bytes) -> Ipv4Address
 
 pub fn address_ipv4_from_input(String) -> Result[Ipv4Address, NetAddressError]
@@ -58,6 +60,10 @@ pub fn address_ipv4_from_octets(ArrayView[Double]) -> Result[Ipv4Address, NetAdd
 
 pub fn address_ipv4_from_string(String) -> Result[Ipv4Address, NetAddressError]
 
+pub fn address_ipv4_loopback() -> Ipv4Address
+
+pub fn address_ipv4_unspecified() -> Ipv4Address
+
 pub fn address_ipv6_from_bytes_unsafe(Bytes) -> Ipv6Address
 
 pub fn address_ipv6_from_input(String) -> Result[Ipv6Address, NetAddressError]
@@ -65,6 +71,10 @@ pub fn address_ipv6_from_input(String) -> Result[Ipv6Address, NetAddressError]
 pub fn address_ipv6_from_segments(ArrayView[Double]) -> Result[Ipv6Address, NetAddressError]
 
 pub fn address_ipv6_from_string(String) -> Result[Ipv6Address, NetAddressError]
+
+pub fn address_ipv6_loopback() -> Ipv6Address
+
+pub fn address_ipv6_unspecified() -> Ipv6Address
 
 pub fn[A] address_is_broadcast(A) -> Bool
 
@@ -113,6 +123,8 @@ pub fn[A] address_is_unique_local(A) -> Bool
 pub fn[A] address_is_unix_path_address(A) -> Bool
 
 pub fn[A] address_is_unspecified(A) -> Bool
+
+pub fn address_loopback_addresses() -> (Ipv4Address, Ipv6Address)
 
 pub fn address_mac_address_from_input(String) -> Result[MacAddress, NetAddressError]
 
@@ -167,6 +179,8 @@ pub fn dns_make_static(StaticZone) -> Result[DnsMakeStaticOutOk, NetAddressError
 pub fn dns_name_server_from_input(String) -> Result[InetAddress, NetAddressError]
 
 pub fn dns_name_server_from_string(String) -> Result[InetAddress, NetAddressError]
+
+pub fn dns_record_types() -> Array[String]
 
 pub fn dns_reverse_name(IpAddress) -> DomainName
 
@@ -263,6 +277,22 @@ pub fn[A] ip_network_make(A, Int32) -> Result[IpNetwork, NetAddressError]
 pub fn[A] ip_network_make_unsafe(A, Int32) -> IpNetwork
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror DnsError {
+  DnsError(tag~ : String, hostname~ : String, code~ : String, message~ : String)
+}
+pub fn DnsError::code(Self) -> String
+pub fn DnsError::equal(Self, Self) -> Bool
+pub fn DnsError::from_raw(@Effect.RawError) -> Self
+pub fn DnsError::hostname(Self) -> String
+pub fn DnsError::message(Self) -> String
+pub fn DnsError::not_equal(Self, Self) -> Bool
+pub fn DnsError::output(Self, &Logger) -> Unit
+pub fn DnsError::tag(Self) -> String
+pub fn DnsError::to_repr(Self) -> @debug.Repr
+pub fn DnsError::to_string(Self) -> String
+pub impl Show for DnsError
+
 #derive(Eq, @debug.Debug)
 pub(all) suberror NetAddressError {
   NetAddressError(tag~ : String, message~ : String)

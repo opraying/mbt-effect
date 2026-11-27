@@ -138,3 +138,19 @@ extern "js" fn ffi_sched_either_pair_step(
   #|       };
   #|     })
   #|   )
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_curated_sched_duration(dur : @ffi.Js) -> @ffi.Js = "duration"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_curated_sched_during(dur : @ffi.Js) -> @ffi.Js = "during"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_curated_sched_fibonacci(one : @ffi.Js) -> @ffi.Js = "fibonacci"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_curated_sched_windowed(interval : @ffi.Js) -> @ffi.Js = "windowed"

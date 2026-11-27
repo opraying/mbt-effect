@@ -2,6 +2,8 @@
 package "opraying/effect/Atom"
 
 import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "opraying/effect/Effect",
   "opraying/effect/Stream",
 }
@@ -11,6 +13,10 @@ pub fn[A] auto_dispose(A) -> A
 
 pub fn batch(() -> Unit) -> Unit
 
+pub fn batch_state() -> BatchStateSnapshot
+
+pub fn consume_skip_initial_run(Get) -> Bool
+
 pub fn context(memo_map~ : @Effect.MemoMap) -> SharedRuntimeFactory
 
 pub fn[A] derived((Get) -> A) -> Atom[A, ReadOnly]
@@ -18,6 +24,8 @@ pub fn[A] derived((Get) -> A) -> Atom[A, ReadOnly]
 pub fn[A, E] effect((Get) -> @Effect.Effect[A, E, @Effect.NoEnv]) -> Atom[AsyncResult[A, E], ReadOnly]
 
 pub fn[K : Eq + Hash, A, W] family((K) -> Atom[A, W]) -> (K) -> Atom[A, W]
+
+pub fn[Arg, A, E] fn_((Arg, FnContext) -> @Effect.Effect[A, E, @Effect.NoEnv], initial_value? : A, concurrent? : Bool) -> Atom[AsyncResult[A, E], FnArg[Arg]]
 
 pub fn[T, A] fn_sync((T, FnContext) -> A) -> Atom[A?, T]
 
@@ -29,6 +37,8 @@ pub fn hydration_hydrate(Registry, ArrayView[DehydratedAtom]) -> Unit
 
 pub fn hydration_to_values(ArrayView[DehydratedAtom]) -> Array[DehydratedAtomValue]
 
+pub fn[Arg] interrupt() -> FnArg[Arg]
+
 pub fn[A] is_atom(A) -> Bool
 
 pub fn[A, W] is_writable(Atom[A, W]) -> Bool
@@ -37,21 +47,19 @@ pub fn kvs(options? : AtomOptionsHandle) -> Atom[AtomKvsOut, AtomKvsOut]
 
 pub fn[W] make_refresh_on_signal(Atom[Unit, W]) -> AtomMakeRefreshOnSignalOut
 
-pub fn[R, B] map_result(R, (Success) -> B) -> AtomMapResultOut
-
 pub fn pull(AtomCreate, disable_accumulation? : Bool) -> Atom[PullResult, Unit]
 
 pub fn[E, R : HasReactivity] reactivity() -> @Effect.Effect[Reactivity, E, R]
 
-pub fn[E, R] reactivity_invalidate(ArrayView[String]) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasReactivity] reactivity_invalidate(ArrayView[String]) -> @Effect.Effect[Unit, E, R]
 
-pub fn[E, RIn] reactivity_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] reactivity_layer() -> @Effect.Layer[@Effect.Provided[Reactivity], E, RIn]
 
-pub fn[A, E, R] reactivity_mutation(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R : HasReactivity] reactivity_mutation(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[A, E, R]
 
-pub fn[A, E, R : @Effect.HasScope] reactivity_query(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : HasReactivity + @Effect.HasScope] reactivity_query(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[Dequeue, E, R]
 
-pub fn[A, E, R] reactivity_stream(@Effect.Effect[A, E, R], ArrayView[String]) -> @Stream.Stream[A, E, R]
+pub fn[A, E, R : HasReactivity] reactivity_stream(@Effect.Effect[A, E, R], ArrayView[String]) -> @Stream.Stream[A, E, R]
 
 pub fn[A] ref_collection(ArrayView[A]) -> Collection
 
@@ -64,6 +72,8 @@ pub fn[A] registry_is_atom_registry(A) -> Bool
 pub fn[E, RIn] registry_layer() -> @Effect.Layer[@Effect.Provided[Registry], E, RIn]
 
 pub fn[A, W, E, R : @Effect.HasScope] registry_mount(Registry, Atom[A, W]) -> @Effect.Effect[Unit, E, R]
+
+pub fn[Arg] reset() -> FnArg[Arg]
 
 pub fn rpc_service() -> AtomRpcServiceOut
 
@@ -85,7 +95,7 @@ pub fn[R] swr(R, options? : AtomOptionsHandle) -> WithoutSerializable
 
 pub fn[R, B] transform(R, (AtomContext, R) -> B, initial_value_target? : Atom[B, ReadOnly]) -> AtomTransformOut
 
-pub fn[T] with_equality(T, (Type, Type) -> Bool) -> T
+pub fn window_focus_signal() -> Atom[Int32, ReadOnly]
 
 pub fn[R, A2, E, W] with_fallback(R, Atom[AsyncResult[A2, E], W]) -> AtomWithFallbackOut
 
@@ -119,21 +129,31 @@ pub fn[A, E] AsyncResult::view(Self[A, E]) -> ResultView[A, E]
 #external
 pub type Atom[A, W]
 pub fn[A, W, D : @Effect.ToDuration] Atom::debounce(Self[A, W], D) -> Self[A, ReadOnly]
+pub fn[A, W] Atom::equals_value(Self[A, W], A, A) -> Bool
 pub fn[A, W, E, R : HasRegistry] Atom::get(Self[A, W]) -> @Effect.Effect[A, E, R]
 pub fn[A, W, E, R : HasRegistry] Atom::get_result(Self[AsyncResult[A, E], W], suspend_on_waiting? : Bool) -> @Effect.Effect[A, E, R]
 pub fn[A, W] Atom::get_server_value(Self[A, W], Registry) -> A
+pub fn[A, W] Atom::idle_ttl_millis(Self[A, W]) -> Double?
 pub fn[A, W] Atom::initial_value(Self[A, W], A) -> (Self[A, ReadOnly], A)
+pub fn[A, W] Atom::initial_value_target(Self[A, W]) -> Self[A, ReadOnly]?
+pub fn[A, W] Atom::is_lazy(Self[A, W]) -> Bool
 pub fn[A, W] Atom::keep_alive(Self[A, W]) -> Self[A, W]
+pub fn[A, W] Atom::label(Self[A, W]) -> (String, String)?
 pub fn[A, B, W] Atom::map(Self[A, W], (A) -> B) -> Self[B, ReadOnly]
-pub fn[W, A, E, R : HasRegistry] Atom::modify(Self[R, W], (R) -> (A, W)) -> @Effect.Effect[A, E, R]
+pub fn[A, B, E, W] Atom::map_result(Self[AsyncResult[A, E], W], (A) -> B) -> Self[AsyncResult[B, E], W]
+pub fn[W, A, R, E, REnv : HasRegistry] Atom::modify(Self[R, W], (R) -> (A, W)) -> @Effect.Effect[A, E, REnv]
 pub fn[A, W, E, R : HasRegistry + @Effect.HasScope] Atom::mount(Self[A, W]) -> @Effect.Effect[Unit, E, R]
+pub fn[A, W, E, W2] Atom::optimistic(Self[A, W]) -> Self[A, Self[AsyncResult[A, E], W2]]
 pub fn[A, W, E, W2] Atom::optimistic_fn(Self[A, Self[AsyncResult[W, E], W2]], AtomOptionsHandle) -> AtomResultFn
+pub fn[A, W] Atom::read(Self[A, W], Get) -> A
 pub fn[A, W] Atom::read_only(Self[A, W]) -> Self[A, ReadOnly]
 pub fn[A, W, E, R : HasRegistry] Atom::refresh(Self[A, W]) -> @Effect.Effect[Unit, E, R]
-pub fn[W, E, R : HasRegistry] Atom::set(Self[R, W], W) -> @Effect.Effect[Unit, E, R]
+pub fn[W, R, E, REnv : HasRegistry] Atom::set(Self[R, W], W) -> @Effect.Effect[Unit, E, REnv]
+pub fn[A, E] Atom::stream((Get) -> @Stream.Stream[A, E, @Effect.NoEnv]) -> Self[AsyncResult[A, E], ReadOnly]
 pub fn[A, W, E, R : HasRegistry] Atom::to_stream(Self[A, W]) -> @Stream.Stream[A, E, R]
 pub fn[A, W, E, R : HasRegistry] Atom::to_stream_result(Self[AsyncResult[A, E], W]) -> @Stream.Stream[A, E, R]
-pub fn[W, E, R : HasRegistry] Atom::update(Self[R, W], (R) -> W) -> @Effect.Effect[Unit, E, R]
+pub fn[W, R, E, REnv : HasRegistry] Atom::update(Self[R, W], (R) -> W) -> @Effect.Effect[Unit, E, REnv]
+pub fn[A, W] Atom::with_equality(Self[A, W], (A, A) -> Bool) -> Self[A, W]
 pub fn[A, W] Atom::with_label(Self[A, W], String) -> Self[A, W]
 
 #external
@@ -159,9 +179,6 @@ pub type AtomKvsOut
 pub type AtomMakeRefreshOnSignalOut
 
 #external
-pub type AtomMapResultOut
-
-#external
 pub type AtomOptionsHandle
 
 #external
@@ -172,6 +189,7 @@ pub type AtomRef[A]
 pub fn[A] AtomRef::get(Self[A]) -> A
 pub fn[A] AtomRef::make(A) -> Self[A]
 pub fn[A, B] AtomRef::map(Self[A], (A) -> B) -> ReadonlyAtomRef[B]
+pub fn[A, B] AtomRef::prop(Self[A], String) -> Self[B]
 pub fn[A] AtomRef::set(Self[A], A) -> Unit
 pub fn[A] AtomRef::subscribe(Self[A], (A) -> Unit) -> () -> Unit
 pub fn[A] AtomRef::update(Self[A], (A) -> A) -> Unit
@@ -205,6 +223,27 @@ pub type AtomWithFallbackOut
 #external
 pub type AtomWithReactivityOut
 
+#derive(Eq, @debug.Debug)
+pub(all) enum BatchPhase {
+  Disabled
+  Collect
+  Commit
+}
+pub fn BatchPhase::equal(Self, Self) -> Bool
+pub fn BatchPhase::not_equal(Self, Self) -> Bool
+pub fn BatchPhase::output(Self, &Logger) -> Unit
+pub fn BatchPhase::to_int32(Self) -> Int32
+pub fn BatchPhase::to_repr(Self) -> @debug.Repr
+pub fn BatchPhase::to_string(Self) -> String
+pub impl Show for BatchPhase
+
+pub(all) struct BatchStateSnapshot {
+  phase : BatchPhase
+  depth : Int32
+  stale_count : Int32
+  notify_count : Int32
+}
+
 #external
 pub type Collection
 
@@ -221,9 +260,19 @@ pub type Dequeue
 pub fn Dequeue::capacity(Self) -> Double
 pub fn Dequeue::schedule_running(Self) -> Bool
 pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
+pub fn[A, E, R] Dequeue::take_value(Self) -> @Effect.Effect[A, E, R]
+
+pub(all) enum FnArg[Arg] {
+  Call(Arg)
+  Reset
+  Interrupt
+}
 
 #external
 pub type FnContext
+pub fn[A, W] FnContext::get(Self, Atom[A, W]) -> A
+pub fn[A, W] FnContext::refresh(Self, Atom[A, W]) -> Unit
+pub fn[A, W] FnContext::set(Self, Atom[A, W], W) -> Unit
 
 #external
 pub type Get
@@ -238,6 +287,7 @@ pub type PullResult
 pub type Reactivity
 pub fn[E, R] Reactivity::invalidate(Self, ArrayView[String]) -> @Effect.Effect[Unit, E, R]
 pub fn Reactivity::invalidate_unsafe(Self, ArrayView[String]) -> Unit
+pub fn[E, R] Reactivity::make() -> @Effect.Effect[Self, E, R]
 pub fn[A, E, R] Reactivity::mutation(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 pub fn[A, E, R : @Effect.HasScope] Reactivity::query(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
 pub fn Reactivity::register_unsafe(Self, ArrayView[String], () -> Unit) -> ReactivityRegisterUnsafeOut
@@ -260,19 +310,36 @@ pub fn[A] ReadonlyAtomRef::subscribe(Self[A], (A) -> Unit) -> () -> Unit
 #external
 pub type Registry
 pub fn Registry::dispose(Self) -> Unit
+pub fn[A, W] Registry::ensure_node(Self, Atom[A, W]) -> RegistryNode[A]
 pub fn[A, W] Registry::get(Self, Atom[A, W]) -> A
 pub fn[A, W, E, R] Registry::get_result(Self, Atom[AsyncResult[A, E], W], suspend_on_waiting? : Bool) -> @Effect.Effect[A, E, R]
 pub fn Registry::make(schedule_task? : (() -> Unit) -> Unit) -> Self
+pub fn[R, W, A] Registry::modify(Self, Atom[R, W], (R) -> (A, W)) -> A
 pub fn[A, W] Registry::mount(Self, Atom[A, W]) -> () -> Unit
+pub fn Registry::node_count(Self) -> Int32
+pub fn Registry::on_node_added(Self) -> ((RegistryNode[AtomHandle]) -> Unit)?
+pub fn Registry::on_node_removed(Self) -> ((RegistryNode[AtomHandle]) -> Unit)?
+pub fn Registry::preloaded_serializable(Self) -> Map[String, @json.Json]
 pub fn[A, W] Registry::refresh(Self, Atom[A, W]) -> Unit
 pub fn Registry::reset(Self) -> Unit
+pub fn[A] Registry::schedule_node_removal(Self, RegistryNode[A]) -> Unit
+pub fn Registry::scheduler(Self) -> @Effect.Scheduler
+pub fn Registry::scheduler_async(Self) -> @Effect.Scheduler
 pub fn Registry::service_id() -> String
 pub fn[A, W] Registry::set(Self, Atom[A, W], W) -> Unit
+pub fn Registry::set_on_node_added(Self, ((RegistryNode[AtomHandle]) -> Unit)?) -> Unit
+pub fn Registry::set_on_node_removed(Self, ((RegistryNode[AtomHandle]) -> Unit)?) -> Unit
+pub fn Registry::set_serializable(Self, String, @json.Json) -> Unit
 pub fn[A, W] Registry::subscribe(Self, Atom[A, W], (A) -> Unit, immediate? : Bool) -> () -> Unit
 pub fn[A, W, E, R] Registry::to_stream(Self, Atom[A, W]) -> @Stream.Stream[A, E, R]
 pub fn[A, W, E, R] Registry::to_stream_result(Self, Atom[AsyncResult[A, E], W]) -> @Stream.Stream[A, E, R]
 pub fn[A] Registry::update(Self, Atom[A, A], (A) -> A) -> Unit
 pub impl @Effect.ServiceTag for Registry
+
+#external
+pub type RegistryNode[A]
+pub fn[A] RegistryNode::current_state(Self[A]) -> String
+pub fn[A] RegistryNode::value(Self[A]) -> A
 
 pub(all) enum ResultView[A, E] {
   Initial
@@ -289,12 +356,6 @@ pub fn[A, W] Setter::set(Self, Atom[A, W], W) -> Unit
 pub type SharedRuntimeFactory
 
 #external
-pub type Success
-
-#external
-pub type Type
-
-#external
 pub type WithoutSerializable
 
 // Type aliases
@@ -304,8 +365,10 @@ pub(open) trait HasReactivity {
   fn reactivity_cap(Self) -> @Effect.Provided[Reactivity]
 }
 pub impl HasReactivity for @Effect.Provided[Reactivity]
+pub impl[R : HasReactivity] HasReactivity for @Effect.WithScope[R]
 
 pub(open) trait HasRegistry {
   fn registry_cap(Self) -> @Effect.Provided[Registry]
 }
 pub impl HasRegistry for @Effect.Provided[Registry]
+pub impl[R : HasRegistry] HasRegistry for @Effect.WithScope[R]

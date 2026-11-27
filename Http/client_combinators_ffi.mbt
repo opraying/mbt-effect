@@ -30,6 +30,14 @@ extern "js" fn ffi_hc_map_request_effect(
 ) -> @ffi.Js = "mapRequestEffect"
 
 ///|
+#module("effect/http/HttpClient")
+extern "js" fn ffi_hc_filter_or_else(
+  client : @ffi.Js,
+  pred : (@ffi.Js) -> Bool,
+  or_else : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "filterOrElse"
+
+///|
 extern "js" fn ffi_hc_retry_transient_opts(
   schedule : @ffi.Js,
   times : @ffi.Js,

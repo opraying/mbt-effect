@@ -158,7 +158,7 @@ test "nullable: null on the wire, an option in MoonBit, also for a boxed Double?
 test "json schema: the encoded side of a record" {
   assert_eq(
     user_schema().to_json_schema(),
-    "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":-9007199254740991,\"maximum\":9007199254740991},\"name\":{\"type\":\"string\"},\"score\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\",\"enum\":[\"Infinity\",\"-Infinity\",\"NaN\"]},{\"type\":\"null\"}]}},\"required\":[\"id\",\"name\"],\"additionalProperties\":true}",
+    "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"allOf\":[{\"minimum\":-9007199254740991,\"maximum\":9007199254740991},{\"minimum\":-2147483648,\"maximum\":2147483647}]},\"name\":{\"type\":\"string\"},\"score\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\",\"enum\":[\"Infinity\",\"-Infinity\",\"NaN\"]},{\"type\":\"null\"}]}},\"required\":[\"id\",\"name\"],\"additionalProperties\":true}",
   )
 }
 
@@ -335,20 +335,206 @@ test "optional_field around array_of and enum_string encodes None cleanly" {
     }
   })
   let s = @Schema.struct2(
-    fn(tags, stage) { OptionalComposite::{ tags, stage } },
+    fn(tags, stage) { OptionalComposite::{ tags, stage, } },
     @Schema.optional_field("tags", @Schema.array_of(@Schema.string()), fn(x) {
       x.tags
     }),
     @Schema.optional_field("stage", stage_s, fn(x) { x.stage }),
   )
-  let empty = OptionalComposite::{ tags: None, stage: None }
+  let empty = OptionalComposite::{ tags: None, stage: None, }
   let encoded_empty = s.encode_json_sync(empty)
   let decoded_empty = s.decode_json_sync(encoded_empty)
   assert_true(decoded_empty.tags is None && decoded_empty.stage is None)
 
-  let full = OptionalComposite::{ tags: Some(["a", "b"]), stage: Some(Prod) }
+  let full = OptionalComposite::{ tags: Some(["a", "b"]), stage: Some(Prod), }
   let encoded_full = s.encode_json_sync(full)
   let decoded_full = s.decode_json_sync(encoded_full)
   assert_eq(decoded_full.tags, Some(["a", "b"]))
   assert_true(decoded_full.stage is Some(Prod))
+}
+
+///|
+test "Schema builtins: BigInt, BigDecimal, ByteSize, Duration, DateTime, Net, SemVer, and Model" {
+  // BigInt including negative values, Filter[Int64], JSON Schema, and 64-bit bounds
+  let bi = @Schema.big_int()
+  assert_eq(bi.decode_sync(bi.encode_sync(42L)), 42L)
+  assert_eq(bi.decode_sync(bi.encode_sync(-42L)), -42L)
+  assert_eq(
+    bi.decode_sync(bi.encode_sync(-9223372036854775808L)),
+    -9223372036854775808L,
+  )
+  assert_eq(
+    bi.decode_sync(bi.encode_sync(9223372036854775807L)),
+    9223372036854775807L,
+  )
+  let bi_pos = bi.check(@Schema.is_greater_than_big_int(0L))
+  assert_eq(bi_pos.decode_sync(bi_pos.encode_sync(7L)), 7L)
+  assert_true(bi_pos.decode_option(bi.encode_sync(-1L)) is None)
+  assert_eq(
+    bi.to_json_schema(),
+    "{\"type\":\"string\",\"pattern\":\"^-?\\\\d+$\"}",
+  )
+  let bi_json = bi.to_codec_json()
+  assert_eq(bi_json.decode_json_sync("\"-12345\""), -12345L)
+  assert_eq(bi_json.encode_json_sync(-12345L), "\"-12345\"")
+
+  // BigDecimalFromString
+  let bd = @Schema.big_decimal_from_string()
+  let bd_val = bd.decode_sync("12.34")
+  assert_eq(bd.encode_sync(bd_val), "12.34")
+  assert_true(bd.decode_option("not-a-decimal") is None)
+
+  // ByteSize variants
+  let bs_str = @Schema.byte_size_from_string()
+  assert_eq(bs_str.decode_sync("10 KiB"), 10240L)
+  assert_eq(bs_str.encode_sync(10240L), "10240 bytes")
+  assert_eq(@Schema.byte_size_from_number().decode_sync(2048.0), 2048L)
+  let bs = @Schema.byte_size()
+  assert_eq(bs.decode_sync(bs.encode_sync(64L)), 64L)
+  let bs_bi = @Schema.byte_size_from_big_int()
+  assert_eq(bs_bi.decode_sync(bs_bi.encode_sync(512L)), 512L)
+
+  // Duration schemas interop with @Effect.Duration
+  let dur_str = @Schema.duration_from_string()
+  let d1 = dur_str.decode_sync("5 seconds")
+  assert_eq(d1.to_millis(), 5000.0)
+  let d2 = @Schema.duration_from_iso_string().decode_sync("PT2S")
+  assert_eq(d2.to_millis(), 2000.0)
+  let dur_nanos = @Schema.duration_from_nanos()
+  let d3 = dur_nanos.decode_sync(
+    dur_nanos.encode_sync(@Effect.Duration::nanos(2000000L)),
+  )
+  assert_eq(d3.to_millis(), 2.0)
+  assert_true(@Schema.duration().is_valid(d1))
+
+  // DateTime & TimeZone & SemVer & Rational & RetryAfter
+  let dt_utc = @Schema.date_time_utc_from_string()
+  let utc_val = dt_utc.decode_sync("2025-01-02T03:04:05.000Z")
+  assert_eq(dt_utc.encode_sync(utc_val), "2025-01-02T03:04:05.000Z")
+  assert_true(@Schema.date_time_utc().is_valid(utc_val))
+  let dt_ms = @Schema.date_time_utc_from_millis().decode_sync(0.0)
+  assert_eq(@Schema.date_time_utc_from_millis().encode_sync(dt_ms), 0.0)
+  let dt_http = @Schema.date_time_utc_from_http_date().decode_sync(
+    "Wed, 21 Oct 2015 07:28:00 GMT",
+  )
+  assert_true(@Schema.date_time_utc().is_valid(dt_http))
+  let dt_zoned = @Schema.date_time_zoned_from_string().decode_sync(
+    "2025-01-02T03:04:05.000Z[UTC]",
+  )
+  assert_true(@Schema.date_time_zoned().is_valid(dt_zoned))
+  let tz = @Schema.time_zone_from_string().decode_sync("UTC")
+  assert_true(@Schema.time_zone().is_valid(tz))
+  let tzn = @Schema.time_zone_named_from_string().decode_sync("UTC")
+  assert_true(@Schema.time_zone_named().is_valid(tzn))
+  let sv = @Schema.sem_ver_from_string().decode_sync("1.2.3")
+  assert_eq(@Schema.sem_ver_from_string().encode_sync(sv), "1.2.3")
+  assert_true(@Schema.sem_ver().is_valid(sv))
+  let svr = @Schema.sem_ver_range_from_string().decode_sync("^1.2.3")
+  assert_true(@Schema.sem_ver_range().is_valid(svr))
+  let rat = @Schema.rational_from_string().decode_sync("3/4")
+  assert_eq(@Schema.rational_from_string().encode_sync(rat), "3/4")
+  assert_true(@Schema.rational().is_valid(rat))
+  let ra = @Schema.retry_after_from_string().decode_sync("120")
+  assert_true(@Schema.retry_after().is_valid(ra))
+
+  // Network / DNS / Host / IP / MAC
+  assert_eq(
+    @Schema.domain_name_from_string().decode_sync("example.com"),
+    "example.com",
+  )
+  assert_eq(@Schema.domain_name().decode_sync("example.com"), "example.com")
+  assert_eq(@Schema.dns_record_type().decode_sync("AAAA"), "AAAA")
+  assert_true(@Schema.dns_record_type().decode_option("BOGUS") is None)
+  let ip4 = @Schema.ipv4_address_from_string().decode_sync("192.168.1.1")
+  assert_true(@Schema.ipv4_address().is_valid(ip4))
+  assert_true(@Schema.ip_address().is_valid(ip4))
+  let ip6 = @Schema.ipv6_address_from_string().decode_sync("::1")
+  assert_true(@Schema.ipv6_address().is_valid(ip6))
+  let mac = @Schema.mac_address_from_string().decode_sync("00:11:22:33:44:55")
+  assert_true(@Schema.mac_address().is_valid(mac))
+  let hp = @Schema.host_port_from_string().decode_sync("localhost:8080")
+  assert_eq(@Schema.host_port_from_string().encode_sync(hp), "localhost:8080")
+  let inet = @Schema.inet_address_from_string().decode_sync("127.0.0.1:8080")
+  assert_true(@Schema.inet_address().is_valid(inet))
+  let unix_p = @Schema.unix_path_address_from_string().decode_sync(
+    "/tmp/app.sock",
+  )
+  assert_true(@Schema.unix_path_address().is_valid(unix_p))
+  assert_eq(
+    @Schema.scoped_ipv6_literal_from_string().decode_sync("fe80::1%eth0"),
+    "fe80::1%eth0",
+  )
+
+  // Misc JSON / Object / PropertyKey / StringForLiteralAutocomplete / withArrayLengthConstraints
+  assert_eq(
+    @Schema.string_for_literal_autocomplete().decode_sync("hello"),
+    "hello",
+  )
+  assert_true(@Schema.property_key().is_valid(@Schema.Unknown::from("k")))
+  assert_true(
+    @Schema.object_keyword().is_valid(@Schema.json_to_unknown({ "a": 1 })),
+  )
+  assert_true(
+    @Schema.object_keyword().is_valid(@Schema.Unknown::from("nope")) == false,
+  )
+  assert_true(
+    @Schema.mutable_json().is_valid(@Schema.json_to_unknown([1, true, "x"])),
+  )
+  let bounded_arr = @Schema.with_array_length_constraints(
+    @Schema.array(@Schema.int()),
+    minimum=1,
+    maximum=2,
+  )
+  assert_eq(bounded_arr.decode_sync(([1, 2] : FixedArray[Int32])), [1, 2])
+  assert_true(bounded_arr.decode_option(([] : FixedArray[Int32])) is None)
+  assert_true(
+    bounded_arr.decode_option(([1, 2, 3] : FixedArray[Int32])) is None,
+  )
+
+  // Schema functions & Model exports
+  let _ = @Schema.link_decoding()
+  assert_true(@Schema.date().to_json_schema().contains("\"string\""))
+  assert_true(@Schema.headers().to_json_schema().contains("\"object\""))
+  assert_true(@Schema.url().to_json_schema().contains("\"string\""))
+  assert_true(
+    @Schema.url_search_params().to_json_schema().contains("\"string\""),
+  )
+  assert_true(@Schema.url_params().to_json_schema().contains("\"array\""))
+  assert_true(@Schema.reg_exp().to_json_schema().contains("\"source\""))
+  assert_true(
+    @Schema.host_from_string().decode_option("example.com") is Some(_),
+  )
+  assert_true(@Schema.dns_a_record().to_json_schema().contains("DnsARecord"))
+  assert_true(@Schema.variant_schema_is_field(@Schema.model_boolean_sqlite()))
+  assert_true(@Schema.variant_schema_is_field(@Schema.model_date_time_insert()))
+  assert_true(
+    @Schema.variant_schema_is_field(@Schema.model_date_time_insert_from_date()),
+  )
+  assert_true(
+    @Schema.variant_schema_is_field(
+      @Schema.model_date_time_insert_from_number(),
+    ),
+  )
+  assert_true(@Schema.variant_schema_is_field(@Schema.model_date_time_update()))
+  assert_true(
+    @Schema.variant_schema_is_field(@Schema.model_date_time_update_from_date()),
+  )
+  assert_true(
+    @Schema.variant_schema_is_field(
+      @Schema.model_date_time_update_from_number(),
+    ),
+  )
+  let md = @Schema.model_date()
+  let md_val = md.decode_sync("2025-05-06")
+  assert_eq(md.encode_sync(md_val), "2025-05-06")
+  let md_now = @Schema.model_date_with_now()
+  assert_true(md_now.decode_option("2025-05-06") is Some(_))
+  let mdt = @Schema.model_date_time_with_now()
+  let mdt_val = mdt.decode_sync("2025-05-06T00:00:00.000Z")
+  assert_eq(mdt.encode_sync(mdt_val), "2025-05-06T00:00:00.000Z")
+  let mdt_num = @Schema.model_date_time_from_number_with_now()
+  assert_true(mdt_num.decode_option(0.0) is Some(_))
+  let _ = @Schema.model_date_time_from_date_with_now()
+  let mu8 = @Schema.model_uint8_array()
+  assert_eq(mu8.decode_sync(b"\x01\x02\x03"), b"\x01\x02\x03")
 }

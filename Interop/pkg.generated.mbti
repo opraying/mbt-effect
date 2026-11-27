@@ -28,6 +28,8 @@ pub fn ErrorTag::new(String, fields? : Array[String]) -> Self
 #external
 pub type JsError
 pub fn JsError::from_raw(@Effect.RawError) -> Self
+pub fn JsError::get_int(Self, String) -> Int32?
+pub fn JsError::get_string(Self, String) -> String?
 pub fn JsError::is_same(Self, Self) -> Bool
 pub fn JsError::message(Self) -> String
 pub fn JsError::output(Self, &Logger) -> Unit

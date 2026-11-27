@@ -8,12 +8,17 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Http",
   "opraying/effect/Providers",
+  "opraying/effect/Stream",
 }
 
 // Values
 pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[AiOpenrouterConfig, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] decision_layer(String, api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+
+pub fn[E, RIn : HasOpenRouterClient] decision_model_layer(String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
 pub fn generated_make(@Http.HttpClient, options? : GeneratedOptionsHandle) -> OpenRouterClient
 
@@ -66,29 +71,38 @@ pub type GeneratedOptionsHandle
 
 #external
 pub type OpenRouterClient
-pub fn[E, R] OpenRouterClient::create_chat_completion(Self, options? : OpenRouterClientCreateChatCompletionOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionResult, E, R]
-pub fn[E, R] OpenRouterClient::create_chat_completion_stream(Self, options? : OpenRouterClientCreateChatCompletionStreamOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionStreamResult, E, R]
-pub fn[E, R] OpenRouterClient::create_decisions(Self, options? : OpenRouterClientCreateDecisionsOptions) -> @Effect.Effect[OpenRouterClientCreateDecisionsResult, E, R]
+pub fn[R] OpenRouterClient::create_chat_completion(Self, OpenRouterClientCreateChatCompletionOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionResult, @Ai.AiError, R]
+pub fn[R] OpenRouterClient::create_chat_completion_stream(Self, OpenRouterClientCreateChatCompletionStreamOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionStreamResult, @Ai.AiError, R]
+pub fn[R] OpenRouterClient::create_decisions(Self, OpenRouterClientCreateDecisionsOptions) -> @Effect.Effect[OpenRouterClientCreateDecisionsResult, @Ai.AiError, R]
 pub fn OpenRouterClient::service_id() -> String
 pub impl @Effect.ServiceTag for OpenRouterClient
 
 #external
 pub type OpenRouterClientCreateChatCompletionOptions
+pub fn OpenRouterClientCreateChatCompletionOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenRouterClientCreateChatCompletionResult
+pub fn OpenRouterClientCreateChatCompletionResult::body_json(Self) -> @json.Json
+pub fn OpenRouterClientCreateChatCompletionResult::response(Self) -> @Http.HttpClientResponse
 
 #external
 pub type OpenRouterClientCreateChatCompletionStreamOptions
+pub fn OpenRouterClientCreateChatCompletionStreamOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenRouterClientCreateChatCompletionStreamResult
+pub fn OpenRouterClientCreateChatCompletionStreamResult::response(Self) -> @Http.HttpClientResponse
+pub fn[R] OpenRouterClientCreateChatCompletionStreamResult::stream(Self) -> @Stream.Stream[@json.Json, @Ai.AiError, R]
 
 #external
 pub type OpenRouterClientCreateDecisionsOptions
+pub fn OpenRouterClientCreateDecisionsOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OpenRouterClientCreateDecisionsResult
+pub fn OpenRouterClientCreateDecisionsResult::body_json(Self) -> @json.Json
+pub fn OpenRouterClientCreateDecisionsResult::response(Self) -> @Http.HttpClientResponse
 
 #external
 pub type OpenRouterClientError

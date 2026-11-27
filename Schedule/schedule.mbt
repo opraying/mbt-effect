@@ -76,7 +76,11 @@ pub fn[In, E, R] Schedule::cron(
   expr : String,
   tz? : String,
 ) -> Schedule[Duration, In, E, R] {
-  let res = ffi_cron_parse(expr, tz)
+  let tz_js = match tz {
+    Some(s) => @ffi.js(s)
+    None => @ffi.ffi_undefined()
+  }
+  let res = ffi_cron_parse(expr, tz_js, ffi_cron_parse_raw)
   if ffi_cron_ok(res) {
     ffi_schedule_cron(ffi_cron_val(res)).cast()
   } else {
@@ -407,4 +411,58 @@ pub fn[ROut, E, RIn, Out] retry_layer(
       )
     }),
   )
+}
+
+///|
+/// Run `self` to completion, then run `other`, merging their outputs (`Schedule.concat`).
+///
+/// - **Upstream**: `effect/Schedule.concat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concat
+pub fn[Out, In, E, R] Schedule::concat(
+  self : Schedule[Out, In, E, R],
+  other : Schedule[Out, In, E, R],
+) -> Schedule[Out, In, E, R] {
+  ffi_schedule_concat(@ffi.js(self), @ffi.js(other)).cast()
+}
+
+///|
+/// Run `self` to completion, then run `other`, wrapping `self` outputs as `Err(Out)`
+/// and `other` outputs as `Ok(Out2)` (`Schedule.concatResult`).
+///
+/// - **Upstream**: `effect/Schedule.concatResult`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concatResult
+pub fn[Out, Out2, In, E, R] Schedule::concat_result(
+  self : Schedule[Out, In, E, R],
+  other : Schedule[Out2, In, E, R],
+) -> Schedule[Result[Out2, Out], In, E, R] {
+  ffi_schedule_map(ffi_schedule_concat_result(@ffi.js(self), @ffi.js(other)), fn(
+    meta,
+  ) {
+    let raw = @ffi.ffi_metadata_output(meta)
+    let res : Result[Out2, Out] = if ffi_sched_res_is_success(raw) {
+      Ok(ffi_sched_res_val(raw).cast())
+    } else {
+      Err(ffi_sched_res_val(raw).cast())
+    }
+    @ffi.ffi_succeed(@ffi.js(res))
+  }).cast()
+}
+
+///|
+/// Adjust the delay before the next recurrence of `self` via an effectful callback
+/// receiving the scheduled delay `Duration` (`Schedule.modifyDelay`).
+///
+/// - **Upstream**: `effect/Schedule.modifyDelay`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#modifyDelay
+pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::modify_delay(
+  self : Schedule[Out, In, E, R],
+  f : (@Effect.Duration) -> @Effect.Effect[D, E, R],
+) -> Schedule[Out, In, E, R] {
+  ffi_schedule_modify_delay(@ffi.js(self), fn(meta) {
+    let d : @Effect.Duration = ffi_metadata_duration(meta).cast()
+    @ffi.ffi_map(@ffi.js(f(d)), fn(val) {
+      let dur : D = val.cast()
+      @ffi.js(dur.to_duration())
+    })
+  }).cast()
 }

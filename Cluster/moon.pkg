@@ -15,6 +15,9 @@ import {
   "opraying/effect/Data",
   "opraying/effect/HttpApi",
   "opraying/effect/State",
+  "opraying/effect/Observe",
+  "opraying/effect/Stream",
+  "opraying/effect/Schedule",
 }
 
 supported_targets = "js"
@@ -22,5 +25,12 @@ supported_targets = "js"
 import {
   "moonbitlang/async",
   "opraying/effect/Async",
+  "opraying/effect/Config",
+  "opraying/effect/Data",
+  "opraying/effect/Effect",
+  "opraying/effect/Observe",
+  "opraying/effect/Rpc",
   "opraying/effect/Schema",
+  "opraying/effect/State",
+  "opraying/effect/Stream",
 } for "test"

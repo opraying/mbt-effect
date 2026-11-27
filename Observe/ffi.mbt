@@ -282,3 +282,269 @@ extern "js" fn ffi_prometheus_format(options : @ffi.Js) -> @ffi.Js = "format"
 ///|
 extern "js" fn ffi_prometheus_opts(prefix : String?) -> @ffi.Js =
   #| (prefix) => (prefix === undefined ? undefined : { prefix })
+
+///|
+extern "js" fn ffi_native_tracer_singleton() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function"
+  #|     ? require
+  #|     : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/Tracer").nativeTracer;
+  #| }
+
+///|
+extern "js" fn ffi_flusher_flush(flusher : @ffi.Js) -> @ffi.Js =
+  #| (flusher) => flusher.flush
+
+///|
+#module("effect/Logger")
+extern "js" fn ffi_logger_make_ret(on_log : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("effect/Logger")
+extern "js" fn ffi_logger_batched_curated(
+  logger : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "batched"
+
+///|
+extern "js" fn ffi_logger_batched_opts(
+  window : @ffi.Js,
+  flush : (FixedArray[String]) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (window, flush) => ({
+  #|   window,
+  #|   flush: (msgs) => flush(Array.from(msgs, (m) => (m === undefined ? "" : String(m)))),
+  #| })
+
+///|
+extern "js" fn ffi_attrs_from_pairs(pairs : FixedArray[@ffi.Js]) -> @ffi.Js =
+  #| (pairs) => Object.fromEntries(pairs)
+
+///|
+#module("effect/Metric")
+extern "js" fn ffi_metric_summary_curated(
+  name : String,
+  options : @ffi.Js,
+) -> @ffi.Js = "summary"
+
+///|
+extern "js" fn ffi_summary_opts(
+  max_age : @ffi.Js,
+  max_size : Int32,
+  quantiles : FixedArray[Double],
+  description : String?,
+) -> @ffi.Js =
+  #| (maxAge, maxSize, quantiles, description) => {
+  #|   const opts = { maxAge, maxSize, quantiles };
+  #|   if (description !== undefined) opts.description = description;
+  #|   return opts;
+  #| }
+
+///|
+extern "js" fn ffi_summary_quantiles(st : @ffi.Js) -> FixedArray[@ffi.Js] =
+  #| (st) => Array.from(st.quantiles)
+
+///|
+#module("effect/observability/OtlpProxy")
+extern "js" fn ffi_otlp_proxy_layer_curated(options : @ffi.Js) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_otlp_proxy_opts(
+  base_url : String,
+  prefix : String?,
+  header_pairs : FixedArray[@ffi.Js],
+  has_headers : Bool,
+) -> @ffi.Js =
+  #| (baseUrl, prefix, headerPairs, hasHeaders) => {
+  #|   const opts = { baseUrl };
+  #|   if (prefix !== undefined) opts.prefix = prefix;
+  #|   if (hasHeaders) opts.headers = Object.fromEntries(headerPairs);
+  #|   return opts;
+  #| }
+
+///|
+#module("effect/observability/PrometheusMetrics")
+extern "js" fn ffi_prometheus_layer_http_curated(options : @ffi.Js) -> @ffi.Js = "layerHttp"
+
+///|
+extern "js" fn ffi_prometheus_http_opts(
+  path : String?,
+  prefix : String?,
+) -> @ffi.Js =
+  #| (path, prefix) => {
+  #|   const opts = {};
+  #|   if (path !== undefined) opts.path = path;
+  #|   if (prefix !== undefined) opts.prefix = prefix;
+  #|   return opts;
+  #| }
+
+///|
+extern "js" fn ffi_clock_millis_unsafe(clock : @ffi.Js) -> Double =
+  #| (c) => Number(c.currentTimeMillisUnsafe())
+
+///|
+extern "js" fn ffi_clock_sleep(clock : @ffi.Js, duration : @ffi.Js) -> @ffi.Js =
+  #| (c, d) => c.sleep(d)
+
+///|
+extern "js" fn ffi_metric_dump() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/Metric").dump;
+  #| }
+
+///|
+extern "js" fn ffi_metric_snapshot() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/Metric").snapshot;
+  #| }
+
+///|
+extern "js" fn ffi_clock_current_nanos(clock : @ffi.Js) -> @ffi.Js =
+  #| (clock) => clock.currentTimeNanos
+
+///|
+extern "js" fn ffi_bigint_to_u64_js(ns : @ffi.Js) -> @ffi.Js =
+  #| (ns) => BigInt.asUintN(64, ns)
+
+///|
+extern "js" fn ffi_clock_nanos_unsafe(clock : @ffi.Js) -> @ffi.Js =
+  #| (c) => BigInt.asUintN(64, c.currentTimeNanosUnsafe())
+
+///|
+extern "js" fn ffi_clock_mono_nanos_unsafe(clock : @ffi.Js) -> @ffi.Js =
+  #| (c) => BigInt.asUintN(64, c.monotonicTimeNanosUnsafe())
+
+///|
+extern "js" fn ffi_observe_mod_const(
+  mod_name : String,
+  export_name : String,
+) -> @ffi.Js =
+  #| (modName, exportName) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req(modName)[exportName];
+  #| }
+
+///|
+extern "js" fn ffi_log_level_values() -> FixedArray[String] =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return Array.from(req("effect/LogLevel").values, String);
+  #| }
+
+///|
+extern "js" fn ffi_metric_id(m : Metric) -> String =
+  #| (m) => String(m.id)
+
+///|
+extern "js" fn ffi_metric_type(m : Metric) -> String =
+  #| (m) => String(m.type)
+
+///|
+extern "js" fn ffi_metric_description(m : Metric) -> @ffi.Js =
+  #| (m) => m.description
+
+///|
+extern "js" fn ffi_metric_attributes(m : Metric) -> @ffi.Js =
+  #| (m) => m.attributes
+
+///|
+extern "js" fn ffi_metric_value_unsafe(m : Metric, ctx : @ffi.Js) -> @ffi.Js =
+  #| (m, ctx) => {
+  #|   const s = m.valueUnsafe(ctx);
+  #|   if (s && s.occurrences instanceof Map) {
+  #|     return { ...s, occurrences: Object.fromEntries(s.occurrences) };
+  #|   }
+  #|   return s;
+  #| }
+
+///|
+extern "js" fn ffi_metric_update_unsafe(
+  m : Metric,
+  input : @ffi.Js,
+  ctx : @ffi.Js,
+) -> Unit =
+  #| (m, input, ctx) => { m.updateUnsafe(input, ctx); }
+
+///|
+extern "js" fn ffi_metric_modify_unsafe(
+  m : Metric,
+  input : @ffi.Js,
+  ctx : @ffi.Js,
+) -> Unit =
+  #| (m, input, ctx) => { m.modifyUnsafe(input, ctx); }
+
+///|
+extern "js" fn ffi_now_nanos_bigint() -> @ffi.Js =
+  #| () => BigInt(Date.now()) * 1000000n
+
+///|
+extern "js" fn ffi_tracer_span_opts(
+  name : String,
+  parent : @ffi.Js,
+  annotations : @ffi.Js,
+  start_time : @ffi.Js,
+  kind : String,
+  root : Bool,
+  sampled : Bool,
+) -> @ffi.Js =
+  #| (name, parent, annotations, startTime, kind, root, sampled) => ({
+  #|   name,
+  #|   parent,
+  #|   annotations,
+  #|   links: [],
+  #|   startTime,
+  #|   kind,
+  #|   root,
+  #|   sampled,
+  #| })
+
+///|
+extern "js" fn ffi_tracer_span(tracer : Tracer, options : @ffi.Js) -> @ffi.Js =
+  #| (tracer, options) => tracer.span(options)
+
+///|
+extern "js" fn ffi_native_span_new(options : @ffi.Js) -> @ffi.Js =
+  #| (options) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const { NativeSpan } = req("effect/Tracer");
+  #|   return new NativeSpan(options);
+  #| }
+
+///|
+extern "js" fn ffi_tracer_context(tracer : Tracer) -> @ffi.Js =
+  #| (tracer) => typeof tracer.context === "function" ? tracer.context : undefined
+
+///|
+extern "js" fn ffi_tracer_run_in_context(
+  ctx_fn : @ffi.Js,
+  f : () -> Unit,
+) -> Unit =
+  #| (ctxFn, f) => {
+  #|   const prim = { ["~effect/Effect/evaluate"]: (_fiber) => { f(); return undefined; } };
+  #|   ctxFn(prim, undefined);
+  #| }
+
+///|
+#module("effect/observability/OtlpProxy")
+extern "js" fn ffi_otlp_proxy_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
+
+///|
+extern "js" fn ffi_otlp_proxy_from_config_opts(
+  prefix : String?,
+  header_pairs : FixedArray[@ffi.Js],
+  has_headers : Bool,
+  timeout : @ffi.Js,
+  signals : FixedArray[String],
+  has_signals : Bool,
+) -> @ffi.Js =
+  #| (prefix, headerPairs, hasHeaders, timeout, signals, hasSignals) => {
+  #|   const opts = {};
+  #|   if (prefix !== undefined) opts.prefix = prefix;
+  #|   if (hasHeaders) opts.headers = Object.fromEntries(headerPairs);
+  #|   if (timeout !== undefined) opts.timeout = timeout;
+  #|   if (hasSignals) opts.signals = signals;
+  #|   return Object.keys(opts).length ? opts : undefined;
+  #| }

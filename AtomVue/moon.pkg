@@ -7,3 +7,8 @@ import {
 }
 
 supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

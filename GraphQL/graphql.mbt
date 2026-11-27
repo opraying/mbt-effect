@@ -8,6 +8,7 @@ pub(all) enum GraphQLErrorKind {
   Decode
   Pagination
   Handler
+  NotFound
 }
 
 ///|
@@ -25,6 +26,7 @@ pub impl Show for GraphQLErrorKind with fn output(self, logger) {
     Decode => "DecodeError"
     Pagination => "PaginationError"
     Handler => "HandlerError"
+    NotFound => "NotFoundError"
   }
   logger.write_string(label)
 }
@@ -67,7 +69,7 @@ pub impl Show for GraphQLError with fn output(self, logger) {
 pub extend GraphQLError with Show::{to_string, output}
 
 ///|
-/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+/// - **Upstream**: `effect/graphql/GraphQLClientError.ResponseError`
 pub fn GraphQLError::response(
   operation~ : String,
   message~ : String,
@@ -82,6 +84,15 @@ pub fn GraphQLError::handler(
   message~ : String,
 ) -> GraphQLError {
   GraphQLError(kind=Handler, operation~, message~)
+}
+
+///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn GraphQLError::not_found(
+  operation~ : String,
+  message~ : String,
+) -> GraphQLError {
+  GraphQLError(kind=NotFound, operation~, message~)
 }
 
 ///|
@@ -108,14 +119,27 @@ pub fn GraphQLError::message(self : GraphQLError) -> String {
 }
 
 ///|
+let sample_gql_error : GraphQLError = GraphQLError(
+  kind=Transport,
+  operation="",
+  message="",
+)
+
+///|
 fn decode_gql_error_val(op_name : String, raw : @ffi.Js) -> GraphQLError {
-  if @ffi.ffi_is_mbt_error(raw) {
+  if @ffi.ffi_same_proto(raw, @ffi.js(sample_gql_error)) {
     raw.cast()
   } else if ffi_is_gql_client_error(raw) {
     GraphQLError(
       kind=kind_from_reason_tag(ffi_gql_err_reason_tag(raw)),
       operation=ffi_gql_err_operation(raw, op_name),
       message=ffi_gql_err_message(raw),
+    )
+  } else if ffi_is_no_such_element_error(raw) {
+    GraphQLError(
+      kind=NotFound,
+      operation=op_name,
+      message=@ffi.ffi_error_message(raw),
     )
   } else {
     GraphQLError(
@@ -138,8 +162,19 @@ pub fn GraphQLError::from_raw(raw : @Effect.RawError) -> GraphQLError {
 ///|
 fn decode_gql_error(op_name : String, raw : @ffi.Js) -> @ffi.Js {
   if ffi_gql_is_boxed_err(raw) {
-    ffi_gql_unbox_err(raw)
-  } else if @ffi.ffi_is_mbt_error(raw) {
+    let inner = ffi_gql_unbox_err(raw)
+    if @ffi.ffi_same_proto(inner, @ffi.js(sample_gql_error)) {
+      inner
+    } else {
+      @ffi.js(
+        GraphQLError(
+          kind=Handler,
+          operation=op_name,
+          message=@ffi.ffi_error_message(inner),
+        ),
+      )
+    }
+  } else if @ffi.ffi_same_proto(raw, @ffi.js(sample_gql_error)) {
     raw
   } else {
     @ffi.js(decode_gql_error_val(op_name, raw))
@@ -258,6 +293,25 @@ pub fn[Vars, VEnc, Item, IEnc] subscription(
 }
 
 ///|
+/// Define a typed GraphQL subscription with no input variables (`Vars = Unit`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.subscription`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#subscription
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L394
+pub fn[Item, IEnc] subscription_no_vars(
+  name : String,
+  document~ : String,
+  result~ : @Schema.Schema[Item, IEnc],
+) -> Subscription[Unit, Item] {
+  ffi_gql_mark_unit_vars(
+    ffi_gql_subscription(
+      name,
+      ffi_gql_op_opts(document, @ffi.ffi_undefined(), @ffi.js(result)),
+    ),
+  ).cast()
+}
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res] Operation::name(self : Operation[Vars, Res]) -> String {
   @ffi.ffi_get(@ffi.js(self), "name").cast()
@@ -297,7 +351,30 @@ pub fn[Vars, Item] Subscription::document(
 /// Erased mock/test handler registration bound from a typed `Operation` or `Subscription`.
 pub struct HandlerEntry {
   priv name : String
+  priv is_subscription : Bool
   priv fn_js : @ffi.Js
+}
+
+///|
+/// Service-ful mock/test handler registration whose execution requires environment `R`.
+pub struct HandlerEntryIn[R] {
+  priv name : String
+  priv is_subscription : Bool
+  priv fn_js : @ffi.Js
+  priv _phantom : R?
+}
+
+///|
+/// Lift a `NoEnv` `HandlerEntry` into any service environment `R`.
+///
+/// - **Extension**: GraphQL test handler lifting combinator in `opraying/effect/GraphQL`.
+pub fn[R] HandlerEntry::lift(self : HandlerEntry) -> HandlerEntryIn[R] {
+  {
+    name: self.name,
+    is_subscription: self.is_subscription,
+    fn_js: self.fn_js,
+    _phantom: None,
+  }
 }
 
 ///|
@@ -311,10 +388,31 @@ pub fn[Vars, Res] Operation::handler(
   let unit_vars = ffi_gql_is_unit_vars(@ffi.js(self))
   {
     name: self.name(),
+    is_subscription: false,
     fn_js: @ffi.js(fn(raw_vars : @ffi.Js) -> @ffi.Js {
       let arg : @ffi.Js = if unit_vars { @ffi.js(()) } else { raw_vars }
       @ffi.ffi_map_error(@ffi.js(f(arg.cast())), ffi_gql_box_err)
     }),
+  }
+}
+
+///|
+/// Bind a service-ful query or mutation handler requiring `R` for `GraphQLClient::layer_test_in`.
+///
+/// - **Extension**: Service-ful GraphQL operation handler constructor in `opraying/effect/GraphQL`.
+pub fn[Vars, Data, Err, R] Operation::handler_in(
+  self : Operation[Vars, Data],
+  f : (Vars) -> @Effect.Effect[Data, Err, R],
+) -> HandlerEntryIn[R] {
+  let unit_vars = ffi_gql_is_unit_vars(@ffi.js(self))
+  {
+    name: self.name(),
+    is_subscription: false,
+    fn_js: @ffi.js(fn(raw_vars : @ffi.Js) -> @ffi.Js {
+      let arg : @ffi.Js = if unit_vars { @ffi.js(()) } else { raw_vars }
+      @ffi.ffi_map_error(@ffi.js(f(arg.cast())), ffi_gql_box_err)
+    }),
+    _phantom: None,
   }
 }
 
@@ -326,11 +424,34 @@ pub fn[Vars, Item] Subscription::handler(
   self : Subscription[Vars, Item],
   f : (Vars) -> @Stream.Stream[Item, GraphQLError, @Effect.NoEnv],
 ) -> HandlerEntry {
+  let unit_vars = ffi_gql_is_unit_vars(@ffi.js(self))
   {
     name: self.name(),
+    is_subscription: true,
     fn_js: @ffi.js(fn(raw_vars : @ffi.Js) -> @ffi.Js {
-      @ffi.ffi_stream_map_error(@ffi.js(f(raw_vars.cast())), ffi_gql_box_err)
+      let arg : @ffi.Js = if unit_vars { @ffi.js(()) } else { raw_vars }
+      @ffi.ffi_stream_map_error(@ffi.js(f(arg.cast())), ffi_gql_box_err)
     }),
+  }
+}
+
+///|
+/// Bind a service-ful subscription stream handler requiring `R` for `GraphQLClient::layer_test_in`.
+///
+/// - **Extension**: Service-ful GraphQL subscription handler constructor in `opraying/effect/GraphQL`.
+pub fn[Vars, Data, Err, R] Subscription::handler_in(
+  self : Subscription[Vars, Data],
+  f : (Vars) -> @Stream.Stream[Data, Err, R],
+) -> HandlerEntryIn[R] {
+  let unit_vars = ffi_gql_is_unit_vars(@ffi.js(self))
+  {
+    name: self.name(),
+    is_subscription: true,
+    fn_js: @ffi.js(fn(raw_vars : @ffi.Js) -> @ffi.Js {
+      let arg : @ffi.Js = if unit_vars { @ffi.js(()) } else { raw_vars }
+      @ffi.ffi_stream_map_error(@ffi.js(f(arg.cast())), ffi_gql_box_err)
+    }),
+    _phantom: None,
   }
 }
 
@@ -381,7 +502,7 @@ pub fn GraphQLGroup::merge(
 }
 
 ///|
-/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
+/// - **Upstream**: `effect/graphql/GraphQLGroup.GraphQLGroup.operations`
 pub fn GraphQLGroup::operation_names(self : GraphQLGroup) -> Array[String] {
   Array::from_fixed_array(ffi_gql_group_op_names(@ffi.js(self)))
 }
@@ -452,12 +573,27 @@ pub(all) struct GraphQLRequestView {
 }
 
 ///|
+fn make_request_view(req : @ffi.Js) -> GraphQLRequestView {
+  {
+    operation_name: ffi_gql_req_op_name(req),
+    kind: ffi_gql_req_kind(req),
+    query: ffi_gql_req_query(req),
+    variables_json: ffi_gql_req_vars_json(req),
+  }
+}
+
+///|
 /// Build an in-memory `GraphQLProtocol` layer answering raw JSON GraphQL envelopes
-/// (ideal for testing Schema encoding/decoding, `ResponseError`, and `Resolver` batching).
+/// for both queries/mutations (`execute`) and optional subscriptions (`subscribe`).
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[E, RIn] scripted_protocol_layer(
   execute : (GraphQLRequestView) -> @Effect.Effect[
+    String,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ],
+  subscribe? : (GraphQLRequestView) -> @Stream.Stream[
     String,
     @Effect.NoError,
     @Effect.NoEnv,
@@ -468,20 +604,71 @@ pub fn[E, RIn] scripted_protocol_layer(
   let empty_stream = @ffi.ffi_stream_from_array(empty_items)
   let proto : GraphQLProtocol = ffi_gql_scripted_protocol(
     fn(req) {
-      let view : GraphQLRequestView = {
-        operation_name: ffi_gql_req_op_name(req),
-        kind: ffi_gql_req_kind(req),
-        query: ffi_gql_req_query(req),
-        variables_json: ffi_gql_req_vars_json(req),
-      }
+      let view = make_request_view(req)
       @ffi.ffi_map(@ffi.js(execute(view)), fn(body_js) {
         let body_str : String = body_js.cast()
         ffi_gql_scripted_answer(body_str, status)
       })
     },
-    empty_stream,
+    fn(req) {
+      match subscribe {
+        None => empty_stream
+        Some(sub_fn) => {
+          let view = make_request_view(req)
+          @ffi.ffi_stream_map(@ffi.js(sub_fn(view)), fn(body_js) {
+            let body_str : String = body_js.cast()
+            ffi_gql_scripted_answer(body_str, status)
+          })
+        }
+      }
+    },
   ).cast()
   @Effect.Layer::succeed(proto)
+}
+
+///|
+/// Build a service-ful in-memory `GraphQLProtocol` layer whose `execute` and optional
+/// `subscribe` handlers may access services from `RIn`.
+///
+/// - **Extension**: Service-ful scripted `GraphQLProtocol` test layer in `opraying/effect/GraphQL`.
+pub fn[E, RIn] scripted_protocol_layer_in(
+  execute : (GraphQLRequestView) -> @Effect.Effect[String, @Effect.NoError, RIn],
+  subscribe? : (GraphQLRequestView) -> @Stream.Stream[
+    String,
+    @Effect.NoError,
+    RIn,
+  ],
+  status~ : Int32 = 200,
+) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn] {
+  let svc_key = @ffi.ffi_service_key_cached("effect/graphql/GraphQLProtocol")
+  let empty_items : FixedArray[@ffi.Js] = []
+  let empty_stream = @ffi.ffi_stream_from_array(empty_items)
+  let build = @ffi.ffi_map(@ffi.ffi_effect_context(), fn(ctx) {
+    ffi_gql_scripted_protocol(
+      fn(req) {
+        let view = make_request_view(req)
+        let eff = @ffi.ffi_map(@ffi.js(execute(view)), fn(body_js) {
+          let body_str : String = body_js.cast()
+          ffi_gql_scripted_answer(body_str, status)
+        })
+        @ffi.ffi_provide_layer(eff, ctx)
+      },
+      fn(req) {
+        match subscribe {
+          None => empty_stream
+          Some(sub_fn) => {
+            let view = make_request_view(req)
+            let st = @ffi.ffi_stream_map(@ffi.js(sub_fn(view)), fn(body_js) {
+              let body_str : String = body_js.cast()
+              ffi_gql_scripted_answer(body_str, status)
+            })
+            ffi_gql_stream_provide(st, ctx)
+          }
+        }
+      },
+    )
+  })
+  @Effect.unsafe_layer_from_js(@ffi.ffi_layer_effect(svc_key, build))
 }
 
 ///|
@@ -570,6 +757,33 @@ pub fn[E, RIn] GraphQLClient::layer_test(
 }
 
 ///|
+/// Build a service-ful `Layer` providing `GraphQLClient` backed by typed test handlers
+/// whose execution requires services in `RIn`.
+///
+/// - **Extension**: Service-ful GraphQL mock client layer builder in `opraying/effect/GraphQL`.
+pub fn[E, RIn] GraphQLClient::layer_test_in(
+  group : GraphQLGroup,
+  handlers : ArrayView[HandlerEntryIn[RIn]],
+) -> @Effect.Layer[@Effect.Provided[GraphQLClient], E, RIn] {
+  let svc_key = @ffi.ffi_service_key_cached("effect/graphql/GraphQLClient")
+  let build = @ffi.ffi_map(@ffi.ffi_effect_context(), fn(ctx) {
+    let pairs : FixedArray[@ffi.Js] = FixedArray::makei(handlers.length(), fn(
+      i,
+    ) {
+      let h = handlers[i]
+      let wrapped = if h.is_subscription {
+        ffi_gql_wrap_handler_ctx(h.fn_js, ctx, ffi_gql_stream_provide)
+      } else {
+        ffi_gql_wrap_handler_ctx(h.fn_js, ctx, @ffi.ffi_provide_layer)
+      }
+      @ffi.ffi_pair(@ffi.js(h.name), wrapped)
+    })
+    ffi_gql_client_make_test(@ffi.js(group))(ffi_gql_from_entries(pairs))
+  })
+  @Effect.unsafe_layer_from_js(@ffi.ffi_layer_effect(svc_key, build))
+}
+
+///|
 /// Execute a typed query or mutation against `self`.
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
@@ -634,11 +848,142 @@ pub fn[Vars, Item, R] GraphQLClient::subscribe(
   variables : Vars,
 ) -> @Stream.Stream[Item, GraphQLError, R] {
   let sub_name = sub.name()
+  let vars_js : @ffi.Js = if ffi_gql_is_unit_vars(@ffi.js(sub)) {
+    @ffi.ffi_undefined()
+  } else {
+    @ffi.js(variables)
+  }
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      ffi_gql_subscribe(@ffi.js(self), sub_name, @ffi.js(variables)),
+      ffi_gql_subscribe(@ffi.js(self), sub_name, vars_js),
       fn(e) { decode_gql_error(sub_name, e) },
     ),
+  )
+}
+
+// ---- Cursor Pagination (`GraphQLClient.pages` / `items`) ------------------------
+
+///|
+/// Cursor pagination metadata (`pageInfo`) for `GraphQLClient::pages` and `GraphQLClient::items`.
+#derive(Eq, Debug)
+pub(all) struct PageInfo {
+  has_next_page : Bool
+  end_cursor : String?
+}
+
+///|
+pub extend PageInfo with Eq::{equal, not_equal}
+
+///|
+pub extend PageInfo with Debug::{to_repr}
+
+///|
+/// One cursor-paginated connection returned by a GraphQL query (`pageInfo` + `nodes`).
+pub(all) struct Connection[Item] {
+  page_info : PageInfo
+  nodes : Array[Item]
+}
+
+///|
+/// Page forward through a cursor-paginated GraphQL connection, emitting one `Connection[Item]`
+/// per page (`GraphQLClient.pages`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.pages`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#pages
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L628
+pub fn[Vars, Res, Item, R] GraphQLClient::pages(
+  self : GraphQLClient,
+  op : Operation[Vars, Res],
+  variables~ : (String?) -> Vars,
+  connection~ : (Res) -> Connection[Item]?,
+) -> @Stream.Stream[Connection[Item], GraphQLError, R] {
+  let op_name = op.name()
+  let raw = ffi_gql_paginate(
+    ffi_gql_client_pages,
+    @ffi.js(self),
+    op_name,
+    fn(after_js) {
+      let after : String? = if @ffi.ffi_is_nullish(after_js) {
+        None
+      } else {
+        Some(after_js.cast())
+      }
+      @ffi.js(variables(after))
+    },
+    fn(res_js) {
+      match connection(res_js.cast()) {
+        None => @ffi.ffi_null()
+        Some(conn) => {
+          let cursor_js : @ffi.Js = match conn.page_info.end_cursor {
+            Some(c) => @ffi.js(c)
+            None => @ffi.ffi_null()
+          }
+          ffi_gql_make_js_page_conn(
+            conn.page_info.has_next_page,
+            cursor_js,
+            @ffi.js(conn),
+          )
+        }
+      }
+    },
+  )
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map(
+      @ffi.ffi_stream_map_error(raw, fn(e) { decode_gql_error(op_name, e) }),
+      ffi_gql_unwrap_js_page_conn,
+    ),
+  )
+}
+
+///|
+/// Page forward through a cursor-paginated GraphQL connection, flattening each page's `nodes`
+/// into a single typed `Stream[Item, GraphQLError, R]` (`GraphQLClient.items`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.items`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#items
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L727
+pub fn[Vars, Res, Item, R] GraphQLClient::items(
+  self : GraphQLClient,
+  op : Operation[Vars, Res],
+  variables~ : (String?) -> Vars,
+  connection~ : (Res) -> Connection[Item]?,
+) -> @Stream.Stream[Item, GraphQLError, R] {
+  let op_name = op.name()
+  let raw = ffi_gql_paginate(
+    ffi_gql_client_items,
+    @ffi.js(self),
+    op_name,
+    fn(after_js) {
+      let after : String? = if @ffi.ffi_is_nullish(after_js) {
+        None
+      } else {
+        Some(after_js.cast())
+      }
+      @ffi.js(variables(after))
+    },
+    fn(res_js) {
+      match connection(res_js.cast()) {
+        None => @ffi.ffi_null()
+        Some(conn) => {
+          let cursor_js : @ffi.Js = match conn.page_info.end_cursor {
+            Some(c) => @ffi.js(c)
+            None => @ffi.ffi_null()
+          }
+          let nodes : FixedArray[@ffi.Js] = FixedArray::makei(
+            conn.nodes.length(),
+            fn(i) { @ffi.js(conn.nodes[i]) },
+          )
+          ffi_gql_make_js_items_conn(
+            conn.page_info.has_next_page,
+            cursor_js,
+            nodes,
+          )
+        }
+      }
+    },
+  )
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(raw, fn(e) { decode_gql_error(op_name, e) }),
   )
 }
 
@@ -679,6 +1024,38 @@ pub fn[Key, Vars, Res, Item] Resolver::ordered(
 }
 
 ///|
+/// Create a key-matched batch `Resolver` (`GraphQLResolver.findById`) that coalesces
+/// concurrent lookups even when results arrive out of order or omit missing keys.
+/// Missing keys fail with `GraphQLError(kind=NotFound, ...)`.
+///
+/// - **Upstream**: `effect/graphql/GraphQLResolver.findById`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLResolver#findById
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLResolver.ts#L474
+pub fn[Key, Vars, Res, Item] Resolver::find_by_id(
+  client : GraphQLClient,
+  op : Operation[Vars, Res],
+  key~ : (Item) -> Key,
+  variables~ : (Array[Key]) -> Vars,
+  extract~ : (Res) -> Array[Item],
+) -> Resolver[Key, Item] {
+  ffi_gql_find_by_id_resolver(
+    ffi_gql_resolver_find_by_id,
+    @ffi.js(client),
+    op.name(),
+    fn(raw_item) { @ffi.js(key(raw_item.cast())) },
+    fn(raw_keys) {
+      let keys = Array::makei(raw_keys.length(), fn(i) { raw_keys[i].cast() })
+      @ffi.js(variables(keys))
+    },
+    fn(raw_res) {
+      let items = extract(raw_res.cast())
+      FixedArray::makei(items.length(), fn(i) { @ffi.js(items[i]) })
+    },
+    @ffi.ffi_map,
+  ).cast()
+}
+
+///|
 /// Request a single `key` through `self` (`GraphQLResolver.request`), batching
 /// concurrent fiber calls automatically.
 ///
@@ -696,4 +1073,143 @@ pub fn[Key, Item, R] Resolver::request(
       decode_gql_error("GraphQLResolver", e)
     }),
   )
+}
+
+///|
+/// Return the middleware key names registered directly on this `GraphQLGroup`.
+///
+/// - **Upstream**: `effect/graphql/GraphQLGroup.GraphQLGroup.middlewares`
+pub fn GraphQLGroup::middleware_keys(self : GraphQLGroup) -> Array[String] {
+  Array::from_fixed_array(ffi_gql_group_mw_keys(@ffi.js(self)))
+}
+
+///|
+/// Execute a raw GraphQL operation directly against a `GraphQLProtocol` service
+/// and decode its response payload as `Json`.
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.GraphQLProtocol.execute`
+pub fn[R] GraphQLProtocol::execute_json(
+  self : GraphQLProtocol,
+  query~ : String,
+  operation_name? : String,
+) -> @Effect.Effect[Json, GraphQLError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_gql_protocol_execute(@ffi.js(self), query, operation_name),
+        fn(e) { decode_gql_error("GraphQLProtocol", e) },
+      ),
+      fn(raw) { @ffi.js(@ffi.ffi_js_to_json(raw)) },
+    ),
+  )
+}
+
+///|
+/// Construct a `GraphQLError` representing a transport failure (`effect/graphql/GraphQLClientError.TransportError`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClientError.TransportError`
+pub fn GraphQLError::transport(
+  operation~ : String,
+  message~ : String,
+) -> GraphQLError {
+  GraphQLError(kind=Transport, operation~, message~)
+}
+
+///|
+/// Construct a `GraphQLError` representing a request encoding failure (`effect/graphql/GraphQLClientError.EncodeError`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClientError.EncodeError`
+pub fn GraphQLError::encode(
+  operation~ : String,
+  message~ : String,
+) -> GraphQLError {
+  GraphQLError(kind=Encode, operation~, message~)
+}
+
+///|
+/// Construct a `GraphQLError` representing a response decoding failure (`effect/graphql/GraphQLClientError.DecodeError`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClientError.DecodeError`
+pub fn GraphQLError::decode(
+  operation~ : String,
+  message~ : String,
+) -> GraphQLError {
+  GraphQLError(kind=Decode, operation~, message~)
+}
+
+///|
+/// Construct a `GraphQLError` representing a cursor pagination failure (`effect/graphql/GraphQLClientError.PaginationError`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClientError.PaginationError`
+pub fn GraphQLError::pagination(
+  operation~ : String,
+  message~ : String,
+) -> GraphQLError {
+  GraphQLError(kind=Pagination, operation~, message~)
+}
+
+///|
+/// Attach a `GraphQLMiddleware` service tag to `self` (`GraphQLGroup.middleware`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLGroup.GraphQLGroup.middleware`
+pub fn GraphQLGroup::with_middleware(
+  self : GraphQLGroup,
+  middleware : GraphQLMiddlewareServiceOut,
+) -> GraphQLGroup {
+  ffi_gql_group_middleware(@ffi.js(self), @ffi.js(middleware)).cast()
+}
+
+///|
+/// Schema for a raw GraphQL `ExecutionResult` envelope (`effect/graphql/GraphQLProtocol.ExecutionResult`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.ExecutionResult`
+pub fn execution_result_schema() -> @Schema.Schema[Json, @Schema.Unknown] {
+  @Schema.unsafe_from_js(ffi_gql_const("GraphQLProtocol", "ExecutionResult"))
+}
+
+///|
+/// Execute a raw GraphQL subscription against a `GraphQLProtocol` service
+/// and decode each streamed event as `Json` (`GraphQLProtocol.subscribe`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.GraphQLProtocol.subscribe`
+pub fn[R] GraphQLProtocol::subscribe_json(
+  self : GraphQLProtocol,
+  query~ : String,
+  operation_name? : String,
+) -> @Stream.Stream[Json, GraphQLError, R] {
+  let raw = ffi_gql_protocol_subscribe(@ffi.js(self), query, operation_name)
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map(
+      @ffi.ffi_stream_map_error(raw, fn(e) {
+        decode_gql_error("GraphQLProtocol", e)
+      }),
+      fn(item) { @ffi.js(@ffi.ffi_js_to_json(item)) },
+    ),
+  )
+}
+
+///|
+/// Return `true` when `self` provides a URL resolver (`GraphQLProtocol.url`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.GraphQLProtocol.url`
+pub fn GraphQLProtocol::has_url_resolver(self : GraphQLProtocol) -> Bool {
+  ffi_gql_protocol_has_url(@ffi.js(self))
+}
+
+///|
+/// Return `true` when upstream `GraphQLClient.defaultSubscriptionRetry` schedule is available.
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.defaultSubscriptionRetry`
+pub fn GraphQLClient::has_default_subscription_retry() -> Bool {
+  !@ffi.ffi_is_undefined(
+    ffi_gql_const("GraphQLClient", "defaultSubscriptionRetry"),
+  )
+}
+
+///|
+/// Return `true` when upstream `GraphQLResolver.aliased` helper is available.
+///
+/// - **Upstream**: `effect/graphql/GraphQLResolver.aliased`
+pub fn Resolver::supports_aliased_batching() -> Bool {
+  !@ffi.ffi_is_undefined(ffi_gql_const("GraphQLResolver", "aliased"))
 }

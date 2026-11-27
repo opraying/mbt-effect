@@ -535,7 +535,7 @@ pub fn memory(
                 offset
               }
               let end = if bytes_to_read < 0 ||
-                start + bytes_to_read > data.length() {
+                bytes_to_read > data.length() - start {
                 data.length()
               } else {
                 start + bytes_to_read

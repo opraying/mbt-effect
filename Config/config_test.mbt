@@ -105,3 +105,61 @@ test "Config & ConfigProvider: map, nested, defaults, option, or_else, dotenv, s
   }
   assert_eq(val_err, Some(@Config.ConfigError(message="must exceed 10")))
 }
+
+///|
+test "Config: typed array and record constructors decode env and json sources" {
+  let env_prov = @Config.ConfigProvider::from_map({
+    "PORTS": "8080;9090",
+    "LIMITS": "cpu=2,mem=4",
+  })
+  assert_eq(
+    @Config.array(@Schema.int(), name="PORTS", separator=";")
+    .parse(env_prov)
+    .run_sync(),
+    [8080, 9090],
+  )
+  assert_eq(
+    @Config.record(@Schema.string(), @Schema.int(), name="LIMITS")
+    .parse(env_prov)
+    .run_sync(),
+    { "cpu": 2, "mem": 4 },
+  )
+
+  let json_prov = @Config.ConfigProvider::from_json_value({
+    "PORTS": [3000, 3001],
+    "LIMITS": { "workers": 8 },
+  })
+  assert_eq(
+    @Config.array(@Schema.int(), name="PORTS").parse(json_prov).run_sync(),
+    [3000, 3001],
+  )
+  assert_eq(
+    @Config.record(@Schema.string(), @Schema.int(), name="LIMITS")
+    .parse(json_prov)
+    .run_sync(),
+    { "workers": 8 },
+  )
+
+  let bad_arr = @Config.array(@Schema.int(), name="PORTS", separator=";")
+    .parse(@Config.ConfigProvider::from_map({ "PORTS": "8080;not_int" }))
+    .run_sync_exit()
+  assert_true(
+    match bad_arr {
+      Failure(Fail(err)) => err.message().length() > 0
+      _ => false
+    },
+  )
+}
+
+///|
+test "Config: ConfigProvider::load reads present and missing paths" {
+  let prov = @Config.ConfigProvider::from_map({ "A_B": "hello" })
+  let present : @Config.Node? = (
+    prov.load(["A_B"]) :
+    @Effect.Effect[@Config.Node?, @Config.ConfigError, @Effect.NoEnv]).run_sync()
+  let missing : @Config.Node? = (
+    prov.load(["MISSING"]) :
+    @Effect.Effect[@Config.Node?, @Config.ConfigError, @Effect.NoEnv]).run_sync()
+  assert_true(present is Some(_))
+  assert_true(missing is None)
+}

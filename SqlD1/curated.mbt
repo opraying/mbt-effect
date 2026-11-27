@@ -58,5 +58,10 @@ pub fn[RIn] layer_db(
   prepare_cache_ttl? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
   let cfg = d1_config(db, prepare_cache_size?, prepare_cache_ttl?)
-  @Effect.Layer::unsafe_from_promise(ffi_curated_d1_layer(@ffi.js(cfg)))
+  let raw : @Effect.Layer[
+    @Effect.Provided[@Sql.SqlClient],
+    @Effect.RawError,
+    RIn,
+  ] = @Effect.Layer::unsafe_from_promise(ffi_curated_d1_layer(@ffi.js(cfg)))
+  raw.map_error(fn(e) { @Sql.SqlError::from_raw(e) })
 }

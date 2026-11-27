@@ -2,23 +2,30 @@
 package "opraying/effect/OpenTelemetry"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/Effect",
   "opraying/effect/Observe",
   "opraying/effect/Schema",
 }
 
 // Values
+pub fn in_memory_span_processor() -> (SpanProcessorHandle, () -> Array[RecordedSpan])
+
 pub fn[E, RIn] node_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] node_sdk_layer_empty() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[V, E, RIn] node_sdk_layer_tracer_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[RIn] node_sdk_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
+
 pub fn[E, RIn] otel_logger_layer(merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[V, E, RIn] otel_logger_layer_logger_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R] otel_logger_log_level_to_severity_number(@Effect.LogLevel) -> @Effect.Effect[SeverityNumber, E, R]
+
+pub fn[E, R : HasOtelLoggerProvider] otel_logger_make() -> @Effect.Effect[@Observe.Logger, E, R]
 
 pub fn[E, R : HasOtelLoggerProvider] otel_logger_provider() -> @Effect.Effect[OtelLoggerProvider, E, R]
 
@@ -34,6 +41,8 @@ pub fn[E, R : HasOtelTraceState] otel_trace_state() -> @Effect.Effect[OtelTraceS
 
 pub fn[E, R : HasOtelTracer] otel_tracer() -> @Effect.Effect[OtelTracer, E, R]
 
+pub fn[R] otel_tracer_current_otel_span() -> @Effect.Effect[@Schema.Unknown, @Effect.NoSuchElementError, R]
+
 pub fn[E, RIn] otel_tracer_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] otel_tracer_layer_global() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
@@ -45,6 +54,8 @@ pub fn[E, RIn] otel_tracer_layer_global_tracer() -> @Effect.Layer[@Effect.NoEnv,
 pub fn[E, RIn] otel_tracer_layer_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] otel_tracer_layer_without_otel_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, R : HasOtelTracer] otel_tracer_make() -> @Effect.Effect[@Observe.Tracer, E, R]
 
 pub fn[E, R] otel_tracer_make_external_span(trace_id~ : String, span_id~ : String, trace_flags? : Double, trace_state? : @Schema.Unknown) -> @Effect.Effect[@Observe.ExternalSpan, E, R]
 
@@ -62,9 +73,15 @@ pub fn[E, RIn] resource_layer_empty() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[V, E, RIn] resource_layer_from_env(V) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[RIn] resource_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String]) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
+
+pub fn sdk_config(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> Configuration
+
 pub fn[E, RIn] web_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[V, E, RIn] web_sdk_layer_tracer_provider(V, config? : WebSdkConfig) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[RIn] web_sdk_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
 
 // Errors
 
@@ -100,6 +117,19 @@ pub type OtelTracerProvider
 pub fn OtelTracerProvider::service_id() -> String
 pub impl @Effect.ServiceTag for OtelTracerProvider
 
+#derive(Eq, @debug.Debug)
+pub(all) struct RecordedSpan {
+  name : String
+  trace_id : String
+  span_id : String
+  parent_span_id : String?
+  status_code : Int32
+  attributes : Map[String, String]
+}
+pub fn RecordedSpan::equal(Self, Self) -> Bool
+pub fn RecordedSpan::not_equal(Self, Self) -> Bool
+pub fn RecordedSpan::to_repr(Self) -> @debug.Repr
+
 #external
 pub type Resource
 pub fn Resource::service_id() -> String
@@ -110,6 +140,9 @@ pub type SeverityNumber
 
 #external
 pub type SpanContext
+
+#external
+pub type SpanProcessorHandle
 
 #external
 pub type WebSdkConfig

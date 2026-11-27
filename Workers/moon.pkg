@@ -2,7 +2,14 @@
 
 import {
   "opraying/effect/Effect",
+  "opraying/effect/Schema",
   "opraying/effect/internal/ffi",
 }
 
 supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+  "opraying/effect/State",
+} for "test"

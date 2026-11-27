@@ -14,11 +14,9 @@ import {
 // Values
 pub fn client_error_is_fatal_close_code(Int32) -> Bool
 
-pub fn[R] client_items(OperationMethod, options? : GraphQLClientOptionsHandle) -> @Stream.Stream[@Schema.Unknown, Error, R]
-
-pub fn[R] client_pages(OperationMethod, options? : GraphQLClientOptionsHandle) -> @Stream.Stream[@Schema.Unknown, Error, R]
-
 pub fn enum_literals(Literals) -> Refine
+
+pub fn execution_result_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
 pub fn[E, R : HasGraphQLClient] graphql_client() -> @Effect.Effect[GraphQLClient, E, R]
 
@@ -46,11 +44,13 @@ pub fn[Vars, VEnc, Res, REnc] query(String, document~ : String, variables~ : @Sc
 
 pub fn[Res, REnc] query_no_vars(String, document~ : String, result~ : @Schema.Schema[Res, REnc]) -> Operation[Unit, Res]
 
-pub fn resolver_find_by_id(OperationMethod, options? : GraphQLResolverOptionsHandle) -> RequestResolver
+pub fn[E, RIn] scripted_protocol_layer((GraphQLRequestView) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv], subscribe? : (GraphQLRequestView) -> @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv], status? : Int32) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn]
 
-pub fn[E, RIn] scripted_protocol_layer((GraphQLRequestView) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv], status? : Int32) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn]
+pub fn[E, RIn] scripted_protocol_layer_in((GraphQLRequestView) -> @Effect.Effect[String, @Effect.NoError, RIn], subscribe? : (GraphQLRequestView) -> @Stream.Stream[String, @Effect.NoError, RIn], status? : Int32) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn]
 
 pub fn[Vars, VEnc, Item, IEnc] subscription(String, document~ : String, variables~ : @Schema.Schema[Vars, VEnc], result~ : @Schema.Schema[Item, IEnc]) -> Subscription[Vars, Item]
+
+pub fn[Item, IEnc] subscription_no_vars(String, document~ : String, result~ : @Schema.Schema[Item, IEnc]) -> Subscription[Unit, Item]
 
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] websocket_protocol_layer(String) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn]
 
@@ -59,20 +59,30 @@ pub fn[E, RIn : @Socket.HasWebSocketConstructor] websocket_protocol_layer(String
 pub(all) suberror GraphQLError {
   GraphQLError(kind~ : GraphQLErrorKind, operation~ : String, message~ : String)
 }
+pub fn GraphQLError::decode(operation~ : String, message~ : String) -> Self
+pub fn GraphQLError::encode(operation~ : String, message~ : String) -> Self
 pub fn GraphQLError::equal(Self, Self) -> Bool
 pub fn GraphQLError::from_raw(@Effect.RawError) -> Self
 pub fn GraphQLError::handler(operation~ : String, message~ : String) -> Self
 pub fn GraphQLError::kind(Self) -> GraphQLErrorKind
 pub fn GraphQLError::message(Self) -> String
 pub fn GraphQLError::not_equal(Self, Self) -> Bool
+pub fn GraphQLError::not_found(operation~ : String, message~ : String) -> Self
 pub fn GraphQLError::operation(Self) -> String
 pub fn GraphQLError::output(Self, &Logger) -> Unit
+pub fn GraphQLError::pagination(operation~ : String, message~ : String) -> Self
 pub fn GraphQLError::response(operation~ : String, message~ : String) -> Self
 pub fn GraphQLError::to_repr(Self) -> @debug.Repr
 pub fn GraphQLError::to_string(Self) -> String
+pub fn GraphQLError::transport(operation~ : String, message~ : String) -> Self
 pub impl Show for GraphQLError
 
 // Types and methods
+pub(all) struct Connection[Item] {
+  page_info : PageInfo
+  nodes : Array[Item]
+}
+
 #external
 pub type GraphQLAny
 
@@ -80,15 +90,16 @@ pub type GraphQLAny
 pub type GraphQLClient
 pub fn[Vars, Res, R] GraphQLClient::execute(Self, Operation[Vars, Res], Vars) -> @Effect.Effect[Res, GraphQLError, R]
 pub fn[Vars, Res, R] GraphQLClient::execute_partial(Self, Operation[Vars, Res], Vars) -> @Effect.Effect[PartialResult[Res], GraphQLError, R]
+pub fn GraphQLClient::has_default_subscription_retry() -> Bool
+pub fn[Vars, Res, Item, R] GraphQLClient::items(Self, Operation[Vars, Res], variables~ : (String?) -> Vars, connection~ : (Res) -> Connection[Item]?) -> @Stream.Stream[Item, GraphQLError, R]
 pub fn[E, RIn] GraphQLClient::layer_test(GraphQLGroup, Array[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, RIn] GraphQLClient::layer_test_in(GraphQLGroup, ArrayView[HandlerEntryIn[RIn]]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, R : HasGraphQLProtocol] GraphQLClient::make(GraphQLGroup) -> @Effect.Effect[Self, E, R]
 pub fn GraphQLClient::make_test(GraphQLGroup, Array[HandlerEntry]) -> Self
+pub fn[Vars, Res, Item, R] GraphQLClient::pages(Self, Operation[Vars, Res], variables~ : (String?) -> Vars, connection~ : (Res) -> Connection[Item]?) -> @Stream.Stream[Connection[Item], GraphQLError, R]
 pub fn GraphQLClient::service_id() -> String
 pub fn[Vars, Item, R] GraphQLClient::subscribe(Self, Subscription[Vars, Item], Vars) -> @Stream.Stream[Item, GraphQLError, R]
 pub impl @Effect.ServiceTag for GraphQLClient
-
-#external
-pub type GraphQLClientOptionsHandle
 
 #derive(Eq, @debug.Debug)
 pub(all) enum GraphQLErrorKind {
@@ -98,6 +109,7 @@ pub(all) enum GraphQLErrorKind {
   Decode
   Pagination
   Handler
+  NotFound
 }
 pub fn GraphQLErrorKind::equal(Self, Self) -> Bool
 pub fn GraphQLErrorKind::not_equal(Self, Self) -> Bool
@@ -112,7 +124,9 @@ pub fn[Vars, Res] GraphQLGroup::add(Self, Operation[Vars, Res]) -> Self
 pub fn[Vars, Item] GraphQLGroup::add_subscription(Self, Subscription[Vars, Item]) -> Self
 pub fn GraphQLGroup::empty() -> Self
 pub fn GraphQLGroup::merge(Self, Self) -> Self
+pub fn GraphQLGroup::middleware_keys(Self) -> Array[String]
 pub fn GraphQLGroup::operation_names(Self) -> Array[String]
+pub fn GraphQLGroup::with_middleware(Self, GraphQLMiddlewareServiceOut) -> Self
 
 #external
 pub type GraphQLMiddlewareServiceOut
@@ -122,7 +136,10 @@ pub type GraphQLOtherTypenameOut
 
 #external
 pub type GraphQLProtocol
+pub fn[R] GraphQLProtocol::execute_json(Self, query~ : String, operation_name? : String) -> @Effect.Effect[@json.Json, GraphQLError, R]
+pub fn GraphQLProtocol::has_url_resolver(Self) -> Bool
 pub fn GraphQLProtocol::service_id() -> String
+pub fn[R] GraphQLProtocol::subscribe_json(Self, query~ : String, operation_name? : String) -> @Stream.Stream[@json.Json, GraphQLError, R]
 pub impl @Effect.ServiceTag for GraphQLProtocol
 
 #external
@@ -145,10 +162,12 @@ pub(all) struct GraphQLRequestView {
   variables_json : String
 }
 
-#external
-pub type GraphQLResolverOptionsHandle
-
 pub struct HandlerEntry {
+  // private fields
+}
+pub fn[R] HandlerEntry::lift(Self) -> HandlerEntryIn[R]
+
+pub struct HandlerEntryIn[R] {
   // private fields
 }
 
@@ -162,11 +181,18 @@ pub type Literals
 pub type Operation[Vars, Res]
 pub fn[Vars, Res] Operation::document(Self[Vars, Res]) -> String
 pub fn[Vars, Res] Operation::handler(Self[Vars, Res], (Vars) -> @Effect.Effect[Res, GraphQLError, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Vars, Data, Err, R] Operation::handler_in(Self[Vars, Data], (Vars) -> @Effect.Effect[Data, Err, R]) -> HandlerEntryIn[R]
 pub fn[Vars, Res] Operation::kind(Self[Vars, Res]) -> String
 pub fn[Vars, Res] Operation::name(Self[Vars, Res]) -> String
 
-#external
-pub type OperationMethod
+#derive(Eq, @debug.Debug)
+pub(all) struct PageInfo {
+  has_next_page : Bool
+  end_cursor : String?
+}
+pub fn PageInfo::equal(Self, Self) -> Bool
+pub fn PageInfo::not_equal(Self, Self) -> Bool
+pub fn PageInfo::to_repr(Self) -> @debug.Repr
 
 pub(all) struct PartialResult[A] {
   data : A
@@ -177,17 +203,17 @@ pub(all) struct PartialResult[A] {
 pub type Refine
 
 #external
-pub type RequestResolver
-
-#external
 pub type Resolver[Key, Item]
+pub fn[Key, Vars, Res, Item] Resolver::find_by_id(GraphQLClient, Operation[Vars, Res], key~ : (Item) -> Key, variables~ : (Array[Key]) -> Vars, extract~ : (Res) -> Array[Item]) -> Self[Key, Item]
 pub fn[Key, Vars, Res, Item] Resolver::ordered(GraphQLClient, Operation[Vars, Res], variables~ : (Array[Key]) -> Vars, extract~ : (Res) -> Array[Item]) -> Self[Key, Item]
 pub fn[Key, Item, R] Resolver::request(Self[Key, Item], Key) -> @Effect.Effect[Item, GraphQLError, R]
+pub fn Resolver::supports_aliased_batching() -> Bool
 
 #external
 pub type Subscription[Vars, Item]
 pub fn[Vars, Item] Subscription::document(Self[Vars, Item]) -> String
 pub fn[Vars, Item] Subscription::handler(Self[Vars, Item], (Vars) -> @Stream.Stream[Item, GraphQLError, @Effect.NoEnv]) -> HandlerEntry
+pub fn[Vars, Data, Err, R] Subscription::handler_in(Self[Vars, Data], (Vars) -> @Stream.Stream[Data, Err, R]) -> HandlerEntryIn[R]
 pub fn[Vars, Item] Subscription::name(Self[Vars, Item]) -> String
 
 // Type aliases

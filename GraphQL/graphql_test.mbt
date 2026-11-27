@@ -204,3 +204,343 @@ async test "GraphQL: scripted protocol validates Schema codecs, ResponseError, p
     ),
   )
 }
+
+///|
+suberror ForeignGqlBoom {
+  ForeignGqlBoom(String)
+}
+
+///|
+struct PrefixConfig {
+  prefix : String
+}
+
+///|
+impl @Effect.ServiceTag for PrefixConfig with fn service_id() {
+  "test/graphql/PrefixConfig"
+}
+
+///|
+trait HasPrefixConfig {
+  fn prefix_config_cap(Self) -> @Effect.Provided[PrefixConfig]
+}
+
+///|
+impl HasPrefixConfig for @Effect.Provided[PrefixConfig] with fn prefix_config_cap(
+  self,
+) {
+  self
+}
+
+///|
+fn[E] prefix_svc_layer() -> @Effect.Layer[
+  @Effect.Provided[PrefixConfig],
+  E,
+  @Effect.NoEnv,
+] {
+  @Effect.Layer::succeed(PrefixConfig::{ prefix: "hi:", })
+}
+
+///|
+#derive(Eq, Debug)
+struct RepoNode {
+  id : String
+  name : String
+}
+
+///|
+priv struct ListItemsVars {
+  after : String?
+}
+
+///|
+async test "GraphQL: foreign suberror guard, handler_in + layer_test_in, subscription_no_vars, pagination, and find_by_id" {
+  // 1. Foreign suberror must NOT be miscast as GraphQLError
+  let foreign_raw : @ffi.Js = @ffi.js(ForeignGqlBoom("oops"))
+  let decoded_foreign = @GraphQL.GraphQLError::from_raw(foreign_raw.cast())
+  assert_eq(decoded_foreign.kind(), @GraphQL.Transport)
+
+  let genuine = @GraphQL.GraphQLError::response(
+    operation="Ping",
+    message="real-err",
+  )
+  let decoded_genuine = @GraphQL.GraphQLError::from_raw(@ffi.js(genuine).cast())
+  assert_eq(decoded_genuine, genuine)
+
+  // 2. Service-ful Operation::handler_in, Subscription::handler_in, subscription_no_vars, and layer_test_in
+  let greet = @GraphQL.query(
+    "Greet",
+    document="query Greet($who:String!){greet(who:$who)}",
+    variables=@Schema.string(),
+    result=@Schema.string(),
+  )
+  let fail_foreign = @GraphQL.query_no_vars(
+    "FailForeign",
+    document="query FailForeign{fail}",
+    result=@Schema.string(),
+  )
+  let heartbeat = @GraphQL.subscription_no_vars(
+    "Heartbeat",
+    document="subscription Heartbeat{beat}",
+    result=@Schema.string(),
+  )
+  let group = @GraphQL.GraphQLGroup::empty()
+    .add(greet)
+    .add(fail_foreign)
+    .add_subscription(heartbeat)
+
+  let client_layer = @GraphQL.GraphQLClient::layer_test_in(group, [
+      greet.handler_in(fn(
+        who,
+      ) -> @Effect.Effect[
+        String,
+        @Effect.NoError,
+        @Effect.Provided[PrefixConfig],
+      ] {
+        @Effect.service(HasPrefixConfig::prefix_config_cap).map(fn(cfg) {
+          "\{cfg.prefix}\{who}"
+        })
+      }),
+      fail_foreign.handler_in(fn(_ : Unit) {
+        @Effect.fail(ForeignGqlBoom("foreign-handler-fail"))
+      }),
+      heartbeat.handler_in(fn(
+        _ : Unit,
+      ) -> @Stream.Stream[
+        String,
+        @Effect.NoError,
+        @Effect.Provided[PrefixConfig],
+      ] {
+        @Stream.Stream::from_effect(
+          @Effect.service(HasPrefixConfig::prefix_config_cap).map(fn(cfg) {
+            "\{cfg.prefix}beat"
+          }),
+        )
+      }),
+    ])
+    .provide(prefix_svc_layer())
+    .prove(fn(client) { ClientEnv::{ client, } })
+
+  let in_prog : @Effect.Effect[
+    (String, Array[String], @GraphQL.GraphQLErrorKind),
+    @GraphQL.GraphQLError,
+    ClientEnv,
+  ] = @Effect.gen(g => {
+    let c = @GraphQL.graphql_client().bind(g)
+    let g_res = c.execute(greet, "moon").bind(g)
+    let beats = c.subscribe(heartbeat, ()).run_collect().bind(g)
+    let err_kind = c.execute(fail_foreign, ()).as_(@GraphQL.Response).bind(g) catch {
+        e => e.kind()
+      }
+    (g_res, beats, err_kind)
+  })
+  assert_eq(
+    in_prog.provide_layer(client_layer) |> @Async.wait,
+    ("hi:moon", ["hi:beat"], @GraphQL.Handler),
+  )
+
+  // 3. Scripted protocol: subscription_no_vars, malformed JSON guard, cursor pagination, and Resolver::find_by_id
+  let events_sub = @GraphQL.subscription_no_vars(
+    "Events",
+    document="subscription Events{event}",
+    result=@Schema.struct1(
+      fn(ev) { ev },
+      @Schema.field("event", @Schema.string(), fn(s : String) { s }),
+    ),
+  )
+  let bad_json_op = @GraphQL.query_no_vars(
+    "BadJson",
+    document="query BadJson{ok}",
+    result=@Schema.string(),
+  )
+  let list_items = @GraphQL.query(
+    "ListItems",
+    document="query ListItems($after:String){items(after:$after)}",
+    variables=@Schema.struct1(
+      fn(after) { ListItemsVars::{ after, } },
+      @Schema.field("after", @Schema.nullable(@Schema.string()), fn(
+        v : ListItemsVars,
+      ) {
+        v.after
+      }),
+    ),
+    result=@Schema.struct3(
+      fn(has_next, end_cursor, nodes) {
+        @GraphQL.Connection::{
+          page_info: { has_next_page: has_next, end_cursor, },
+          nodes,
+        }
+      },
+      @Schema.field("hasNextPage", @Schema.bool(), fn(
+        c : @GraphQL.Connection[String],
+      ) {
+        c.page_info.has_next_page
+      }),
+      @Schema.field("endCursor", @Schema.nullable(@Schema.string()), fn(
+        c : @GraphQL.Connection[String],
+      ) {
+        c.page_info.end_cursor
+      }),
+      @Schema.field("nodes", @Schema.array_of(@Schema.string()), fn(
+        c : @GraphQL.Connection[String],
+      ) {
+        c.nodes
+      }),
+    ),
+  )
+  let repo_schema = @Schema.struct2(
+    fn(id, name) { RepoNode::{ id, name, } },
+    @Schema.field("id", @Schema.string(), fn(r : RepoNode) { r.id }),
+    @Schema.field("name", @Schema.string(), fn(r : RepoNode) { r.name }),
+  )
+  let search_repos = @GraphQL.query(
+    "SearchRepos",
+    document="query SearchRepos($ids:[String!]!){repos(ids:$ids){id name}}",
+    variables=@Schema.array_of(@Schema.string()),
+    result=@Schema.struct1(
+      fn(rs) { rs },
+      @Schema.field("repos", @Schema.array_of(repo_schema), fn(
+        rs : Array[RepoNode],
+      ) {
+        rs
+      }),
+    ),
+  )
+  let scripted_group = @GraphQL.GraphQLGroup::empty()
+    .add_subscription(events_sub)
+    .add(bad_json_op)
+    .add(list_items)
+    .add(search_repos)
+
+  let proto_layer = @GraphQL.scripted_protocol_layer_in(
+      fn(req) {
+        @Effect.service(HasPrefixConfig::prefix_config_cap).map(fn(cfg) {
+          if req.operation_name == "BadJson" {
+            "{not valid json"
+          } else if req.operation_name == "ListItems" {
+            if req.variables_json == "{\"after\":null}" {
+              "{\"data\":{\"hasNextPage\":true,\"endCursor\":\"c1\",\"nodes\":[\"a\",\"b\"]}}"
+            } else {
+              "{\"data\":{\"hasNextPage\":false,\"endCursor\":null,\"nodes\":[\"\{cfg.prefix}c\"]}}"
+            }
+          } else {
+            // Return out-of-order and omit "missing"
+            "{\"data\":{\"repos\":[{\"id\":\"r2\",\"name\":\"two\"},{\"id\":\"r1\",\"name\":\"one\"}]}}"
+          }
+        })
+      },
+      subscribe=fn(_req) {
+        @Stream.Stream::from_array([
+          "{\"data\":{\"event\":\"e1\"}}", "{\"data\":{\"event\":\"e2\"}}",
+        ])
+      },
+    )
+    .provide(prefix_svc_layer())
+    .prove(fn(proto) { ProtoEnv::{ proto, } })
+
+  let scripted_prog : @Effect.Effect[
+    (
+      Array[String],
+      @GraphQL.GraphQLErrorKind,
+      Int32,
+      Array[String],
+      String,
+      String,
+      @GraphQL.GraphQLErrorKind,
+    ),
+    @GraphQL.GraphQLError,
+    ProtoEnv,
+  ] = @Effect.gen(g => {
+    let client = @GraphQL.GraphQLClient::make(scripted_group).bind(g)
+    let evs = client.subscribe(events_sub, ()).run_collect().bind(g)
+    let bad_kind = client
+      .execute(bad_json_op, ())
+      .as_(@GraphQL.Response)
+      .bind(g) catch {
+        e => e.kind()
+      }
+    let pages = client
+      .pages(list_items, variables=fn(after) { ListItemsVars::{ after, } }, connection=fn(
+        c,
+      ) {
+        Some(c)
+      })
+      .run_collect()
+      .bind(g)
+    let flat_items = client
+      .items(list_items, variables=fn(after) { ListItemsVars::{ after, } }, connection=fn(
+        c,
+      ) {
+        Some(c)
+      })
+      .run_collect()
+      .bind(g)
+    let resolver : @GraphQL.Resolver[String, RepoNode] = @GraphQL.Resolver::find_by_id(
+      client,
+      search_repos,
+      key=fn(r) { r.id },
+      variables=fn(ids) { ids },
+      extract=fn(rs) { rs },
+    )
+    let (r1, r2) = @Effect.all2(
+      resolver.request("r1"),
+      resolver.request("r2"),
+      concurrency=0,
+    ).bind(g)
+    let missing_kind = resolver
+      .request("missing")
+      .as_(@GraphQL.Response)
+      .bind(g) catch {
+        e => e.kind()
+      }
+    (evs, bad_kind, pages.length(), flat_items, r1.name, r2.name, missing_kind)
+  })
+  assert_eq(
+    scripted_prog.provide_layer(proto_layer) |> @Async.wait,
+    (
+      ["e1", "e2"],
+      @GraphQL.Decode,
+      2,
+      ["a", "b", "hi:c"],
+      "one",
+      "two",
+      @GraphQL.NotFound,
+    ),
+  )
+}
+
+///|
+test "GraphQL: GraphQLGroup operation_names and middleware_keys" {
+  let op = @GraphQL.query(
+    "Ping",
+    document="query Ping { ping }",
+    variables=@Schema.unknown(),
+    result=@Schema.unknown(),
+  )
+  let grp = @GraphQL.GraphQLGroup::empty().add(op)
+  assert_eq(grp.operation_names(), ["Ping"])
+  assert_eq(grp.middleware_keys(), [])
+}
+
+///|
+test "GraphQL: GraphQLError constructors, execution_result_schema, and GraphQLClient/Resolver metadata" {
+  assert_eq(
+    @GraphQL.GraphQLError::transport(operation="Q", message="net").kind(),
+    @GraphQL.Transport,
+  )
+  assert_eq(
+    @GraphQL.GraphQLError::encode(operation="Q", message="enc").kind(),
+    @GraphQL.Encode,
+  )
+  assert_eq(
+    @GraphQL.GraphQLError::decode(operation="Q", message="dec").kind(),
+    @GraphQL.Decode,
+  )
+  assert_eq(
+    @GraphQL.GraphQLError::pagination(operation="Q", message="page").kind(),
+    @GraphQL.Pagination,
+  )
+  let _es = @GraphQL.execution_result_schema()
+  assert_true(@GraphQL.GraphQLClient::has_default_subscription_retry())
+  assert_true(@GraphQL.Resolver::supports_aliased_batching())
+}

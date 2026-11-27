@@ -125,6 +125,41 @@ pub fn JsError::tag(self : JsError) -> String? {
 }
 
 ///|
+extern "js" fn ffi_err_get_string_raw(e : @ffi.Js, field : String) -> @ffi.Js =
+  #| (e, field) => (e !== null && typeof e === "object" && typeof e[field] === "string") ? e[field] : undefined
+
+///|
+extern "js" fn ffi_err_get_int_raw(e : @ffi.Js, field : String) -> @ffi.Js =
+  #| (e, field) => (e !== null && typeof e === "object" && typeof e[field] === "number" && Number.isInteger(e[field]) && e[field] >= -2147483648 && e[field] <= 2147483647) ? (e[field] | 0) : undefined
+
+///|
+/// Read a string field from `self`, returning `None` when missing or non-string.
+///
+/// - **Extension**: Typed JS error field accessor in `opraying/effect/Interop`.
+pub fn JsError::get_string(self : JsError, field : String) -> String? {
+  let v = ffi_err_get_string_raw(@ffi.js(self), field)
+  if @ffi.ffi_is_undefined(v) {
+    None
+  } else {
+    Some(v.cast())
+  }
+}
+
+///|
+/// Read a 32-bit integer field from `self`, returning `None` when missing,
+/// non-numeric, fractional, or outside `Int32` bounds.
+///
+/// - **Extension**: Typed JS error field accessor in `opraying/effect/Interop`.
+pub fn JsError::get_int(self : JsError, field : String) -> Int32? {
+  let v = ffi_err_get_int_raw(@ffi.js(self), field)
+  if @ffi.ffi_is_undefined(v) {
+    None
+  } else {
+    Some(@ffi.ffi_to_int32(v))
+  }
+}
+
+///|
 /// Read a property. Unchecked: the caller states its type.
 ///
 /// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.

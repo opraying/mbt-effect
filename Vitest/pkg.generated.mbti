@@ -24,6 +24,8 @@ pub fn[E, R] before_all(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E
 
 pub fn[E, R] before_each(() -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
 
+pub fn[R] chai() -> @Effect.Effect[Chai, @Effect.UpstreamError, R]
+
 pub fn[E, R] create_expect(test_? : VitestTest) -> @Effect.Effect[ExpectStatic, E, R]
 
 pub fn[E, R] describe(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[SuiteCollector, E, R]
@@ -32,9 +34,13 @@ pub fn[E, R] describe_wrapped(String, (Methods) -> Unit) -> @Effect.Effect[Suite
 
 pub fn[E, R] effect(String, () -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
 
+pub fn[R] evaluated_modules() -> @Effect.Effect[EvaluatedModules, @Effect.UpstreamError, R]
+
 pub fn[V, E, R] expect(V, message? : String) -> @Effect.Effect[Assertion, E, R]
 
 pub fn[T, E, R] expect_type_of(T) -> @Effect.Effect[PositiveExpectTypeOf, E, R]
+
+pub fn[R] experimental() -> @Effect.Effect[ExperimentalApi?, @Effect.UpstreamError, R]
 
 pub fn[T, E, R] inject(T) -> @Effect.Effect[VitestInjectOut, E, R]
 
@@ -43,6 +49,8 @@ pub fn[E, R] it(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[
 pub fn[E, R] layer(@Effect.Layer[R, E, @Effect.NoEnv], concurrent? : Bool, memo_map? : @Effect.MemoMap, timeout? : @Effect.Duration, exclude_test_services? : Bool, build_per_test? : Bool) -> @Effect.Effect[VitestLayerOut, E, R]
 
 pub fn[E, R] live(String, () -> Unit, timeout? : Double) -> @Effect.Effect[Unit, E, R]
+
+pub fn[R] load_vitest() -> @Effect.Effect[VitestApi, @Effect.UpstreamError, R]
 
 pub fn[E, R] make_methods(TestAPI) -> @Effect.Effect[Methods, E, R]
 
@@ -56,11 +64,59 @@ pub fn[E, R] record_artifact(Test, Artifact) -> @Effect.Effect[VitestRecordArtif
 
 pub fn[E, R] should() -> @Effect.Effect[Should, E, R]
 
+pub fn[R] snapshots() -> @Effect.Effect[SnapshotsApi, @Effect.UpstreamError, R]
+
 pub fn[E, R] suite(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[SuiteCollector, E, R]
 
 pub fn[E, R] test_(String, fn_? : () -> Unit, options? : Double) -> @Effect.Effect[Unit, E, R]
 
+pub fn[R] test_runner() -> @Effect.Effect[TestRunner, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_defined(A?) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_equals(A, A, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] utils_assert_exit_failure(@Effect.Exit[A, E], @Effect.Cause[E]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] utils_assert_exit_success(@Effect.Exit[A, E], A) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] utils_assert_failure(Result[A, E], E) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] utils_assert_false(Bool, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] utils_assert_include(String?, String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, C, R] utils_assert_instance_of(A, C, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] utils_assert_match(String, String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_none(A?) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_some(A?, A) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] utils_assert_success(Result[A, E], A) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_true(A, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_assert_undefined(A?) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_deep_strict_equal(A, A, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] utils_does_not_throw(() -> Unit, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
 pub fn[E, R] utils_fail(String) -> @Effect.Effect[Unit, E, R]
+
+pub fn[A, R] utils_not_deep_strict_equal(A, A, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, R] utils_strict_equal(A, A, message? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] utils_throws(() -> Unit, expected_error? : @Effect.RawError) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[A, E, R] utils_throws_async(() -> @Effect.Effect[A, E, @Effect.NoEnv], expected_error? : @Effect.RawError) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+
+pub fn[R] vi() -> @Effect.Effect[VitestUtils, @Effect.UpstreamError, R]
+
+pub fn[R] vitest() -> @Effect.Effect[VitestUtils, @Effect.UpstreamError, R]
 
 // Errors
 
@@ -72,7 +128,21 @@ pub type Artifact
 pub type Assertion
 
 #external
+pub type Chai
+
+#external
+pub type EvaluatedModules
+
+#external
 pub type ExpectStatic
+
+#external
+pub type ExperimentalApi
+
+#external
+pub type LayerSuite[R]
+pub fn[R, E] LayerSuite::test_effect(Self[R], String, () -> @Effect.Effect[Unit, E, R], timeout_ms? : Int32) -> Unit
+pub fn[R, RFull, E] LayerSuite::test_scoped(Self[R], String, () -> @Effect.Effect[Unit, E, RFull], (R, @Effect.Provided[@Effect.Scope]) -> RFull, timeout_ms? : Int32) -> Unit
 
 #external
 pub type Methods
@@ -82,6 +152,9 @@ pub type PositiveExpectTypeOf
 
 #external
 pub type Should
+
+#external
+pub type SnapshotsApi
 
 #external
 pub type SuiteCollector
@@ -94,6 +167,19 @@ pub type TestAPI
 
 #external
 pub type TestContext
+
+#external
+pub type TestRunner
+
+#external
+pub type VitestApi
+pub fn VitestApi::describe(Self, String, () -> Unit) -> Unit
+pub fn[A, E, EOut, R] VitestApi::flaky_test(Self, @Effect.Effect[A, E, R], timeout? : @Effect.Duration) -> @Effect.Effect[A, EOut, R]
+pub fn[E] VitestApi::test_effect(Self, String, () -> @Effect.Effect[Unit, E, @Effect.NoEnv], timeout_ms? : Int32) -> Unit
+pub fn[E] VitestApi::test_live(Self, String, () -> @Effect.Effect[Unit, E, @Effect.NoEnv], timeout_ms? : Int32) -> Unit
+pub fn[E] VitestApi::test_scoped(Self, String, () -> @Effect.Effect[Unit, E, @Effect.Provided[@Effect.Scope]], timeout_ms? : Int32) -> Unit
+pub fn[E] VitestApi::test_scoped_live(Self, String, () -> @Effect.Effect[Unit, E, @Effect.Provided[@Effect.Scope]], timeout_ms? : Int32) -> Unit
+pub fn[R, E] VitestApi::with_layer(Self, @Effect.Layer[R, E, @Effect.NoEnv], name~ : String, (LayerSuite[R]) -> Unit, build_per_test? : Bool, exclude_test_services? : Bool) -> Unit
 
 #external
 pub type VitestInjectOut
@@ -109,6 +195,9 @@ pub type VitestSelf
 
 #external
 pub type VitestTest
+
+#external
+pub type VitestUtils
 
 // Type aliases
 

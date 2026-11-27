@@ -30,6 +30,12 @@ pub fn[A, W, E, R] hooks_use_atom_suspense(@Atom.Atom[@Atom.AsyncResult[A, E], W
 
 pub fn[A, W, E, R] hooks_use_atom_value(@Atom.Atom[A, W]) -> @Effect.Effect[A, E, R]
 
+pub fn[R] load_hooks() -> @Effect.Effect[ReactHooks, @Effect.UpstreamError, R]
+
+pub fn[R] react_hydration_hydration_boundary(state? : ArrayView[@Atom.DehydratedAtom], children? : @Schema.Unknown) -> @Effect.Effect[FunctionComponentElement, @Effect.UpstreamError, R]
+
+pub fn[R] registry_context() -> @Effect.Effect[ReactRegistryContext, @Effect.UpstreamError, R]
+
 pub fn[E, R] registry_context_registry_provider(children? : @Schema.Unknown, schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
 
 pub fn[E, R] registry_context_schedule_task(() -> Unit) -> @Effect.Effect[RegistryContextScheduleTaskOut, E, R]
@@ -65,6 +71,21 @@ pub type HooksUseAtomSetOut
 
 #external
 pub type HooksUseAtomSuspenseOut
+
+#external
+pub type ReactHooks
+pub fn[A, W] ReactHooks::use_atom(Self, @Atom.Atom[A, W]) -> (A, (W) -> Unit)
+pub fn[A, W] ReactHooks::use_atom_mount(Self, @Atom.Atom[A, W]) -> Unit
+pub fn[A] ReactHooks::use_atom_ref(Self, @Atom.AtomRef[A]) -> A
+pub fn[A, W] ReactHooks::use_atom_refresh(Self, @Atom.Atom[A, W]) -> () -> Unit
+pub fn[A, W] ReactHooks::use_atom_set(Self, @Atom.Atom[A, W]) -> (W) -> Unit
+pub fn[A, W] ReactHooks::use_atom_subscribe(Self, @Atom.Atom[A, W], (A) -> Unit, immediate? : Bool) -> Unit
+pub fn[A, W] ReactHooks::use_atom_value(Self, @Atom.Atom[A, W]) -> A
+
+#external
+pub type ReactRegistryContext
+pub fn ReactRegistryContext::default_value(Self) -> @Atom.Registry?
+pub fn ReactRegistryContext::provider(Self) -> @Schema.Unknown
 
 #external
 pub type RegistryContextScheduleTaskOut

@@ -10,7 +10,13 @@ extern "js" fn ffi_result_ok_val(res : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_result_err_msg(res : @ffi.Js) -> String =
-  #| (res) => (res.failure && typeof res.failure.message === "string") ? res.failure.message : String(res.failure)
+  #| (res) => {
+  #|   const f = res && res.failure;
+  #|   if (f && typeof f.message === "string" && f.message.length > 0) return f.message;
+  #|   if (f && f.cause && typeof f.cause.message === "string" && f.cause.message.length > 0) return f.cause.message;
+  #|   if (typeof f === "string") return f;
+  #|   try { return JSON.stringify(f) ?? String(f); } catch (_) { return String(f); }
+  #| }
 
 ///|
 extern "js" fn ffi_try_ok(res : @ffi.Js) -> Bool =
@@ -52,7 +58,7 @@ extern "js" fn ffi_json_parse_pair(
 
 ///|
 extern "js" fn ffi_json_stringify(val : @ffi.Js) -> String =
-  #| (val) => JSON.stringify(val)
+  #| (val) => JSON.stringify(val) ?? "null"
 
 ///|
 extern "js" fn ffi_json_patch_parse(json : String) -> @ffi.Js =
@@ -113,7 +119,7 @@ extern "js" fn ffi_json_patch_apply_str(
   #|   try {
   #|     const doc = JSON.parse(docJson);
   #|     const out = applyFn(patch, doc);
-  #|     return { ok: true, value: JSON.stringify(out) };
+  #|     return { ok: true, value: JSON.stringify(out) ?? "null" };
   #|   } catch (e) {
   #|     return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) };
   #|   }
@@ -156,11 +162,15 @@ extern "js" fn ffi_jp_parse_any(
   unescape_fn : (String) -> String,
 ) -> @ffi.Js =
   #| (ptr, parseUri, unescapeFn) => {
-  #|   if (ptr === "" || ptr.startsWith("#")) {
-  #|     return parseUri(ptr);
-  #|   }
-  #|   if (ptr.startsWith("/") && !/~(?:[^01]|$)/.test(ptr)) {
-  #|     return ptr.slice(1).split("/").map((t) => unescapeFn(t));
+  #|   try {
+  #|     if (ptr === "" || ptr.startsWith("#")) {
+  #|       return parseUri(ptr);
+  #|     }
+  #|     if (ptr.startsWith("/") && !/~(?:[^01]|$)/.test(ptr)) {
+  #|       return ptr.slice(1).split("/").map((t) => unescapeFn(t));
+  #|     }
+  #|   } catch (_) {
+  #|     return undefined;
   #|   }
   #|   return undefined;
   #| }
@@ -314,3 +324,165 @@ extern "js" fn ffi_tz_make_named(iana : String) -> @ffi.Js = "zoneMakeNamed"
 ///|
 #module("effect/DateTime")
 extern "js" fn ffi_tz_to_string(tz : @ffi.Js) -> String = "zoneToString"
+
+///|
+extern "js" fn ffi_cron_int_set(
+  cron : @ffi.Js,
+  key : String,
+) -> FixedArray[@ffi.Js] =
+  #| (c, k) => Array.from(c[k] ?? [])
+
+///|
+extern "js" fn ffi_cron_tz(cron : @ffi.Js) -> @ffi.Js =
+  #| (c) => c.tz
+
+///|
+extern "js" fn ffi_semver_str_arr(
+  sv : @ffi.Js,
+  key : String,
+) -> FixedArray[String] =
+  #| (sv, k) => Array.from(sv[k] ?? [], String)
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_compare_core(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "compareCore"
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_same_core(a : @ffi.Js, b : @ffi.Js) -> Bool = "sameCore"
+
+///|
+extern "js" fn ffi_semver_range_any() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   return req("effect/SemVerRange").any;
+  #| }
+
+///|
+extern "js" fn ffi_jp_decode_uri_fragment(frag : String) -> @ffi.Js =
+  #| (frag) => {
+  #|   try {
+  #|     const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|     const val = req("effect/JsonPointer").decodeUriFragment(frag);
+  #|     if (val === undefined) return { ok: false, error: "Invalid JSON Pointer URI fragment: " + frag };
+  #|     return { ok: true, value: val };
+  #|   } catch (e) {
+  #|     let msg;
+  #|     if (e && typeof e.message === "string") msg = e.message;
+  #|     else { try { msg = String(e); } catch { msg = Object.prototype.toString.call(e); } }
+  #|     return { ok: false, error: msg };
+  #|   }
+  #| }
+
+///|
+#module("effect/JsonPointer")
+extern "js" fn ffi_jp_format_uri_fragment_token(token : String) -> String = "formatUriFragmentToken"
+
+///|
+extern "js" fn ffi_dt_now_as_date_millis() -> @ffi.Js =
+  #| () => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const E = req("effect/Effect");
+  #|   const DT = req("effect/DateTime");
+  #|   return E.map(DT.nowAsDate, (d) => d.getTime());
+  #| }
+
+///|
+extern "js" fn ffi_dt_now_in_zone(zone : @ffi.Js) -> @ffi.Js =
+  #| (zone) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const E = req("effect/Effect");
+  #|   const DT = req("effect/DateTime");
+  #|   return E.provide(DT.nowInCurrentZone, DT.layerCurrentZone(zone));
+  #| }
+
+///|
+extern "js" fn ffi_cron_on_dst_overlap(c : @ffi.Js) -> String =
+  #| (c) => typeof c.onDstOverlap === "string" ? c.onDstOverlap : "earlier"
+
+///|
+extern "js" fn ffi_cron_parse_error_make(
+  message : String,
+  input : @ffi.Js,
+) -> @ffi.Js =
+  #| (message, input) => {
+  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
+  #|   const { CronParseError } = req("effect/Cron");
+  #|   return input === undefined ? new CronParseError({ message }) : new CronParseError({ message, input });
+  #| }
+
+///|
+extern "js" fn ffi_data_err_message(err : @ffi.Js) -> String =
+  #| (e) => typeof e.message === "string" ? e.message : String(e)
+
+///|
+extern "js" fn ffi_data_err_has_input(err : @ffi.Js) -> Bool =
+  #| (e) => typeof e.input === "string"
+
+///|
+extern "js" fn ffi_data_err_input(err : @ffi.Js) -> String =
+  #| (e) => e.input
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_invalid_raw(message : String) -> Unit = "invalid"
+
+///|
+extern "js" fn ffi_semver_invalid_try(
+  f : (String) -> Unit,
+  message : String,
+) -> @ffi.Js =
+  #| (f, message) => {
+  #|   try {
+  #|     f(message);
+  #|     return { ok: true, value: undefined };
+  #|   } catch (e) {
+  #|     return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) };
+  #|   }
+  #| }
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_parse_component_raw(
+  value : String,
+  label : String,
+) -> Double = "parseComponent"
+
+///|
+extern "js" fn ffi_semver_parse_component_try(
+  f : (String, String) -> Double,
+  value : String,
+  label : String,
+) -> @ffi.Js =
+  #| (f, value, label) => {
+  #|   try {
+  #|     return { ok: true, value: f(value, label) };
+  #|   } catch (e) {
+  #|     return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) };
+  #|   }
+  #| }
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_prerelease_id_raw(identifier : String) -> @ffi.Js = "prereleaseIdentifier"
+
+///|
+extern "js" fn ffi_semver_prerelease_id_try(
+  f : (String) -> @ffi.Js,
+  identifier : String,
+) -> @ffi.Js =
+  #| (f, identifier) => {
+  #|   try {
+  #|     return { ok: true, value: String(f(identifier)) };
+  #|   } catch (e) {
+  #|     return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) };
+  #|   }
+  #| }
+
+///|
+#module("effect/SemVer")
+extern "js" fn ffi_semver_try_parse(
+  label : String,
+  input : String,
+  parse : (String) -> @ffi.Js,
+) -> @ffi.Js = "tryParse"

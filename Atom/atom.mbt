@@ -25,6 +25,39 @@ pub type Get
 pub type Setter
 
 ///|
+/// Context passed to synchronous action atoms created with `fn_sync`.
+#external
+pub type FnContext
+
+///|
+/// Read another atom's current value inside a `fn_sync` callback.
+///
+/// - **Extension**: Typed `FnContext` accessor in `opraying/effect/Atom`.
+pub fn[A, W] FnContext::get(self : FnContext, atom : Atom[A, W]) -> A {
+  ffi_fn_ctx_get(@ffi.js(self), @ffi.js(atom)).cast()
+}
+
+///|
+/// Write a value to another writable atom inside a `fn_sync` callback.
+///
+/// - **Extension**: Typed `FnContext` writer in `opraying/effect/Atom`.
+pub fn[A, W] FnContext::set(
+  self : FnContext,
+  atom : Atom[A, W],
+  value : W,
+) -> Unit {
+  ffi_fn_ctx_set(@ffi.js(self), @ffi.js(atom), @ffi.js(value))
+}
+
+///|
+/// Request recomputation of another atom inside a `fn_sync` callback.
+///
+/// - **Extension**: Typed `FnContext` refresh helper in `opraying/effect/Atom`.
+pub fn[A, W] FnContext::refresh(self : FnContext, atom : Atom[A, W]) -> Unit {
+  ffi_fn_ctx_refresh(@ffi.js(self), @ffi.js(atom))
+}
+
+///|
 /// A piece of state.
 ///
 /// - **Upstream**: `effect/reactivity/Atom.make`
@@ -72,6 +105,66 @@ pub fn[A, E] effect(
   make : (Get) -> @Effect.Effect[A, E, @Effect.NoEnv],
 ) -> Atom[AsyncResult[A, E], ReadOnly] {
   ffi_make(fn(get) { @ffi.js(make(get.cast())) }).cast()
+}
+
+///|
+/// Create a synchronous action atom (`effect/reactivity/Atom.fnSync`):
+/// reads `None` before the first write and `Some(result)` after writing an
+/// argument of type `T`.
+///
+/// - **Upstream**: `effect/reactivity/Atom.fnSync`
+pub fn[T, A] fn_sync(f : (T, FnContext) -> A) -> Atom[A?, T] {
+  let base = ffi_atom_fn_sync(fn(arg, ctx) {
+    @ffi.js(f(arg.cast(), ctx.cast()))
+  })
+  ffi_writable(
+    fn(get) {
+      let opt = ffi_ctx_get(get, base)
+      let out : A? = if ffi_option_is_some(opt) {
+        Some(ffi_option_value(opt).cast())
+      } else {
+        None
+      }
+      @ffi.js(out)
+    },
+    fn(ctx, value) { ffi_ctx_set(ctx, base, value) },
+  ).cast()
+}
+
+///|
+/// Create a read-only reactive atom backed by an Effect `Stream` (`Atom.make(stream)`).
+///
+/// - **Extension**: Typed streaming atom constructor in `opraying/effect/Atom`.
+pub fn[A, E] Atom::stream(
+  make : (Get) -> @Stream.Stream[A, E, @Effect.NoEnv],
+) -> Atom[AsyncResult[A, E], ReadOnly] {
+  ffi_make(fn(get) { @ffi.js(make(get.cast())) }).cast()
+}
+
+///|
+/// Return a copy of `self` that uses a custom equality predicate to skip
+/// redundant downstream recomputations (`effect/reactivity/Atom.withEquality`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.withEquality`
+pub fn[A, W] Atom::with_equality(
+  self : Atom[A, W],
+  equals : (A, A) -> Bool,
+) -> Atom[A, W] {
+  ffi_atom_with_equality_curated(@ffi.js(self), fn(a, b) {
+    equals(a.cast(), b.cast())
+  }).cast()
+}
+
+///|
+/// Map the successful value inside an `AsyncResult` atom while preserving
+/// `Initial`, `Failure`, and the atom's write type (`effect/reactivity/Atom.mapResult`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.mapResult`
+pub fn[A, B, E, W] Atom::map_result(
+  self : Atom[AsyncResult[A, E], W],
+  f : (A) -> B,
+) -> Atom[AsyncResult[B, E], W] {
+  ffi_atom_map_result_curated(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
 }
 
 ///|
@@ -443,4 +536,186 @@ pub fn[Arg, A, E, R] AtomRuntime::action(
   ffi_runtime_fn(@ffi.js(self), fn(arg, get) {
     @ffi.js(run(arg.cast(), get.cast()))
   }).cast()
+}
+
+///|
+/// Take the next computed value from a `Dequeue` returned by `Reactivity::query`
+/// or `reactivity_query`.
+///
+/// - **Extension**: Typed value consumer for `Dequeue` in `opraying/effect/Atom`.
+pub fn[A, E, R] Dequeue::take_value(self : Dequeue) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(@ffi.ffi_queue_take(@ffi.js(self)))
+}
+
+///|
+/// Return whether this `Atom` evaluates lazily when subscribed/read (`Atom.lazy`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.lazy`
+pub fn[A, W] Atom::is_lazy(self : Atom[A, W]) -> Bool {
+  ffi_atom_is_lazy(@ffi.js(self))
+}
+
+///|
+/// Return the configured idle TTL in milliseconds, or `None` if `keepAlive` (`Atom.idleTTL`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.idleTTL`
+pub fn[A, W] Atom::idle_ttl_millis(self : Atom[A, W]) -> Double? {
+  let raw = ffi_atom_idle_ttl(@ffi.js(self))
+  if @ffi.ffi_is_undefined(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Compare two candidate values using this atom's configured equality check (`Atom.equals`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.equals`
+pub fn[A, W] Atom::equals_value(self : Atom[A, W], a : A, b : A) -> Bool {
+  ffi_atom_equals(@ffi.js(self), @ffi.js(a), @ffi.js(b))
+}
+
+///|
+/// Return the number of active atom nodes currently mounted in this `Registry` (`Registry.getNodes().size`).
+///
+/// - **Upstream**: `effect/reactivity/AtomRegistry.AtomRegistry.getNodes`
+pub fn Registry::node_count(self : Registry) -> Int32 {
+  @ffi.ffi_to_int32(ffi_reg_node_count(@ffi.js(self)))
+}
+
+///|
+/// Write command accepted by an async function atom created with `fn_`:
+/// invoke with an argument `Call(Arg)`, `Reset` back to the initial result, or
+/// `Interrupt` any active execution.
+pub(all) enum FnArg[Arg] {
+  Call(Arg)
+  Reset
+  Interrupt
+}
+
+///|
+/// Sentinel value for resetting an `Atom.fn` atom (`effect/reactivity/Atom.Reset`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Reset`
+pub fn[Arg] reset() -> FnArg[Arg] {
+  Reset
+}
+
+///|
+/// Sentinel value for interrupting an `Atom.fn` atom (`effect/reactivity/Atom.Interrupt`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Interrupt`
+pub fn[Arg] interrupt() -> FnArg[Arg] {
+  Interrupt
+}
+
+///|
+/// Create a writable async action atom from an Effect-returning function
+/// (`effect/reactivity/Atom.fn`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.fn`
+pub fn[Arg, A, E] fn_(
+  run : (Arg, FnContext) -> @Effect.Effect[A, E, @Effect.NoEnv],
+  initial_value? : A,
+  concurrent? : Bool,
+) -> Atom[AsyncResult[A, E], FnArg[Arg]] {
+  let opts = match (initial_value, concurrent) {
+    (Some(init), Some(conc)) =>
+      ffi_atom_fn_opts(true, @ffi.js(init), true, conc)
+    (Some(init), None) => ffi_atom_fn_opts(true, @ffi.js(init), false, false)
+    (None, Some(conc)) =>
+      ffi_atom_fn_opts(false, @ffi.ffi_undefined(), true, conc)
+    (None, None) => ffi_atom_fn_opts(false, @ffi.ffi_undefined(), false, false)
+  }
+  let base = ffi_atom_fn(
+    fn(arg, ctx) { @ffi.js(run(arg.cast(), ctx.cast())) },
+    opts,
+  )
+  ffi_writable(fn(get) { ffi_ctx_get(get, base) }, fn(ctx, value) {
+    let cmd : FnArg[Arg] = value.cast()
+    let raw = match cmd {
+      Call(a) => @ffi.js(a)
+      Reset => ffi_atom_reset()
+      Interrupt => ffi_atom_interrupt()
+    }
+    ffi_ctx_set(ctx, base, raw)
+  }).cast()
+}
+
+///|
+/// Return the target atom that carries initial state overrides for `self`, if any
+/// (`Atom.initialValueTarget`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.initialValueTarget`
+pub fn[A, W] Atom::initial_value_target(
+  self : Atom[A, W],
+) -> Atom[A, ReadOnly]? {
+  let raw = ffi_atom_initial_value_target(@ffi.js(self))
+  if @ffi.ffi_is_nullish(raw) {
+    None
+  } else {
+    Some(raw.cast())
+  }
+}
+
+///|
+/// Return the `(name, stack)` debug label attached to `self`, if configured
+/// (`Atom.label`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.label`
+pub fn[A, W] Atom::label(self : Atom[A, W]) -> (String, String)? {
+  let raw = ffi_atom_label(@ffi.js(self))
+  if @ffi.ffi_is_nullish(raw) {
+    None
+  } else {
+    let name : String = @ffi.ffi_tuple_at(raw, 0).cast()
+    let stack : String = @ffi.ffi_tuple_at(raw, 1).cast()
+    Some((name, stack))
+  }
+}
+
+///|
+/// Wrap `self` in an optimistic overlay atom (`effect/reactivity/Atom.optimistic`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.optimistic`
+pub fn[A, W, E, W2] Atom::optimistic(
+  self : Atom[A, W],
+) -> Atom[A, Atom[AsyncResult[A, E], W2]] {
+  ffi_atom_optimistic(@ffi.js(self)).cast()
+}
+
+///|
+/// Evaluate `self`'s read function against an `AtomContext` (`Get`) (`Atom.read`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.Atom.read`
+pub fn[A, W] Atom::read(self : Atom[A, W], get : Get) -> A {
+  ffi_atom_read(@ffi.js(self), @ffi.js(get)).cast()
+}
+
+///|
+/// Signal atom incremented when the host window regains focus
+/// (`effect/reactivity/Atom.windowFocusSignal`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.windowFocusSignal`
+pub fn window_focus_signal() -> Atom[Int32, ReadOnly] {
+  ffi_atom_window_focus_signal().cast()
+}
+
+///|
+/// Derive a reactive sub-reference targeting property `key` of `self`
+/// (`AtomRef.prop`).
+///
+/// - **Upstream**: `effect/reactivity/AtomRef.AtomRef.prop`
+pub fn[A, B] AtomRef::prop(self : AtomRef[A], key : String) -> AtomRef[B] {
+  ffi_atom_ref_prop(@ffi.js(self), key).cast()
+}
+
+///|
+/// Effect that constructs a standalone `Reactivity` service
+/// (`effect/reactivity/Reactivity.make`).
+///
+/// - **Upstream**: `effect/reactivity/Reactivity.make`
+pub fn[E, R] Reactivity::make() -> @Effect.Effect[Reactivity, E, R] {
+  @Effect.unsafe_from_js(ffi_reactivity_make())
 }

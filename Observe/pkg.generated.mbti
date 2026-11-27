@@ -17,13 +17,21 @@ pub fn[A, E, R] annotate_logs(@Effect.Effect[A, E, R], String, String) -> @Effec
 
 pub fn[E, R] current_loggers_override() -> @Effect.Effect[CurrentLoggers?, E, R]
 
+pub fn current_metric_attributes_key() -> String
+
 pub fn[E, R] current_metric_attributes_override() -> @Effect.Effect[CurrentMetricAttributes?, E, R]
 
 pub fn[E, R] current_time_millis() -> @Effect.Effect[Double, E, R]
 
+pub fn[E, R] current_time_nanos() -> @Effect.Effect[Int64, E, R]
+
 pub fn[E, R] current_trace_level() -> @Effect.Effect[CurrentTraceLevel, E, R]
 
 pub fn[E, R] disable_propagation() -> @Effect.Effect[DisablePropagation, E, R]
+
+pub fn fiber_runtime_metrics_impl() -> FiberRuntimeMetrics
+
+pub fn fiber_runtime_metrics_key() -> String
 
 pub fn[E, R] fiber_runtime_metrics_override() -> @Effect.Effect[FiberRuntimeMetrics?, E, R]
 
@@ -55,6 +63,8 @@ pub fn log_level_is_less_than_or_equal_to(@Effect.LogLevel, @Effect.LogLevel) ->
 
 pub fn log_level_order(@Effect.LogLevel, @Effect.LogLevel) -> Ordering
 
+pub fn log_level_values() -> Array[@Effect.LogLevel]
+
 pub fn[E, R] log_to_stderr() -> @Effect.Effect[LogToStderr, E, R]
 
 pub fn[E, R] log_trace(String) -> @Effect.Effect[Unit, E, R]
@@ -75,6 +85,8 @@ pub fn[A, E, R] metric_disable_runtime_metrics(@Effect.Effect[A, E, R]) -> @Effe
 
 pub fn[E, RIn] metric_disable_runtime_metrics_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[E, R] metric_dump() -> @Effect.Effect[String, E, R]
+
 pub fn[A, E, R] metric_enable_runtime_metrics(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
 pub fn[E, RIn] metric_enable_runtime_metrics_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
@@ -87,9 +99,11 @@ pub fn metric_linear_boundaries(start~ : Double, width~ : Double, count~ : Doubl
 
 pub fn[E, R] metric_registry_override() -> @Effect.Effect[MetricRegistry?, E, R]
 
+pub fn[E, R] metric_snapshot_json() -> @Effect.Effect[Array[@json.Json], E, R]
+
 pub fn metric_snapshot_unsafe(@Effect.Context) -> Array[Snapshot]
 
-pub fn metric_summary(String, options? : MetricOptionsHandle) -> Summary
+pub fn[D : @Effect.ToDuration] metric_summary(String, max_age~ : D, max_size~ : Int32, quantiles~ : ArrayView[Double], description? : String) -> Summary
 
 pub fn metric_summary_with_timestamp(String, options? : MetricOptionsHandle) -> Summary
 
@@ -99,37 +113,39 @@ pub fn[E, R] minimum_trace_level() -> @Effect.Effect[MinimumTraceLevel, E, R]
 
 pub fn[E, R] monotonic_millis() -> @Effect.Effect[Double, E, R]
 
-pub fn[E, R : HasNativeTracer] native_tracer() -> @Effect.Effect[NativeTracer, E, R]
+pub fn native_span(String, parent? : @Effect.AnySpan, annotations? : @Effect.Context, start_time? : Int64, kind? : SpanKind, sampled? : Bool) -> @Effect.Span
 
-pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn native_tracer() -> Tracer
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(options? : OtlpExporterOptionsHandle) -> @Effect.Effect[OtlpExporterMakeResult, E, R]
+pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(base_url~ : String, service_name? : String, service_version? : String, headers? : Map[String, String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(options? : OtlpExporterOptionsHandle) -> @Effect.Effect[OtlpExporterMakeResult, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_layer(options? : OtlpOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(base_url~ : String, service_name? : String, service_version? : String, headers? : Map[String, String]) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_from_config(logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer(options? : OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(options? : OtlpOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer_from_config(logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer(options? : OtlpLoggerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(options? : OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_logger_layer_from_config(headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(options? : OtlpLoggerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_logger_make(options? : OtlpLoggerOptions) -> @Effect.Effect[Logger, E, R]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer(options? : OtlpMetricsOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(options? : OtlpLoggerOptions) -> @Effect.Effect[Logger, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_metrics_layer_from_config(headers? : @Http.Headers) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(options? : OtlpMetricsOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_metrics_make(options? : OtlpMetricsOptions) -> @Effect.Effect[Unit, E, R]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer_from_config(headers? : @Http.Headers) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(options? : OtlpProxyOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
-
-pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(headers? : @Http.Headers, max_body_size? : @FileSystem.ByteSizeInput, timeout? : @Effect.Duration, prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_metrics_make(options? : OtlpMetricsOptions) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(options? : OtlpProxyOptions) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_router_layer(base_url~ : String, prefix? : String, headers? : Map[String, String]) -> @Http.RouterLayer[E, RIn]
+
+pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_router_layer_from_config(prefix? : String, headers? : Map[String, String], timeout? : @Effect.Duration, signals? : ArrayView[String]) -> @Http.RouterLayer[E, RIn]
 
 pub fn otlp_resource_entries_to_attributes(ArrayView[(String, @json.Json)]) -> Array[KeyValue]
 
@@ -143,25 +159,29 @@ pub fn[V] otlp_resource_unknown_to_attribute_value(V) -> AnyValue
 
 pub fn[E, R : HasOtlpSerialization] otlp_serialization() -> @Effect.Effect[OtlpSerialization, E, R]
 
-pub fn[E, RIn] otlp_serialization_layer_json() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] otlp_serialization_layer_json() -> @Effect.Layer[@Effect.Provided[OtlpSerialization], E, RIn]
 
-pub fn[E, RIn] otlp_serialization_layer_protobuf() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] otlp_serialization_layer_protobuf() -> @Effect.Layer[@Effect.Provided[OtlpSerialization], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_tracer_layer_from_config(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer_from_config(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_tracer_make(options? : OtlpTracerOptions) -> @Effect.Effect[Tracer, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_tracer_make(options? : OtlpTracerOptions) -> @Effect.Effect[Tracer, E, R]
 
 pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R]
+
+pub fn parent_span_key() -> String
 
 pub fn[E, R] prometheus_format(prefix? : String) -> @Effect.Effect[String, E, R]
 
 pub fn prometheus_metrics_format_unsafe(@Effect.Context, prefix? : String, metric_name_mapper? : (String) -> String) -> String
 
-pub fn[E, RIn] prometheus_metrics_layer_http(prefix? : String, metric_name_mapper? : (String) -> String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] prometheus_metrics_router_layer(path? : String, prefix? : String) -> @Http.RouterLayer[E, RIn]
 
 pub fn tracer_external_span(span_id~ : String, trace_id~ : String, sampled? : Bool, annotations? : @Effect.Context) -> ExternalSpan
+
+pub fn tracer_key() -> String
 
 pub fn[A, E, R] with_clock(@Effect.Effect[A, E, R], Clock) -> @Effect.Effect[A, E, R]
 
@@ -191,13 +211,19 @@ pub type Attributes
 #external
 pub type Clock
 pub fn Clock::constant(Double) -> Self
+pub fn Clock::current_time_millis_unsafe(Self) -> Double
+pub fn Clock::current_time_nanos_unsafe(Self) -> Int64
+pub fn Clock::monotonic_time_nanos_unsafe(Self) -> Int64
+pub fn[E, R] Clock::sleep(Self, @Effect.Duration) -> @Effect.Effect[Unit, E, R]
 
 #external
 pub type Counter
 pub fn[E, R] Counter::add(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn Counter::as_metric(Self) -> Metric
 pub fn[E, R] Counter::count(Self) -> @Effect.Effect[Double, E, R]
 pub fn[E, R] Counter::increment(Self) -> @Effect.Effect[Unit, E, R]
 pub fn Counter::make(String, description? : String, incremental? : Bool) -> Self
+pub fn Counter::with_attributes(Self, Map[String, String]) -> Self
 
 #external
 pub type CurrentLoggers
@@ -235,6 +261,7 @@ pub impl @Effect.UpstreamReference for DisablePropagation
 #external
 pub type ExternalSpan
 pub fn ExternalSpan::annotations(Self) -> @Effect.Context
+pub fn ExternalSpan::as_any_span(Self) -> @Effect.AnySpan
 pub fn ExternalSpan::sampled(Self) -> Bool
 pub fn ExternalSpan::span_id(Self) -> String
 pub fn ExternalSpan::tag(Self) -> String
@@ -243,34 +270,42 @@ pub fn ExternalSpan::trace_id(Self) -> String
 #external
 pub type FiberRuntimeMetrics
 pub fn FiberRuntimeMetrics::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn[A, E, R] FiberRuntimeMetrics::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
 pub fn FiberRuntimeMetrics::reference_id() -> String
 pub fn FiberRuntimeMetrics::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for FiberRuntimeMetrics
 
 #external
 pub type Flusher
+pub fn[E, R] Flusher::flush(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R : @Effect.HasScope] Flusher::register(Self, @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, E, R]
 pub fn Flusher::service_id() -> String
 pub impl @Effect.ServiceTag for Flusher
 
 #external
 pub type Frequency
+pub fn Frequency::as_metric(Self) -> Metric
 pub fn Frequency::make(String, description? : String) -> Self
 pub fn[E, R] Frequency::occurrences(Self, String) -> @Effect.Effect[Int32, E, R]
 pub fn[E, R] Frequency::record(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn Frequency::with_attributes(Self, Map[String, String]) -> Self
 
 #external
 pub type Gauge
+pub fn Gauge::as_metric(Self) -> Metric
 pub fn Gauge::make(String, description? : String) -> Self
 pub fn[E, R] Gauge::modify(Self, Double) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Gauge::set(Self, Double) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Gauge::value(Self) -> @Effect.Effect[Double, E, R]
+pub fn Gauge::with_attributes(Self, Map[String, String]) -> Self
 
 #external
 pub type Histogram
+pub fn Histogram::as_metric(Self) -> Metric
 pub fn Histogram::make(String, Array[Double], description? : String) -> Self
 pub fn[E, R] Histogram::observe(Self, Double) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Histogram::state(Self) -> @Effect.Effect[HistogramState, E, R]
+pub fn Histogram::with_attributes(Self, Map[String, String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct HistogramState {
@@ -331,17 +366,24 @@ pub impl @Effect.UpstreamReference for LogToStderr
 
 #external
 pub type Logger
-pub fn[E, R : @Effect.HasScope] Logger::batched(Self, LoggerOptionsHandle) -> @Effect.Effect[Self, E, R]
+pub fn[D : @Effect.ToDuration, E, R : @Effect.HasScope] Logger::batched(Self, window~ : D, flush~ : (Array[String]) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Self, E, R]
+pub fn Logger::console_json() -> Self
+pub fn Logger::console_log_fmt() -> Self
+pub fn Logger::console_structured() -> Self
+pub fn Logger::default_logger() -> Self
+pub fn Logger::format_json() -> Self
+pub fn Logger::format_log_fmt() -> Self
+pub fn Logger::format_simple() -> Self
+pub fn Logger::format_structured() -> Self
 pub fn[E, RIn] Logger::layer(Array[Self], merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn Logger::make((LogEntry) -> Unit) -> Self
+pub fn Logger::make_formatted((LogEntry) -> String) -> Self
 pub fn[T, U] Logger::map(Self, (T) -> U) -> Self
 pub fn[R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(Self, String, flag? : String, mode? : Int32, batch_window? : @Effect.Duration) -> @Effect.Effect[Self, @FileSystem.PlatformError, R]
+pub fn Logger::tracer_logger() -> Self
 pub fn Logger::with_console_error(Self) -> Self
 pub fn Logger::with_console_log(Self) -> Self
 pub fn Logger::with_leveled_console(Self) -> Self
-
-#external
-pub type LoggerOptionsHandle
 
 #external
 pub type LogsData
@@ -349,10 +391,18 @@ pub fn LogsData::from_json(@json.Json) -> Self
 
 #external
 pub type Metric
+pub fn Metric::attributes(Self) -> Map[String, String]?
+pub fn Metric::description(Self) -> String?
+pub fn Metric::id(Self) -> String
+pub fn[T] Metric::input(Self, T) -> Unit
 pub fn[T, U] Metric::map_input(Self, (T, @Effect.Context) -> U) -> Self
+pub fn[T] Metric::modify_unsafe(Self, T, @Effect.Context) -> Unit
 pub fn Metric::register_unsafe(Self, @Effect.Context, Hooks) -> Registration
 pub fn[E, R] Metric::remove(Self) -> @Effect.Effect[Unit, E, R]
 pub fn Metric::remove_unsafe(Self, @Effect.Context) -> Unit
+pub fn Metric::type_(Self) -> String
+pub fn[T] Metric::update_unsafe(Self, T, @Effect.Context) -> Unit
+pub fn Metric::value_unsafe(Self, @Effect.Context) -> @json.Json
 pub fn Metric::with_attributes(Self, Attributes) -> Self
 pub fn[T] Metric::with_constant_input(Self, T) -> Self
 
@@ -378,11 +428,6 @@ pub fn[A, E, R] MinimumTraceLevel::provide(@Effect.Effect[A, E, R], Self) -> @Ef
 pub fn MinimumTraceLevel::reference_id() -> String
 pub fn MinimumTraceLevel::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for MinimumTraceLevel
-
-#external
-pub type NativeTracer
-pub fn NativeTracer::service_id() -> String
-pub impl @Effect.ServiceTag for NativeTracer
 
 #external
 pub type Ordering
@@ -426,6 +471,7 @@ pub fn OtlpTracerOptions::from_json(@json.Json) -> Self
 
 #external
 pub type ParentSpan
+pub fn ParentSpan::as_any_span(Self) -> @Effect.AnySpan
 pub fn ParentSpan::service_id() -> String
 pub impl @Effect.ServiceTag for ParentSpan
 
@@ -472,6 +518,22 @@ pub fn SpanSnapshot::to_repr(Self) -> @debug.Repr
 
 #external
 pub type Summary
+pub fn Summary::as_metric(Self) -> Metric
+pub fn[E, R] Summary::observe(Self, Double) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Summary::state(Self) -> @Effect.Effect[SummaryState, E, R]
+pub fn Summary::with_attributes(Self, Map[String, String]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SummaryState {
+  count : Double
+  min : Double
+  max : Double
+  sum : Double
+  quantiles : Array[(Double, Double?)]
+}
+pub fn SummaryState::equal(Self, Self) -> Bool
+pub fn SummaryState::not_equal(Self, Self) -> Bool
+pub fn SummaryState::to_repr(Self) -> @debug.Repr
 
 #external
 pub type TraceData
@@ -480,6 +542,8 @@ pub fn TraceData::from_json(@json.Json) -> Self
 #external
 pub type Tracer
 pub fn Tracer::collector() -> (Self, () -> Array[SpanSnapshot])
+pub fn Tracer::context(Self) -> ((() -> Unit) -> Unit)?
+pub fn Tracer::span(Self, String, parent? : @Effect.AnySpan, annotations? : @Effect.Context, start_time? : Int64, kind? : SpanKind, root? : Bool, sampled? : Bool) -> @Effect.Span
 
 // Type aliases
 
@@ -488,11 +552,6 @@ pub(open) trait HasFlusher {
   fn flusher_cap(Self) -> @Effect.Provided[Flusher]
 }
 pub impl HasFlusher for @Effect.Provided[Flusher]
-
-pub(open) trait HasNativeTracer {
-  fn native_tracer_cap(Self) -> @Effect.Provided[NativeTracer]
-}
-pub impl HasNativeTracer for @Effect.Provided[NativeTracer]
 
 pub(open) trait HasOtlpSerialization {
   fn otlp_serialization_cap(Self) -> @Effect.Provided[OtlpSerialization]

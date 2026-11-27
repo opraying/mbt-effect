@@ -90,3 +90,57 @@ test "Net: Phase 8 generated Int32 width and IpAddress method syntax" {
   assert_eq(ip4.format_ip(), "10.1.2.3")
   assert_eq(ip6.format_url_host(), "[::1]")
 }
+
+///|
+test "Net: IpNetwork, HostPort, NetAddressError, and DnsError failure decoding" {
+  let bad_hp = @Net.host_port_from_string("example.com:99999")
+  assert_true(
+    match bad_hp {
+      Err(err) => err.message().length() > 0 && err.tag().length() > 0
+      Ok(_) => false
+    },
+  )
+
+  let ok_cidr = @Net.ip_network_ipv4_from_string("10.0.0.0/24")
+  let bad_cidr = @Net.ip_network_ipv4_from_string("10.0.0.1/24")
+  assert_true(ok_cidr is Ok(_))
+  assert_true(bad_cidr is Err(NetAddressError(..)))
+
+  let dns_err = @Net.DnsError(
+    tag="NotFound",
+    hostname="missing.invalid",
+    code="ENOTFOUND",
+    message="host missing",
+  )
+  assert_eq(dns_err.tag(), "NotFound")
+  assert_eq(dns_err.hostname(), "missing.invalid")
+  assert_eq(dns_err.code(), "ENOTFOUND")
+  assert_eq(dns_err.message(), "host missing")
+
+  let raw_dns = @Net.DnsError::from_raw(@Effect.RawError::empty())
+  assert_eq(raw_dns.tag(), "DnsError")
+}
+
+///|
+test "Net: Dns.recordTypes and NetAddress loopback/unspecified/broadcast constants" {
+  let rtypes = @Net.dns_record_types()
+  assert_true(
+    rtypes.contains("A") && rtypes.contains("AAAA") && rtypes.contains("TXT"),
+  )
+
+  let v4_lo = @Net.address_ipv4_loopback()
+  let v6_lo = @Net.address_ipv6_loopback()
+  let (pair_v4, pair_v6) = @Net.address_loopback_addresses()
+  assert_true(@Net.address_is_loopback(@Schema.Unknown::from(v4_lo)))
+  assert_true(@Net.address_is_loopback(@Schema.Unknown::from(v6_lo)))
+  assert_true(@Net.address_is_ipv4_address(@Schema.Unknown::from(pair_v4)))
+  assert_true(@Net.address_is_ipv6_address(@Schema.Unknown::from(pair_v6)))
+
+  let v4_unspec = @Net.address_ipv4_unspecified()
+  let v6_unspec = @Net.address_ipv6_unspecified()
+  assert_true(@Net.address_is_unspecified(@Schema.Unknown::from(v4_unspec)))
+  assert_true(@Net.address_is_unspecified(@Schema.Unknown::from(v6_unspec)))
+
+  let v4_bcast = @Net.address_ipv4_broadcast()
+  assert_true(@Net.address_is_broadcast(@Schema.Unknown::from(v4_bcast)))
+}
