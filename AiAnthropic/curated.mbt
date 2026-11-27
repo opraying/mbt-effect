@@ -327,3 +327,529 @@ pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_model(
     ),
   )
 }
+
+///|
+fn anthropic_tool_schema_export(
+  name : String,
+) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown] {
+  @Schema.unsafe_from_js(
+    ffi_anthropic_module_prop("@effect/ai-anthropic/AnthropicTool", name),
+  )
+}
+
+///|
+/// Return the `CodeExecutionProgrammaticToolCall` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecutionProgrammaticToolCall`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecutionProgrammaticToolCall`
+pub fn anthropic_tool_code_execution_programmatic_tool_call() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecutionProgrammaticToolCall")
+}
+
+///|
+/// Return the `CodeExecutionBashCommand` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecutionBashCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecutionBashCommand`
+pub fn anthropic_tool_code_execution_bash_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecutionBashCommand")
+}
+
+///|
+/// Return the `CodeExecutionTextEditorView` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorView`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorView`
+pub fn anthropic_tool_code_execution_text_editor_view() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecutionTextEditorView")
+}
+
+///|
+/// Return the `CodeExecutionTextEditorCreate` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorCreate`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorCreate`
+pub fn anthropic_tool_code_execution_text_editor_create() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecutionTextEditorCreate")
+}
+
+///|
+/// Return the `CodeExecutionTextEditorStrReplace` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorStrReplace`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecutionTextEditorStrReplace`
+pub fn anthropic_tool_code_execution_text_editor_str_replace() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecutionTextEditorStrReplace")
+}
+
+///|
+/// Return the `CodeExecution_20250825_Parameters` schema (`@effect/ai-anthropic/AnthropicTool.CodeExecution_20250825_Parameters`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.CodeExecution_20250825_Parameters`
+pub fn anthropic_tool_code_execution_20250825_parameters() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("CodeExecution_20250825_Parameters")
+}
+
+///|
+/// Return the `Coordinate` schema (`@effect/ai-anthropic/AnthropicTool.Coordinate`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.Coordinate`
+pub fn anthropic_tool_coordinate() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("Coordinate")
+}
+
+///|
+/// Return the `Region` schema (`@effect/ai-anthropic/AnthropicTool.Region`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.Region`
+pub fn anthropic_tool_region() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("Region")
+}
+
+///|
+/// Return the `ScrollDirection` schema (`@effect/ai-anthropic/AnthropicTool.ScrollDirection`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ScrollDirection`
+pub fn anthropic_tool_scroll_direction() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ScrollDirection")
+}
+
+///|
+/// Return the `ModifierKey` schema (`@effect/ai-anthropic/AnthropicTool.ModifierKey`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ModifierKey`
+pub fn anthropic_tool_modifier_key() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ModifierKey")
+}
+
+///|
+/// Return the `ComputerUseKeyAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseKeyAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseKeyAction`
+pub fn anthropic_tool_computer_use_key_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseKeyAction")
+}
+
+///|
+/// Return the `ComputerUseLeftClickAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseLeftClickAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseLeftClickAction`
+pub fn anthropic_tool_computer_use_left_click_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseLeftClickAction")
+}
+
+///|
+/// Return the `ComputerUseMouseMoveAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseMouseMoveAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseMouseMoveAction`
+pub fn anthropic_tool_computer_use_mouse_move_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseMouseMoveAction")
+}
+
+///|
+/// Return the `ComputerUseScreenshotAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseScreenshotAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseScreenshotAction`
+pub fn anthropic_tool_computer_use_screenshot_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseScreenshotAction")
+}
+
+///|
+/// Return the `TypeAction` schema (`@effect/ai-anthropic/AnthropicTool.TypeAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TypeAction`
+pub fn anthropic_tool_type_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TypeAction")
+}
+
+///|
+/// Return the `ComputerUseDoubleClickAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseDoubleClickAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseDoubleClickAction`
+pub fn anthropic_tool_computer_use_double_click_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseDoubleClickAction")
+}
+
+///|
+/// Return the `ComputerUseHoldKeyAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseHoldKeyAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseHoldKeyAction`
+pub fn anthropic_tool_computer_use_hold_key_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseHoldKeyAction")
+}
+
+///|
+/// Return the `ComputerUseLeftClickDragAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseLeftClickDragAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseLeftClickDragAction`
+pub fn anthropic_tool_computer_use_left_click_drag_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseLeftClickDragAction")
+}
+
+///|
+/// Return the `ComputerUseLeftMouseDownAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseLeftMouseDownAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseLeftMouseDownAction`
+pub fn anthropic_tool_computer_use_left_mouse_down_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseLeftMouseDownAction")
+}
+
+///|
+/// Return the `ComputerUseLeftMouseUpAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseLeftMouseUpAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseLeftMouseUpAction`
+pub fn anthropic_tool_computer_use_left_mouse_up_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseLeftMouseUpAction")
+}
+
+///|
+/// Return the `ComputerUseMiddleClickAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseMiddleClickAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseMiddleClickAction`
+pub fn anthropic_tool_computer_use_middle_click_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseMiddleClickAction")
+}
+
+///|
+/// Return the `ComputerUseRightClickAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseRightClickAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseRightClickAction`
+pub fn anthropic_tool_computer_use_right_click_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseRightClickAction")
+}
+
+///|
+/// Return the `ComputerUseScrollAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseScrollAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseScrollAction`
+pub fn anthropic_tool_computer_use_scroll_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseScrollAction")
+}
+
+///|
+/// Return the `ComputerUseTripleClickAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseTripleClickAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseTripleClickAction`
+pub fn anthropic_tool_computer_use_triple_click_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseTripleClickAction")
+}
+
+///|
+/// Return the `ComputerUseWaitAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseWaitAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseWaitAction`
+pub fn anthropic_tool_computer_use_wait_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseWaitAction")
+}
+
+///|
+/// Return the `ComputerUseZoomAction` schema (`@effect/ai-anthropic/AnthropicTool.ComputerUseZoomAction`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ComputerUseZoomAction`
+pub fn anthropic_tool_computer_use_zoom_action() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ComputerUseZoomAction")
+}
+
+///|
+/// Return the `ViewRange` schema (`@effect/ai-anthropic/AnthropicTool.ViewRange`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ViewRange`
+pub fn anthropic_tool_view_range() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ViewRange")
+}
+
+///|
+/// Return the `MemoryCreateCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryCreateCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryCreateCommand`
+pub fn anthropic_tool_memory_create_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryCreateCommand")
+}
+
+///|
+/// Return the `MemoryDeleteCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryDeleteCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryDeleteCommand`
+pub fn anthropic_tool_memory_delete_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryDeleteCommand")
+}
+
+///|
+/// Return the `MemoryInsertCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryInsertCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryInsertCommand`
+pub fn anthropic_tool_memory_insert_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryInsertCommand")
+}
+
+///|
+/// Return the `MemoryRenameCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryRenameCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryRenameCommand`
+pub fn anthropic_tool_memory_rename_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryRenameCommand")
+}
+
+///|
+/// Return the `MemoryStrReplaceCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryStrReplaceCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryStrReplaceCommand`
+pub fn anthropic_tool_memory_str_replace_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryStrReplaceCommand")
+}
+
+///|
+/// Return the `MemoryViewCommand` schema (`@effect/ai-anthropic/AnthropicTool.MemoryViewCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.MemoryViewCommand`
+pub fn anthropic_tool_memory_view_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("MemoryViewCommand")
+}
+
+///|
+/// Return the `TextEditorViewCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorViewCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorViewCommand`
+pub fn anthropic_tool_text_editor_view_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorViewCommand")
+}
+
+///|
+/// Return the `TextEditorCreateCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorCreateCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorCreateCommand`
+pub fn anthropic_tool_text_editor_create_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorCreateCommand")
+}
+
+///|
+/// Return the `TextEditorStrReplaceCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorStrReplaceCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorStrReplaceCommand`
+pub fn anthropic_tool_text_editor_str_replace_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorStrReplaceCommand")
+}
+
+///|
+/// Return the `TextEditorInsertCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorInsertCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorInsertCommand`
+pub fn anthropic_tool_text_editor_insert_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorInsertCommand")
+}
+
+///|
+/// Return the `TextEditorInsertTextCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorInsertTextCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorInsertTextCommand`
+pub fn anthropic_tool_text_editor_insert_text_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorInsertTextCommand")
+}
+
+///|
+/// Return the `TextEditorUndoEditCommand` schema (`@effect/ai-anthropic/AnthropicTool.TextEditorUndoEditCommand`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.TextEditorUndoEditCommand`
+pub fn anthropic_tool_text_editor_undo_edit_command() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("TextEditorUndoEditCommand")
+}
+
+///|
+/// Return the `WebSearchUserLocation` schema (`@effect/ai-anthropic/AnthropicTool.WebSearchUserLocation`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebSearchUserLocation`
+pub fn anthropic_tool_web_search_user_location() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebSearchUserLocation")
+}
+
+///|
+/// Return the `WebSearch_20250305_Args` schema (`@effect/ai-anthropic/AnthropicTool.WebSearch_20250305_Args`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebSearch_20250305_Args`
+pub fn anthropic_tool_web_search_20250305_args() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebSearch_20250305_Args")
+}
+
+///|
+/// Return the `WebSearchParameters` schema (`@effect/ai-anthropic/AnthropicTool.WebSearchParameters`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebSearchParameters`
+pub fn anthropic_tool_web_search_parameters() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebSearchParameters")
+}
+
+///|
+/// Return the `WebFetchCitationsConfig` schema (`@effect/ai-anthropic/AnthropicTool.WebFetchCitationsConfig`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebFetchCitationsConfig`
+pub fn anthropic_tool_web_fetch_citations_config() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebFetchCitationsConfig")
+}
+
+///|
+/// Return the `WebFetch_20250910_Args` schema (`@effect/ai-anthropic/AnthropicTool.WebFetch_20250910_Args`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebFetch_20250910_Args`
+pub fn anthropic_tool_web_fetch_20250910_args() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebFetch_20250910_Args")
+}
+
+///|
+/// Return the `WebFetchParameters` schema (`@effect/ai-anthropic/AnthropicTool.WebFetchParameters`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.WebFetchParameters`
+pub fn anthropic_tool_web_fetch_parameters() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("WebFetchParameters")
+}
+
+///|
+/// Return the `ToolSearchRegexParameters` schema (`@effect/ai-anthropic/AnthropicTool.ToolSearchRegexParameters`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ToolSearchRegexParameters`
+pub fn anthropic_tool_tool_search_regex_parameters() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ToolSearchRegexParameters")
+}
+
+///|
+/// Return the `ToolSearchBM25Parameters` schema (`@effect/ai-anthropic/AnthropicTool.ToolSearchBM25Parameters`).
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicTool.ToolSearchBM25Parameters`
+pub fn anthropic_tool_tool_search_bm25_parameters() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  anthropic_tool_schema_export("ToolSearchBM25Parameters")
+}

@@ -8,6 +8,7 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Http",
   "opraying/effect/Providers",
+  "opraying/effect/Schema",
   "opraying/effect/Stream",
 }
 
@@ -46,6 +47,8 @@ pub fn[E, R] open_router_decision_model_make(options? : OpenRouterDecisionModelO
 
 pub fn[E, RIn] open_router_decision_model_model(String, session_id? : String, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
+pub fn[E, R : HasOpenRouterLanguageModelConfig] open_router_language_model_config() -> @Effect.Effect[OpenRouterLanguageModelConfig, E, R]
+
 pub fn[E, RIn] open_router_language_model_layer(options? : OpenRouterLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[E, R] open_router_language_model_make(args_0? : OpenRouterLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
@@ -53,6 +56,20 @@ pub fn[E, R] open_router_language_model_make(args_0? : OpenRouterLanguageModelAr
 pub fn[E, RIn] open_router_language_model_model(String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[A, E, R] open_router_language_model_with_config_override(@Effect.Effect[A, E, R], overrides? : OpenRouterLanguageModelOverrides) -> @Effect.Effect[A, E, R]
+
+pub fn open_router_schema_answer() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_choice_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_decisions_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_decisions_request() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_decisions_response() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_noul_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_router_schema_score_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(OpenRouterWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
@@ -129,6 +146,9 @@ pub fn OpenRouterLanguageModelArgs0::from_json(@json.Json) -> Self
 #external
 pub type OpenRouterLanguageModelConfig
 pub fn OpenRouterLanguageModelConfig::from_json(@json.Json) -> Self
+pub fn OpenRouterLanguageModelConfig::service_id() -> String
+pub fn OpenRouterLanguageModelConfig::to_json(Self) -> @json.Json
+pub impl @Effect.ServiceTag for OpenRouterLanguageModelConfig
 
 #external
 pub type OpenRouterLanguageModelOptions
@@ -166,3 +186,8 @@ pub(open) trait HasOpenRouterConfig {
   fn open_router_config_cap(Self) -> @Effect.Provided[OpenRouterConfig]
 }
 pub impl HasOpenRouterConfig for @Effect.Provided[OpenRouterConfig]
+
+pub(open) trait HasOpenRouterLanguageModelConfig {
+  fn open_router_language_model_config_cap(Self) -> @Effect.Provided[OpenRouterLanguageModelConfig]
+}
+pub impl HasOpenRouterLanguageModelConfig for @Effect.Provided[OpenRouterLanguageModelConfig]

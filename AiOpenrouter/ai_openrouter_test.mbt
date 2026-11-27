@@ -272,3 +272,121 @@ async test "AiOpenrouter: create_chat_completion, create_chat_completion_stream,
   assert_eq(check_dm.provide_layer(dec_model_from_client) |> @Async.wait, true)
   assert_eq(check_dm.provide_layer(dec_combined) |> @Async.wait, true)
 }
+
+///|
+test "AiOpenrouter: OpenRouterLanguageModel.Config service and all 7 OpenRouterSchema exports" {
+  // OpenRouterLanguageModel.Config service round-trip
+  let cfg = @AiOpenrouter.OpenRouterLanguageModelConfig::from_json({
+    "temperature": 0.3,
+    "user": "u-1",
+  })
+  assert_true(cfg.to_json() is Object({ "user": String("u-1"), .. }))
+  let cfg_prog : @Effect.Effect[
+    Json,
+    @Effect.NoError,
+    @Effect.Provided[@AiOpenrouter.OpenRouterLanguageModelConfig],
+  ] = @AiOpenrouter.open_router_language_model_config().map(fn(c) {
+    c.to_json()
+  })
+  let provided : @Effect.Effect[Json, @Effect.NoError, @Effect.NoEnv] = cfg_prog.provide_service(
+    cfg,
+    fn(s) { s },
+  )
+  assert_true(
+    provided.run_sync() is Object({ "temperature": Number(0.3, ..), .. }),
+  )
+
+  // All 7 OpenRouterSchema exports decode, validate, and produce JSON schema
+  let choice_s = @AiOpenrouter.open_router_schema_choice_question()
+  assert_true(
+    choice_s.is_valid(
+      choice_s.decode_json_value_sync({
+        "type": "choice",
+        "instructions": "pick",
+        "criteria": { "a": "opt a" },
+      }),
+    ),
+  )
+
+  let score_s = @AiOpenrouter.open_router_schema_score_question()
+  assert_true(
+    score_s.is_valid(
+      score_s.decode_json_value_sync({
+        "type": "score",
+        "instructions": "rate",
+        "criteria": ["low", "high"],
+      }),
+    ),
+  )
+
+  let noul_s = @AiOpenrouter.open_router_schema_noul_question()
+  assert_true(
+    noul_s.is_valid(
+      noul_s.decode_json_value_sync({
+        "type": "noul",
+        "instructions": "likely?",
+      }),
+    ),
+  )
+
+  let dec_q_s = @AiOpenrouter.open_router_schema_decisions_question()
+  assert_true(
+    dec_q_s.is_valid(
+      dec_q_s.decode_json_value_sync({
+        "type": "noul",
+        "instructions": "likely?",
+      }),
+    ),
+  )
+
+  let ans_s = @AiOpenrouter.open_router_schema_answer()
+  assert_true(
+    ans_s.is_valid(
+      ans_s.decode_json_value_sync({
+        "type": "choice",
+        "choice": "a",
+        "confidence": 0.9,
+      }),
+    ),
+  )
+
+  let req_s = @AiOpenrouter.open_router_schema_decisions_request()
+  assert_true(
+    req_s.is_valid(
+      req_s.decode_json_value_sync({
+        "model": "openai/gpt-4o-mini",
+        "state": { "k": "v" },
+        "questions": {
+          "q1": {
+            "type": "choice",
+            "instructions": "pick",
+            "criteria": { "a": "opt a" },
+          },
+        },
+      }),
+    ),
+  )
+  assert_true(req_s.to_json_schema_document() is Object(_))
+
+  let resp_s = @AiOpenrouter.open_router_schema_decisions_response()
+  assert_true(
+    resp_s.is_valid(
+      resp_s.decode_json_value_sync({
+        "id": "d1",
+        "model": "openai/gpt-4o-mini",
+        "provider": "openai",
+        "answers": { "q1": { "type": "choice", "choice": "a" } },
+        "usage": { "input_tokens": 1, "output_tokens": 1, "cost": 0 },
+      }),
+    ),
+  )
+
+  let all_schemas : Array[@Schema.Schema[@Schema.Unknown, @Schema.Unknown]] = [
+    choice_s, score_s, noul_s, dec_q_s, ans_s, req_s, resp_s,
+  ]
+  assert_eq(all_schemas.length(), 7)
+  let invalid = @Schema.json_to_unknown(12345)
+  for s in all_schemas {
+    assert_false(s.is_valid(invalid))
+  }
+}

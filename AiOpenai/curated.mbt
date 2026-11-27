@@ -486,3 +486,327 @@ pub fn[E, RIn : @Http.HasHttpClient] decision_layer(
 /// - **Extension**: compatibility alias (no runtime cost).
 #deprecated("use @Ai.DecisionModel")
 pub type DecisionModel = @Ai.DecisionModel
+
+///|
+/// Context service for OpenAI language model configuration (`@effect/ai-openai/OpenAiLanguageModel.Config`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.Config`
+#external
+pub type OpenAiLanguageModelConfig
+
+///|
+pub impl @Effect.ServiceTag for OpenAiLanguageModelConfig with fn service_id() {
+  "@effect/ai-openai/OpenAiLanguageModel/Config"
+}
+
+///|
+pub extend OpenAiLanguageModelConfig with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasOpenAiLanguageModelConfig {
+  fn open_ai_language_model_config_cap(Self) -> @Effect.Provided[
+    OpenAiLanguageModelConfig,
+  ]
+}
+
+///|
+pub impl HasOpenAiLanguageModelConfig for @Effect.Provided[
+  OpenAiLanguageModelConfig,
+] with fn open_ai_language_model_config_cap(self) {
+  self
+}
+
+///|
+/// Retrieve `OpenAiLanguageModelConfig` from the Effect environment.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.Config`
+pub fn[E, R : HasOpenAiLanguageModelConfig] open_ai_language_model_config() -> @Effect.Effect[
+  OpenAiLanguageModelConfig,
+  E,
+  R,
+] {
+  let _cap : (R) -> @Effect.Provided[OpenAiLanguageModelConfig] = HasOpenAiLanguageModelConfig::open_ai_language_model_config_cap
+  ignore(_cap)
+  @Effect.service(
+    HasOpenAiLanguageModelConfig::open_ai_language_model_config_cap,
+  )
+}
+
+///|
+/// Construct `OpenAiLanguageModelConfig` from a `Json` configuration object.
+///
+/// - **Extension**: Pure-MoonBit JSON constructor in `opraying/effect/AiOpenai`.
+pub fn OpenAiLanguageModelConfig::from_json(
+  payload : Json,
+) -> OpenAiLanguageModelConfig {
+  @ffi.ffi_json_to_js(payload).cast()
+}
+
+///|
+/// Convert `OpenAiLanguageModelConfig` into MoonBit `Json`.
+///
+/// - **Extension**: Typed JSON accessor in `opraying/effect/AiOpenai`.
+pub fn OpenAiLanguageModelConfig::to_json(
+  self : OpenAiLanguageModelConfig,
+) -> Json {
+  @ffi.ffi_js_to_json(@ffi.js(self))
+}
+
+///|
+fn open_ai_schema_export(
+  name : String,
+) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown] {
+  @Schema.unsafe_from_js(
+    ffi_openai_module_prop("@effect/ai-openai/OpenAiSchema", name),
+  )
+}
+
+///|
+/// Return the `IncludeEnum` schema (`@effect/ai-openai/OpenAiSchema.IncludeEnum`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.IncludeEnum`
+pub fn open_ai_schema_include_enum() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("IncludeEnum")
+}
+
+///|
+/// Return the `MessageStatus` schema (`@effect/ai-openai/OpenAiSchema.MessageStatus`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.MessageStatus`
+pub fn open_ai_schema_message_status() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("MessageStatus")
+}
+
+///|
+/// Return the `InputContent` schema (`@effect/ai-openai/OpenAiSchema.InputContent`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.InputContent`
+pub fn open_ai_schema_input_content() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("InputContent")
+}
+
+///|
+/// Return the `SummaryTextContent` schema (`@effect/ai-openai/OpenAiSchema.SummaryTextContent`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.SummaryTextContent`
+pub fn open_ai_schema_summary_text_content() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("SummaryTextContent")
+}
+
+///|
+/// Return the `Annotation` schema (`@effect/ai-openai/OpenAiSchema.Annotation`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.Annotation`
+pub fn open_ai_schema_annotation() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("Annotation")
+}
+
+///|
+/// Return the `ReasoningItem` schema (`@effect/ai-openai/OpenAiSchema.ReasoningItem`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.ReasoningItem`
+pub fn open_ai_schema_reasoning_item() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("ReasoningItem")
+}
+
+///|
+/// Return the `InputItem` schema (`@effect/ai-openai/OpenAiSchema.InputItem`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.InputItem`
+pub fn open_ai_schema_input_item() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("InputItem")
+}
+
+///|
+/// Return the `Tool` schema (`@effect/ai-openai/OpenAiSchema.Tool`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.Tool`
+pub fn open_ai_schema_tool() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown] {
+  open_ai_schema_export("Tool")
+}
+
+///|
+/// Return the `ToolChoice` schema (`@effect/ai-openai/OpenAiSchema.ToolChoice`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.ToolChoice`
+pub fn open_ai_schema_tool_choice() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("ToolChoice")
+}
+
+///|
+/// Return the `TextResponseFormatConfiguration` schema (`@effect/ai-openai/OpenAiSchema.TextResponseFormatConfiguration`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.TextResponseFormatConfiguration`
+pub fn open_ai_schema_text_response_format_configuration() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("TextResponseFormatConfiguration")
+}
+
+///|
+/// Return the `CreateResponse` schema (`@effect/ai-openai/OpenAiSchema.CreateResponse`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.CreateResponse`
+pub fn open_ai_schema_create_response() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("CreateResponse")
+}
+
+///|
+/// Return the `ResponseUsage` schema (`@effect/ai-openai/OpenAiSchema.ResponseUsage`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.ResponseUsage`
+pub fn open_ai_schema_response_usage() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("ResponseUsage")
+}
+
+///|
+/// Return the `PromptCacheDiagnostics` schema (`@effect/ai-openai/OpenAiSchema.PromptCacheDiagnostics`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.PromptCacheDiagnostics`
+pub fn open_ai_schema_prompt_cache_diagnostics() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("PromptCacheDiagnostics")
+}
+
+///|
+/// Return the `Response` schema (`@effect/ai-openai/OpenAiSchema.Response`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.Response`
+pub fn open_ai_schema_response() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("Response")
+}
+
+///|
+/// Return the `ResponseStreamEvent` schema (`@effect/ai-openai/OpenAiSchema.ResponseStreamEvent`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.ResponseStreamEvent`
+pub fn open_ai_schema_response_stream_event() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("ResponseStreamEvent")
+}
+
+///|
+/// Return the `Embedding` schema (`@effect/ai-openai/OpenAiSchema.Embedding`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.Embedding`
+pub fn open_ai_schema_embedding() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("Embedding")
+}
+
+///|
+/// Return the `CreateEmbeddingRequest` schema (`@effect/ai-openai/OpenAiSchema.CreateEmbeddingRequest`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.CreateEmbeddingRequest`
+pub fn open_ai_schema_create_embedding_request() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("CreateEmbeddingRequest")
+}
+
+///|
+/// Return the `CreateEmbeddingResponse` schema (`@effect/ai-openai/OpenAiSchema.CreateEmbeddingResponse`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.CreateEmbeddingResponse`
+pub fn open_ai_schema_create_embedding_response() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("CreateEmbeddingResponse")
+}
+
+///|
+/// Return the `DecisionQuestion` schema (`@effect/ai-openai/OpenAiSchema.DecisionQuestion`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.DecisionQuestion`
+pub fn open_ai_schema_decision_question() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("DecisionQuestion")
+}
+
+///|
+/// Return the `DecisionInputContent` schema (`@effect/ai-openai/OpenAiSchema.DecisionInputContent`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.DecisionInputContent`
+pub fn open_ai_schema_decision_input_content() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("DecisionInputContent")
+}
+
+///|
+/// Return the `CreateDecisionsRequest` schema (`@effect/ai-openai/OpenAiSchema.CreateDecisionsRequest`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.CreateDecisionsRequest`
+pub fn open_ai_schema_create_decisions_request() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("CreateDecisionsRequest")
+}
+
+///|
+/// Return the `DecisionAnswer` schema (`@effect/ai-openai/OpenAiSchema.DecisionAnswer`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.DecisionAnswer`
+pub fn open_ai_schema_decision_answer() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("DecisionAnswer")
+}
+
+///|
+/// Return the `CreateDecisionsResponse` schema (`@effect/ai-openai/OpenAiSchema.CreateDecisionsResponse`).
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiSchema.CreateDecisionsResponse`
+pub fn open_ai_schema_create_decisions_response() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_ai_schema_export("CreateDecisionsResponse")
+}

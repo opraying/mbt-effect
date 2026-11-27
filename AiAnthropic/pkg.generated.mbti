@@ -55,13 +55,75 @@ pub fn anthropic_tool_code_execution_20250522(Unit) -> ProviderDefined
 
 pub fn anthropic_tool_code_execution_20250825(Unit) -> ProviderDefined
 
+pub fn anthropic_tool_code_execution_20250825_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_code_execution_bash_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_code_execution_programmatic_tool_call() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_code_execution_text_editor_create() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_code_execution_text_editor_str_replace() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_code_execution_text_editor_view() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn[T] anthropic_tool_computer_use_20241022(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double) -> ProviderDefined
 
 pub fn[T] anthropic_tool_computer_use_20250124(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double) -> ProviderDefined
 
 pub fn[T] anthropic_tool_computer_use_20251124(failure_mode? : T, display_width_px~ : Double, display_height_px~ : Double, display_number? : Double, enable_zoom? : Bool) -> ProviderDefined
 
+pub fn anthropic_tool_computer_use_double_click_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_hold_key_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_key_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_left_click_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_left_click_drag_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_left_mouse_down_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_left_mouse_up_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_middle_click_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_mouse_move_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_right_click_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_screenshot_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_scroll_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_triple_click_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_wait_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_computer_use_zoom_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_coordinate() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn anthropic_tool_memory_20250818(failure_mode? : @Schema.Unknown) -> ProviderDefined
+
+pub fn anthropic_tool_memory_create_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_memory_delete_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_memory_insert_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_memory_rename_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_memory_str_replace_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_memory_view_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_modifier_key() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_region() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_scroll_direction() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn anthropic_tool_text_editor_20241022(failure_mode? : @Schema.Unknown) -> ProviderDefined
 
@@ -71,13 +133,45 @@ pub fn anthropic_tool_text_editor_20250429(failure_mode? : @Schema.Unknown, max_
 
 pub fn anthropic_tool_text_editor_20250728(failure_mode? : @Schema.Unknown, max_characters? : Int32) -> ProviderDefined
 
+pub fn anthropic_tool_text_editor_create_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_text_editor_insert_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_text_editor_insert_text_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_text_editor_str_replace_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_text_editor_undo_edit_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_text_editor_view_command() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn anthropic_tool_tool_search_bm25_20251119(Unit) -> ProviderDefined
+
+pub fn anthropic_tool_tool_search_bm25_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn anthropic_tool_tool_search_regex_20251119(Unit) -> ProviderDefined
 
+pub fn anthropic_tool_tool_search_regex_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_type_action() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_view_range() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn anthropic_tool_web_fetch_20250910(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String], max_content_tokens? : Int32) -> ProviderDefined
 
+pub fn anthropic_tool_web_fetch_20250910_args() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_web_fetch_citations_config() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_web_fetch_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
 pub fn anthropic_tool_web_search_20250305(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String]) -> ProviderDefined
+
+pub fn anthropic_tool_web_search_20250305_args() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_web_search_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn anthropic_tool_web_search_user_location() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[E, RIn : @Http.HasHttpClient] anthropic_workload_identity_layer(AnthropicWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 

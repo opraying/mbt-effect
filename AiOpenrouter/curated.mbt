@@ -406,3 +406,137 @@ pub fn[E, RIn : @Http.HasHttpClient] decision_layer(
 /// - **Extension**: compatibility alias (no runtime cost).
 #deprecated("use @Ai.DecisionModel")
 pub type DecisionModel = @Ai.DecisionModel
+
+///|
+pub impl @Effect.ServiceTag for OpenRouterLanguageModelConfig with fn service_id() {
+  "@effect/ai-openrouter/OpenRouterLanguageModel/Config"
+}
+
+///|
+pub extend OpenRouterLanguageModelConfig with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasOpenRouterLanguageModelConfig {
+  fn open_router_language_model_config_cap(Self) -> @Effect.Provided[
+    OpenRouterLanguageModelConfig,
+  ]
+}
+
+///|
+pub impl HasOpenRouterLanguageModelConfig for @Effect.Provided[
+  OpenRouterLanguageModelConfig,
+] with fn open_router_language_model_config_cap(self) {
+  self
+}
+
+///|
+/// Retrieve `OpenRouterLanguageModelConfig` from the Effect environment.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.Config`
+pub fn[E, R : HasOpenRouterLanguageModelConfig] open_router_language_model_config() -> @Effect.Effect[
+  OpenRouterLanguageModelConfig,
+  E,
+  R,
+] {
+  let _cap : (R) -> @Effect.Provided[OpenRouterLanguageModelConfig] = HasOpenRouterLanguageModelConfig::open_router_language_model_config_cap
+  ignore(_cap)
+  @Effect.service(
+    HasOpenRouterLanguageModelConfig::open_router_language_model_config_cap,
+  )
+}
+
+///|
+/// Convert `OpenRouterLanguageModelConfig` into MoonBit `Json`.
+///
+/// - **Extension**: Typed JSON accessor in `opraying/effect/AiOpenrouter`.
+pub fn OpenRouterLanguageModelConfig::to_json(
+  self : OpenRouterLanguageModelConfig,
+) -> Json {
+  @ffi.ffi_js_to_json(@ffi.js(self))
+}
+
+///|
+fn open_router_schema_export(
+  name : String,
+) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown] {
+  @Schema.unsafe_from_js(
+    ffi_openrouter_module_prop("@effect/ai-openrouter/OpenRouterSchema", name),
+  )
+}
+
+///|
+/// Return the `ChoiceQuestion` schema (`@effect/ai-openrouter/OpenRouterSchema.ChoiceQuestion`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.ChoiceQuestion`
+pub fn open_router_schema_choice_question() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("ChoiceQuestion")
+}
+
+///|
+/// Return the `ScoreQuestion` schema (`@effect/ai-openrouter/OpenRouterSchema.ScoreQuestion`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.ScoreQuestion`
+pub fn open_router_schema_score_question() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("ScoreQuestion")
+}
+
+///|
+/// Return the `NoulQuestion` schema (`@effect/ai-openrouter/OpenRouterSchema.NoulQuestion`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.NoulQuestion`
+pub fn open_router_schema_noul_question() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("NoulQuestion")
+}
+
+///|
+/// Return the `DecisionsQuestion` schema (`@effect/ai-openrouter/OpenRouterSchema.DecisionsQuestion`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.DecisionsQuestion`
+pub fn open_router_schema_decisions_question() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("DecisionsQuestion")
+}
+
+///|
+/// Return the `Answer` schema (`@effect/ai-openrouter/OpenRouterSchema.Answer`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.Answer`
+pub fn open_router_schema_answer() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("Answer")
+}
+
+///|
+/// Return the `DecisionsRequest` schema (`@effect/ai-openrouter/OpenRouterSchema.DecisionsRequest`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.DecisionsRequest`
+pub fn open_router_schema_decisions_request() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("DecisionsRequest")
+}
+
+///|
+/// Return the `DecisionsResponse` schema (`@effect/ai-openrouter/OpenRouterSchema.DecisionsResponse`).
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterSchema.DecisionsResponse`
+pub fn open_router_schema_decisions_response() -> @Schema.Schema[
+  @Schema.Unknown,
+  @Schema.Unknown,
+] {
+  open_router_schema_export("DecisionsResponse")
+}

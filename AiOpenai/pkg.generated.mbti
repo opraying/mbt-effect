@@ -72,6 +72,8 @@ pub fn[E, RIn] open_ai_embedding_model_model(OpenAiEmbeddingModelModel, options?
 
 pub fn[A, E, R] open_ai_embedding_model_with_config_override(@Effect.Effect[A, E, R], model? : String, encoding_format? : String, dimensions? : Int32, user? : String) -> @Effect.Effect[A, E, R]
 
+pub fn[E, R : HasOpenAiLanguageModelConfig] open_ai_language_model_config() -> @Effect.Effect[OpenAiLanguageModelConfig, E, R]
+
 pub fn[E, RIn] open_ai_language_model_layer(options? : OpenAiLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[E, R] open_ai_language_model_make(args_0? : OpenAiLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
@@ -79,6 +81,52 @@ pub fn[E, R] open_ai_language_model_make(args_0? : OpenAiLanguageModelArgs0) -> 
 pub fn[E, RIn] open_ai_language_model_model(OpenAiLanguageModelModel, top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, service_tier? : String, previous_response_id? : String, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool, use_item_references? : Bool, reasoning_model? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[A, E, R] open_ai_language_model_with_config_override(@Effect.Effect[A, E, R], top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, service_tier? : String, previous_response_id? : String, model? : String, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], strict_json_schema? : Bool, use_item_references? : Bool, reasoning_model? : Bool) -> @Effect.Effect[A, E, R]
+
+pub fn open_ai_schema_annotation() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_create_decisions_request() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_create_decisions_response() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_create_embedding_request() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_create_embedding_response() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_create_response() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_decision_answer() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_decision_input_content() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_decision_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_embedding() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_include_enum() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_input_content() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_input_item() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_message_status() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_prompt_cache_diagnostics() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_reasoning_item() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_response() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_response_stream_event() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_response_usage() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_summary_text_content() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_text_response_format_configuration() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_tool() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
+
+pub fn open_ai_schema_tool_choice() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn[E, R : HasOpenAiSocket] open_ai_socket() -> @Effect.Effect[OpenAiSocket, E, R]
 
@@ -641,6 +689,13 @@ pub type OpenAiLanguageModelArgs0
 pub fn OpenAiLanguageModelArgs0::from_json(@json.Json) -> Self
 
 #external
+pub type OpenAiLanguageModelConfig
+pub fn OpenAiLanguageModelConfig::from_json(@json.Json) -> Self
+pub fn OpenAiLanguageModelConfig::service_id() -> String
+pub fn OpenAiLanguageModelConfig::to_json(Self) -> @json.Json
+pub impl @Effect.ServiceTag for OpenAiLanguageModelConfig
+
+#external
 pub type OpenAiLanguageModelModel
 
 #external
@@ -703,6 +758,11 @@ pub(open) trait HasOpenAiConfig {
   fn open_ai_config_cap(Self) -> @Effect.Provided[OpenAiConfig]
 }
 pub impl HasOpenAiConfig for @Effect.Provided[OpenAiConfig]
+
+pub(open) trait HasOpenAiLanguageModelConfig {
+  fn open_ai_language_model_config_cap(Self) -> @Effect.Provided[OpenAiLanguageModelConfig]
+}
+pub impl HasOpenAiLanguageModelConfig for @Effect.Provided[OpenAiLanguageModelConfig]
 
 pub(open) trait HasOpenAiSocket {
   fn open_ai_socket_cap(Self) -> @Effect.Provided[OpenAiSocket]
