@@ -97,7 +97,7 @@ pub fn[E, RIn] layer_registry() -> @Effect.Layer[@Effect.Provided[Registry], E, 
 
 pub fn[E, R : HasEventLog] make_client(EventLogSchema) -> @Effect.Effect[EventLogMakeClientResult, E, R]
 
-pub fn make_replay_from_remote(EventLogOptionsHandle) -> EventLogMakeReplayFromRemoteOut
+pub fn[R] make_replay_from_remote(EventLogOptionsHandle, ReplayInput) -> @Effect.Effect[Unit, Error, R]
 
 pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R]
 
@@ -433,9 +433,6 @@ pub type EventLogIdentity
 pub type EventLogMakeClientResult
 
 #external
-pub type EventLogMakeReplayFromRemoteOut
-
-#external
 pub type EventLogOptionsHandle
 
 #external
@@ -669,6 +666,9 @@ pub fn RemoteEntry::remote_sequence(Self) -> Double
 pub type RemoteId
 pub fn RemoteId::bytes(Self) -> Bytes
 pub fn RemoteId::from_bytes(Bytes) -> Self
+
+#external
+pub type ReplayInput
 
 #external
 pub type SessionAuthPayload

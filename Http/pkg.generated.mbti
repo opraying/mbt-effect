@@ -34,7 +34,7 @@ pub fn[A] body_is_http_body_error(A) -> Bool
 
 pub fn[V, R] body_json(V, content_type? : String) -> @Effect.Effect[HttpBody, @Effect.UpstreamError, R]
 
-pub fn[S] body_json_schema(S, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpBodyJsonSchemaOut
+pub fn[S, R] body_json_schema(S, HttpBodyBody, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[HttpBody, @Effect.UpstreamError, R]
 
 pub fn[V] body_json_unsafe(V, content_type? : String) -> HttpBody
 
@@ -98,7 +98,7 @@ pub fn client_request_from_web(Request) -> HttpClientRequest
 
 pub fn[A] client_request_is_http_client_request(A) -> Bool
 
-pub fn[M] client_request_make(M) -> HttpClientRequestMakeOut
+pub fn[M] client_request_make(M, String) -> HttpClientRequest
 
 pub fn client_request_make_with(String, String, UrlParams, String?, Headers, HttpBody) -> HttpClientRequest
 
@@ -106,13 +106,9 @@ pub fn client_request_query(String, url_params? : UrlParams, hash? : String, hea
 
 pub fn client_request_trace(String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> HttpClientRequest
 
-pub fn[A, I] client_response_schema_body_url_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaBodyUrlParamsOut
+pub fn[A, I, R] client_response_schema_body_url_params(HttpIncomingMessage, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A, I] client_response_schema_headers(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaHeadersOut
-
-pub fn[A, I] client_response_schema_json(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaJsonOut
-
-pub fn[A, I] client_response_schema_no_body(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaNoBodyOut
+pub fn[A, I, R] client_response_schema_headers(HttpIncomingMessage, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
 pub fn cookies_from_iterable(ArrayView[Cookie]) -> Cookies
 
@@ -210,12 +206,6 @@ pub fn[A, E, RIn] http_server_with_log_address(@Effect.Layer[A, E, RIn]) -> @Eff
 
 pub fn[A] incoming_message_is_http_incoming_message(A) -> Bool
 
-pub fn[S] incoming_message_schema_body_json(S, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyJsonOut
-
-pub fn[A, I] incoming_message_schema_body_url_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyUrlParamsOut
-
-pub fn[A, I] incoming_message_schema_headers(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaHeadersOut
-
 pub fn[E, RIn] layer(HttpClient) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
 
 pub fn[E, RIn : HasHttpServer + HasHttpClient] layer_test_client() -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
@@ -238,11 +228,11 @@ pub fn method_has_body(HttpMethod) -> Bool
 
 pub fn[A] method_is_http_method(A) -> Bool
 
-pub fn middleware_compression(algorithms? : ArrayView[CompressionAlgorithm], min_size? : Double) -> HttpMiddlewareCompressionOut
+pub fn[E, R] middleware_compression(@Effect.Effect[HttpServerResponse, E, R], algorithms? : ArrayView[CompressionAlgorithm], min_size? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
 
-pub fn middleware_cors(allowed_methods? : ArrayView[String], allowed_headers? : ArrayView[String], exposed_headers? : ArrayView[String], max_age? : Double, credentials? : Bool) -> HttpMiddlewareCorsOut
+pub fn[E, R] middleware_cors(@Effect.Effect[HttpServerResponse, E, R], allowed_methods? : ArrayView[String], allowed_headers? : ArrayView[String], exposed_headers? : ArrayView[String], max_age? : Double, credentials? : Bool) -> @Effect.Effect[HttpServerResponse, E, R]
 
-pub fn middleware_decompression(max_decompressed_size? : @FileSystem.ByteSizeInput) -> HttpMiddlewareDecompressionOut
+pub fn[E, R] middleware_decompression(@Effect.Effect[HttpServerResponse, E, R], max_decompressed_size? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(ArrayView[String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -296,7 +286,7 @@ pub fn multipart_persisted_file_schema() -> @Schema.Schema[PersistedFile, @Schem
 
 pub fn[A] multipart_schema_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> MultipartSchemaJsonOut
 
-pub fn[A, I] multipart_schema_persisted(@Schema.Schema[A, I]) -> MultipartSchemaPersistedOut
+pub fn[A, I, V, R] multipart_schema_persisted(@Schema.Schema[A, I], V) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
 pub fn multipart_single_file_schema() -> @Schema.Schema[PersistedFile, @Schema.Unknown]
 
@@ -348,7 +338,7 @@ pub fn server_request_from_web(Request) -> HttpServerRequest
 
 pub fn[A, I, R : @FileSystem.HasFileSystem + HasHttpServerRequest + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A] server_request_schema_body_form_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerRequestSchemaBodyFormJsonOut
+pub fn[A, R : @FileSystem.HasFileSystem + HasHttpServerRequest + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form_json(@Schema.Schema[A, @Schema.Unknown], String, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
 pub fn[A, R : HasHttpServerRequest] server_request_schema_body_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
@@ -406,7 +396,7 @@ pub fn[V] server_response_raw(V, status? : Int32, status_text? : String, headers
 
 pub fn server_response_redirect(String, status? : Int32, status_text? : String, headers? : Headers) -> HttpServerResponse
 
-pub fn[A, B] server_response_schema_json(@Schema.Schema[A, B], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerResponseSchemaJsonOut
+pub fn[A, B, R] server_response_schema_json(@Schema.Schema[A, B], A, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[HttpServerResponse, @Effect.UpstreamError, R]
 
 pub fn[E] server_response_stream(@Stream.Stream[Bytes, E, @Effect.NoEnv], status? : Int32, status_text? : String, headers? : Headers, content_type? : String, content_length? : Double) -> HttpServerResponse
 
@@ -705,12 +695,12 @@ pub fn HttpBody::content_type(Self) -> String?
 pub fn HttpBody::tag(Self) -> String
 
 #external
+pub type HttpBodyBody
+
+#external
 pub type HttpBodyError
 pub fn HttpBodyError::make(String, issue? : @Schema.Unknown, cause? : @Schema.Unknown) -> Self
 pub fn HttpBodyError::reason_tag(Self) -> String
-
-#external
-pub type HttpBodyJsonSchemaOut
 
 #external
 pub type HttpClient
@@ -799,9 +789,6 @@ pub fn HttpClientRequest::url(Self) -> String
 pub fn HttpClientRequest::url_params(Self) -> UrlParams
 
 #external
-pub type HttpClientRequestMakeOut
-
-#external
 pub type HttpClientRequestOptionsHandle
 
 #external
@@ -818,6 +805,8 @@ pub fn[R] HttpClientResponse::json_value(Self) -> @Effect.Effect[@json.Json, Htt
 pub fn HttpClientResponse::match_status(Self, p_2xx? : (Self) -> @Schema.Unknown, p_3xx? : (Self) -> @Schema.Unknown, p_4xx? : (Self) -> @Schema.Unknown, p_5xx? : (Self) -> @Schema.Unknown, or_else~ : (Self) -> @Schema.Unknown) -> HttpClientResponseMatchStatusOut
 pub fn HttpClientResponse::mock(HttpClientRequest, status? : Int32, headers? : Map[String, String], body? : String) -> Self
 pub fn HttpClientResponse::request(Self) -> HttpClientRequest
+pub fn[A, I, R] HttpClientResponse::schema_json(Self, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R] HttpClientResponse::schema_no_body(Self, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 pub fn HttpClientResponse::status(Self) -> Int32
 pub fn[R] HttpClientResponse::stream(Self) -> @Stream.Stream[Bytes, HttpClientError, R]
 pub fn[R] HttpClientResponse::text(Self) -> @Effect.Effect[String, HttpClientError, R]
@@ -827,18 +816,6 @@ pub fn HttpClientResponse::url(Self) -> String
 
 #external
 pub type HttpClientResponseMatchStatusOut
-
-#external
-pub type HttpClientResponseSchemaBodyUrlParamsOut
-
-#external
-pub type HttpClientResponseSchemaHeadersOut
-
-#external
-pub type HttpClientResponseSchemaJsonOut
-
-#external
-pub type HttpClientResponseSchemaNoBodyOut
 
 #external
 pub type HttpConfig
@@ -883,18 +860,15 @@ pub fn HttpIncomingMessage::headers(Self) -> Headers
 pub fn HttpIncomingMessage::inspect(Self, HttpObject) -> HttpObject
 pub fn[R] HttpIncomingMessage::json(Self) -> @Effect.Effect[@json.Json, @Effect.UpstreamError, R]
 pub fn HttpIncomingMessage::remote_address(Self) -> String?
+pub fn[S, R] HttpIncomingMessage::schema_body_json(Self, S, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[HttpIncomingMessageSchemaBodyJsonResult, Error, R]
+pub fn[A, I, R] HttpIncomingMessage::schema_body_url_params(Self, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R] HttpIncomingMessage::schema_headers(Self, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 pub fn[R] HttpIncomingMessage::stream(Self) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R]
 pub fn[R] HttpIncomingMessage::text(Self) -> @Effect.Effect[String, @Effect.UpstreamError, R]
 pub fn[R] HttpIncomingMessage::url_params_body(Self) -> @Effect.Effect[UrlParams, @Effect.UpstreamError, R]
 
 #external
-pub type HttpIncomingMessageSchemaBodyJsonOut
-
-#external
-pub type HttpIncomingMessageSchemaBodyUrlParamsOut
-
-#external
-pub type HttpIncomingMessageSchemaHeadersOut
+pub type HttpIncomingMessageSchemaBodyJsonResult
 
 #derive(Eq, @debug.Debug)
 pub(all) enum HttpMethod {
@@ -918,15 +892,6 @@ pub impl Show for HttpMethod
 
 #external
 pub type HttpMiddleware
-
-#external
-pub type HttpMiddlewareCompressionOut
-
-#external
-pub type HttpMiddlewareCorsOut
-
-#external
-pub type HttpMiddlewareDecompressionOut
 
 #external
 pub type HttpMiddlewareXForwardedHeadersOut
@@ -1005,9 +970,6 @@ pub impl @Effect.ServiceTag for HttpServerRequest
 pub type HttpServerRequestOptionsHandle
 
 #external
-pub type HttpServerRequestSchemaBodyFormJsonOut
-
-#external
 pub type HttpServerResponse
 pub fn HttpServerResponse::body(Self) -> HttpBody
 pub fn HttpServerResponse::cookies(Self) -> Cookies
@@ -1033,9 +995,6 @@ pub fn HttpServerResponse::update_cookies(Self, (Cookies) -> Cookies) -> Self
 
 #external
 pub type HttpServerResponseCookiesItem
-
-#external
-pub type HttpServerResponseSchemaJsonOut
 
 #external
 pub type HttpStatusFromLiteralOut
@@ -1091,9 +1050,6 @@ pub fn MultipartErrorReason::tag(Self) -> String
 pub type MultipartSchemaJsonOut
 
 #external
-pub type MultipartSchemaPersistedOut
-
-#external
 pub type Outcome
 
 #external
@@ -1134,6 +1090,9 @@ pub fn ProblemDetails::type_(Self) -> String
 
 #external
 pub type Provided
+
+#external
+pub type ReadableStream
 
 #external
 pub type ReadonlySet

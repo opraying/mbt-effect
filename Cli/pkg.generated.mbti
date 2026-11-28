@@ -145,7 +145,7 @@ pub fn[A, B] Argument::with_schema(Self[A], @Schema.Schema[B, A]) -> Self[B]
 
 #external
 pub type ArgumentRaw
-pub fn[S] ArgumentRaw::annotate(Self, Key, S) -> Self
+pub fn[S] ArgumentRaw::annotate(Self, @Effect.Key, S) -> Self
 pub fn ArgumentRaw::at_least(Self, Int32) -> Self
 pub fn ArgumentRaw::at_most(Self, Int32) -> Self
 pub fn ArgumentRaw::between(Self, Int32, Int32) -> Self
@@ -182,7 +182,7 @@ pub type CliConfigOptionsHandle
 #external
 pub type Command[E, R]
 pub fn[E, R] Command::alias_(Self[E, R]) -> String?
-pub fn[S, R, E, REnv] Command::annotate(Self[E, R], Key, S) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[S, R, E, REnv] Command::annotate(Self[E, R], @Effect.Key, S) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[R, E, REnv] Command::annotate_merge(Self[E, R], @Effect.Context) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R] Command::annotations(Self[E, R]) -> @Effect.Context
 pub fn[E, R] Command::description(Self[E, R]) -> String?
@@ -201,9 +201,9 @@ pub fn[A, B, C, D, F, G, H, I, E, R] Command::make8(String, Param[A], Param[B], 
 pub fn[A, B, C, D, F, G, H, I, J, E, R] Command::make9(String, Param[A], Param[B], Param[C], Param[D], Param[F], Param[G], Param[H], Param[I], Param[J], (A, B, C, D, F, G, H, I, J) -> @Effect.Effect[Unit, E, R]) -> Self[E, R]
 pub fn[E, R] Command::name(Self[E, R]) -> String
 pub fn[R, E, REnv] Command::provide(Self[E, R], CommandLayer, local_? : Bool) -> @Effect.Effect[ContextInput, E, REnv]
-pub fn[R, E, REnv] Command::provide_effect(Self[E, R], Key, CommandEffect) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::provide_effect(Self[E, R], @Effect.Key, CommandEffect) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[R, E, REnv] Command::provide_effect_discard(Self[E, R], CommandEffect) -> @Effect.Effect[ContextInput, E, REnv]
-pub fn[R, E, REnv] Command::provide_sync(Self[E, R], Key, CommandImplementation) -> @Effect.Effect[ContextInput, E, REnv]
+pub fn[R, E, REnv] Command::provide_sync(Self[E, R], @Effect.Key, CommandImplementation) -> @Effect.Effect[ContextInput, E, REnv]
 pub fn[E, R : @Providers.HasStdio] Command::run_argv(Self[E, R], version~ : String) -> @Effect.Effect[Unit, Error, R]
 pub fn[E, R] Command::run_with_args(Self[E, R], version~ : String, ArrayView[String]) -> @Effect.Effect[Unit, Error, R]
 pub fn[E, R] Command::short_description(Self[E, R]) -> String?
@@ -283,7 +283,7 @@ pub fn[A, B] Flag::with_schema(Self[A], @Schema.Schema[B, A]) -> Self[B]
 
 #external
 pub type FlagRaw
-pub fn[S] FlagRaw::annotate(Self, Key, S) -> Self
+pub fn[S] FlagRaw::annotate(Self, @Effect.Key, S) -> Self
 pub fn FlagRaw::at_least(Self, Int32) -> Self
 pub fn FlagRaw::at_most(Self, Int32) -> Self
 pub fn FlagRaw::between(Self, Int32, Int32) -> Self
@@ -311,9 +311,6 @@ pub type GlobalFlags
 
 #external
 pub type Handlers
-
-#external
-pub type Key
 
 #external
 pub type Literals

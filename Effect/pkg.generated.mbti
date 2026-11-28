@@ -240,8 +240,6 @@ pub fn[A, B, E, R] for_each_discard(ArrayView[A], (A) -> Effect[B, E, R], concur
 
 pub fn[A, B, E, R] for_each_iter(Iter[A], (A) -> Effect[B, E, R], concurrency? : Int32) -> Effect[Array[B], E, R]
 
-pub fn[T] fork_detach(effect_or_options? : T, start_immediately? : Bool) -> EffectForkDetachOut
-
 pub fn[A, E, R] from_option(A?, () -> E) -> Effect[A, E, R]
 
 pub fn[A, E, R] from_result(Result[A, E]) -> Effect[A, E, R]
@@ -251,8 +249,6 @@ pub fn[A, R] from_some(A?) -> Effect[A, NoSuchElementError, R]
 pub fn[A, E : Error, R] gen(async (Gen[E, R]) -> A raise E) -> Effect[A, E, R]
 
 pub fn hours(Int32) -> Duration
-
-pub fn[T] ignore_(effect_or_options? : T, message? : String) -> EffectIgnoreOut
 
 pub fn[A, E, R] interrupt() -> Effect[A, E, R]
 
@@ -396,7 +392,7 @@ pub fn[A, E] run_callback(Effect[A, E, NoEnv], options? : EffectOptionsHandle) -
 
 pub fn run_callback_with(Context) -> EffectRunCallbackWithOut
 
-pub fn run_fork_with(Context) -> EffectRunForkWithOut
+pub fn[A, E, R] run_fork_with(Context, Effect[A, E, R]) -> Fiber[A, E]
 
 pub fn[A, E] run_promise(Effect[A, E, NoEnv], scheduler? : Scheduler, uninterruptible? : Bool) -> EffectRunPromiseOut
 
@@ -406,9 +402,9 @@ pub fn run_promise_exit_with(Context) -> EffectRunPromiseExitWithOut
 
 pub fn run_promise_with(Context) -> EffectRunPromiseWithOut
 
-pub fn run_sync_exit_with(Context) -> EffectRunSyncExitWithOut
+pub fn[A, E, R] run_sync_exit_with(Context, Effect[A, E, R]) -> Effect[A, E, R]
 
-pub fn run_sync_with(Context) -> EffectRunSyncWithOut
+pub fn[A, E, R] run_sync_with(Context, Effect[A, E, R]) -> A
 
 pub fn runtime_default_teardown(ExitRaw, (Double) -> Unit) -> Unit
 
@@ -422,11 +418,11 @@ pub fn[V] runtime_get_error_reported(V) -> Bool
 
 pub fn runtime_make_run_main(RuntimeF) -> RuntimeMakeRunMainOut
 
-pub fn satisfies_error_type() -> EffectSatisfiesErrorTypeOut
+pub fn[A, E2, E, R] satisfies_error_type(Effect[A, E2, R]) -> Effect[A, E, R]
 
-pub fn satisfies_services_type() -> EffectSatisfiesServicesTypeOut
+pub fn[A, R2, E, R] satisfies_services_type(Effect[A, E, R2]) -> Effect[A, E, R]
 
-pub fn satisfies_success_type() -> EffectSatisfiesSuccessTypeOut
+pub fn[A2, E, R] satisfies_success_type(Effect[A2, E, R]) -> Effect[A2, E, R]
 
 pub fn[E, R] scheduler_override() -> Effect[Scheduler?, E, R]
 
@@ -1045,11 +1041,13 @@ pub fn[A, E, R] Effect::flatten(Self[Self[A, E, R], E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::flip(Self[A, E, R]) -> Self[E, A, R]
 pub fn[A, B, E, R] Effect::forever(Self[A, E, R]) -> Self[B, E, R]
 pub fn[A, E, E2, R] Effect::fork(Self[A, E, R]) -> Self[Fiber[A, E], E2, R]
+pub fn[A, E, E2, R] Effect::fork_detach(Self[A, E, R], start_immediately? : Bool) -> Self[Fiber[A, E], E2, R]
 pub fn[A, E, R] Effect::fork_in(Self[A, E, R], Scope, start_immediately? : Bool) -> Self[Fiber[A, E], E, R]
 pub fn[A, E, E2, R : HasScope] Effect::fork_scoped(Self[A, E, R]) -> Self[Fiber[A, E], E2, R]
 pub fn[A, E, R] Effect::from_infallible(Self[A, NoError, R]) -> Self[A, E, R]
 pub fn[A, E : Error, R] Effect::head(Self[Array[A], E, R]) -> Self[A, Error, R]
 pub fn[A, E, E2, R] Effect::ignore(Self[A, E, R]) -> Self[Unit, E2, R]
+pub fn[A, E, E2, R] Effect::ignore_(Self[A, E, R], log? : Bool, message? : String) -> Self[Unit, E2, R]
 pub fn[A, E, E2, R] Effect::ignore_cause(Self[A, E, R]) -> Self[Unit, E2, R]
 pub fn[A, E, R] Effect::interruptible(Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::is_failure(Self[A, E, R]) -> Self[Bool, E, R]
@@ -1179,12 +1177,6 @@ pub type EffectFilterMapOrFailResult
 pub type EffectFilterOrFailResult
 
 #external
-pub type EffectForkDetachOut
-
-#external
-pub type EffectIgnoreOut
-
-#external
 pub type EffectLogWithLevelOut
 
 #external
@@ -1221,9 +1213,6 @@ pub type EffectRunCallbackOut
 pub type EffectRunCallbackWithOut
 
 #external
-pub type EffectRunForkWithOut
-
-#external
 pub type EffectRunPromiseExitOut
 
 #external
@@ -1234,21 +1223,6 @@ pub type EffectRunPromiseOut
 
 #external
 pub type EffectRunPromiseWithOut
-
-#external
-pub type EffectRunSyncExitWithOut
-
-#external
-pub type EffectRunSyncWithOut
-
-#external
-pub type EffectSatisfiesErrorTypeOut
-
-#external
-pub type EffectSatisfiesServicesTypeOut
-
-#external
-pub type EffectSatisfiesSuccessTypeOut
 
 #external
 pub type EffectSchedule

@@ -198,9 +198,9 @@ pub fn pull_is_done_failure(Reason) -> Bool
 
 pub fn[A, B, E, R] race(Stream[A, E, R], Stream[B, E, R]) -> Stream[StreamRaceElem, E, R]
 
-pub fn[E, R] service(Key) -> Stream[StreamServiceElem, E, R]
+pub fn[E, R] service(@Effect.Key) -> Stream[StreamServiceElem, E, R]
 
-pub fn[E, R] service_option(Key) -> Stream[StreamServiceOptionElemValue?, E, R]
+pub fn[E, R] service_option(@Effect.Key) -> Stream[StreamServiceOptionElemValue?, E, R]
 
 pub fn[V, U, E, R] sink_die(V) -> Sink[Unit, U, E, R]
 
@@ -367,8 +367,8 @@ pub fn Channel::pipe_to(Self, Self) -> Self
 pub fn Channel::pipe_to_or_fail(Self, Self) -> Self
 pub fn Channel::provide(Self, @Effect.Context, local_? : Bool) -> Self
 pub fn Channel::provide_context(Self, @Effect.Context) -> Self
-pub fn[S] Channel::provide_service(Self, Key, S) -> Self
-pub fn[S, E, R] Channel::provide_service_effect(Self, Key, @Effect.Effect[S, E, R]) -> Self
+pub fn[S] Channel::provide_service(Self, @Effect.Key, S) -> Self
+pub fn[S, E, R] Channel::provide_service_effect(Self, @Effect.Key, @Effect.Effect[S, E, R]) -> Self
 pub fn[O, I, E, R] Channel::repeat(Self, @Schedule.Schedule[O, I, E, R]) -> Self
 pub fn[O, I, E, R] Channel::retry(Self, @Schedule.Schedule[O, I, E, R]) -> Self
 pub fn[E, R] Channel::run_collect(Self) -> @Effect.Effect[Array[ChannelRunCollectResultItem], E, R]
@@ -402,7 +402,7 @@ pub fn[E, R : @Effect.HasScope] Channel::to_queue_array(Self, ChannelOptions) ->
 pub fn[E, R] Channel::transform_pull(Self, (Pull, @Effect.Scope) -> @Effect.Effect[Pull, E, R]) -> Self
 pub fn[K] Channel::unwrap_reason(Self, K) -> Self
 pub fn Channel::update_context(Self, (@Effect.Context) -> @Effect.Context) -> Self
-pub fn[S] Channel::update_service(Self, Key, (S) -> S) -> Self
+pub fn[S] Channel::update_service(Self, @Effect.Key, (S) -> S) -> Self
 pub fn Channel::with_span(Self, String, root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self
 
 #external
@@ -495,9 +495,6 @@ pub impl Show for HaltStrategy
 pub type Iterator
 
 #external
-pub type Key
-
-#external
 pub type Only
 
 #external
@@ -563,7 +560,7 @@ pub fn[Out, In, E, R] Sink::never() -> Self[Out, In, E, R]
 pub fn[A, In, X, E, R] Sink::on_exit(Self[A, In, E, R], (@Effect.ExitRaw) -> @Effect.Effect[X, E, R]) -> Self[A, In, E, R]
 pub fn[A, In, A2, I, E, R] Sink::or_else(Self[A, In, E, R], (E) -> Self[A2, I, E, R]) -> Self[SinkOrElseDone, SinkOrElseIn, E, R]
 pub fn[A, In, E, R] Sink::provide_context(Self[A, In, E, R], @Effect.Context) -> Self[A, In, E, R]
-pub fn[A, In, S, E, R] Sink::provide_service(Self[A, In, E, R], Key, S) -> Self[A, In, E, R]
+pub fn[A, In, S, E, R] Sink::provide_service(Self[A, In, E, R], @Effect.Key, S) -> Self[A, In, E, R]
 pub fn[In, E, R] Sink::some((In) -> Bool) -> Self[Bool, In, E, R]
 pub fn[A, In, E, R] Sink::succeed(A) -> Self[A, In, E, R]
 pub fn[E, R] Sink::sum_int() -> Self[Int32, Int32, E, R]
@@ -739,8 +736,8 @@ pub fn[A, E, R] Stream::pipe_through_channel_or_fail(Self[A, E, R], Channel) -> 
 pub fn[A, E, R] Stream::prepend(Self[A, E, R], ArrayView[A]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::provide(Self[A, E, R], @Effect.Context, local_? : Bool) -> Self[A, E, R]
 pub fn[A, E, R] Stream::provide_context(Self[A, E, R], @Effect.Context) -> Self[A, E, R]
-pub fn[A, S, E, R] Stream::provide_service(Self[A, E, R], Key, S) -> Self[A, E, R]
-pub fn[A, S, E, R] Stream::provide_service_effect(Self[A, E, R], Key, @Effect.Effect[S, E, R]) -> Self[A, E, R]
+pub fn[A, S, E, R] Stream::provide_service(Self[A, E, R], @Effect.Key, S) -> Self[A, E, R]
+pub fn[A, S, E, R] Stream::provide_service_effect(Self[A, E, R], @Effect.Key, @Effect.Effect[S, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::race_all(ArrayView[Self[A, E, R]]) -> Self[A, E, R]
 pub fn[E, R] Stream::range(Int32, Int32) -> Self[Int32, E, R]
 pub fn[A, E, R] Stream::rechunk(Self[A, E, R], Int32) -> Self[A, E, R]
@@ -812,7 +809,7 @@ pub fn[S, A, E, R] Stream::unfold_effect(S, (S) -> @Effect.Effect[(A, S)?, E, R]
 pub fn[S, A, E, R] Stream::unfold_pure(S, (S) -> (A, S)?) -> Self[A, E, R]
 pub fn[A, K, E : Error, R] Stream::unwrap_reason(Self[A, E, R], K) -> Self[A, Error, R]
 pub fn[A, E, R] Stream::update_context(Self[A, E, R], (@Effect.Context) -> @Effect.Context) -> Self[A, E, R]
-pub fn[A, S, E, R] Stream::update_service(Self[A, E, R], Key, (S) -> S) -> Self[A, E, R]
+pub fn[A, S, E, R] Stream::update_service(Self[A, E, R], @Effect.Key, (S) -> S) -> Self[A, E, R]
 pub fn[A, E, R] Stream::when(Self[A, E, R], @Effect.Effect[Bool, E, R]) -> Self[A, E, R]
 pub fn[A, E : Error, R] Stream::with_execution_plan(Self[A, E, R], @Effect.ExecutionPlan, prevent_fallback_on_partial_stream? : Bool) -> Self[A, Error, R]
 pub fn[A, E, R] Stream::with_span(Self[A, E, R], String, root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self[A, E, R]

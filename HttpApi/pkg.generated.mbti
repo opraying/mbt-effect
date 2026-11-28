@@ -22,7 +22,7 @@ pub fn as_text(content_type? : String) -> @Schema.Schema[String, String]
 
 pub fn[P, Q, B, Res, Err, R] builder_endpoint(HttpApi, String, String, (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, R]) -> @Effect.Effect[@Effect.Effect[@Http.HttpServerResponse, Error, R], @Effect.NoError, R]
 
-pub fn builder_handler(HttpApi, String, String, HandlerWithIdentifier) -> HandlerWithIdentifier
+pub fn[R] builder_handler(HttpApi, String, String, HandlerWithIdentifier, HttpApiBuilderRequest) -> @Effect.Effect[HttpApiBuilderHandlerResult, Error, R]
 
 pub fn builder_handler_to_route(HttpApi, ApiGroup, HandlerWithIdentifier, @Effect.Context) -> Route
 
@@ -30,7 +30,7 @@ pub fn[P, Q, B, Res, Err, R] builder_make_handler(HttpApiEndpoint, (EndpointRequ
 
 pub fn[E, R] builder_security_set_cookie(ApiKey, @Providers.Redacted[String], domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : @Http.CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : @Http.SameSite, host_only? : Bool) -> @Effect.Effect[Unit, E, R]
 
-pub fn client_decode_response(HttpApi, group~ : String, endpoint~ : String) -> DecodeResponse
+pub fn[R] client_decode_response(HttpApi, @Http.HttpClientResponse, group~ : String, endpoint~ : String) -> @Effect.Effect[SuccessType, Error, R]
 
 pub fn[E, R] client_endpoint(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[Method, E, R]
 
@@ -332,9 +332,6 @@ pub type ClientMiddlewareResponse
 #external
 pub type Constraint
 
-#external
-pub type DecodeResponse
-
 pub(all) struct Deprecated(Bool)
 pub fn Deprecated::service_id() -> String
 pub impl @Effect.ServiceTag for Deprecated
@@ -435,6 +432,12 @@ pub fn HttpApi::reflect(Self, HttpApiOptionsHandle) -> Unit
 pub fn HttpApi::to_openapi_json(Self) -> String
 pub fn[E, R : @Effect.HasScope] HttpApi::to_web_client(Self, @Effect.Layer[@Effect.Provided[ApiGroupService], @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[@Http.HttpClient, E, R]
 pub fn[RDeps, EDep, E, R : @Effect.HasScope] HttpApi::to_web_client_with(Self, ArrayView[@Effect.Layer[@Effect.Provided[ApiGroupService], EDep, RDeps]], deps~ : @Effect.Layer[RDeps, EDep, @Effect.NoEnv], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, EDep, RDeps]]) -> @Effect.Effect[@Http.HttpClient, E, R]
+
+#external
+pub type HttpApiBuilderHandlerResult
+
+#external
+pub type HttpApiBuilderRequest
 
 #external
 pub type HttpApiClientOptionsHandle
@@ -657,6 +660,9 @@ pub type StreamUint8Array
 pub type SuccessParseOptions
 pub fn SuccessParseOptions::service_id() -> String
 pub impl @Effect.ServiceTag for SuccessParseOptions
+
+#external
+pub type SuccessType
 
 pub(all) struct Summary(String)
 pub fn Summary::service_id() -> String

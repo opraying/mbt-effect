@@ -483,14 +483,28 @@ extern "js" fn ffi_mcp_dispose_web_handler(
   #| (promiseEff, webObj) => promiseEff(() => webObj.dispose())
 
 ///|
-extern "js" fn ffi_mcp_effect_provide_one_js(
-  eff : @ffi.Js,
+#module("effect/Effect")
+extern "js" fn ffi_mcp_provide_context(eff : @ffi.Js, ctx : @ffi.Js) -> @ffi.Js = "provideContext"
+
+///|
+#module("effect/Context")
+extern "js" fn ffi_mcp_context_make_unsafe(entries : @ffi.Js) -> @ffi.Js = "makeUnsafe"
+
+///|
+extern "js" fn ffi_mcp_singleton_map(
   service_id : String,
   svc : @ffi.Js,
 ) -> @ffi.Js =
-  #| (eff, serviceId, svc) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const E = req("effect/Effect");
-  #|   const C = req("effect/Context");
-  #|   return E.provideContext(eff, C.makeUnsafe(new Map([[serviceId, svc]])));
-  #| }
+  #| (serviceId, svc) => new Map([[serviceId, svc]])
+
+///|
+fn ffi_mcp_effect_provide_one_js(
+  eff : @ffi.Js,
+  service_id : String,
+  svc : @ffi.Js,
+) -> @ffi.Js {
+  ffi_mcp_provide_context(
+    eff,
+    ffi_mcp_context_make_unsafe(ffi_mcp_singleton_map(service_id, svc)),
+  )
+}

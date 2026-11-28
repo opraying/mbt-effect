@@ -2141,6 +2141,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       const ref = refService(named)
       if (ref) return { mbt: ref.type, serviceInfo: ref }
     }
+    if (
+      pkgName !== "Effect" &&
+      named === "Key" &&
+      (meta?.typeDeclModule === "effect/Context" ||
+        meta?.declaringModule === "effect/Context" ||
+        /^Context\.Key\b/.test(s) ||
+        (/^Key<[^,]+,\s*[^>]+>$/.test(s) && pkgName !== "Crypto" && pkgName !== "Jose" && pkgName !== "HttpApi"))
+    ) {
+      return { mbt: `${effPfx}Key` }
+    }
     if (named && Object.hasOwn(KNOWN_MBT_TYPES, named)) {
       const info = KNOWN_MBT_TYPES[named]
       if (!info.excludePkgs?.includes(pkgName)) {
@@ -3963,6 +3973,149 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         })
         pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}() -> ${layerRetSig} {\n${meta.capLines}  ${finalLayer}\n}`)
         continue
+      }
+
+      if (
+        exp.kind === "fn" &&
+        !isLazyMod &&
+        exp.uncurryInner &&
+        (exp.uncurryInner.returnShape?.kind === "effect" || exp.uncurryInner.returnShape?.kind === "value")
+      ) {
+        const inner = exp.uncurryInner
+        const innerP0 = inner.params[0]
+        const innerRet = inner.returnShape
+        const mergedTypeParams = [...(exp.typeParams ?? []), ...(inner.typeParams ?? [])]
+        const ffiSnap = snapshotFfiState()
+        const ctx = makeTypeVarCtx(mergedTypeParams, {
+          allowOuterE: innerRet.kind === "effect",
+          allowOuterR: innerRet.kind === "effect",
+          allowDurationInput: true,
+          modSpec,
+          returnTypeStr: innerRet.kind === "effect" ? (innerRet.a ?? "") : (innerRet.typeStr ?? ""),
+          outerErrStr: innerRet.kind === "effect" ? (innerRet.e ?? "") : "",
+          outerErrResolved: innerRet.kind === "effect" ? (innerRet.eResolved ?? "") : "",
+          outerEnvStr: innerRet.kind === "effect" ? (innerRet.r ?? "") : "",
+        })
+        const outerBp = buildParams(exp.params, modShort, exp.name, ctx)
+        const innerP0Safe =
+          outerBp && outerBp.seenPn.has(ident(innerP0.name))
+            ? { ...innerP0, name: `${innerP0.name}Input` }
+            : innerP0
+        const innerBp = outerBp ? buildParams([innerP0Safe], modShort, exp.name, ctx) : null
+        if (outerBp && innerBp && innerBp.mbtParams.length === 1 && !ctx.flags.hasUnusableFallbackER) {
+          const isSelfFirst = innerP0Safe.name === "self"
+          let combinedMbtParams
+          let combinedParamMeta
+          if (isSelfFirst) {
+            combinedMbtParams = [...innerBp.mbtParams, ...outerBp.mbtParams]
+            combinedParamMeta = [...innerBp.paramMeta, ...outerBp.paramMeta]
+          } else {
+            const firstOptIdx = outerBp.mbtParams.findIndex((mp) => /[?~]\s*:/.test(mp))
+            if (firstOptIdx === -1) {
+              combinedMbtParams = [...outerBp.mbtParams, ...innerBp.mbtParams]
+              combinedParamMeta = [...outerBp.paramMeta, ...innerBp.paramMeta]
+            } else {
+              combinedMbtParams = [
+                ...outerBp.mbtParams.slice(0, firstOptIdx),
+                ...innerBp.mbtParams,
+                ...outerBp.mbtParams.slice(firstOptIdx),
+              ]
+              combinedParamMeta = [
+                ...outerBp.paramMeta.slice(0, firstOptIdx),
+                ...innerBp.paramMeta,
+                ...outerBp.paramMeta.slice(firstOptIdx),
+              ]
+            }
+          }
+          const combinedBp = {
+            ...outerBp,
+            mbtParams: combinedMbtParams,
+            paramMeta: combinedParamMeta,
+            callExprs: isSelfFirst ? [...innerBp.callExprs, ...outerBp.callExprs] : outerBp.callExprs,
+            directCallExprs: isSelfFirst ? [...innerBp.directCallExprs, ...outerBp.directCallExprs] : outerBp.directCallExprs,
+            seenPn: new Set([...outerBp.seenPn, ...innerBp.seenPn]),
+          }
+          const combinedDurTparams = [...outerBp.durTparams, ...innerBp.durTparams]
+          const combinedExtraNotes = [...outerBp.extraDocNotes, ...innerBp.extraDocNotes]
+          if (innerRet.kind === "effect") {
+            const retAMapped =
+              mapType(innerRet.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Result`, ctx, extractReturnShapeAMeta(innerRet)) ??
+              mapUnknown(`${modShort}Result`, ctx)
+            if (!ctx.flags.hasUnusableFallbackER) {
+              const { pubName, ffiName } = pickPubSymbol(modSpec, exp, combinedBp, retAMapped)
+              const errInfo = classifyTsError(innerRet.e, ctx, innerRet.eResolved)
+              const mParamsStr = combinedBp.mbtParams.join(", ")
+              const reqVar =
+                /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(innerRet.r ?? "")
+                  ? "REnv"
+                  : "R"
+              const { reqConstraint, capLines } = collectReqs(innerRet.r, reqVar)
+              const effRetSig = `${effPfx}Effect[${retAMapped.mbt}, ${errInfo.mbtErr}, ${reqVar}]`
+              const tparams = assembleTparams(
+                reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars],
+                combinedDurTparams,
+                {
+                  includeE: errInfo.kind === "poly",
+                  reqVar,
+                  reqConstraint,
+                  usedText: `${mParamsStr} -> ${effRetSig}`,
+                  errorConstrainedVars: errorConstrainedVarsFor(errInfo, ctx),
+                },
+              )
+              const extraLines = [...combinedExtraNotes, ...errorUnionDocLines(errInfo)]
+              const expDoc = formatDocLines({
+                docBody: exp.docBody,
+                doc: exp.doc,
+                upstream: upstreamRef,
+                tsSig: exp.tsSig,
+                apiUrl: exp.apiUrl,
+                sourceUrl: exp.sourceUrl,
+                extraLines,
+              })
+              const errWitness = errorWitnessLinesFor(tparams)
+              ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${outerBp.directFfiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
+              const innerArgExpr = isSelfFirst ? combinedBp.callExprs[0] : innerBp.callExprs[0]
+              const rawEff = `@ffi.ffi_call1(${ffiName}(${outerBp.directCallExprs.join(", ")}), ${innerArgExpr})`
+              const mappedEff = retAMapped.needsConversion
+                ? `@ffi.ffi_map(${rawEff}, fn(_kv) { let _kc : ${retAMapped.mbt} = ${fromJsExpr("_kv", retAMapped)}; @ffi.js(_kc) })`
+                : rawEff
+              const finalEff = wrapEffectWithError(mappedEff, errInfo)
+              pubBlocks.push(
+                `${expDoc}\npub fn[${tparams.join(", ")}] ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${effRetSig} {\n${capLines}${errWitness}  ${finalEff}\n}`,
+              )
+              continue
+            }
+          } else if (innerRet.kind === "value") {
+            const dryRetCtx = { ...ctx, dryOpaque: true, sawDryOpaque: false }
+            const dryRetM = mapType(innerRet.typeStr ?? "unknown", "out", `${modShort}${pascal(exp.name)}Out`, dryRetCtx)
+            if (dryRetM && !dryRetCtx.sawDryOpaque && !dryRetM.isOpaqueFallback && !dryRetM.isFn && !ctx.flags.hasUnusableFallbackER) {
+              const retM = mapType(innerRet.typeStr ?? "unknown", "out", `${modShort}${pascal(exp.name)}Out`, ctx)
+              const { pubName, ffiName } = pickPubSymbol(modSpec, exp, combinedBp, retM)
+              const tparams = assembleTparams([...ctx.boundInputTypeVars], combinedDurTparams, {
+                includeE: false,
+                reqVar: null,
+                usedText: `${combinedBp.mbtParams.join(", ")} -> ${retM.mbt}`,
+              })
+              const expDoc = formatDocLines({
+                docBody: exp.docBody,
+                doc: exp.doc,
+                upstream: upstreamRef,
+                tsSig: exp.tsSig,
+                apiUrl: exp.apiUrl,
+                sourceUrl: exp.sourceUrl,
+                extraLines: combinedExtraNotes,
+              })
+              ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${outerBp.directFfiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
+              const innerArgExpr = isSelfFirst ? combinedBp.callExprs[0] : innerBp.callExprs[0]
+              const rawCall = `@ffi.ffi_call1(${ffiName}(${outerBp.directCallExprs.join(", ")}), ${innerArgExpr})`
+              const body = retM.mbt === "Unit" ? `ignore(${rawCall})` : fromJsExpr(rawCall, retM)
+              const tpPrefix = tparams.length > 0 ? `[${tparams.join(", ")}]` : ""
+              pubBlocks.push(`${expDoc}\npub fn${tpPrefix} ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${retM.mbt} {\n  ${body}\n}`)
+              continue
+            }
+          }
+        }
+        restoreFfiState(ffiSnap)
       }
 
       if (exp.kind === "fn" && exp.returnShape?.kind === "layer") {

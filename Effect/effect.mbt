@@ -1109,6 +1109,51 @@ pub fn[A, B, E, R] Effect::tap_defect(
 }
 
 ///|
+/// Discard the success value and typed failure of `self`, succeeding with `Unit` (`Effect.ignore`).
+///
+/// Defects are NOT swallowed (use `Effect::ignore_cause` to also ignore defects).
+///
+/// - **Upstream**: `effect/Effect.ignore`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#ignore
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8544
+pub fn[A, E, E2, R] Effect::ignore_(
+  self : Effect[A, E, R],
+  log? : Bool,
+  message? : String,
+) -> Effect[Unit, E2, R] {
+  let opts = @ffi.ffi_ignore_opts(
+    match log {
+      Some(b) => @ffi.js(b)
+      None => @ffi.ffi_undefined()
+    },
+    match message {
+      Some(m) => @ffi.js(m)
+      None => @ffi.ffi_undefined()
+    },
+  )
+  @ffi.ffi_map(@ffi.ffi_ignore_with(@ffi.js(self), opts), fn(_) { @ffi.js(()) }).cast()
+}
+
+///|
+/// Fork `self` into a detached daemon fiber that outlives the parent fiber's scope (`Effect.forkDetach`).
+///
+/// - **Upstream**: `effect/Effect.forkDetach`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkDetach
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19169
+pub fn[A, E, E2, R] Effect::fork_detach(
+  self : Effect[A, E, R],
+  start_immediately? : Bool,
+) -> Effect[Fiber[A, E], E2, R] {
+  let opts = @ffi.ffi_fork_detach_opts(
+    match start_immediately {
+      Some(b) => @ffi.js(b)
+      None => @ffi.ffi_undefined()
+    },
+  )
+  @ffi.ffi_fork_detach(@ffi.js(self), opts).cast()
+}
+
+///|
 /// Discard all failures including defects (`Effect.ignoreCause`).
 ///
 /// - **Upstream**: `effect/Effect.ignoreCause`

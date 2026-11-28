@@ -867,14 +867,23 @@ extern "js" fn ffi_record_pairs(obj : @ffi.Js) -> FixedArray[@ffi.Js] =
 extern "js" fn ffi_http_router_use(f : (HttpRouter) -> @ffi.Js) -> @ffi.Js = "use"
 
 ///|
-extern "js" fn ffi_http_router_serve_response_text(
+#module("effect/http/HttpServerResponse")
+extern "js" fn ffi_http_server_response_text_raw(
+  body : String,
+  opts : @ffi.Js,
+) -> @Http.HttpServerResponse = "text"
+
+///|
+extern "js" fn ffi_http_status_opts(status : Int32) -> @ffi.Js =
+  #| (status) => ({ status })
+
+///|
+fn ffi_http_router_serve_response_text(
   status : Int32,
   body : String,
-) -> @Http.HttpServerResponse =
-  #| (status, body) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/http/HttpServerResponse").text(body, { status });
-  #| }
+) -> @Http.HttpServerResponse {
+  ffi_http_server_response_text_raw(body, ffi_http_status_opts(status))
+}
 
 ///|
 extern "js" fn ffi_http_router_serve_web_handler(

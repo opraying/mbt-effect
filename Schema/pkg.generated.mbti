@@ -98,7 +98,7 @@ pub fn declare_constructor() -> SchemaDeclareConstructorOut
 
 pub fn[T] declare_type((Unknown) -> Bool, title? : String, description? : String, identifier? : String, expected? : String, message? : String) -> Schema[T, T]
 
-pub fn[S] decode_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeExitOut
+pub fn[S, R] decode_exit(S, SchemaInput, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SchemaDecodeExitResult, SchemaError, R]
 
 pub fn[T : HasSchema, R] decode_json_as(String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
 
@@ -112,7 +112,7 @@ pub fn[S] decode_promise(S, errors? : ParseErrors, on_excess_property? : ExcessP
 
 pub fn[S] decode_result(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeResultOut
 
-pub fn[S] decode_unknown_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownExitOut
+pub fn[S, V, R] decode_unknown_exit(S, V, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SchemaDecodeUnknownExitResult, SchemaError, R]
 
 pub fn[S] decode_unknown_promise(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownPromiseOut
 
@@ -162,9 +162,9 @@ pub fn duration_from_string() -> Schema[@Effect.Duration, String]
 
 pub fn encode(SchemaTransformation) -> SchemaEncodeOut
 
-pub fn[S] encode_effect(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeEffectOut
+pub fn[S, R] encode_effect(S, SchemaInput, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SchemaEncodeEffectResult, SchemaError, R]
 
-pub fn[S] encode_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeExitOut
+pub fn[S, R] encode_exit(S, SchemaInput, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SchemaEncodeExitResult, SchemaError, R]
 
 pub fn[T : HasSchema, R] encode_json_as(T) -> @Effect.Effect[String, SchemaError, R]
 
@@ -182,7 +182,7 @@ pub fn[S] encode_result(S, errors? : ParseErrors, on_excess_property? : ExcessPr
 
 pub fn[S] encode_sync(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeSyncOut
 
-pub fn[S] encode_unknown_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownExitOut
+pub fn[S, V, R] encode_unknown_exit(S, V, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[SchemaEncodeUnknownExitResult, SchemaError, R]
 
 pub fn[S] encode_unknown_option(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownOptionOut
 
@@ -852,7 +852,7 @@ pub fn[S] to_codec_string_tree(S) -> ToCodecStringTree
 
 pub fn[T, A] to_differ_json_patch(Schema[T, A]) -> Differ
 
-pub fn[T, A] to_encoder_xml(Schema[T, A], root_name? : String, array_item_name? : String, pretty? : Bool, indent? : String, sort_keys? : Bool) -> SchemaToEncoderXmlOut
+pub fn[T, A, R] to_encoder_xml(Schema[T, A], T, root_name? : String, array_item_name? : String, pretty? : Bool, indent? : String, sort_keys? : Bool) -> @Effect.Effect[String, @Effect.UpstreamError, R]
 
 pub fn[S] to_iso(S) -> Iso
 
@@ -1343,7 +1343,7 @@ pub type SchemaClassOut
 pub type SchemaDeclareConstructorOut
 
 #external
-pub type SchemaDecodeExitOut
+pub type SchemaDecodeExitResult
 
 #external
 pub type SchemaDecodeOptionOut
@@ -1355,7 +1355,7 @@ pub type SchemaDecodePromiseOut
 pub type SchemaDecodeResultOut
 
 #external
-pub type SchemaDecodeUnknownExitOut
+pub type SchemaDecodeUnknownExitResult
 
 #external
 pub type SchemaDecodeUnknownPromiseOut
@@ -1370,10 +1370,10 @@ pub type SchemaDerive
 pub type SchemaDeriveOptions
 
 #external
-pub type SchemaEncodeEffectOut
+pub type SchemaEncodeEffectResult
 
 #external
-pub type SchemaEncodeExitOut
+pub type SchemaEncodeExitResult
 
 #external
 pub type SchemaEncodeKeysOut
@@ -1394,7 +1394,7 @@ pub type SchemaEncodeResultOut
 pub type SchemaEncodeSyncOut
 
 #external
-pub type SchemaEncodeUnknownExitOut
+pub type SchemaEncodeUnknownExitResult
 
 #external
 pub type SchemaEncodeUnknownOptionOut
@@ -1416,6 +1416,9 @@ pub type SchemaFromBrandOut
 
 #external
 pub type SchemaIdentifier
+
+#external
+pub type SchemaInput
 
 #external
 pub type SchemaLinkOut
@@ -1483,9 +1486,6 @@ pub type SchemaTaggedErrorOut
 
 #external
 pub type SchemaToCodecIsoOut
-
-#external
-pub type SchemaToEncoderXmlOut
 
 #external
 pub type SchemaToStandardJSONSchemaV1Out

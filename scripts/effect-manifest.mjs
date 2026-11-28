@@ -512,7 +512,13 @@ export const ERROR_DECODER_REGISTRY = {
   SqlError: {
     pkg: "Sql",
     mbtType: "SqlError",
-    tsTags: ["SqlError"],
+    tsTags: ["SqlError", "MigrationError", "ResultLengthMismatch"],
+    fromRawFn: "SqlError::from_raw",
+  },
+  MigrationError: {
+    pkg: "Sql",
+    mbtType: "SqlError",
+    tsTags: ["MigrationError"],
     fromRawFn: "SqlError::from_raw",
   },
   HttpClientError: {

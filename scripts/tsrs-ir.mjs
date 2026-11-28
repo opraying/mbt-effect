@@ -2162,6 +2162,24 @@ export async function loadTsrsIR(opts = {}) {
         if (sigs.length > 0) {
           const picked = pickDataFirstSignature(chk, Sync, sigs)
           const sigInfo = serializeSignature(chk, Sync, picked.sig, repoRoot)
+          let uncurryInner = undefined
+          if (picked.dataFirstOverloadCount === 0 && sigInfo.returnShape?.kind === "fn") {
+            const outerRetTy = chk.getReturnTypeOfSignature(picked.sig)
+            const innerSigs = chk.getSignaturesOfType(outerRetTy, Sync.SignatureKind.Call)
+            if (innerSigs.length === 1) {
+              const inner = serializeSignature(chk, Sync, innerSigs[0], repoRoot)
+              if (
+                inner.params.length >= 1 &&
+                inner.params.length <= 2 &&
+                !inner.params[0].isRest &&
+                !inner.params[0].optional &&
+                (inner.params.length === 1 || (inner.params[1].optional && !inner.params[1].isRest)) &&
+                inner.returnShape?.kind !== "fn"
+              ) {
+                uncurryInner = inner
+              }
+            }
+          }
           exportsList.push({
             name,
             kind: "fn",
@@ -2178,6 +2196,7 @@ export async function loadTsrsIR(opts = {}) {
             tsSig: formatTsSig(name, sigInfo),
             serviceKey: jsMeta.serviceKeys[name],
             ...sigInfo,
+            ...(uncurryInner ? { uncurryInner } : {}),
           })
         } else {
           const shape = classifyTypeShape(chk, Sync, ty, jsMeta.serviceKeys, srcDocs, repoRoot)

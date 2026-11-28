@@ -371,7 +371,7 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(prefix? : Stri
 
 pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(prefix? : String) -> @Effect.Effect[Encoded, E, R]
 
-pub fn[R] sql_message_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sql_message_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[RIn : HasShardingConfig + @Sql.HasSqlClient] sql_runner_storage_layer() -> @Effect.Layer[@Effect.Provided[RunnerStorage], @Sql.SqlError, RIn]
 
@@ -383,7 +383,7 @@ pub fn[RIn : HasShardingConfig + @Sql.HasSqlClient] sql_runner_storage_layer_wit
 
 pub fn[R : @Effect.HasScope + HasShardingConfig + @Sql.HasSqlClient] sql_runner_storage_make(prefix? : String) -> @Effect.Effect[SqlRunnerStorageMakeResult, @Sql.SqlError, R]
 
-pub fn[R] sql_runner_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sql_runner_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[E, RIn] test_runner_layer() -> @Effect.Layer[TestRunner, E, RIn]
 

@@ -456,7 +456,30 @@ extern "js" fn ffi_pc_unwrap_key(wk : @ffi.Js) -> @ffi.Js =
   #| (wk) => (wk !== null && wk !== undefined && typeof wk === "object" && "__mbt_pc_raw" in wk) ? wk.__mbt_pc_raw : wk
 
 ///|
-extern "js" fn ffi_pc_make(
+#module("effect/persistence/PersistedCache")
+extern "js" fn ffi_pc_make_raw(
+  lookup : (@ffi.Js) -> @ffi.Js,
+  opts : @ffi.Js,
+) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_pc_make_opts(
+  store_id : String,
+  time_to_live : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  has_capacity : Bool,
+  capacity : Int32,
+  has_in_memory_ttl : Bool,
+  in_memory_ttl : @ffi.Js,
+) -> @ffi.Js =
+  #| (storeId, timeToLive, hasCap, cap, hasMemTtl, memTtl) => {
+  #|   const opts = { storeId, timeToLive };
+  #|   if (hasCap) opts.inMemoryCapacity = cap;
+  #|   if (hasMemTtl) opts.inMemoryTTL = () => memTtl;
+  #|   return opts;
+  #| }
+
+///|
+fn ffi_pc_make(
   lookup : (@ffi.Js) -> @ffi.Js,
   store_id : String,
   time_to_live : (@ffi.Js, @ffi.Js) -> @ffi.Js,
@@ -464,16 +487,15 @@ extern "js" fn ffi_pc_make(
   capacity : Int32,
   has_in_memory_ttl : Bool,
   in_memory_ttl_ms : Int32,
-) -> @ffi.Js =
-  #| (lookup, storeId, timeToLive, hasCap, cap, hasMemTtl, memTtlMs) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const PC = req("effect/persistence/PersistedCache");
-  #|   const Duration = req("effect/Duration");
-  #|   const opts = { storeId, timeToLive };
-  #|   if (hasCap) opts.inMemoryCapacity = cap;
-  #|   if (hasMemTtl) opts.inMemoryTTL = () => Duration.millis(memTtlMs);
-  #|   return PC.make(lookup, opts);
-  #| }
+) -> @ffi.Js {
+  let ttl_dur = @ffi.js(@Effect.Duration::millis(in_memory_ttl_ms))
+  ffi_pc_make_raw(
+    lookup,
+    ffi_pc_make_opts(
+      store_id, time_to_live, has_capacity, capacity, has_in_memory_ttl, ttl_dur,
+    ),
+  )
+}
 
 ///|
 extern "js" fn ffi_pc_get(pc : @ffi.Js, wrapped_key : @ffi.Js) -> @ffi.Js =
@@ -601,22 +623,20 @@ extern "js" fn ffi_rl_mem_store_size(m : @ffi.Js) -> @ffi.Js =
   #| (m) => m.size
 
 ///|
-extern "js" fn ffi_rl_store_layer(store : @ffi.Js) -> @ffi.Js =
-  #| (store) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const Layer = req("effect/Layer");
-  #|   const RL = req("effect/persistence/RateLimiter");
-  #|   return Layer.succeed(RL.RateLimiterStore, store);
-  #| }
+fn ffi_rl_store_layer(store : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_layer_succeed(
+    @ffi.ffi_service_key_cached(RateLimiterStore::service_id()),
+    store,
+  )
+}
 
 ///|
-extern "js" fn ffi_rl_as_layer(rl : @ffi.Js) -> @ffi.Js =
-  #| (rl) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const Layer = req("effect/Layer");
-  #|   const RL = req("effect/persistence/RateLimiter");
-  #|   return Layer.succeed(RL.RateLimiter, rl);
-  #| }
+fn ffi_rl_as_layer(rl : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_layer_succeed(
+    @ffi.ffi_service_key_cached(RateLimiter::service_id()),
+    rl,
+  )
+}
 
 ///|
 extern "js" fn ffi_rl_make_with_rate_limiter() -> @ffi.Js =

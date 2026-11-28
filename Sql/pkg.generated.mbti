@@ -37,9 +37,9 @@ pub fn[Req, REnc, Res, OutEnc, R] find_one(request~ : @Schema.Schema[Req, REnc],
 
 pub fn[Req, REnc, Res, OutEnc, R] find_one_option(request~ : @Schema.Schema[Req, REnc], result~ : @Schema.Schema[Res, OutEnc], execute~ : (REnc) -> @Effect.Effect[Array[Row], SqlError, R]) -> (Req) -> @Effect.Effect[Res?, Error, R]
 
-pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(String) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(String) -> @Effect.Effect[Array[ResolvedMigration], SqlError, R]
 
-pub fn[R] migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[ResolvedMigration], SqlError, R]
 
 pub fn[R] migrator_from_glob_empty() -> @Effect.Effect[Array[(Int32, String)], SqlError, R]
 
@@ -57,7 +57,7 @@ pub fn[R : HasSqlClient] run_migrations(Map[String, @Effect.Effect[Unit, SqlErro
 
 pub fn[E, R] safe_integers() -> @Effect.Effect[SafeIntegers, E, R]
 
-pub fn schema_find_non_empty(SqlSchemaOptionsHandle) -> SqlSchemaFindNonEmptyOut
+pub fn[R] schema_find_non_empty(SqlSchemaOptionsHandle, SqlSchemaRequest) -> @Effect.Effect[Array[SqlSchemaFindNonEmptyResultItem], Error, R]
 
 pub fn[E, R] span_propagation_enabled() -> @Effect.Effect[SpanPropagationEnabled, E, R]
 
@@ -73,7 +73,7 @@ pub fn statement_csv(ArrayView[Fragment]) -> Fragment
 
 pub fn statement_custom(StatementKind) -> StatementCustomOut
 
-pub fn statement_default_escape(String) -> StatementDefaultEscapeOut
+pub fn statement_default_escape(String, String) -> String
 
 pub fn statement_default_transforms((String) -> String, nested? : Bool) -> StatementDefaultTransformsOut
 
@@ -81,7 +81,7 @@ pub fn statement_fragment(ArrayView[Segment]) -> Fragment
 
 pub fn statement_identifier(String) -> Identifier
 
-pub fn statement_is_custom(StatementKind) -> StatementIsCustomOut
+pub fn[V] statement_is_custom(StatementKind, V) -> Bool
 
 pub fn[A] statement_is_fragment(A) -> Bool
 
@@ -365,10 +365,13 @@ pub fn[Req, REnc, Res, OutEnc, R] SqlResolver::ordered(request~ : @Schema.Schema
 pub type SqlResolverOptionsHandle
 
 #external
-pub type SqlSchemaFindNonEmptyOut
+pub type SqlSchemaFindNonEmptyResultItem
 
 #external
 pub type SqlSchemaOptionsHandle
+
+#external
+pub type SqlSchemaRequest
 
 #external
 pub type SqlStreamRegister
@@ -377,13 +380,7 @@ pub type SqlStreamRegister
 pub type StatementCustomOut
 
 #external
-pub type StatementDefaultEscapeOut
-
-#external
 pub type StatementDefaultTransformsOut
-
-#external
-pub type StatementIsCustomOut
 
 #external
 pub type StatementJoinOut

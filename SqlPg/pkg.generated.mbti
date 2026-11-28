@@ -51,13 +51,13 @@ pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[PgConnection, E
 
 pub fn[R : @Effect.HasScope] pg_connection_make(SqlPgConfig) -> @Effect.Effect[PgConnection, @Sql.SqlError, R]
 
-pub fn[R] pg_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] pg_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
-pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[V, R] pg_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
-pub fn[E, R] pg_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[E, R] pg_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + HasPgClient + @Sql.HasSqlClient] pg_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
 

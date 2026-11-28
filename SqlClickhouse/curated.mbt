@@ -222,7 +222,7 @@ pub fn[R : @Sql.HasSqlClient] clickhouse_migrator_make(
           },
         ),
       ),
-      _gen_try_decode_union_965f2c2a,
+      fn(raw) { Some((@Sql.SqlError::from_raw(raw) : Error)) },
     )
   }
 }

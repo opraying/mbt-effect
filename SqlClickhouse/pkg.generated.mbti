@@ -27,13 +27,13 @@ pub fn[E, R] clickhouse_client_make_compiler(transform? : (String) -> String) ->
 
 pub fn clickhouse_config(String, database? : String, username? : String, password? : @Providers.Redacted[String], access_token? : @Providers.Redacted[String], application? : String, request_timeout_ms? : Int32, max_open_connections? : Int32, disable_initial_ping? : Bool) -> ClickhouseClientConfig
 
-pub fn[R] clickhouse_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] clickhouse_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
-pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] clickhouse_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] clickhouse_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[V, R] clickhouse_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
-pub fn[E, R] clickhouse_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[E, R] clickhouse_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[RIn : @Sql.HasSqlClient] clickhouse_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
 

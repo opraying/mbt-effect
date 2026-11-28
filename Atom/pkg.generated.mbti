@@ -100,7 +100,7 @@ pub fn window_focus_signal() -> Atom[Int32, ReadOnly]
 
 pub fn[R, A2, E, W] with_fallback(R, Atom[AsyncResult[A2, E], W]) -> AtomWithFallbackOut
 
-pub fn with_reactivity(ArrayView[String]) -> AtomWithReactivityOut
+pub fn[A] with_reactivity(ArrayView[String], A) -> A
 
 pub fn[A, D : @Effect.ToDuration] with_refresh(A, D) -> WithoutSerializable
 
@@ -220,9 +220,6 @@ pub type AtomTransformOut
 
 #external
 pub type AtomWithFallbackOut
-
-#external
-pub type AtomWithReactivityOut
 
 #derive(Eq, @debug.Debug)
 pub(all) enum BatchPhase {

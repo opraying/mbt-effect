@@ -807,3 +807,19 @@ async test "Effect::gen zero-box Driver handles 0-step, multi-step loop, heterog
     |> @Async.wait
   assert_eq(parallel, [1390, 1390, 1390])
 }
+
+///|
+async test "Effect::fork_detach and Effect::ignore_ work with typed channels" {
+  let failing : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.fail(
+    NotFound("missing"),
+  )
+  let ignored : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = failing.ignore_()
+  ignored.run_sync()
+
+  let detached_prog : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      let fib = @Effect.succeed(42).fork_detach(start_immediately=true).bind(g)
+      fib.join().bind(g)
+    },
+  )
+  assert_eq(detached_prog |> @Async.wait, 42)
+}

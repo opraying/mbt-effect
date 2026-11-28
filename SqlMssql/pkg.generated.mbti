@@ -31,13 +31,13 @@ pub fn mssql_client_make_compiler(transform? : (String) -> String) -> @Sql.Compi
 
 pub fn mssql_config(String, port? : Int32, database? : String, username? : String, password? : @Providers.Redacted[String], domain? : String, instance_name? : String, encrypt? : Bool, trust_server? : Bool, connect_timeout? : @Effect.Duration, min_connections? : Int32, max_connections? : Int32) -> MssqlClientConfig
 
-pub fn[R] mssql_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] mssql_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
-pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] mssql_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] mssql_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[V, R] mssql_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
-pub fn[E, R] mssql_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[E, R] mssql_migrator_from_record(Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[RIn : @Sql.HasSqlClient] mssql_migrator_layer(MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
 

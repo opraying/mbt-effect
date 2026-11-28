@@ -312,7 +312,7 @@ pub fn[R : @Sql.HasSqlClient] pg_migrator_make(
           @ffi.js(_ec)
         }),
       ),
-      _gen_try_decode_union_965f2c2a,
+      fn(raw) { Some((@Sql.SqlError::from_raw(raw) : Error)) },
     )
   }
 }

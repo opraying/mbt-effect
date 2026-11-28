@@ -144,7 +144,7 @@ pub fn[E, R] ag_ui_server_agent_handler(Agent) -> @Effect.Effect[AgUiServerAgent
 
 pub fn[T] ag_ui_server_endpoint(String, T) -> HttpApiEndpoint
 
-pub fn ag_ui_server_handler(AgUiServerRun) -> AgUiServerHandlerOut
+pub fn[E, R] ag_ui_server_handler(AgUiServerRun, AgUiServerT0) -> @Effect.Effect[WithHeaders, E, R]
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_http(AgUiServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -386,13 +386,13 @@ pub fn AgUiResumeEntry::to_repr(Self) -> @debug.Repr
 pub type AgUiServerAgentHandlerResult
 
 #external
-pub type AgUiServerHandlerOut
-
-#external
 pub type AgUiServerOptionsHandle
 
 #external
 pub type AgUiServerRun
+
+#external
+pub type AgUiServerT0
 
 #derive(Eq, @debug.Debug)
 pub(all) struct AgUiTool {
@@ -1020,6 +1020,9 @@ pub(all) struct Usage {
 pub fn Usage::equal(Self, Self) -> Bool
 pub fn Usage::not_equal(Self, Self) -> Bool
 pub fn Usage::to_repr(Self) -> @debug.Repr
+
+#external
+pub type WithHeaders
 
 #external
 pub type WorkloadIdentityMakeResult

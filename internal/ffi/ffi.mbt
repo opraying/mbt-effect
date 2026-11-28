@@ -134,6 +134,10 @@ pub extern "js" fn ffi_fork_child(eff : Js) -> Js = "forkChild"
 pub extern "js" fn ffi_fork_scoped(eff : Js) -> Js = "forkScoped"
 
 ///|
+#module("effect/Effect")
+pub extern "js" fn ffi_fork_detach(eff : Js, opts : Js) -> Js = "forkDetach"
+
+///|
 #module("effect/Fiber")
 pub extern "js" fn ffi_fiber_join(fiber : Js) -> Js = "join"
 
@@ -382,6 +386,10 @@ pub extern "js" fn ffi_get_string(value : Js, field : String) -> String =
 ///|
 pub extern "js" fn ffi_same(a : Js, b : Js) -> Bool =
   #| (a, b) => a === b
+
+///|
+pub extern "js" fn ffi_call1(f : Js, a : Js) -> Js =
+  #| (f, a) => f(a)
 
 ///|
 #module("effect/Layer")
@@ -970,6 +978,24 @@ pub extern "js" fn ffi_tap_defect(eff : Js, f : (Js) -> Js) -> Js = "tapDefect"
 ///|
 #module("effect/Effect")
 pub extern "js" fn ffi_ignore_cause(eff : Js) -> Js = "ignoreCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_ignore_with(eff : Js, opts : Js) -> Js = "ignore"
+
+///|
+pub extern "js" fn ffi_fork_detach_opts(start_immediately : Js) -> Js =
+  #| (startImmediately) => startImmediately === undefined ? undefined : { startImmediately }
+
+///|
+pub extern "js" fn ffi_ignore_opts(log : Js, message : Js) -> Js =
+  #| (log, message) => {
+  #|   if (log === undefined && message === undefined) return undefined;
+  #|   const o = {};
+  #|   if (log !== undefined) o.log = log;
+  #|   if (message !== undefined) o.message = message;
+  #|   return o;
+  #| }
 
 ///|
 #module("effect/Effect")
