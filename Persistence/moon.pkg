@@ -12,6 +12,7 @@ import {
   "opraying/effect/Config",
   "opraying/effect/Sql",
   "opraying/effect/State",
+  "moonbitlang/core/debug",
 }
 
 supported_targets = "js"

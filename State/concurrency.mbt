@@ -64,7 +64,7 @@ pub fn[A, E, R] PubSub::publish(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1485
 pub fn[A, E, R] PubSub::publish_all(
   self : PubSub[A],
-  values : Array[A],
+  values : ArrayView[A],
 ) -> @Effect.Effect[Bool, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
     @ffi.js(values[i])
@@ -422,7 +422,7 @@ pub type Cache[K, V, E]
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L297
 pub fn[K, V, E, E2, R] Cache::make(
   capacity~ : Int32,
-  lookup : (K) -> @Effect.Effect[V, E, @Effect.NoEnv],
+  lookup : (K) -> @Effect.Effect[V, E, R],
   ttl_millis? : Int32,
 ) -> @Effect.Effect[Cache[K, V, E], E2, R] {
   ffi_cache_make(
@@ -439,7 +439,7 @@ pub fn[K, V, E, E2, R] Cache::make(
 pub fn[K, V, E, E2, R, D : @Effect.ToDuration] Cache::make_with_ttl(
   capacity~ : Int32,
   ttl~ : D,
-  lookup : (K) -> @Effect.Effect[V, E, @Effect.NoEnv],
+  lookup : (K) -> @Effect.Effect[V, E, R],
 ) -> @Effect.Effect[Cache[K, V, E], E2, R] {
   let d = ttl.to_duration()
   ffi_cache_make(
@@ -519,7 +519,9 @@ pub fn[K, V, E, E2, R] Cache::invalidate_all(
 pub fn[K, V, E, E2, R] Cache::size(
   self : Cache[K, V, E],
 ) -> @Effect.Effect[Int32, E2, R] {
-  ffi_cache_size(@ffi.js(self)).cast()
+  @ffi.ffi_map(ffi_cache_size(@ffi.js(self)), fn(n) {
+    @ffi.js(@ffi.ffi_to_int32(n))
+  }).cast()
 }
 
 ///|
@@ -533,7 +535,7 @@ pub type Pool[A, E]
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L264
 pub fn[A, E, E2, R : @Effect.HasScope] Pool::make(
   size~ : Int32,
-  acquire : @Effect.Effect[A, E, @Effect.ScopeOnly],
+  acquire : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Pool[A, E], E2, R] {
   let _cap : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ffi_pool_make(ffi_pool_options(size, @ffi.js(acquire))).cast()

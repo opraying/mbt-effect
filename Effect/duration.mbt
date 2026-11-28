@@ -275,9 +275,25 @@ pub impl Eq for Duration with fn equal(self, other) {
 pub extend Duration with Eq::{equal, not_equal}
 
 ///|
+pub impl Compare for Duration with fn compare(self, other) {
+  self.compare_to(other)
+}
+
+///|
+pub extend Duration with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+
+///|
 pub impl Add for Duration with fn add(self, other) {
   @ffi.ffi_duration_sum(@ffi.js(self), @ffi.js(other)).cast()
 }
+
+///|
+pub impl Sub for Duration with fn sub(self, other) {
+  @ffi.ffi_duration_subtract(@ffi.js(self), @ffi.js(other)).cast()
+}
+
+///|
+pub extend Duration with Sub::{sub}
 
 ///|
 pub impl Show for Duration with fn output(self, logger) {

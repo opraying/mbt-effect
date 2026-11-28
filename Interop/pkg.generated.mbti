@@ -19,11 +19,14 @@ pub fn[A, E, R] untag(@Effect.Effect[A, Tagged[E], R]) -> @Effect.Effect[A, E, R
 // Errors
 
 // Types and methods
+#derive(Eq)
 pub struct ErrorTag {
   tag : String
   fields : Array[String]
 }
-pub fn ErrorTag::new(String, fields? : Array[String]) -> Self
+pub fn ErrorTag::equal(Self, Self) -> Bool
+pub fn ErrorTag::new(String, fields? : ArrayView[String]) -> Self
+pub fn ErrorTag::not_equal(Self, Self) -> Bool
 
 #external
 pub type JsError

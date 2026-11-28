@@ -202,6 +202,15 @@ pub fn[R : @Crypto.HasSecureRandom] generate_dir_key(
 // ---- Asymmetric KeyPair & JWKS Helpers ------------------------------------------
 
 ///|
+
+///|
+/// Options for `effect/jose/Jwk.generateKeyPair`.
+///
+/// - **Upstream**: `effect/jose/Jwk.GenerateKeyPairOptions`
+#external
+pub type GenerateKeyPairOptions
+
+///|
 /// Construct `GenerateKeyPairOptions` for `jwk_generate_key_pair`
 /// (e.g. `algorithm="ES256"`, `"EdDSA"`, `"RS256"`).
 ///
@@ -284,7 +293,7 @@ pub fn[R : @Crypto.HasAead] jwe_decrypt_with_key(
   key : SecretKey,
 ) -> @Effect.Effect[Bytes, JoseError, R] {
   let jwe_key : JweKey = @ffi.js(key).cast()
-  jwe_decrypt(token, key=jwe_key)
+  jwe_decrypt(token, jwe_key)
   .map(fn(dec) { dec.plaintext() })
   .map_error(fn(e) { decode_jose_error_val(@ffi.js(e)) })
 }
@@ -302,7 +311,7 @@ pub fn[R : @Crypto.HasAead] jwe_decrypt_in(
   let resolver : JweKey = ffi_make_jwe_key_resolver(fn(kid) {
     @ffi.js(resolve_key(kid))
   }).cast()
-  jwe_decrypt(token, key=resolver)
+  jwe_decrypt(token, resolver)
 }
 
 // ---- Signed & Encrypted JWT Helpers ---------------------------------------------
@@ -426,15 +435,18 @@ pub fn[Claims, Enc, R : HasJwks + @Crypto.HasSignature] jwt_verify_with_jwks(
   subject? : String,
   audience? : String,
 ) -> @Effect.Effect[Claims, Error, R] {
-  let fixed_algs = FixedArray::makei(algorithms.length(), fn(i) {
-    algorithms[i]
-  })
-  let opts : VerifyWithKeySetOptions = ffi_jwt_verify_jwks_opts(
-    fixed_algs, issuer, subject, audience,
-  ).cast()
-  jwt_verify_with_key_set(schema, @Providers.Redacted::make(token), opts)
+  let issuer_arr : Array[String]? = issuer.map(fn(s) { [s] })
+  let audience_arr : Array[String]? = audience.map(fn(s) { [s] })
+  jwt_verify_with_key_set(
+    schema,
+    @Providers.Redacted::make(token),
+    algorithms~,
+    issuer?=issuer_arr.map(fn(a) { a[:] }),
+    audience?=audience_arr.map(fn(a) { a[:] }),
+    subject?,
+  )
   .map(fn(ver) -> Claims { @ffi.ffi_get(@ffi.js(ver), "claims").cast() })
-  .map_error(fn(u) { decode_jose_or_schema_error(@ffi.js(u.raw())) })
+  .widen()
 }
 
 ///|
@@ -449,9 +461,7 @@ pub fn[Claims, Enc, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt_c
   kid? : String,
   typ? : String,
 ) -> @Effect.Effect[@Providers.Redacted[String], Error, R] {
-  jwt_encrypt(schema, @ffi.js(claims).cast(), key, kid?, typ?).map_error(fn(u) {
-    decode_jose_or_schema_error(@ffi.js(u.raw()))
-  })
+  jwt_encrypt(schema, @ffi.js(claims).cast(), key, kid?, typ?).widen()
 }
 
 ///|

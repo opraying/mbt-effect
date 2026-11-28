@@ -105,3 +105,65 @@ pub fn ByteSize::reduce_sum(sizes : ArrayView[ByteSize]) -> ByteSize {
   }
   acc
 }
+
+///|
+/// Return whether `self` falls within the inclusive range `[minimum, maximum]` (`ByteSize.between`).
+///
+/// - **Upstream**: `effect/ByteSize.between`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#between
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L562
+pub fn[B1 : ToByteSize, B2 : ToByteSize] ByteSize::between(
+  self : ByteSize,
+  minimum~ : B1,
+  maximum~ : B2,
+) -> Bool {
+  let lo = ByteSize::from(minimum)
+  let hi = ByteSize::from(maximum)
+  self.order(lo) >= 0 && self.order(hi) <= 0
+}
+
+///|
+/// Clamp `self` to the inclusive range `[minimum, maximum]` (`ByteSize.clamp`).
+///
+/// - **Upstream**: `effect/ByteSize.clamp`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#clamp
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L597
+pub fn[B1 : ToByteSize, B2 : ToByteSize] ByteSize::clamp(
+  self : ByteSize,
+  minimum~ : B1,
+  maximum~ : B2,
+) -> ByteSize {
+  self.max(ByteSize::from(minimum)).min(ByteSize::from(maximum))
+}
+
+///|
+pub impl Eq for ByteSize with fn equal(self, other) {
+  self.order(other) == 0
+}
+
+///|
+pub extend ByteSize with Eq::{equal, not_equal}
+
+///|
+pub impl Compare for ByteSize with fn compare(self, other) {
+  self.order(other)
+}
+
+///|
+pub extend ByteSize with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+
+///|
+pub impl Show for ByteSize with fn output(self, logger) {
+  logger.write_string(self.format())
+}
+
+///|
+pub extend ByteSize with Show::{to_string, output}
+
+///|
+pub impl @debug.Debug for ByteSize with fn to_repr(self) {
+  @debug.Repr::literal(self.format())
+}
+
+///|
+pub extend ByteSize with @debug.Debug::{to_repr}

@@ -562,11 +562,9 @@ async test "Http: Parity completion - filterOrElse, IncomingMessage, ClientRespo
   assert_eq(decoded_pd.detail(), Some("no item"))
   assert_eq(decoded_pd.instance(), Some("/items/1"))
   let pd_resp = @Http.problem_details_to_response(
-    @Http.ProblemDetails::make(
-      type_="https://example.test/err",
-      status=400,
-      title="Bad",
-    ),
+    type_="https://example.test/err",
+    status=400.0,
+    title="Bad",
   )
   assert_eq(pd_resp.status(), 400)
   let _fm = @Http.problem_details_fixed_member("about:blank")

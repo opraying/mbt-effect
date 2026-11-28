@@ -15,12 +15,12 @@ test "SqlSqliteBun: typed layer_filename and layer_memory construct lazily and d
     @Sql.SqlError,
     @Effect.NoEnv,
   ] = @SqlSqliteBun.layer_memory(disable_wal=true)
-  let cfg = @SqlSqliteBun.sqlite_config(":memory:")
+  let _cfg = @SqlSqliteBun.sqlite_config(":memory:")
   let _l3 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
     @Sql.SqlError,
     @Effect.NoEnv,
-  ] = @SqlSqliteBun.sqlite_client_layer(cfg)
+  ] = @SqlSqliteBun.sqlite_client_layer(filename=":memory:")
 
   let prog : @Effect.Effect[
     Array[@Sql.Row],

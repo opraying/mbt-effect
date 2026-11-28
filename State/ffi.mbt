@@ -401,18 +401,12 @@ extern "js" fn ffi_curated_cache_capacity(c : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_curated_deferred_make_unsafe() -> @ffi.Js = "makeUnsafe"
 
 ///|
-extern "js" fn ffi_curated_tx_hash_map_empty() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/TxHashMap").make();
-  #| }
+#module("effect/TxHashMap")
+extern "js" fn ffi_curated_tx_hash_map_empty() -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_curated_tx_hash_set_empty() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/TxHashSet").make();
-  #| }
+#module("effect/TxHashSet")
+extern "js" fn ffi_curated_tx_hash_set_empty() -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_curated_subscription_ref_value(sr : @ffi.Js) -> @ffi.Js =
@@ -453,11 +447,8 @@ extern "js" fn ffi_mutable_hashmap_size(m : @ffi.Js) -> @ffi.Js = "size"
 extern "js" fn ffi_mutable_hashmap_has(m : @ffi.Js, key : @ffi.Js) -> Bool = "has"
 
 ///|
-extern "js" fn ffi_exit_succeed(v : @ffi.Js) -> @ffi.Js =
-  #| (v) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Exit").succeed(v);
-  #| }
+#module("effect/Exit")
+extern "js" fn ffi_exit_succeed(v : @ffi.Js) -> @ffi.Js = "succeed"
 
 ///|
 extern "js" fn ffi_js_map_size(m : @ffi.Js) -> @ffi.Js =

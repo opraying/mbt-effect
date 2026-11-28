@@ -51,12 +51,14 @@ extern "js" fn ffi_stream_filter_map(
 ) -> @ffi.Js = "filterMap"
 
 ///|
-#module("effect/Result")
-extern "js" fn ffi_filter_succeed(value : @ffi.Js) -> @ffi.Js = "succeed"
+fn ffi_filter_succeed(value : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_result_succeed(value)
+}
 
 ///|
-#module("effect/Result")
-extern "js" fn ffi_filter_fail(err : @ffi.Js) -> @ffi.Js = "fail"
+fn ffi_filter_fail(err : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_result_fail(err)
+}
 
 ///|
 #module("effect/Stream")
@@ -165,8 +167,9 @@ extern "js" fn ffi_stream_run_into_queue(
 ) -> @ffi.Js = "runIntoQueue"
 
 ///|
-extern "js" fn ffi_to_int32(n : @ffi.Js) -> Int32 =
-  #| (n) => n | 0
+fn ffi_to_int32(n : @ffi.Js) -> Int32 {
+  @ffi.ffi_to_int32(n)
+}
 
 ///|
 #module("effect/Sink")

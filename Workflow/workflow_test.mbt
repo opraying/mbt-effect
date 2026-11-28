@@ -334,12 +334,8 @@ async test "Workflow Activity, DurableDeferred::into, TokenParsed, DurableQueue,
   assert_true(@Schema.is_schema(dd.exit_schema()))
 
   let dc = @Workflow.durable_clock_make(
-    @ffi.ffi_json_to_js(
-      Json::object({
-        "name": Json::string("clk-1"),
-        "duration": Json::string("1 second"),
-      }),
-    ).cast(),
+    name="clk-1",
+    duration=@Effect.seconds(1),
   )
   assert_eq(dc.deferred().name(), "DurableClock/clk-1")
 

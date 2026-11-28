@@ -19,12 +19,12 @@ test "SqlSqliteDo: typed layer_db constructs lazily and discharges HasSqlClient"
     @Sql.SqlError,
     @Effect.NoEnv,
   ] = @SqlSqliteDo.layer_db(db)
-  let cfg = @SqlSqliteDo.sqlite_config_db(db)
+  let _cfg = @SqlSqliteDo.sqlite_config_db(db)
   let _l2 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
     @Sql.SqlError,
     @Effect.NoEnv,
-  ] = @SqlSqliteDo.sqlite_client_layer(cfg)
+  ] = @SqlSqliteDo.sqlite_client_layer(db~)
 
   let prog : @Effect.Effect[
     Array[@Sql.Row],

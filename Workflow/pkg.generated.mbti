@@ -13,7 +13,7 @@ pub fn[E, R] activity_idempotency_key(String, include_attempt? : Bool) -> @Effec
 
 pub fn[R : HasWorkflowEngine] activity_race_all(String, Activities) -> @Effect.Effect[ActivityRaceAllResult, Error, R]
 
-pub fn[A, E : Error, O, R] activity_retry(@Effect.Effect[A, E, R], O) -> @Effect.Effect[A, Error, R]
+pub fn[A, E : Error, R] activity_retry(@Effect.Effect[A, E, R], times? : Double) -> @Effect.Effect[A, Error, R]
 
 pub fn[E, R] add_finalizer((@Effect.ExitRaw) -> @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 
@@ -25,13 +25,13 @@ pub fn[Ok, Err, R : HasWorkflowInstance] compensate_with_cause(@Effect.Effect[Ok
 
 pub fn[E, R] current_attempt() -> @Effect.Effect[CurrentAttempt, E, R]
 
-pub fn durable_clock_make(DurableClockOptionsHandle) -> DurableClock
+pub fn durable_clock_make(name~ : String, duration~ : @Effect.Duration) -> DurableClock
 
 pub fn[Ok, Err, R : HasWorkflowEngine + HasWorkflowInstance] durable_deferred_into(@Effect.Effect[Ok, Err, R], DurableDeferred[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
 
 pub fn[R : HasWorkflowEngine] durable_deferred_race_all(DurableDeferredOptionsHandle) -> @Effect.Effect[Success, Error, R]
 
-pub fn durable_queue_make(options? : DurableQueueOptionsHandle) -> DurableQueue
+pub fn durable_queue_make(DurableQueueOptionsHandle) -> DurableQueue
 
 pub fn[E, R : HasWorkflowEngine] durable_sleep(name~ : String, millis~ : Int32) -> @Effect.Effect[Unit, E, R]
 
@@ -61,7 +61,7 @@ pub fn[Ok, SEnc, Err, EEnc, R] run_activity(name~ : String, success~ : @Schema.S
 
 pub fn[Ok, SEnc, E, R] run_activity_infallible(name~ : String, success~ : @Schema.Schema[Ok, SEnc], @Effect.Effect[Ok, @Effect.NoError, R]) -> @Effect.Effect[Ok, E, R]
 
-pub fn[E, R] suspend(instance? : WorkflowInstance) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] suspend(WorkflowInstance) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] suspend_on_failure() -> @Effect.Effect[SuspendOnFailure, E, R]
 
@@ -139,9 +139,6 @@ pub type DurableClock
 pub fn DurableClock::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
 pub fn DurableClock::duration(Self) -> @Effect.Duration
 pub fn DurableClock::name(Self) -> String
-
-#external
-pub type DurableClockOptionsHandle
 
 #external
 pub type DurableDeferred[Ok, Err]

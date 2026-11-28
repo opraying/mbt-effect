@@ -218,8 +218,16 @@ pub fn UpstreamError::from_raw(raw : RawError) -> UpstreamError {
 }
 
 ///|
+let sample_upstream_error : UpstreamError = UpstreamError(
+  tag="",
+  reason=None,
+  message="",
+  raw=@ffi.ffi_undefined().cast(),
+)
+
+///|
 fn decode_upstream_error_val(e : @ffi.Js) -> UpstreamError {
-  if @ffi.ffi_is_mbt_error(e) {
+  if @ffi.ffi_same_proto(e, @ffi.js(sample_upstream_error)) {
     e.cast()
   } else {
     let tag = match @ffi.ffi_error_tag(e) {
@@ -234,11 +242,7 @@ fn decode_upstream_error_val(e : @ffi.Js) -> UpstreamError {
 
 ///|
 fn decode_upstream_error(e : @ffi.Js) -> @ffi.Js {
-  if @ffi.ffi_is_mbt_error(e) {
-    e
-  } else {
-    @ffi.js(decode_upstream_error_val(e))
-  }
+  @ffi.js(decode_upstream_error_val(e))
 }
 
 ///|

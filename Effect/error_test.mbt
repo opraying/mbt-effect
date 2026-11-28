@@ -533,3 +533,34 @@ async test "timeout_or_fail fails with the typed @Effect.TimeoutError" {
   }
   assert_eq(outcome, "timeout")
 }
+
+///|
+suberror UnrelatedSuberror {
+  Unrelated(String)
+}
+
+///|
+test "UpstreamError::from_raw does not unsafely cast unrelated MoonBit suberrors" {
+  let other : UnrelatedSuberror = Unrelated("boom")
+  let decoded = @Effect.upstream_error_from_js(other)
+  assert_eq(decoded.tag(), "UpstreamError")
+}
+
+///|
+test "Duration: Compare, Sub, order -> Int32, and Exit raise? combinators" {
+  let a = @Effect.millis(100)
+  let b = @Effect.millis(250)
+  assert_true(a < b && b > a && a <= a && b >= a)
+  assert_eq((b - a).to_millis(), 150.0)
+  assert_eq(a.order(b), -1)
+  assert_eq(a.order(a), 0)
+  assert_eq(b.order(a), 1)
+  let ex : @Effect.Exit[Int32, String] = @Effect.Exit::Success(42)
+  let raised = try {
+    let _ : @Effect.Exit[Int32, String] = ex.map(_ => raise Unrelated("stop"))
+    "ok"
+  } catch {
+    Unrelated(msg) => msg
+  }
+  assert_eq(raised, "stop")
+}

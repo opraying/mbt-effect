@@ -991,6 +991,8 @@ const sigAudit = {
   consumeOnlyBlockedSites: 0,
   consumeOnlyTop: [],
   unsoundFreeE: [],
+  optionalOptionsRequiredParam: [],
+  openStringUnionOpaque: [],
 }
 
 for (const p of pkgs) {
@@ -1093,6 +1095,66 @@ for (const p of pkgs) {
         for (const prm of ps) {
           const idents = prm.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? []
           if (idents.some((id) => genOpaqueSet.has(id))) sigAudit.opaqueParamsOrRet++
+        }
+        // Regression gate 1: optional TS options?: { ... } must never expand into required MoonBit `foo~ : T` params
+        if (Array.isArray(exp.params) && exp.params.length > 0) {
+          const reqMbtLabels = new Set()
+          for (const prm of ps) {
+            const lm = /^\s*([a-z_][a-zA-Z0-9_]*)~\s*:/.exec(prm)
+            if (lm) reqMbtLabels.add(lm[1])
+          }
+          if (reqMbtLabels.size > 0) {
+            const reqTsNames = new Set()
+            for (const tp of exp.params) {
+              if (!tp.optional) {
+                if (tp.name) reqTsNames.add(tp.name.toLowerCase().replace(/[^a-z0-9]/g, ""))
+                if (Array.isArray(tp.optionFields)) {
+                  for (const ofld of tp.optionFields) {
+                    if (!ofld.optional && ofld.name) reqTsNames.add(ofld.name.toLowerCase().replace(/[^a-z0-9]/g, ""))
+                  }
+                }
+              }
+            }
+            for (const tp of exp.params) {
+              if (!tp.optional || !Array.isArray(tp.optionFields)) continue
+              for (const ofld of tp.optionFields) {
+                if (!ofld.name) continue
+                const norm = ofld.name.toLowerCase().replace(/[^a-z0-9]/g, "")
+                if (reqTsNames.has(norm)) continue
+                for (const lbl of reqMbtLabels) {
+                  if (lbl.replace(/_/g, "") === norm) {
+                    sigAudit.optionalOptionsRequiredParam.push({
+                      pkg: p,
+                      qualName: fnSig.qualName,
+                      upstreamRef: prov.upstreamRef,
+                      tsParam: tp.name,
+                      mbtLabel: lbl,
+                    })
+                    break
+                  }
+                }
+              }
+            }
+          }
+          // Regression gate 2: open string union `T | (string & {})` on input must map to String, never a generated opaque handle
+          const nonMethodPs = fnSig.isMethod ? ps.slice(1) : ps
+          for (let i = 0; i < exp.params.length; i++) {
+            const tp = exp.params[i]
+            if (typeof tp.type !== "string" || !/\|\s*\(?\s*string\s*&\s*\{\s*\}\s*\)?/.test(tp.type)) continue
+            const mbtP = nonMethodPs[i]
+            if (!mbtP) continue
+            const idents = mbtP.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? []
+            const badOpaque = idents.find((id) => genOpaqueSet.has(id))
+            if (badOpaque) {
+              sigAudit.openStringUnionOpaque.push({
+                pkg: p,
+                qualName: fnSig.qualName,
+                upstreamRef: prov.upstreamRef,
+                tsParam: tp.name,
+                mbtType: badOpaque,
+              })
+            }
+          }
         }
       }
     }
@@ -1619,6 +1681,8 @@ if (jsonMode) {
       `- **Generated opaque-handle parameter rate**: **${sigAudit.opaqueParamsOrRet} / ${sigAudit.totalParamsChecked}** (${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%)`,
       `- **Consume-only generated opaque handles**: **${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} param sites** (ratchet: <= ${MAX_CONSUME_ONLY_TYPES} types / <= ${MAX_CONSUME_ONLY_SITES} sites)`,
       `- **Unsound free-\`E\` generated functions**: **${sigAudit.unsoundFreeE.length}** (must stay **0** in CI)`,
+      `- **Optional TS options expanded as required MBT labels**: **${sigAudit.optionalOptionsRequiredParam.length}** (must stay **0** in CI)`,
+      `- **Open string union (\`T | (string & {})\`) mapped to opaque handle**: **${sigAudit.openStringUnionOpaque.length}** (must stay **0** in CI)`,
       `- **Undecoded nested-\`E\` generated functions**: **${undecodedNestedE.length}** (must stay **0** in CI)`,
       `- **Ambiguous getter handle owners**: **${ambiguousGetterOwners.length}** (must stay **0** in CI)`,
       `- **Machine-local path leaks (\`*.generated.mbt\`, \`*.mbti\`)**: **${machineLocalPathLeaks.length}** (must stay **0** in CI)`,
@@ -1634,7 +1698,7 @@ if (jsonMode) {
       `=== Reverse Provenance & Signature Audit (${totalMbtPubFns} MBT pub fns across ${pkgs.length} pkgs) ===`,
       `Provenance: upstream-generated=${provenanceCounts["upstream-generated"]}, upstream-handwritten=${provenanceCounts["upstream-handwritten"]}, extension-handwritten=${provenanceCounts["extension-handwritten"]}, extension-generated=${provenanceCounts["extension-generated"]}, undocumented=${provenanceCounts.undocumented}, stale-upstream=${staleUpstreamRefs.length}`,
       `Signatures: channel-aligned=${sigAudit.channelAligned}/${sigAudit.compared}, mismatches=${sigAudit.channelMismatches.length}, opaque-param-rate=${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%`,
-      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, undecoded-nested-E=${undecodedNestedE.length}, ambiguous-getter-owner=${ambiguousGetterOwners.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
+      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, optional-options-req=${sigAudit.optionalOptionsRequiredParam.length}, open-string-opaque=${sigAudit.openStringUnionOpaque.length}, undecoded-nested-E=${undecodedNestedE.length}, ambiguous-getter-owner=${ambiguousGetterOwners.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
     ]
     if (sigAudit.channelMismatches.length > 0) {
       outLines.push("\nReturn-channel differences:")
@@ -1746,6 +1810,20 @@ if (sigAudit.unsoundFreeE.length > 0) {
   console.error(`\nparity: ${sigAudit.unsoundFreeE.length} generated function(s) have unsound free polymorphic E:`)
   for (const u of sigAudit.unsoundFreeE.slice(0, 30)) {
     console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): TS E=${u.tsErr}`)
+  }
+  gateFailed = true
+}
+if (sigAudit.optionalOptionsRequiredParam.length > 0) {
+  console.error(`\nparity: ${sigAudit.optionalOptionsRequiredParam.length} generated function(s) expanded optional TS options into required MoonBit labels:`)
+  for (const u of sigAudit.optionalOptionsRequiredParam.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): TS optional '${u.tsParam}' -> MBT required '${u.mbtLabel}~'`)
+  }
+  gateFailed = true
+}
+if (sigAudit.openStringUnionOpaque.length > 0) {
+  console.error(`\nparity: ${sigAudit.openStringUnionOpaque.length} generated function(s) mapped open string union (T | (string & {})) to opaque handle:`)
+  for (const u of sigAudit.openStringUnionOpaque.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): TS '${u.tsParam}' -> MBT opaque '${u.mbtType}'`)
   }
   gateFailed = true
 }

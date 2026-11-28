@@ -334,3 +334,16 @@ pub fn[K, A, E] TypedScopedCache::time_to_live_for_value(
 ) -> @Effect.Duration {
   self.time_to_live(ffi_exit_succeed(@ffi.js(value)).cast(), key)
 }
+
+///|
+/// Compute the configured time-to-live duration for a typed `@Effect.Exit[A, E]`
+/// and `key` (`ScopedCache.timeToLive`).
+///
+/// - **Extension**: Typed `Exit[A, E]` wrapper for `effect/ScopedCache.ScopedCache.timeToLive`.
+pub fn[K, A, E] TypedScopedCache::time_to_live_exit(
+  self : TypedScopedCache[K, A, E],
+  exit : @Effect.Exit[A, E],
+  key : K,
+) -> @Effect.Duration {
+  self.time_to_live(exit.to_raw(), key)
+}

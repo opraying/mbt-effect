@@ -217,3 +217,47 @@ async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanu
   })
   ignore(rr_opts)
 }
+
+///|
+struct LmTestSvc {
+  label : String
+}
+
+///|
+impl @Effect.ServiceTag for LmTestSvc with fn service_id() {
+  "test/TypedLayerMapSvc"
+}
+
+///|
+async test "TypedLayerMap: typed get/invalidate without unsafe_get, and Exit::to_raw" {
+  let prog : @Effect.Effect[
+    (String, String),
+    @Effect.NoError,
+    @Effect.ScopeOnly,
+  ] = @Effect.gen(g => {
+    let lm : @Effect.TypedLayerMap[
+      String,
+      @Effect.Provided[LmTestSvc],
+      @Effect.NoError,
+    ] = @Effect.typed_layer_map_make(fn(k : String) {
+      @Effect.Layer::succeed(LmTestSvc::{ label: "svc:" + k, })
+    }).bind(g)
+    let read_svc : @Effect.Effect[
+      String,
+      @Effect.NoError,
+      @Effect.Provided[LmTestSvc],
+    ] = @Effect.service(fn(p : @Effect.Provided[LmTestSvc]) { p }).map(fn(s) {
+      s.label
+    })
+    let a = read_svc.provide_layer(lm.get("alpha")).bind(g)
+    let b = read_svc.provide_layer(lm.get("beta")).bind(g)
+    lm.invalidate("alpha").bind(g)
+    (a, b)
+  })
+  assert_eq(prog |> @Effect.scoped |> @Async.wait, ("svc:alpha", "svc:beta"))
+
+  let ex : @Effect.Exit[Int32, String] = @Effect.Exit::Success(7)
+  let raw = ex.to_raw()
+  let decoded : @Effect.Exit[Int32, String] = @Effect.unsafe_exit_from_js(raw)
+  assert_true(decoded is Success(7))
+}

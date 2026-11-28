@@ -136,11 +136,9 @@ extern "js" fn ffi_core_layer_flat_map(
 ) -> @ffi.Js = "flatMap"
 
 ///|
-extern "js" fn ffi_core_dur_neg_inf() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Duration").negativeInfinity;
-  #| }
+fn ffi_core_dur_neg_inf() -> @ffi.Js {
+  @ffi.ffi_duration_from_millis(-1.0 / 0.0)
+}
 
 ///|
 extern "js" fn ffi_core_plan_steps_len(plan : @ffi.Js) -> @ffi.Js =
@@ -158,37 +156,40 @@ extern "js" fn ffi_core_rr_delay(resolver : @ffi.Js) -> @ffi.Js =
   #| (r) => r.delay
 
 ///|
-extern "js" fn ffi_core_ctx_merge_all(
-  contexts : FixedArray[@ffi.Js],
-) -> @ffi.Js =
-  #| (ctxs) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Context").mergeAll(...ctxs);
-  #| }
+fn ffi_core_ctx_merge_all(contexts : FixedArray[@ffi.Js]) -> @ffi.Js {
+  let mut acc = context_empty()
+  for ctx in contexts {
+    acc = Context::merge(acc, ctx.cast())
+  }
+  @ffi.js(acc)
+}
 
 ///|
-extern "js" fn ffi_core_eff_const(name : String) -> @ffi.Js =
+extern "js" fn ffi_core_eff_const_raw(name : String) -> @ffi.Js =
   #| (name) => {
   #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
   #|   return req("effect/Effect")[name];
   #| }
 
 ///|
+fn ffi_core_eff_const(name : String) -> @ffi.Js {
+  match name {
+    "undefined" => @ffi.ffi_succeed(@ffi.ffi_undefined())
+    "scope" => @ffi.ffi_service(@ffi.ffi_service_key_cached("effect/Scope"))
+    _ => ffi_core_eff_const_raw(name)
+  }
+}
+
+///|
+#module("effect/Context")
 extern "js" fn ffi_core_ctx_get_or_undefined_unsafe(
   ctx : @ffi.Js,
   key : String,
-) -> @ffi.Js =
-  #| (ctx, key) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Context").getOrUndefinedUnsafe(ctx, key);
-  #| }
+) -> @ffi.Js = "getOrUndefinedUnsafe"
 
 ///|
-extern "js" fn ffi_core_ctx_has_same_cache(a : @ffi.Js, b : @ffi.Js) -> Bool =
-  #| (a, b) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return Boolean(req("effect/Context").hasSameCache(a, b));
-  #| }
+#module("effect/Context")
+extern "js" fn ffi_core_ctx_has_same_cache(a : @ffi.Js, b : @ffi.Js) -> Bool = "hasSameCache"
 
 ///|
 extern "js" fn ffi_core_rc_map_capacity(m : @ffi.Js) -> @ffi.Js =
@@ -235,14 +236,17 @@ extern "js" fn ffi_core_ctx_map_unsafe(ctx : Context) -> ReadonlyMap =
   #| (ctx) => ctx.mapUnsafe
 
 ///|
-extern "js" fn ffi_core_ctx_omit(
-  ctx : Context,
-  keys : FixedArray[@ffi.Js],
-) -> Context =
-  #| (ctx, keys) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Context").omit(...keys)(ctx);
-  #| }
+#module("effect/Context")
+extern "js" fn ffi_core_ctx_omit_one(key : @ffi.Js) -> (Context) -> Context = "omit"
+
+///|
+fn ffi_core_ctx_omit(ctx : Context, keys : FixedArray[@ffi.Js]) -> Context {
+  let mut acc = ctx
+  for k in keys {
+    acc = ffi_core_ctx_omit_one(k)(acc)
+  }
+  acc
+}
 
 ///|
 extern "js" fn ffi_core_ctx_pick(

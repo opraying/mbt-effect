@@ -10,7 +10,7 @@ extern "js" fn ffi_http_body_content_type(body : HttpBody) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_http_body_content_length(body : HttpBody) -> @ffi.Js =
-  #| (b) => b.contentLength
+  #| (b) => (b && typeof b.contentLength === "number" && Number.isFinite(b.contentLength)) ? b.contentLength : undefined
 
 ///|
 /// Variant tag of this `HttpBody` (`"Empty"`, `"Raw"`, `"Uint8Array"`,

@@ -425,7 +425,7 @@ pub extend SseEvent with Debug::{to_repr}
 /// - **Upstream**: `effect/encoding/Sse.makeParser`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#makeParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L279
-pub fn parse_sse(chunks : Array[String]) -> Array[SseEvent] {
+pub fn parse_sse(chunks : ArrayView[String]) -> Array[SseEvent] {
   let out : Array[SseEvent] = []
   let parser = ffi_sse_make_parser(fn(ev) {
     out.push(SseEvent::{

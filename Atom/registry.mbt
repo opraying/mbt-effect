@@ -44,10 +44,10 @@ pub fn[A, W] Registry::set(
 /// - **Upstream**: `effect/reactivity/AtomRegistry.AtomRegistry.update`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#AtomRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L84
-pub fn[A] Registry::update(
+pub fn[R, W] Registry::update(
   self : Registry,
-  atom : Atom[A, A],
-  f : (A) -> A,
+  atom : Atom[R, W],
+  f : (R) -> W,
 ) -> Unit {
   ffi_reg_update(@ffi.js(self), @ffi.js(atom), fn(a) { @ffi.js(f(a.cast())) })
 }
@@ -64,8 +64,10 @@ pub fn[A] Registry::update(
 /// - **Upstream**: `effect/reactivity/Atom.batch`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#batch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2755
-pub fn batch(f : () -> Unit) -> Unit {
-  ffi_batch(f)
+pub fn[A] batch(f : () -> A) -> A {
+  let mut out : A? = None
+  ffi_batch(fn() { out = Some(f()) })
+  out.unwrap()
 }
 
 ///|

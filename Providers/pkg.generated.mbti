@@ -7,6 +7,7 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
   "opraying/effect/Process",
+  "opraying/effect/State",
 }
 
 // Values
@@ -26,7 +27,7 @@ pub fn[E, R : HasTerminal] terminal() -> @Effect.Effect[Terminal, E, R]
 
 pub fn[A] terminal_is_quit_error(A) -> Bool
 
-pub fn terminal_make(TerminalImpl) -> Terminal
+pub fn terminal_make(columns~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], rows~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], size~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_input~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_line~ : @Effect.Effect[String, QuitError, @Effect.NoEnv], display~ : (String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, @Effect.NoEnv]) -> Terminal
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -110,9 +111,6 @@ pub fn[E, R] Terminal::rows(Self) -> @Effect.Effect[Int32, E, R]
 pub fn Terminal::service_id() -> String
 pub fn[E, R] Terminal::size(Self) -> @Effect.Effect[TerminalSize, E, R]
 pub impl @Effect.ServiceTag for Terminal
-
-#external
-pub type TerminalImpl
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalKey {

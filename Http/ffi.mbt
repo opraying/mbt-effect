@@ -316,11 +316,9 @@ extern "js" fn ffi_fail_transport_http_error(
   #| (request, description) => import("effect/http/HttpClientError").then((M) => new M.HttpClientError({ reason: new M.TransportError({ request, description }) }))
 
 ///|
-extern "js" fn ffi_req_empty() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/http/HttpClientRequest").empty;
-  #| }
+fn ffi_req_empty() -> @ffi.Js {
+  ffi_req_get("")
+}
 
 ///|
 extern "js" fn ffi_req_hash(req : @ffi.Js) -> @ffi.Js =
@@ -509,13 +507,6 @@ extern "js" fn ffi_client_error_add_response_redacted_names(
 ) -> Unit = "addResponseRedactedNames"
 
 ///|
-extern "js" fn ffi_find_my_way_make_raw(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/http/FindMyWay").make(options);
-  #| }
-
-///|
 #module("effect/http/HttpEffect")
 extern "js" fn ffi_effect_to_web_handler(
   effect : @ffi.Js,
@@ -653,8 +644,9 @@ extern "js" fn ffi_array_to_fixed(arr : @ffi.Js) -> FixedArray[@ffi.Js] =
   #| (arr) => Array.isArray(arr) ? arr : Array.from(arr)
 
 ///|
-extern "js" fn ffi_pair_at(pair : @ffi.Js, idx : Int32) -> @ffi.Js =
-  #| (pair, idx) => pair[idx]
+fn ffi_pair_at(pair : @ffi.Js, idx : Int32) -> @ffi.Js {
+  @ffi.ffi_tuple_at(pair, idx)
+}
 
 ///|
 extern "js" fn ffi_new_form_data() -> @ffi.Js =

@@ -56,12 +56,6 @@ extern "js" fn ffi_rr_from_function(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "from
 
 ///|
 #module("effect/RequestResolver")
-extern "js" fn ffi_rr_from_function_batched(
-  f : (FixedArray[@ffi.Js]) -> FixedArray[@ffi.Js],
-) -> @ffi.Js = "fromFunctionBatched"
-
-///|
-#module("effect/RequestResolver")
 extern "js" fn ffi_rr_from_effect(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "fromEffect"
 
 ///|

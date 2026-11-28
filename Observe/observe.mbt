@@ -205,7 +205,7 @@ pub fn[D : @Effect.ToDuration, E, R : @Effect.HasScope] Logger::batched(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1195
 pub fn[E, RIn] Logger::layer(
-  loggers : Array[Logger],
+  loggers : ArrayView[Logger],
   merge_with_existing~ : Bool = false,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(loggers.length(), fn(i) {
@@ -642,12 +642,15 @@ pub fn[E, R] Gauge::value(self : Gauge) -> @Effect.Effect[Double, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2672
 pub fn Histogram::make(
   name : String,
-  boundaries : Array[Double],
+  boundaries : ArrayView[Double],
   description? : String,
 ) -> Histogram {
   ffi_metric_histogram(
     name,
-    ffi_histogram_opts(FixedArray::from_array(boundaries), description),
+    ffi_histogram_opts(
+      FixedArray::makei(boundaries.length(), fn(i) { boundaries[i] }),
+      description,
+    ),
   ).cast()
 }
 

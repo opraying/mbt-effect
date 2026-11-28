@@ -138,13 +138,13 @@ pub fn address_mac_address_from_string_unsafe(String) -> MacAddress
 
 pub fn[E, R : HasAddressResolver] address_resolver() -> @Effect.Effect[AddressResolver, E, R]
 
-pub fn[E, RIn] address_resolver_layer(scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] address_resolver_layer(scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[AddressResolver], E, RIn]
 
-pub fn address_resolver_make(dns? : AddressResolverDns, scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> AddressResolverMakeOut
+pub fn address_resolver_make(AddressResolverDns, scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> AddressResolverMakeOut
 
 pub fn address_scope_id_from_interface(addresses? : ArrayView[NetworkInterfaceAddress]) -> Double?
 
-pub fn address_scope_ids_from_interfaces(interfaces? : ArrayView[NetAddressInterfacesItem]) -> NetMap
+pub fn address_scope_ids_from_interfaces(ArrayView[NetAddressInterfacesItem]) -> NetMap
 
 pub fn address_scoped_ipv6_literal_from_input(String) -> Result[ScopedIpv6Literal, NetAddressError]
 
@@ -166,15 +166,15 @@ pub fn[A] dns_is_dns_record(A) -> Bool
 
 pub fn[A] dns_is_record_type(A) -> Bool
 
-pub fn[RIn] dns_layer_static(StaticZone) -> @Effect.Layer[@Effect.NoEnv, NetAddressError, RIn]
+pub fn[RIn] dns_layer_static(hosts? : Map[String, Array[String]]) -> @Effect.Layer[@Effect.Provided[Dns], NetAddressError, RIn]
 
-pub fn dns_make(impl_? : DnsImpl) -> DnsMakeOut
+pub fn dns_make(DnsImpl) -> DnsMakeOut
 
 pub fn[T] dns_make_record(T, RecordFields) -> Result[RecordFor, NetAddressError]
 
 pub fn[T] dns_make_record_unsafe(T, RecordFields) -> RecordFor
 
-pub fn dns_make_static(StaticZone) -> Result[DnsMakeStaticOutOk, NetAddressError]
+pub fn dns_make_static(hosts? : Map[String, Array[String]]) -> Result[DnsMakeStaticOutOk, NetAddressError]
 
 pub fn dns_name_server_from_input(String) -> Result[InetAddress, NetAddressError]
 
@@ -311,7 +311,7 @@ pub impl Show for NetAddressError
 // Types and methods
 #external
 pub type AddressResolver
-pub fn[R] AddressResolver::resolve(Self, AddressResolverTarget, AddressResolverOptionsHandle) -> @Effect.Effect[Array[Inet], Error, R]
+pub fn[F, R] AddressResolver::resolve(Self, AddressResolverTarget, family~ : F) -> @Effect.Effect[Array[Inet], Error, R]
 pub fn AddressResolver::service_id() -> String
 pub impl @Effect.ServiceTag for AddressResolver
 
@@ -322,16 +322,13 @@ pub type AddressResolverDns
 pub type AddressResolverMakeOut
 
 #external
-pub type AddressResolverOptionsHandle
-
-#external
 pub type AddressResolverTarget
 
 #external
 pub type Dns
-pub fn[F, R] Dns::lookup(Self, String, family~ : F) -> @Effect.Effect[Array[FamilyAddress], @Effect.UpstreamError, R]
-pub fn[T, R] Dns::resolve(Self, String, T) -> @Effect.Effect[Array[RecordFor], @Effect.UpstreamError, R]
-pub fn[R] Dns::reverse(Self, String) -> @Effect.Effect[Array[DomainName], @Effect.UpstreamError, R]
+pub fn[F, R] Dns::lookup(Self, String, family~ : F) -> @Effect.Effect[Array[FamilyAddress], DnsError, R]
+pub fn[T, R] Dns::resolve(Self, String, T) -> @Effect.Effect[Array[RecordFor], DnsError, R]
+pub fn[R] Dns::reverse(Self, String) -> @Effect.Effect[Array[DomainName], DnsError, R]
 pub fn Dns::service_id() -> String
 pub impl @Effect.ServiceTag for Dns
 
@@ -393,10 +390,10 @@ pub type InetAddressV6
 pub type IpAddress
 pub fn IpAddress::format_ip(Self) -> String
 pub fn IpAddress::format_url_host(Self) -> String
-pub fn IpAddress::match_(Self, NetAddressOptionsHandle) -> NetAddressMatchOut
+pub fn IpAddress::match_(Self, NetAddressOptionsHandle) -> @Schema.Unknown
 pub fn IpAddress::to_canonical(Self) -> Self
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum IpFamily {
   IPv4
   IPv6
@@ -405,6 +402,7 @@ pub fn IpFamily::equal(Self, Self) -> Bool
 pub fn IpFamily::from_string(String) -> Self?
 pub fn IpFamily::not_equal(Self, Self) -> Bool
 pub fn IpFamily::output(Self, &Logger) -> Unit
+pub fn IpFamily::to_repr(Self) -> @debug.Repr
 pub fn IpFamily::to_string(Self) -> String
 pub impl Show for IpFamily
 
@@ -474,9 +472,6 @@ pub type NetAddressIpv6ToSegmentsOut
 pub type NetAddressMacAddressToOctetsOut
 
 #external
-pub type NetAddressMatchOut
-
-#external
 pub type NetAddressNetworkInterface
 
 #external
@@ -506,9 +501,6 @@ pub type ScopedIpv6Literal
 #external
 pub type SocketAddress
 pub fn SocketAddress::format_socket_address(Self) -> String
-
-#external
-pub type StaticZone
 
 #external
 pub type UnixPathAddress

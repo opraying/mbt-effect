@@ -65,38 +65,44 @@ pub fn make(FileSystemImpl) -> FileSystem
 
 pub fn memory(files? : Map[String, String], bytes? : Map[String, Bytes]) -> FileSystem
 
-pub fn[R] platform_error_bad_argument(options? : PlatformErrorOptions) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] platform_error_bad_argument(module_~ : String, method_~ : String, description? : String) -> @Effect.Effect[Unit, PlatformError, R]
 
 pub fn[A] platform_error_is_platform_error(A) -> Bool
 
 pub fn[E, R : HasWatchBackend] watch_backend() -> @Effect.Effect[WatchBackend, E, R]
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PlatformError {
   PlatformError(reason~ : Reason, operation~ : String, path~ : String?, message~ : String)
 }
 pub fn PlatformError::bad_argument(operation~ : String, message~ : String, path? : String) -> Self
+pub fn PlatformError::equal(Self, Self) -> Bool
 pub fn PlatformError::from_raw(@Effect.RawError) -> Self
 pub fn PlatformError::message(Self) -> String
+pub fn PlatformError::not_equal(Self, Self) -> Bool
 pub fn PlatformError::operation(Self) -> String
 pub fn PlatformError::output(Self, &Logger) -> Unit
 pub fn PlatformError::path(Self) -> String?
 pub fn PlatformError::reason(Self) -> Reason
 pub fn PlatformError::system_error(reason~ : Reason, operation~ : String, message~ : String, path? : String) -> Self
+pub fn PlatformError::to_repr(Self) -> @debug.Repr
 pub fn PlatformError::to_string(Self) -> String
 pub impl Show for PlatformError
 
 // Types and methods
 #external
 pub type ByteSize
-pub fn ByteSize::between(Self, ByteSizeOptionsHandle) -> Bool
-pub fn ByteSize::clamp(Self, ByteSizeOptionsHandle) -> Self
+pub fn[B1 : ToByteSize, B2 : ToByteSize] ByteSize::between(Self, minimum~ : B1, maximum~ : B2) -> Bool
+pub fn[B1 : ToByteSize, B2 : ToByteSize] ByteSize::clamp(Self, minimum~ : B1, maximum~ : B2) -> Self
 pub fn ByteSize::combine_max(Self, Self) -> Self
 pub fn ByteSize::combine_min(Self, Self) -> Self
+pub fn ByteSize::compare(Self, Self) -> Int32
 pub fn ByteSize::divide(Self, Int64) -> Self?
+pub fn ByteSize::equal(Self, Self) -> Bool
 pub fn ByteSize::equals(Self, Self) -> Bool
 pub fn ByteSize::equivalence(Self, Self) -> Bool
-pub fn ByteSize::format(Self, precision? : Int32, trailing_zeros? : Bool, system? : String, unit? : String) -> String
+pub fn ByteSize::format(Self, options? : FormatOptions) -> String
 pub fn[B : ToByteSize] ByteSize::from(B) -> Self
 pub fn ByteSize::is_greater_than(Self, Self) -> Bool
 pub fn ByteSize::is_greater_than_or_equal_to(Self, Self) -> Bool
@@ -105,7 +111,13 @@ pub fn ByteSize::is_less_than_or_equal_to(Self, Self) -> Bool
 pub fn ByteSize::is_zero(Self) -> Bool
 pub fn ByteSize::max(Self, Self) -> Self
 pub fn ByteSize::min(Self, Self) -> Self
-pub fn ByteSize::order(Self, Self) -> Ordering
+pub fn ByteSize::not_equal(Self, Self) -> Bool
+pub fn ByteSize::op_ge(Self, Self) -> Bool
+pub fn ByteSize::op_gt(Self, Self) -> Bool
+pub fn ByteSize::op_le(Self, Self) -> Bool
+pub fn ByteSize::op_lt(Self, Self) -> Bool
+pub fn ByteSize::order(Self, Self) -> Int32
+pub fn ByteSize::output(Self, &Logger) -> Unit
 pub fn ByteSize::reduce_sum(ArrayView[Self]) -> Self
 pub fn ByteSize::subtract(Self, Self) -> Self?
 pub fn ByteSize::subtract_unsafe(Self, Self) -> Self
@@ -114,8 +126,14 @@ pub fn ByteSize::times(Self, Int64) -> Self?
 pub fn ByteSize::to_byte_size_input(Self) -> ByteSizeInput
 pub fn ByteSize::to_number(Self) -> Double?
 pub fn ByteSize::to_number_unsafe(Self) -> Double
+pub fn ByteSize::to_repr(Self) -> @debug.Repr
+pub fn ByteSize::to_string(Self) -> String
 pub fn ByteSize::to_unit(Self, String) -> Double
 pub fn ByteSize::zero() -> Self
+pub impl Compare for ByteSize
+pub impl Eq for ByteSize
+pub impl Show for ByteSize
+pub impl @debug.Debug for ByteSize
 pub impl ToByteSize for ByteSize
 
 #external
@@ -125,15 +143,13 @@ pub fn ByteSizeInput::to_byte_size_input(Self) -> Self
 pub impl ToByteSize for ByteSizeInput
 
 #external
-pub type ByteSizeOptionsHandle
-
-#external
 pub type DirectoryEntry
 pub fn DirectoryEntry::is_directory(Self) -> Bool
 pub fn DirectoryEntry::is_file(Self) -> Bool
 pub fn DirectoryEntry::is_symlink(Self) -> Bool
 pub fn DirectoryEntry::kind(Self) -> Type
 pub fn DirectoryEntry::name(Self) -> String
+pub fn DirectoryEntry::type_(Self) -> Type
 
 #external
 pub type File
@@ -145,6 +161,8 @@ pub fn[R] File::sync(Self) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] File::truncate(Self, length? : Int64) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] File::write(Self, Bytes) -> @Effect.Effect[Int32, PlatformError, R]
 pub fn[R] File::write_all(Self, Bytes) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] File::write_all_view(Self, BytesView) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] File::write_view(Self, BytesView) -> @Effect.Effect[Int32, PlatformError, R]
 
 #external
 pub type FileInfo
@@ -153,10 +171,11 @@ pub fn FileInfo::birthtime(Self) -> Double?
 pub fn FileInfo::blksize(Self) -> ByteSize?
 pub fn FileInfo::blocks(Self) -> Int64?
 pub fn FileInfo::dev(Self) -> Int64
-pub fn FileInfo::gid(Self) -> Double?
+pub fn FileInfo::gid(Self) -> Int32?
 pub fn FileInfo::ino(Self) -> Int64?
 pub fn FileInfo::is_directory(Self) -> Bool
 pub fn FileInfo::is_file(Self) -> Bool
+pub fn FileInfo::is_symlink(Self) -> Bool
 pub fn FileInfo::kind(Self) -> String
 pub fn FileInfo::mode(Self) -> Int32
 pub fn FileInfo::mtime(Self) -> Double?
@@ -164,7 +183,7 @@ pub fn FileInfo::nlink(Self) -> Int64?
 pub fn FileInfo::rdev(Self) -> Int64?
 pub fn FileInfo::size(Self) -> Double
 pub fn FileInfo::type_(Self) -> Type
-pub fn FileInfo::uid(Self) -> Double?
+pub fn FileInfo::uid(Self) -> Int32?
 
 #external
 pub type FileSystem
@@ -182,7 +201,7 @@ pub fn[R] FileSystem::make_temp_directory(Self, directory? : String, prefix? : S
 pub fn[R : @Effect.HasScope] FileSystem::make_temp_directory_scoped(Self, directory? : String, prefix? : String) -> @Effect.Effect[String, PlatformError, R]
 pub fn[R] FileSystem::make_temp_file(Self, directory? : String, prefix? : String, suffix? : String) -> @Effect.Effect[String, PlatformError, R]
 pub fn[R : @Effect.HasScope] FileSystem::make_temp_file_scoped(Self, directory? : String, prefix? : String, suffix? : String) -> @Effect.Effect[String, PlatformError, R]
-pub fn[R : @Effect.HasScope] FileSystem::open_(Self, String, flag? : String, mode? : Int32, no_follow? : Bool) -> @Effect.Effect[File, PlatformError, R]
+pub fn[R : @Effect.HasScope] FileSystem::open_(Self, String, flag? : OpenFlag, mode? : Int32, no_follow? : Bool) -> @Effect.Effect[File, PlatformError, R]
 pub fn[R] FileSystem::read_directory(Self, String, recursive? : Bool) -> @Effect.Effect[Array[String], PlatformError, R]
 pub fn[R] FileSystem::read_directory_entries(Self, String) -> @Effect.Effect[Array[DirectoryEntry], PlatformError, R]
 pub fn[R] FileSystem::read_file(Self, String) -> @Effect.Effect[Bytes, PlatformError, R]
@@ -192,15 +211,15 @@ pub fn[R] FileSystem::real_path(Self, String) -> @Effect.Effect[String, Platform
 pub fn[R] FileSystem::remove(Self, String, recursive? : Bool, force? : Bool) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::rename(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn FileSystem::service_id() -> String
-pub fn[R] FileSystem::sink(Self, String, flag? : String, mode? : Int32) -> @Stream.Sink[Unit, Bytes, PlatformError, R]
+pub fn[R] FileSystem::sink(Self, String, flag? : OpenFlag, mode? : Int32) -> @Stream.Sink[Unit, Bytes, PlatformError, R]
 pub fn[R] FileSystem::stat(Self, String) -> @Effect.Effect[FileInfo, PlatformError, R]
 pub fn[R] FileSystem::stream(Self, String, bytes_to_read? : ByteSizeInput, chunk_size? : Int32, offset? : ByteSizeInput) -> @Stream.Stream[Bytes, PlatformError, R]
 pub fn[R] FileSystem::symlink(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::truncate(Self, String, length? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::utimes(Self, String, Double, Double) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::watch(Self, String, recursive? : Bool, on_ready? : () -> Unit) -> @Stream.Stream[WatchEvent, PlatformError, R]
-pub fn[R] FileSystem::write_file(Self, String, Bytes, flag? : String, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
-pub fn[R] FileSystem::write_file_string(Self, String, String, flag? : String, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::write_file(Self, String, Bytes, flag? : OpenFlag, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
+pub fn[R] FileSystem::write_file_string(Self, String, String, flag? : OpenFlag, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
 pub impl @Effect.ServiceTag for FileSystem
 
 #external
@@ -210,12 +229,31 @@ pub type FileSystemFileSystem
 pub type FileSystemImpl
 
 #external
-pub type Ordering
+pub type FormatOptions
+pub fn FormatOptions::from_json(@json.Json) -> Self
 
-#external
-pub type PlatformErrorOptions
-pub fn PlatformErrorOptions::from_json(@json.Json) -> Self
+#derive(Eq, @debug.Debug)
+pub(all) enum OpenFlag {
+  A
+  APlus
+  Ax
+  AxPlus
+  R
+  RPlus
+  W
+  WPlus
+  Wx
+  WxPlus
+}
+pub fn OpenFlag::equal(Self, Self) -> Bool
+pub fn OpenFlag::from_string(String) -> Self?
+pub fn OpenFlag::not_equal(Self, Self) -> Bool
+pub fn OpenFlag::output(Self, &Logger) -> Unit
+pub fn OpenFlag::to_repr(Self) -> @debug.Repr
+pub fn OpenFlag::to_string(Self) -> String
+pub impl Show for OpenFlag
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Reason {
   AlreadyExists
   BadResource
@@ -230,8 +268,11 @@ pub(all) enum Reason {
   WriteZero
   BadArgument
 }
+pub fn Reason::equal(Self, Self) -> Bool
 pub fn Reason::from_name(String) -> Self
 pub fn Reason::name(Self) -> String
+pub fn Reason::not_equal(Self, Self) -> Bool
+pub fn Reason::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SeekMode {
@@ -246,7 +287,7 @@ pub fn SeekMode::to_repr(Self) -> @debug.Repr
 pub fn SeekMode::to_string(Self) -> String
 pub impl Show for SeekMode
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Type {
   BlockDevice
   CharacterDevice
@@ -261,6 +302,7 @@ pub fn Type::equal(Self, Self) -> Bool
 pub fn Type::from_string(String) -> Self?
 pub fn Type::not_equal(Self, Self) -> Bool
 pub fn Type::output(Self, &Logger) -> Unit
+pub fn Type::to_repr(Self) -> @debug.Repr
 pub fn Type::to_string(Self) -> String
 pub impl Show for Type
 

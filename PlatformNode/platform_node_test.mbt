@@ -402,12 +402,11 @@ async test "PlatformNode: NodeHttpClient, NodeHttpPlatform, NodeIncoming, FileSt
     ]).scoped_some(fn(_u, s) { s })
   let _disp = disp_eff |> @Async.wait
 
-  let raw_disp : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformNode.http_client_layer_dispatcher()
   let disp_layer : @Effect.Layer[
     @Effect.Provided[@PlatformNode.Dispatcher],
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @Effect.unsafe_layer_from_js(raw_disp)
+  ] = @PlatformNode.http_client_layer_dispatcher()
   let undici_eff : @Effect.Effect[
     @Http.HttpClient,
     Error,
@@ -415,12 +414,11 @@ async test "PlatformNode: NodeHttpClient, NodeHttpPlatform, NodeIncoming, FileSt
   ] = @PlatformNode.http_client_make_undici()
   let _undici_cli = undici_eff.provide_layer(disp_layer.widen()) |> @Async.wait
 
-  let raw_agent : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformNode.http_client_layer_agent()
   let agent_layer : @Effect.Layer[
     @Effect.Provided[@PlatformNode.HttpAgent],
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @Effect.unsafe_layer_from_js(raw_agent)
+  ] = @PlatformNode.http_client_layer_agent()
   let node_http_eff : @Effect.Effect[
     @Http.HttpClient,
     Error,

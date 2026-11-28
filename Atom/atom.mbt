@@ -539,15 +539,6 @@ pub fn[Arg, A, E, R] AtomRuntime::action(
 }
 
 ///|
-/// Take the next computed value from a `Dequeue` returned by `Reactivity::query`
-/// or `reactivity_query`.
-///
-/// - **Extension**: Typed value consumer for `Dequeue` in `opraying/effect/Atom`.
-pub fn[A, E, R] Dequeue::take_value(self : Dequeue) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_queue_take(@ffi.js(self)))
-}
-
-///|
 /// Return whether this `Atom` evaluates lazily when subscribed/read (`Atom.lazy`).
 ///
 /// - **Upstream**: `effect/reactivity/Atom.Atom.lazy`

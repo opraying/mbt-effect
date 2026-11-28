@@ -348,7 +348,7 @@ pub fn[K, A, E, E2, R : HasScope] rc_map_make(lookup~ : (K) -> Effect[A, E, R], 
 
 pub fn[K, A, E, E2, R : HasScope, D : ToDuration] rc_map_make_with(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live_fn~ : (K) -> D) -> Effect[TypedRcMap[K, A, E], E2, R]
 
-pub fn[E, R : HasScope] rc_ref_make(options? : RcRefOptionsHandle) -> Effect[RcRef, E, R]
+pub fn[A, E, R : HasScope] rc_ref_make(acquire~ : Effect[A, E, R], idle_time_to_live? : Duration) -> Effect[RcRef, E, R]
 
 pub fn[V] reason_tag_of(V) -> String?
 
@@ -374,7 +374,7 @@ pub fn[A] request_resolver_is_request_resolver(A) -> Bool
 
 pub fn request_resolver_make_grouped(RequestResolverOptionsHandle) -> RequestResolver
 
-pub fn request_resolver_make_with(options? : RequestResolverOptionsHandle) -> RequestResolver
+pub fn request_resolver_make_with(RequestResolverOptionsHandle) -> RequestResolver
 
 pub fn request_tagged_class(String) -> RequestTaggedClassOut
 
@@ -416,7 +416,7 @@ pub fn runtime_error_exit_code() -> String
 
 pub fn runtime_error_reported() -> String
 
-pub fn[V] runtime_get_error_exit_code(V) -> Double
+pub fn[V] runtime_get_error_exit_code(V) -> Int32
 
 pub fn[V] runtime_get_error_reported(V) -> Bool
 
@@ -491,6 +491,8 @@ pub fn[E, R : HasTransaction] transaction() -> Effect[Transaction, E, R]
 pub fn[A, E, R] transpose_option(Effect[A, E, R]?) -> Effect[A?, E, R]
 
 pub fn[A, E, R] tx_retry() -> Effect[A, E, R]
+
+pub fn[K, ROut, E, E2, R : HasScope] typed_layer_map_make((K) -> Layer[ROut, E, R], options? : LayerMapOptions) -> Effect[TypedLayerMap[K, ROut, E], E2, R]
 
 pub fn[E, R] unhandled_log_level() -> Effect[UnhandledLogLevel, E, R]
 
@@ -717,7 +719,7 @@ pub fn[E] Cause::is_fail(Self[E]) -> Bool
 pub fn[E] Cause::is_interrupted(Self[E]) -> Bool
 pub fn[E] Cause::is_interrupted_only(Self[E]) -> Bool
 pub fn[E, E2] Cause::map(Self[E], (E) -> E2) -> Self[E2]
-pub fn[E, B] Cause::match_(Self[E], on_fail~ : (E) -> B, on_die~ : (Defect) -> B, on_interrupt~ : () -> B) -> B
+pub fn[E, B] Cause::match_(Self[E], on_fail~ : (E) -> B raise?, on_die~ : (Defect) -> B raise?, on_interrupt~ : () -> B raise?) -> B raise?
 pub fn[E] Cause::pretty(Self[E]) -> String
 pub fn[E] Cause::reasons(Self[E]) -> Array[CauseReason[E]]
 
@@ -748,7 +750,7 @@ pub fn[E] CauseReason::failure_option(Self[E]) -> E?
 pub fn[E] CauseReason::is_die(Self[E]) -> Bool
 pub fn[E] CauseReason::is_fail(Self[E]) -> Bool
 pub fn[E] CauseReason::is_interrupt(Self[E]) -> Bool
-pub fn[E, E2] CauseReason::map(Self[E], (E) -> E2) -> Self[E2]
+pub fn[E, E2] CauseReason::map(Self[E], (E) -> E2 raise?) -> Self[E2] raise?
 
 #external
 pub type CauseSquashOut
@@ -790,7 +792,7 @@ pub fn[S] Context::add_or_omit(Self, Key, S?) -> Self
 pub fn[S] Context::add_unsafe(Self, String, S) -> Self
 pub fn Context::get(Self, Key) -> ContextGetOut
 pub fn Context::get_option(Self, Key) -> ContextGetOptionOutValue?
-pub fn[B] Context::get_or_else(Self, Key, () -> B) -> ContextGetOrElseOut
+pub fn[B] Context::get_or_else(Self, Key, () -> B) -> B
 pub fn Context::get_or_undefined(Self, Key) -> ContextGetOrUndefinedOut?
 pub fn[S : ServiceTag] Context::get_service_option(Self) -> S?
 pub fn Context::get_unsafe(Self, Key) -> ContextGetUnsafeOut
@@ -803,9 +805,6 @@ pub fn Context::pick(Self, ArrayView[Key]) -> Self
 
 #external
 pub type ContextGetOptionOutValue
-
-#external
-pub type ContextGetOrElseOut
 
 #external
 pub type ContextGetOrUndefinedOut
@@ -912,6 +911,7 @@ pub fn Duration::between(Self, minimum~ : Self, maximum~ : Self) -> Bool
 pub fn Duration::clamp(Self, minimum~ : Self, maximum~ : Self) -> Self
 pub fn Duration::combiner_max() -> Combiner[Self]
 pub fn Duration::combiner_min() -> Combiner[Self]
+pub fn Duration::compare(Self, Self) -> Int32
 pub fn Duration::compare_to(Self, Self) -> Int32
 pub fn Duration::days(Int32) -> Self
 pub fn Duration::divide(Self, Double) -> Self?
@@ -931,8 +931,8 @@ pub fn[D : ToDuration] Duration::is_less_than_or_equal_to(Self, D) -> Bool
 pub fn Duration::is_negative(Self) -> Bool
 pub fn Duration::is_positive(Self) -> Bool
 pub fn Duration::is_zero(Self) -> Bool
-pub fn[A, B, C, T] Duration::match_(Self, on_millis~ : (Double) -> A, on_nanos~ : (Int64) -> B, on_infinity~ : () -> C, on_negative_infinity? : () -> T) -> DurationMatchOut
-pub fn[A, B, C, D : ToDuration] Duration::match_pair(Self, D, on_millis~ : (Double, Double) -> A, on_nanos~ : (Int64, Int64) -> B, on_infinity~ : (Self, Self) -> C) -> DurationMatchPairOut
+pub fn[A] Duration::match_(Self, on_millis~ : (Double) -> A, on_nanos~ : (Int64) -> A, on_infinity~ : () -> A, on_negative_infinity? : () -> A) -> A
+pub fn[A, D : ToDuration] Duration::match_pair(Self, D, on_millis~ : (Double, Double) -> A, on_nanos~ : (Int64, Int64) -> A, on_infinity~ : (Self, Self) -> A) -> A
 pub fn Duration::max(Self, Self) -> Self
 pub fn Duration::micros(Int64) -> Self
 pub fn Duration::millis(Int32) -> Self
@@ -943,12 +943,17 @@ pub fn Duration::nanos(Int64) -> Self
 pub fn Duration::negate(Self) -> Self
 pub fn Duration::negative_infinity() -> Self
 pub fn Duration::not_equal(Self, Self) -> Bool
-pub fn[D : ToDuration] Duration::order(Self, D) -> Ordering
+pub fn Duration::op_ge(Self, Self) -> Bool
+pub fn Duration::op_gt(Self, Self) -> Bool
+pub fn Duration::op_le(Self, Self) -> Bool
+pub fn Duration::op_lt(Self, Self) -> Bool
+pub fn[D : ToDuration] Duration::order(Self, D) -> Int32
 pub fn Duration::output(Self, &@builtin.Logger) -> Unit
 pub fn Duration::parse(String) -> Self?
 pub fn Duration::parts(Self) -> DurationPartsOut
 pub fn Duration::reducer_sum() -> Reducer[Self]
 pub fn Duration::seconds(Int32) -> Self
+pub fn Duration::sub(Self, Self) -> Self
 pub fn Duration::subtract(Self, Self) -> Self
 pub fn Duration::times(Self, Double) -> Self
 pub fn Duration::to_days(Self) -> Double
@@ -964,16 +969,12 @@ pub fn Duration::value(Self) -> DurationValue
 pub fn Duration::weeks(Int32) -> Self
 pub fn Duration::zero() -> Self
 pub impl Add for Duration
+pub impl Compare for Duration
 pub impl Eq for Duration
 pub impl Show for Duration
+pub impl Sub for Duration
 pub impl @debug.Debug for Duration
 pub impl ToDuration for Duration
-
-#external
-pub type DurationMatchOut
-
-#external
-pub type DurationMatchPairOut
 
 #external
 pub type DurationPartsOut
@@ -1024,7 +1025,7 @@ pub fn[A, E2, R] Effect::catch_no_such_element(Self[A, NoSuchElementError, R]) -
 pub fn[A, E, Reason, R] Effect::catch_reason(Self[A, E, R], String, String, (Reason) -> Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::catch_some(Self[A, E, R], (E) -> Self[A, E, R]?) -> Self[A, E, R]
 pub fn[A, E, R] Effect::catch_tag(Self[A, E, R], String, (E) -> Self[A, E, R]) -> Self[A, E, R]
-pub fn[A, E, R] Effect::catch_tags(Self[A, E, R], Array[(String, (E) -> Self[A, E, R])]) -> Self[A, E, R]
+pub fn[A, E, R] Effect::catch_tags(Self[A, E, R], ArrayView[(String, (E) -> Self[A, E, R])]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::decode_error(Self[A, E, R], (String, String?, String) -> E) -> Self[A, E, R]
 pub fn[A, R] Effect::decode_error_or_upstream(Self[A, Error, R], (String, String?, String) -> Error?) -> Self[A, Error, R]
 pub fn[A, R] Effect::decode_error_or_upstream_raw(Self[A, Error, R], (RawError) -> Error?) -> Self[A, Error, R]
@@ -1074,7 +1075,7 @@ pub fn[A, E, R] Effect::on_error_if(Self[A, E, R], (CauseRaw) -> Bool, (CauseRaw
 pub fn[A, E, R] Effect::on_exit(Self[A, E, R], (ExitRaw) -> Self[Unit, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::on_exit_filter(Self[A, E, R], Filter, EffectF) -> Self[A, E, R]
 pub fn[A, E, R] Effect::on_exit_if(Self[A, E, R], (ExitRaw) -> Bool, EffectF) -> Self[A, E, R]
-pub fn[A, E, R] Effect::on_exit_primitive(Self[A, E, R], f? : (ExitRaw) -> Self[Unit, E, R], interruptible? : Bool) -> Self[A, E, R]
+pub fn[A, E, R] Effect::on_exit_primitive(Self[A, E, R], (ExitRaw) -> Self[Unit, E, R], interruptible? : Bool) -> Self[A, E, R]
 pub fn[A, E, R] Effect::on_interrupt(Self[A, E, R], Self[Unit, NoError, R]) -> Self[A, E, R]
 pub fn[A, E, E2, R] Effect::option(Self[A, E, R]) -> Self[A?, E2, R]
 pub fn[A, E : Show, E2, R] Effect::or_die(Self[A, E, R]) -> Self[A, E2, R]
@@ -1290,15 +1291,16 @@ pub fn[A, E] Exit::cause_option(Self[A, E]) -> Cause[E]?
 pub fn[A, E] Exit::die(Defect) -> Self[A, E]
 pub fn[A, E] Exit::fail(E) -> Self[A, E]
 pub fn[A, E] Exit::fail_cause(Cause[E]) -> Self[A, E]
-pub fn[A, B, E] Exit::flat_map(Self[A, E], (A) -> Self[B, E]) -> Self[B, E]
+pub fn[A, B, E] Exit::flat_map(Self[A, E], (A) -> Self[B, E] raise?) -> Self[B, E] raise?
 pub fn[A, E] Exit::is_failure(Self[A, E]) -> Bool
 pub fn[A, E] Exit::is_success(Self[A, E]) -> Bool
-pub fn[A, B, E] Exit::map(Self[A, E], (A) -> B) -> Self[B, E]
+pub fn[A, B, E] Exit::map(Self[A, E], (A) -> B raise?) -> Self[B, E] raise?
 pub fn[A, E, E2] Exit::map_error(Self[A, E], (E) -> E2) -> Self[A, E2]
-pub fn[A, E, B] Exit::match_(Self[A, E], on_failure~ : (Cause[E]) -> B, on_success~ : (A) -> B) -> B
+pub fn[A, E, B] Exit::match_(Self[A, E], on_failure~ : (Cause[E]) -> B raise?, on_success~ : (A) -> B raise?) -> B raise?
 pub fn[A, E : Error] Exit::or_raise(Self[A, E]) -> A raise
 pub fn[A, E] Exit::succeed(A) -> Self[A, E]
 pub fn[A, E] Exit::to_option(Self[A, E]) -> A?
+pub fn[A, E] Exit::to_raw(Self[A, E]) -> ExitRaw
 pub fn[A, E] Exit::to_result(Self[A, E]) -> Result[A, Cause[E]]
 pub fn[E] Exit::void_() -> Self[Unit, E]
 
@@ -1622,9 +1624,6 @@ pub fn[A] OptionGen::bind(Self, A?) -> A raise NoSuchElementError
 pub fn[A, E] OptionGen::bind_result(Self, Result[A, E]) -> A raise NoSuchElementError
 
 #external
-pub type Ordering
-
-#external
 pub type Plan[Provides, In, PlanE, PlanR]
 pub fn[Provides, In, PlanE, PlanR, E] Plan::capture_requirements(Self[Provides, In, PlanE, PlanR]) -> Effect[Self[Provides, In, PlanE, NoEnv], E, PlanR]
 pub fn[Provides, In, PlanE, PlanR] Plan::make(ArrayView[PlanStep[Provides, In, PlanE, PlanR]]) -> Self[Provides, In, PlanE, PlanR]
@@ -1647,9 +1646,8 @@ pub fn PlanMetadata::equal(Self, Self) -> Bool
 pub fn PlanMetadata::not_equal(Self, Self) -> Bool
 pub fn PlanMetadata::to_repr(Self) -> @debug.Repr
 
-pub struct PlanStep[Provides, In, PlanE, PlanR] {
-  // private fields
-}
+#external
+pub type PlanStep[Provides, In, PlanE, PlanR]
 pub fn[In, PlanE, PlanR] PlanStep::empty(attempts? : Int32, while_? : (In) -> Bool, while_effect? : (In) -> Effect[Bool, PlanE, PlanR]) -> Self[NoEnv, In, PlanE, PlanR]
 pub fn[Provides, In, PlanE, PlanR] PlanStep::make(provide~ : Layer[Provides, PlanE, PlanR], attempts? : Int32, while_? : (In) -> Bool, while_effect? : (In) -> Effect[Bool, PlanE, PlanR]) -> Self[Provides, In, PlanE, PlanR]
 
@@ -1726,9 +1724,6 @@ pub fn[E, R] RcRef::invalidate(Self) -> Effect[Unit, E, R]
 pub type RcRefGetResult
 
 #external
-pub type RcRefOptionsHandle
-
-#external
 pub type ReadonlyMap
 pub fn ReadonlyMap::has(Self, String) -> Bool
 pub fn ReadonlyMap::size(Self) -> Int32
@@ -1774,11 +1769,11 @@ pub fn RequestRaw::get(Self, String) -> @json.Json?
 #external
 pub type RequestResolver
 pub fn[A2, X] RequestResolver::around(Self, (Array[Entry]) -> Effect[A2, EffectError, NoEnv], (Array[Entry], A2) -> Effect[X, EffectError, NoEnv]) -> Self
-pub fn[E, R] RequestResolver::as_cache(Self, options? : RequestResolverOptions) -> Effect[Cache, E, R]
+pub fn[E, R] RequestResolver::as_cache(Self, capacity~ : Double) -> Effect[Cache, E, R]
 pub fn RequestResolver::batch_key(Self, Entry) -> RequestBatchKey
 pub fn RequestResolver::collect_while(Self, ReadonlySet) -> Bool
 pub fn[K] RequestResolver::grouped(Self, (Entry) -> K) -> Self
-pub fn[E, R : HasScope] RequestResolver::persisted(Self, options? : RequestResolverOptions) -> Effect[Self, E, R]
+pub fn[A, E, R : HasScope] RequestResolver::persisted(Self, store_id~ : String, stale_while_revalidate? : (Result[A, NoError], A) -> Bool) -> Effect[Self, E, R]
 pub fn RequestResolver::pre_check(Self) -> ((Entry) -> Bool)?
 pub fn RequestResolver::race(Self, Self) -> Self
 pub fn[K, R] RequestResolver::run_all(Self, ArrayView[Entry], K) -> Effect[Unit, Error, R]
@@ -1859,9 +1854,7 @@ pub impl ServiceTag for Scope
 #external
 pub type ScopeFinalizer
 
-pub struct ScopeOnly {
-  scope : Provided[Scope]
-}
+pub struct ScopeOnly(Provided[Scope])
 pub fn ScopeOnly::new(Provided[Scope]) -> Self
 pub fn ScopeOnly::scope_cap(Self) -> Provided[Scope]
 pub impl HasScope for ScopeOnly
@@ -1965,6 +1958,12 @@ pub impl UpstreamReference for TracerTimingEnabled
 pub type Transaction
 pub fn Transaction::service_id() -> String
 pub impl ServiceTag for Transaction
+
+#external
+pub type TypedLayerMap[K, ROut, E]
+pub fn[K, ROut, E] TypedLayerMap::as_raw(Self[K, ROut, E]) -> LayerMap
+pub fn[K, ROut, E, RIn] TypedLayerMap::get(Self[K, ROut, E], K) -> Layer[ROut, E, RIn]
+pub fn[K, ROut, E, E2, R] TypedLayerMap::invalidate(Self[K, ROut, E], K) -> Effect[Unit, E2, R]
 
 #external
 pub type TypedRcMap[K, A, E]

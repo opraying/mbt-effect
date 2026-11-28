@@ -2,6 +2,7 @@
 package "opraying/effect/Stream"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Effect",
   "opraying/effect/Schedule",
@@ -75,11 +76,11 @@ pub fn channel_from_pub_sub_take(@State.PubSub[Take]) -> Channel
 
 pub fn[E, R] channel_from_pull(@Effect.Effect[Pull, E, R]) -> Channel
 
-pub fn channel_from_queue(Dequeue) -> Channel
+pub fn channel_from_queue(@State.Dequeue) -> Channel
 
-pub fn channel_from_queue_array(Dequeue) -> Channel
+pub fn channel_from_queue_array(@State.Dequeue) -> Channel
 
-pub fn channel_from_readable_stream(options? : ChannelOptionsHandle) -> Channel
+pub fn channel_from_readable_stream(ChannelOptionsHandle) -> Channel
 
 pub fn[O, I, E, R] channel_from_schedule(@Schedule.Schedule[O, I, E, R]) -> Channel
 
@@ -91,9 +92,9 @@ pub fn[E, R] channel_from_transform((Pull, @Effect.Scope) -> @Effect.Effect[Pull
 
 pub fn channel_from_transform_bracket(ChannelF) -> Channel
 
-pub fn channel_from_transform_stream(options? : ChannelOptionsHandle) -> Channel
+pub fn channel_from_transform_stream(ChannelOptionsHandle) -> Channel
 
-pub fn channel_from_writable_stream(options? : ChannelOptionsHandle) -> Channel
+pub fn channel_from_writable_stream(ChannelOptionsHandle) -> Channel
 
 pub fn channel_has_upstream_failure(@Effect.CauseRaw) -> Bool
 
@@ -103,7 +104,7 @@ pub fn[A] channel_is_channel(A) -> Bool
 
 pub fn channel_merge(Channel, Channel, halt_strategy? : HaltStrategy) -> Channel
 
-pub fn channel_merge_all(Channel, concurrency~ : @Effect.Concurrency, buffer_size? : Double, switch_? : Bool) -> Channel
+pub fn channel_merge_all(Channel, concurrency~ : @Effect.Concurrency, buffer_size? : Int32, switch_? : Bool) -> Channel
 
 pub fn channel_never() -> Channel
 
@@ -151,7 +152,7 @@ pub fn[A, E, R] from_effect_drain(@Effect.Effect[A, E, R]) -> Stream[Unit, E, R]
 
 pub fn[A, O, I, E, R] from_effect_schedule(@Effect.Effect[A, E, R], @Schedule.Schedule[O, I, E, R]) -> Stream[A, E, R]
 
-pub fn[E, R] from_event_listener(EventListener, String, options? : StreamOptionsHandle) -> Stream[StreamFromEventListenerElem, E, R]
+pub fn[E, R] from_event_listener(EventListener, String, capture? : Bool, passive? : Bool, once? : Bool, buffer_size? : Double) -> Stream[StreamFromEventListenerElem, E, R]
 
 pub fn[A, E, R] from_iterable(ArrayView[A], chunk_size? : Int32) -> Stream[A, E, R]
 
@@ -163,9 +164,9 @@ pub fn[E, R] from_pub_sub_take(@State.PubSub[Take]) -> Stream[StreamFromPubSubTa
 
 pub fn[E2, E, R] from_pull(@Effect.Effect[Pull, E2, R]) -> Stream[StreamFromPullElem, E, R]
 
-pub fn[E, R] from_queue(Dequeue) -> Stream[StreamFromQueueElem, E, R]
+pub fn[E, R] from_queue(@State.Dequeue) -> Stream[StreamFromQueueElem, E, R]
 
-pub fn[E, R] from_readable_stream(options? : StreamOptionsHandle) -> Stream[StreamFromReadableStreamElem, E, R]
+pub fn[E, R] from_readable_stream(StreamOptionsHandle) -> Stream[StreamFromReadableStreamElem, E, R]
 
 pub fn[O, I, E, R] from_schedule(@Schedule.Schedule[O, I, E, R]) -> Stream[O, E, R]
 
@@ -173,7 +174,7 @@ pub fn[A, E, R] from_subscription(@State.Subscription[A]) -> Stream[A, E, R]
 
 pub fn[A] is_stream(A) -> Bool
 
-pub fn[A, E, R] merge_all(ArrayView[Stream[A, E, R]], concurrency~ : @Effect.Concurrency, buffer_size? : Double) -> Stream[A, E, R]
+pub fn[A, E, R] merge_all(ArrayView[Stream[A, E, R]], concurrency~ : @Effect.Concurrency, buffer_size? : Int32) -> Stream[A, E, R]
 
 pub fn[A, B, E, R] merge_left(Stream[A, E, R], Stream[B, E, R]) -> Stream[A, E, R]
 
@@ -233,7 +234,7 @@ pub fn[A, E, R] sink_from_queue(@State.Queue[A]) -> Sink[Unit, A, E, R]
 
 pub fn[T, E, R] sink_from_transform((Pull, @Effect.Scope) -> @Effect.Effect[End, E, R]) -> Sink[SinkFromTransformDone, T, E, R]
 
-pub fn[A, E, R] sink_from_writable_stream(options? : SinkOptionsHandle) -> Sink[Unit, A, E, R]
+pub fn[A, E, R] sink_from_writable_stream(SinkOptionsHandle) -> Sink[Unit, A, E, R]
 
 pub fn[A] sink_is_sink(A) -> Bool
 
@@ -313,8 +314,8 @@ pub type Channel
 pub fn[A, E, R] Channel::acquire_release(@Effect.Effect[A, E, R], ChannelRelease) -> Self
 pub fn[A] Channel::bind(Self, ChannelName, (A) -> Self, concurrency? : @Effect.Concurrency, buffer_size? : Int32) -> Self
 pub fn Channel::bind_to(Self, String) -> Self
-pub fn Channel::buffer(Self, options? : ChannelOptions) -> Self
-pub fn Channel::buffer_array(Self, options? : ChannelOptions) -> Self
+pub fn Channel::buffer(Self, ChannelOptions) -> Self
+pub fn Channel::buffer_array(Self, ChannelOptions) -> Self
 pub fn[E] Channel::catch_(Self, (E) -> Self) -> Self
 pub fn Channel::catch_cause(Self, (@Effect.CauseRaw) -> Self) -> Self
 pub fn[E] Channel::catch_cause_filter(Self, Filter, (E, @Effect.CauseRaw) -> Self) -> Self
@@ -391,13 +392,13 @@ pub fn[A] Channel::switch_map(Self, (A) -> Self, concurrency? : @Effect.Concurre
 pub fn[A, X, E, R] Channel::tap(Self, (A) -> @Effect.Effect[X, E, R]) -> Self
 pub fn[A, E, R] Channel::tap_cause(Self, (@Effect.CauseRaw) -> @Effect.Effect[A, E, R]) -> Self
 pub fn[Err, X, E, R] Channel::tap_error(Self, (Err) -> @Effect.Effect[X, E, R]) -> Self
-pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub(Self, options? : ChannelOptions) -> @Effect.Effect[@State.PubSub[ChannelToPubSubResult], E, R]
-pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_array(Self, options? : ChannelOptions) -> @Effect.Effect[@State.PubSub[ChannelToPubSubArrayResult], E, R]
-pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_take(Self, options? : ChannelOptions) -> @Effect.Effect[@State.PubSub[Take], E, R]
+pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub(Self, ChannelOptions) -> @Effect.Effect[@State.PubSub[ChannelToPubSubResult], E, R]
+pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_array(Self, ChannelOptions) -> @Effect.Effect[@State.PubSub[ChannelToPubSubArrayResult], E, R]
+pub fn[E, R : @Effect.HasScope] Channel::to_pub_sub_take(Self, ChannelOptions) -> @Effect.Effect[@State.PubSub[Take], E, R]
 pub fn[E, R : @Effect.HasScope] Channel::to_pull(Self) -> @Effect.Effect[Pull, E, R]
 pub fn[E, R] Channel::to_pull_scoped(Self, @Effect.Scope) -> @Effect.Effect[Pull, E, R]
-pub fn[E, R : @Effect.HasScope] Channel::to_queue(Self, options? : ChannelOptions) -> @Effect.Effect[Dequeue, E, R]
-pub fn[E, R : @Effect.HasScope] Channel::to_queue_array(Self, options? : ChannelOptions) -> @Effect.Effect[Dequeue, E, R]
+pub fn[E, R : @Effect.HasScope] Channel::to_queue(Self, ChannelOptions) -> @Effect.Effect[@State.Dequeue, E, R]
+pub fn[E, R : @Effect.HasScope] Channel::to_queue_array(Self, ChannelOptions) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn[E, R] Channel::transform_pull(Self, (Pull, @Effect.Scope) -> @Effect.Effect[Pull, E, R]) -> Self
 pub fn[K] Channel::unwrap_reason(Self, K) -> Self
 pub fn Channel::update_context(Self, (@Effect.Context) -> @Effect.Context) -> Self
@@ -460,12 +461,6 @@ pub type ChannelToTransformOut
 pub type Constructor
 
 #external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
-
-#external
 pub type Done
 
 #external
@@ -481,7 +476,7 @@ pub type Filter
 #external
 pub type FilterEffect
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum HaltStrategy {
   Both
   Either
@@ -492,6 +487,7 @@ pub fn HaltStrategy::equal(Self, Self) -> Bool
 pub fn HaltStrategy::from_string(String) -> Self?
 pub fn HaltStrategy::not_equal(Self, Self) -> Bool
 pub fn HaltStrategy::output(Self, &Logger) -> Unit
+pub fn HaltStrategy::to_repr(Self) -> @debug.Repr
 pub fn HaltStrategy::to_string(Self) -> String
 pub impl Show for HaltStrategy
 
@@ -627,13 +623,14 @@ pub fn[A, B, E, R] Stream::as_(Self[A, E, R], B) -> Self[B, E, R]
 pub fn[A, B, E, R] Stream::bind(Self[A, E, R], String, (A) -> Self[B, E, R], concurrency? : @Effect.Concurrency, buffer_size? : Int32) -> Self[Simplify, E, R]
 pub fn[A, B, E, R] Stream::bind_effect(Self[A, E, R], String, (A) -> @Effect.Effect[B, E, R], concurrency? : @Effect.Concurrency, buffer_size? : Int32, unordered? : Bool) -> Self[Simplify, E, R]
 pub fn[A, E, R] Stream::bind_to(Self[A, E, R], String) -> Self[StreamBindToElem, E, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::broadcast(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[Self[A, E, @Effect.NoEnv], E, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::broadcast_n(Self[A, E, R], options? : StreamOptionsHandle) -> @Effect.Effect[TupleOf, E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::broadcast(Self[A, E, R], StreamOptions) -> @Effect.Effect[Self[A, E, @Effect.NoEnv], E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::broadcast_n(Self[A, E, R], StreamOptionsHandle) -> @Effect.Effect[TupleOf, E, R]
 pub fn[A, E, R] Stream::buffer(Self[A, E, R], Int32, strategy? : @Effect.BackpressureStrategy) -> Self[A, E, R]
-pub fn[A, E, R] Stream::buffer_array(Self[A, E, R], options? : StreamOptions) -> Self[A, E, R]
+pub fn[A, E, R] Stream::buffer_array(Self[A, E, R], StreamOptions) -> Self[A, E, R]
 pub fn[A, E, R] Stream::buffer_unbounded(Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::callback((CallbackQueue[A, E]) -> @Effect.Effect[Unit, E, R], buffer_size? : Int32, strategy? : @Effect.BackpressureStrategy) -> Self[A, E, R]
 pub fn[A, E, R0] Stream::callback_scoped((CallbackQueue[A, E]) -> @Effect.Effect[Unit, E, @Effect.Provided[@Effect.Scope]], buffer_size? : Int32, strategy? : @Effect.BackpressureStrategy) -> Self[A, E, R0]
+pub fn[A, E, R] Stream::callback_scoped_with((CallbackQueue[A, E]) -> @Effect.Effect[Unit, E, @Effect.WithScope[R]], buffer_size? : Int32, strategy? : @Effect.BackpressureStrategy) -> Self[A, E, R]
 pub fn[A, E, E2, R] Stream::catch_(Self[A, E, R], (E) -> Self[A, E2, R]) -> Self[A, E2, R]
 pub fn[A, A2, E, R] Stream::catch_cause(Self[A, E, R], (@Effect.CauseRaw) -> Self[A2, E, R]) -> Self[StreamCatchCauseElem, E, R]
 pub fn[A, EB, E, R] Stream::catch_cause_filter(Self[A, E, R], (@Effect.CauseRaw) -> EB?, (EB, @Effect.CauseRaw) -> Self[A, E, R]) -> Self[A, E, R]
@@ -679,7 +676,7 @@ pub fn[A, E, R] Stream::flatten_effect(Self[@Effect.Effect[A, E, R], E, R]) -> S
 pub fn[A, E, R] Stream::flatten_iterable(Self[Array[A], E, R]) -> Self[A, E, R]
 pub fn[E, R] Stream::flatten_take(Self[Take, E, R]) -> Self[StreamFlattenTakeElem, E, R]
 pub fn[A, E, R] Stream::forever(Self[A, E, R]) -> Self[A, E, R]
-pub fn[A, E, R] Stream::from_array(Array[A]) -> Self[A, E, R]
+pub fn[A, E, R] Stream::from_array(ArrayView[A]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::from_arrays(ArrayView[Array[A]]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::from_effect(@Effect.Effect[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::from_iter(Iter[A]) -> Self[A, E, R]
@@ -702,7 +699,7 @@ pub fn[A, A2, A3, A4, E, R] Stream::intersperse_affixes(Self[A, E, R], start~ : 
 pub fn[A, E, R] Stream::iterate(A, (A) -> A) -> Self[A, E, R]
 pub fn[A, B, E, R] Stream::let_(Self[A, E, R], String, (A) -> B) -> Self[Simplify, E, R]
 pub fn[E, R] Stream::limit_bytes(Self[Bytes, E, R], Int64, () -> Self[Bytes, E, R]) -> Self[Bytes, E, R]
-pub fn[A, E, R] Stream::make(Array[A]) -> Self[A, E, R]
+pub fn[A, E, R] Stream::make(ArrayView[A]) -> Self[A, E, R]
 pub fn[A, B, E, R] Stream::map(Self[A, E, R], (A) -> B) -> Self[B, E, R]
 pub fn[A, S, E, R] Stream::map_accum(Self[A, E, R], () -> S, StreamF, options? : StreamOptionsHandle) -> Self[StreamMapAccumElem, E, R]
 pub fn[A, S, E, R] Stream::map_accum_array(Self[A, E, R], () -> S, StreamF, options? : StreamOptionsHandle) -> Self[StreamMapAccumArrayElem, E, R]
@@ -734,12 +731,12 @@ pub fn[S, A, E, R] Stream::paginate(S, (S) -> @Effect.Effect[(A, S?), E, R]) -> 
 pub fn[S, A, E, R] Stream::paginate_pages(S, (S) -> @Effect.Effect[(Array[A], S?), E, R]) -> Self[A, E, R]
 pub fn[A, E, R : @Effect.HasScope] Stream::partition(Self[A, E, R], Filter, options? : StreamOptions) -> @Effect.Effect[(Self[StreamPartitionResultFirst, E, @Effect.NoEnv], Self[StreamPartitionResultSecond, E, @Effect.NoEnv]), E, R]
 pub fn[A, Pass, Fail, E, R : @Effect.HasScope] Stream::partition_effect(Self[A, E, R], (A) -> @Effect.Effect[Result[Pass, Fail], E, R], capacity? : Int32, concurrency? : @Effect.Concurrency) -> @Effect.Effect[(Self[Pass, E, @Effect.NoEnv], Self[Fail, E, @Effect.NoEnv]), @Effect.NoError, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::partition_queue(Self[A, E, R], Filter, options? : StreamOptions) -> @Effect.Effect[StreamPartitionQueueResult, E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::partition_queue(Self[A, E, R], Filter, options? : StreamOptions) -> @Effect.Effect[(@State.Dequeue, @State.Dequeue), E, R]
 pub fn[A, A2, E, R : @Effect.HasScope] Stream::peel(Self[A, E, R], Sink[A2, A, E, R]) -> @Effect.Effect[(A2, Self[A, E, @Effect.NoEnv]), E, R]
 pub fn[A, A2, E, R] Stream::pipe_through(Self[A, E, R], Sink[A2, A, E, R]) -> Self[StreamPipeThroughElem, E, R]
 pub fn[A, E, R] Stream::pipe_through_channel(Self[A, E, R], Channel) -> Self[StreamPipeThroughChannelElem, E, R]
 pub fn[A, E, R] Stream::pipe_through_channel_or_fail(Self[A, E, R], Channel) -> Self[StreamPipeThroughChannelOrFailElem, E, R]
-pub fn[A, E, R] Stream::prepend(Self[A, E, R], Array[A]) -> Self[A, E, R]
+pub fn[A, E, R] Stream::prepend(Self[A, E, R], ArrayView[A]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::provide(Self[A, E, R], @Effect.Context, local_? : Bool) -> Self[A, E, R]
 pub fn[A, E, R] Stream::provide_context(Self[A, E, R], @Effect.Context) -> Self[A, E, R]
 pub fn[A, S, E, R] Stream::provide_service(Self[A, E, R], Key, S) -> Self[A, E, R]
@@ -770,7 +767,7 @@ pub fn[A, S, E, R] Stream::scan(Self[A, E, R], S, (S, A) -> S) -> Self[S, E, R]
 pub fn[A, S, E, R] Stream::scan_effect(Self[A, E, R], () -> S, (S, A) -> @Effect.Effect[S, E, R]) -> Self[S, E, R]
 pub fn[A, O, E, R] Stream::schedule(Self[A, E, R], @Schedule.Schedule[O, A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R] Stream::scoped(Self[A, E, R]) -> Self[A, E, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::share(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[Self[A, E, @Effect.NoEnv], E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::share(Self[A, E, R], StreamOptions) -> @Effect.Effect[Self[A, E, @Effect.NoEnv], E, R]
 pub fn[A, E, R] Stream::sliding(Self[A, E, R], Int32) -> Self[Array[A], E, R]
 pub fn[A, E, R] Stream::sliding_size(Self[A, E, R], Int32, Int32) -> Self[Array[A], E, R]
 pub fn[A, E, R] Stream::split(Self[A, E, R], (A) -> Bool) -> Self[Array[StreamSplitElemItem], E, R]
@@ -792,18 +789,18 @@ pub fn[A, E, R] Stream::tap_defect(Self[A, E, R], StreamF) -> Self[A, E, R]
 pub fn[A, E, R] Stream::tap_error(Self[A, E, R], (E) -> @Effect.Effect[Unit, E, R]) -> Self[A, E, R]
 pub fn[A, Err, X, E, R] Stream::tap_error_tag(Self[A, Err, R], String, (Err) -> @Effect.Effect[X, E, R]) -> Self[A, Err, R]
 pub fn[A, B, E, R] Stream::tap_sink(Self[A, E, R], Sink[B, A, E, R]) -> Self[A, E, R]
-pub fn[A, E, R] Stream::throttle(Self[A, E, R], options? : StreamOptionsHandle) -> Self[A, E, R]
-pub fn[A, E, R] Stream::throttle_effect(Self[A, E, R], options? : StreamOptionsHandle) -> Self[A, E, R]
+pub fn[A, E, R] Stream::throttle(Self[A, E, R], StreamOptionsHandle) -> Self[A, E, R]
+pub fn[A, E, R] Stream::throttle_effect(Self[A, E, R], StreamOptionsHandle) -> Self[A, E, R]
 pub fn[E, R, D : @Effect.ToDuration] Stream::tick(D) -> Self[Unit, E, R]
 pub fn[A, E, R, D : @Effect.ToDuration] Stream::timeout(Self[A, E, R], D) -> Self[A, E, R]
-pub fn[A, E, R] Stream::timeout_or_else(Self[A, E, R], StreamOptionsHandle) -> Self[StreamTimeoutOrElseElem, E, R]
+pub fn[A, B, E, R] Stream::timeout_or_else(Self[A, E, R], duration~ : @Effect.Duration, or_else~ : () -> Self[B, E, R]) -> Self[StreamTimeoutOrElseElem, E, R]
 pub fn[A, E] Stream::to_async_iterable(Self[A, E, @Effect.NoEnv]) -> AsyncIterable
 pub fn[A, E, R] Stream::to_async_iterable_effect(Self[A, E, R]) -> @Effect.Effect[AsyncIterable, E, R]
 pub fn[A, E, R] Stream::to_async_iterable_with(Self[A, E, R], @Effect.Context) -> AsyncIterable
-pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[@State.PubSub[A], E, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub_take(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[@State.PubSub[Take], E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub(Self[A, E, R], StreamOptions) -> @Effect.Effect[@State.PubSub[A], E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub_take(Self[A, E, R], StreamOptions) -> @Effect.Effect[@State.PubSub[Take], E, R]
 pub fn[A, E, R : @Effect.HasScope] Stream::to_pull(Self[A, E, R]) -> @Effect.Effect[@Effect.Effect[FixedArray[A]?, E, R], E, R]
-pub fn[A, E, R : @Effect.HasScope] Stream::to_queue(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : @Effect.HasScope] Stream::to_queue(Self[A, E, R], StreamOptions) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn[A, E] Stream::to_readable_stream(Self[A, E, @Effect.NoEnv], options? : StreamOptions) -> ReadableStream
 pub fn[A, E, R] Stream::to_readable_stream_effect(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[ReadableStream, E, R]
 pub fn[A, E, R] Stream::to_readable_stream_with(Self[A, E, R], @Effect.Context, options? : StreamOptions) -> ReadableStream
@@ -915,9 +912,6 @@ pub type StreamOptionsHandle
 
 #external
 pub type StreamOrElse
-
-#external
-pub type StreamPartitionQueueResult
 
 #external
 pub type StreamPartitionResultFirst

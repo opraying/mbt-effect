@@ -209,13 +209,29 @@ pub fn[Req, Res, E, R] BatchResolver::from_function(
 pub fn[Req, Res, E, R] BatchResolver::from_function_batched(
   f : (Array[Req]) -> Array[Res],
 ) -> BatchResolver[Req, Res, E, R] {
-  ffi_rr_from_function_batched(fn(raw_entries) {
-    let reqs : Array[Req] = Array::makei(raw_entries.length(), fn(i) {
-      ffi_rr_entry_payload(raw_entries[i]).cast()
+  BatchResolver::make(fn(entries) {
+    sync(fn() {
+      let reqs : Array[Req] = Array::makei(entries.length(), fn(i) {
+        entries[i].request()
+      })
+      let results = f(reqs)
+      for i = 0; i < entries.length(); i = i + 1 {
+        if i < results.length() {
+          entries[i].succeed(results[i])
+        } else {
+          entries[i].complete(
+            Failure(
+              Die(
+                Defect::from_string(
+                  "opraying/effect: BatchResolver::from_function_batched returned fewer results than requests",
+                ),
+              ),
+            ),
+          )
+        }
+      }
     })
-    let res = f(reqs)
-    FixedArray::makei(res.length(), fn(i) { @ffi.js(res[i]) })
-  }).cast()
+  })
 }
 
 ///|

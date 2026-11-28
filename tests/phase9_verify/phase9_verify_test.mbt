@@ -449,7 +449,7 @@ async test "Phase 9 B4: PlatformNode NodeStream & NodeSink lazy unwrap at runtim
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @PlatformNode.stream_from_readable(
-    options=make_node_readable_opts(["hello ", "platform-node"]),
+    make_node_readable_opts(["hello ", "platform-node"]),
   )
   let raw_chunks = readable_stream.run_collect() |> @Async.wait
   let str_chunks = raw_chunks.map(fn(x) {
@@ -461,7 +461,7 @@ async test "Phase 9 B4: PlatformNode NodeStream & NodeSink lazy unwrap at runtim
   // NodeSink::from_writable lazy Sink.unwrap
   let sink_log = new_log_arr()
   let writable_sink : @Stream.Sink[Unit, String, @Effect.NoError, @Effect.NoEnv] = @PlatformNode.sink_from_writable(
-    options=make_node_writable_opts(sink_log),
+    make_node_writable_opts(sink_log),
   )
   let run_eff : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::from_array([
       "chunk-1", "chunk-2",
@@ -1731,7 +1731,7 @@ async test "Phase 11: returnFields getters, Bucket C callback optionFields, KVS 
     @Jose.JoseError,
     @Effect.NoEnv,
   ] = @Effect.gen(g => {
-    let pub1 = @Jose.jwk_import_public(jwk=pub_jwk, "EdDSA").bind(g)
+    let pub1 = @Jose.jwk_import_public(pub_jwk, "EdDSA").bind(g)
     let pub2 = @Jose.jwk_import_spki(spki_pem, "EdDSA").bind(g)
     let priv_key = @Jose.jwk_import_pkcs8(
       @Providers.Redacted::make(pkcs8_pem),

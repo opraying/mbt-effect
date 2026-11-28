@@ -167,11 +167,7 @@ pub fn[A, E] Span::end(
   end_time : Int64,
   exit : Exit[A, E],
 ) -> Unit {
-  let raw_exit = match exit {
-    Success(a) => ffi_rr_exit_succeed(@ffi.js(a))
-    Failure(cause) => ffi_rr_exit_fail_cause(encode_cause(cause))
-  }
-  ffi_span_end(self, @ffi.ffi_i64_out(end_time), raw_exit)
+  ffi_span_end(self, @ffi.ffi_i64_out(end_time), @ffi.js(exit.to_raw()))
 }
 
 ///|
@@ -211,6 +207,72 @@ pub fn[K, ROut, E, RIn] LayerMap::unsafe_get(
   key : K,
 ) -> Layer[ROut, E, RIn] {
   ffi_lm_get(self, @ffi.js(key)).cast()
+}
+
+///|
+/// Typed counterpart of `LayerMap`, pinning the key type `K`, provided service
+/// bundle `ROut`, and layer build error `E` at construction time so lookups
+/// require no unchecked cast.
+#external
+pub type TypedLayerMap[K, ROut, E]
+
+///|
+/// Construct a `TypedLayerMap[K, ROut, E]` whose `lookup` builds a
+/// `Layer[ROut, E, RIn]` per key (`LayerMap.make`).
+///
+/// - **Extension**: Typed wrapper for `effect/LayerMap.make` in `opraying/effect/Effect`.
+pub fn[K, ROut, E, E2, R : HasScope] typed_layer_map_make(
+  lookup : (K) -> Layer[ROut, E, R],
+  options? : LayerMapOptions,
+) -> Effect[TypedLayerMap[K, ROut, E], E2, R] {
+  let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
+  ignore(_cap_scope)
+  unsafe_from_js(
+    ffi_layer_map_make(
+      fn(k) { @ffi.js(lookup(k.cast())) },
+      match options {
+        Some(opts) => @ffi.js(opts)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
+}
+
+///|
+/// Retrieve the typed `Layer[ROut, E, RIn]` for `key` from `self` (`layerMap.get`).
+///
+/// - **Upstream**: `effect/LayerMap.LayerMap.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#LayerMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts
+pub fn[K, ROut, E, RIn] TypedLayerMap::get(
+  self : TypedLayerMap[K, ROut, E],
+  key : K,
+) -> Layer[ROut, E, RIn] {
+  ffi_lm_get(@ffi.js(self).cast(), @ffi.js(key)).cast()
+}
+
+///|
+/// Invalidate the cached layer for `key` so the next lookup rebuilds it
+/// (`layerMap.invalidate`).
+///
+/// - **Upstream**: `effect/LayerMap.LayerMap.invalidate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#LayerMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts
+pub fn[K, ROut, E, E2, R] TypedLayerMap::invalidate(
+  self : TypedLayerMap[K, ROut, E],
+  key : K,
+) -> Effect[Unit, E2, R] {
+  unsafe_from_js(ffi_lm_invalidate(@ffi.js(self).cast(), @ffi.js(key)))
+}
+
+///|
+/// Zero-cost upcast to the untyped `LayerMap` handle.
+///
+/// - **Extension**: Zero-cost upcast for `TypedLayerMap` in `opraying/effect/Effect`.
+pub fn[K, ROut, E] TypedLayerMap::as_raw(
+  self : TypedLayerMap[K, ROut, E],
+) -> LayerMap {
+  @ffi.js(self).cast()
 }
 
 ///|

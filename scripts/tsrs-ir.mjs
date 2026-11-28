@@ -1519,9 +1519,14 @@ function serializeCallbackOptionField(checker, Sync, nnPt, ptStr, repoRoot) {
 
 function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = undefined) {
   // B9: allow `nonUndef.length >= 1` when stripping `undefined` / `null` (don't reject union option bags).
+  // Also allow `boolean | { ... }` event-listener style option bags by extracting the object branch.
   const nonUndef = splitUnionTop(typeToStr(checker, Sync, optType)).filter((x) => x !== "undefined" && x !== "null")
   if (nonUndef.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
-  for (const part of nonUndef) {
+  let objTy = checker.getNonNullableType?.(optType) ?? optType
+  const nonBoolParts = nonUndef.filter((p) => unwrapOuterParens(p) !== "boolean")
+  const hasBooleanBranch = nonBoolParts.length < nonUndef.length
+  const partsToCheck = hasBooleanBranch && nonBoolParts.length === 1 ? nonBoolParts : nonUndef
+  for (const part of partsToCheck) {
     const targetStr = unwrapOuterParens(part)
     if (!targetStr.startsWith("{")) {
       if (
@@ -1537,7 +1542,16 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
       }
     }
   }
-  const objTy = checker.getNonNullableType?.(optType) ?? optType
+  if (Boolean(objTy.flags & Sync.TypeFlags.Union) && Array.isArray(objTy.types)) {
+    const objBranches = objTy.types.filter((mt) => {
+      const s = unwrapOuterParens(typeToStr(checker, Sync, mt))
+      return s !== "undefined" && s !== "null" && !(hasBooleanBranch && (s === "boolean" || s === "true" || s === "false"))
+    })
+    if (objBranches.length > 1) {
+      return { optionFields: undefined, skippedLargeOptions: undefined }
+    }
+    if (objBranches.length === 1) objTy = objBranches[0]
+  }
   if (checker.isArrayType?.(objTy) || checker.isTupleType?.(objTy)) {
     return { optionFields: undefined, skippedLargeOptions: undefined }
   }
@@ -1562,31 +1576,46 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
   }
   const nonInternalProps = props.filter((pr) => !pr.name.startsWith("~"))
   if (nonInternalProps.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
-  if (nonInternalProps.some((pr) => !Boolean(pr.flags & Sync.SymbolFlags.Optional))) {
-    return { optionFields: undefined, skippedLargeOptions: undefined }
-  }
-  if (nonInternalProps.length > OPTION_FIELDS_CAP) {
+  const hasRequiredProp = nonInternalProps.some((pr) => {
+    const pt = checker.getTypeOfSymbol(pr)
+    const isOpt =
+      Boolean(pr.flags & Sync.SymbolFlags.Optional) ||
+      isUnionIncludingUndefined(Sync, pt) ||
+      isUnionIncludingUndefined(Sync, checker.getBaseConstraintOfType?.(pt))
+    return !isOpt
+  })
+  const maxProps = hasRequiredProp ? 12 : OPTION_FIELDS_CAP
+  if (nonInternalProps.length > maxProps) {
     return {
       optionFields: undefined,
-      skippedLargeOptions: {
-        propCount: nonInternalProps.length,
-        fieldNames: nonInternalProps.map((pr) => pr.name),
-      },
+      skippedLargeOptions: hasRequiredProp
+        ? undefined
+        : {
+            propCount: nonInternalProps.length,
+            fieldNames: nonInternalProps.map((pr) => pr.name),
+          },
     }
   }
   const fields = []
   for (const pr of nonInternalProps) {
     const pt = checker.getTypeOfSymbol(pr)
+    const isOpt =
+      Boolean(pr.flags & Sync.SymbolFlags.Optional) ||
+      isUnionIncludingUndefined(Sync, pt) ||
+      isUnionIncludingUndefined(Sync, checker.getBaseConstraintOfType?.(pt))
     const ptStr = typeToStr(checker, Sync, pt)
     const nnPt = checker.getNonNullableType?.(pt) ?? pt
     const hasCallSig = checker.getSignaturesOfType(nnPt, Sync.SignatureKind.Call).length > 0
     if (hasCallSig || ptStr.includes("=>")) {
       const cbMeta = hasCallSig ? serializeCallbackOptionField(checker, Sync, nnPt, ptStr, repoRoot) : undefined
-      if (!cbMeta) continue
+      if (!cbMeta) {
+        if (!isOpt) return { optionFields: undefined, skippedLargeOptions: undefined }
+        continue
+      }
       const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
       fields.push({
         name: pr.name,
-        optional: true,
+        optional: isOpt,
         typeStr: ptStr,
         ...meta,
         ...cbMeta,
@@ -1599,7 +1628,7 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
     const jsonCheck = isJsonObjectType(checker, Sync, nnPt, 0, new Set(), jsonMemo)
     fields.push({
       name: pr.name,
-      optional: true,
+      optional: isOpt,
       typeStr: ptStr,
       ...meta,
       isJsonObject: jsonCheck.ok,
@@ -1985,14 +2014,14 @@ function serializeSignature(checker, Sync, sig, repoRoot, jsonMemo = undefined) 
   const params = sig.getParameters().map((p, idx) => {
     const pt = checker.getTypeOfSymbol(p)
     const ptStr = typeToStr(checker, Sync, pt)
-    const optional = Boolean(p.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(ptStr)
+    const optional = isParamOptional(checker, Sync, p)
     const isRest = Boolean(hasRest && idx === sig.getParameters().length - 1)
     const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
     const nnPt = checker.getNonNullableType?.(pt) ?? pt
     const jsonCheck = isJsonObjectType(checker, Sync, nnPt, 0, new Set(), jsonMemo)
     let optionFields
     let skippedLargeOptions
-    if (optional && !isRest) {
+    if (!isRest) {
       const res = serializeOptionFields(checker, Sync, pt, repoRoot, jsonMemo)
       optionFields = res.optionFields
       skippedLargeOptions = res.skippedLargeOptions

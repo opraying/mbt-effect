@@ -578,7 +578,7 @@ pub type ApiGroupService
 pub fn[E, RIn] HttpApi::group_layer(
   self : HttpApi,
   group_name : String,
-  handlers : Array[EndpointHandler],
+  handlers : ArrayView[EndpointHandler],
 ) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_api_builder_group(@ffi.js(self), group_name, fn(h) {

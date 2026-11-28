@@ -9,6 +9,8 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Http",
   "opraying/effect/Path",
+  "opraying/effect/Providers",
+  "moonbitlang/core/debug",
 }
 
 supported_targets = "js"

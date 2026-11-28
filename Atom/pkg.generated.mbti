@@ -5,13 +5,14 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/effect/Effect",
+  "opraying/effect/State",
   "opraying/effect/Stream",
 }
 
 // Values
 pub fn[A] auto_dispose(A) -> A
 
-pub fn batch(() -> Unit) -> Unit
+pub fn[A] batch(() -> A) -> A
 
 pub fn batch_state() -> BatchStateSnapshot
 
@@ -43,7 +44,7 @@ pub fn[A] is_atom(A) -> Bool
 
 pub fn[A, W] is_writable(Atom[A, W]) -> Bool
 
-pub fn kvs(options? : AtomOptionsHandle) -> Atom[AtomKvsOut, AtomKvsOut]
+pub fn kvs(AtomOptionsHandle) -> Atom[AtomKvsOut, AtomKvsOut]
 
 pub fn[W] make_refresh_on_signal(Atom[Unit, W]) -> AtomMakeRefreshOnSignalOut
 
@@ -57,7 +58,7 @@ pub fn[E, RIn] reactivity_layer() -> @Effect.Layer[@Effect.Provided[Reactivity],
 
 pub fn[A, E, R : HasReactivity] reactivity_mutation(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[A, E, R]
 
-pub fn[A, E, R : HasReactivity + @Effect.HasScope] reactivity_query(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : HasReactivity + @Effect.HasScope] reactivity_query(@Effect.Effect[A, E, R], ArrayView[String]) -> @Effect.Effect[@State.Dequeue, E, R]
 
 pub fn[A, E, R : HasReactivity] reactivity_stream(@Effect.Effect[A, E, R], ArrayView[String]) -> @Stream.Stream[A, E, R]
 
@@ -81,7 +82,7 @@ pub fn[R, E] runtime(@Effect.Layer[R, E, @Effect.NoEnv]) -> AtomRuntime[R, E]
 
 pub fn search_param(String, options? : AtomOptionsHandle) -> Atom[AtomSearchParamOut, AtomSearchParamOut]
 
-pub fn[R] serializable(R, AtomOptionsHandle) -> AtomSerializableOut
+pub fn[R, S] serializable(R, key~ : String, schema~ : S, skip_initial_run? : Bool) -> AtomSerializableOut
 
 pub fn[A, D : @Effect.ToDuration] set_idle_ttl(A, D) -> A
 
@@ -91,7 +92,7 @@ pub fn[A] state(A) -> Atom[A, A]
 
 pub fn subscription_ref(AtomAtomRef) -> Atom[AtomSubscriptionRefOut, AtomSubscriptionRefOut]
 
-pub fn[R] swr(R, options? : AtomOptionsHandle) -> WithoutSerializable
+pub fn[R] swr(R, stale_time~ : @Effect.Duration, revalidate_on_mount? : Bool) -> WithoutSerializable
 
 pub fn[R, B] transform(R, (AtomContext, R) -> B, initial_value_target? : Atom[B, ReadOnly]) -> AtomTransformOut
 
@@ -255,13 +256,6 @@ pub type DehydratedAtomValue
 pub fn DehydratedAtomValue::dehydrated_at(Self) -> Double
 pub fn DehydratedAtomValue::key(Self) -> String
 
-#external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
-pub fn[A, E, R] Dequeue::take_value(Self) -> @Effect.Effect[A, E, R]
-
 pub(all) enum FnArg[Arg] {
   Call(Arg)
   Reset
@@ -289,7 +283,7 @@ pub fn[E, R] Reactivity::invalidate(Self, ArrayView[String]) -> @Effect.Effect[U
 pub fn Reactivity::invalidate_unsafe(Self, ArrayView[String]) -> Unit
 pub fn[E, R] Reactivity::make() -> @Effect.Effect[Self, E, R]
 pub fn[A, E, R] Reactivity::mutation(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
-pub fn[A, E, R : @Effect.HasScope] Reactivity::query(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : @Effect.HasScope] Reactivity::query(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn Reactivity::register_unsafe(Self, ArrayView[String], () -> Unit) -> ReactivityRegisterUnsafeOut
 pub fn Reactivity::service_id() -> String
 pub fn[A, E, R] Reactivity::stream(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
@@ -333,7 +327,7 @@ pub fn Registry::set_serializable(Self, String, @json.Json) -> Unit
 pub fn[A, W] Registry::subscribe(Self, Atom[A, W], (A) -> Unit, immediate? : Bool) -> () -> Unit
 pub fn[A, W, E, R] Registry::to_stream(Self, Atom[A, W]) -> @Stream.Stream[A, E, R]
 pub fn[A, W, E, R] Registry::to_stream_result(Self, Atom[AsyncResult[A, E], W]) -> @Stream.Stream[A, E, R]
-pub fn[A] Registry::update(Self, Atom[A, A], (A) -> A) -> Unit
+pub fn[R, W] Registry::update(Self, Atom[R, W], (R) -> W) -> Unit
 pub impl @Effect.ServiceTag for Registry
 
 #external

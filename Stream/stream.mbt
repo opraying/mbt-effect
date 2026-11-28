@@ -30,7 +30,7 @@ pub fn[A, E, R] Stream::fail(error : E) -> Stream[A, E, R] {
 /// - **Upstream**: `effect/Stream.fromArray`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1100
-pub fn[A, E, R] Stream::from_array(values : Array[A]) -> Stream[A, E, R] {
+pub fn[A, E, R] Stream::from_array(values : ArrayView[A]) -> Stream[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
     @ffi.js(values[i])
   })
@@ -351,7 +351,7 @@ pub fn[A, E, R] Stream::succeed(value : A) -> Stream[A, E, R] {
 /// - **Upstream**: `effect/Stream.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L784
-pub fn[A, E, R] Stream::make(values : Array[A]) -> Stream[A, E, R] {
+pub fn[A, E, R] Stream::make(values : ArrayView[A]) -> Stream[A, E, R] {
   Stream::from_array(values)
 }
 
@@ -532,7 +532,7 @@ pub fn[A, B, C, E, R] Stream::zip_with(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4052
 pub fn[A, E, R] Stream::prepend(
   self : Stream[A, E, R],
-  prefix : Array[A],
+  prefix : ArrayView[A],
 ) -> Stream[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(prefix.length(), fn(i) {
     @ffi.js(prefix[i])

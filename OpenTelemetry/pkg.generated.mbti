@@ -19,9 +19,9 @@ pub fn[V, E, RIn] node_sdk_layer_tracer_provider(V, shutdown_timeout? : @Effect.
 
 pub fn[RIn] node_sdk_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
 
-pub fn[E, RIn] otel_logger_layer(merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasOtelLoggerProvider] otel_logger_layer(merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[V, E, RIn] otel_logger_layer_logger_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[V, E, RIn] otel_logger_layer_logger_provider(V, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[OtelLoggerProvider], E, RIn]
 
 pub fn[E, R] otel_logger_log_level_to_severity_number(@Effect.LogLevel) -> @Effect.Effect[SeverityNumber, E, R]
 
@@ -43,21 +43,21 @@ pub fn[E, R : HasOtelTracer] otel_tracer() -> @Effect.Effect[OtelTracer, E, R]
 
 pub fn[R] otel_tracer_current_otel_span() -> @Effect.Effect[@Schema.Unknown, @Effect.NoSuchElementError, R]
 
-pub fn[E, RIn] otel_tracer_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasOtelTracerProvider] otel_tracer_layer() -> @Effect.Layer[@Effect.Provided[OtelTracer], E, RIn]
 
-pub fn[E, RIn] otel_tracer_layer_global() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] otel_tracer_layer_global() -> @Effect.Layer[@Effect.Provided[OtelTracer], E, RIn]
 
-pub fn[E, RIn] otel_tracer_layer_global_provider() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] otel_tracer_layer_global_provider() -> @Effect.Layer[@Effect.Provided[OtelTracerProvider], E, RIn]
 
-pub fn[E, RIn] otel_tracer_layer_global_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] otel_tracer_layer_global_tracer() -> @Effect.Layer[@Effect.Provided[OtelTracer], E, RIn]
 
-pub fn[E, RIn] otel_tracer_layer_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasOtelTracerProvider] otel_tracer_layer_tracer() -> @Effect.Layer[@Effect.Provided[OtelTracer], E, RIn]
 
-pub fn[E, RIn] otel_tracer_layer_without_otel_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasOtelTracer] otel_tracer_layer_without_otel_tracer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R : HasOtelTracer] otel_tracer_make() -> @Effect.Effect[@Observe.Tracer, E, R]
 
-pub fn[E, R] otel_tracer_make_external_span(trace_id~ : String, span_id~ : String, trace_flags? : Double, trace_state? : @Schema.Unknown) -> @Effect.Effect[@Observe.ExternalSpan, E, R]
+pub fn[V, E, R] otel_tracer_make_external_span(trace_id~ : String, span_id~ : String, trace_flags? : Double, trace_state? : V) -> @Effect.Effect[@Observe.ExternalSpan, E, R]
 
 pub fn[E, R : HasOtelTracerProvider] otel_tracer_provider() -> @Effect.Effect[OtelTracerProvider, E, R]
 
@@ -65,21 +65,21 @@ pub fn[A, E, R] otel_tracer_with_span_context(@Effect.Effect[A, E, R], SpanConte
 
 pub fn[E, R : HasResource] resource() -> @Effect.Effect[Resource, E, R]
 
-pub fn[E, R] resource_config_to_attributes(service_name~ : String, service_version? : String, attributes? : @Schema.Unknown) -> @Effect.Effect[Map[String, String], E, R]
+pub fn[V, E, R] resource_config_to_attributes(service_name~ : String, service_version? : String, attributes? : V) -> @Effect.Effect[Map[String, String], E, R]
 
-pub fn[E, RIn] resource_layer(service_name~ : String, service_version? : String, attributes? : @Schema.Unknown) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[V, E, RIn] resource_layer(service_name~ : String, service_version? : String, attributes? : V) -> @Effect.Layer[@Effect.Provided[Resource], E, RIn]
 
-pub fn[E, RIn] resource_layer_empty() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] resource_layer_empty() -> @Effect.Layer[@Effect.Provided[Resource], E, RIn]
 
-pub fn[V, E, RIn] resource_layer_from_env(V) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[V, E, RIn] resource_layer_from_env(V) -> @Effect.Layer[@Effect.Provided[Resource], E, RIn]
 
 pub fn[RIn] resource_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String]) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
 
 pub fn sdk_config(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> Configuration
 
-pub fn[E, RIn] web_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] web_sdk_layer(() -> Configuration) -> @Effect.Layer[@Effect.Provided[Resource], E, RIn]
 
-pub fn[V, E, RIn] web_sdk_layer_tracer_provider(V, config? : WebSdkConfig) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[V, E, RIn : HasResource] web_sdk_layer_tracer_provider(V, config? : WebSdkConfig) -> @Effect.Layer[@Effect.Provided[OtelTracerProvider], E, RIn]
 
 pub fn[RIn] web_sdk_service_layer(service_name~ : String, service_version? : String, attributes? : Map[String, String], span_processor? : SpanProcessorHandle, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[Resource], @Effect.UpstreamError, RIn]
 

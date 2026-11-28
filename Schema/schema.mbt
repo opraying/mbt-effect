@@ -71,6 +71,12 @@ pub(all) enum UnionMode {
 }
 
 ///|
+pub extend UnionMode with Eq::{equal, not_equal}
+
+///|
+pub extend UnionMode with @debug.Debug::{to_repr}
+
+///|
 /// Encoding strategy for `with_decoding_default*` (`"passthrough"` vs `"omit"`).
 #derive(Eq, @debug.Debug)
 pub(all) enum EncodingStrategy {
@@ -79,11 +85,47 @@ pub(all) enum EncodingStrategy {
 }
 
 ///|
+pub extend EncodingStrategy with Eq::{equal, not_equal}
+
+///|
+pub extend EncodingStrategy with @debug.Debug::{to_repr}
+
+///|
 /// Controls whether parsing stops at the first issue or collects every issue.
 #derive(Eq, @debug.Debug)
 pub(all) enum ParseErrors {
   First
   All
+}
+
+///|
+pub extend ParseErrors with Eq::{equal, not_equal}
+
+///|
+pub extend ParseErrors with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for ParseErrors with fn output(self, logger) {
+  let s = match self {
+    First => "first"
+    All => "all"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend ParseErrors with Show::{to_string, output}
+
+///|
+/// Parse an upstream `errors` option string (`"first"` or `"all"`) into `ParseErrors`.
+///
+/// - **Extension**: MoonBit enum parser for `Schema.ParseErrors`.
+pub fn ParseErrors::from_string(s : String) -> ParseErrors? {
+  match s {
+    "first" => Some(First)
+    "all" => Some(All)
+    _ => None
+  }
 }
 
 ///|
@@ -95,12 +137,48 @@ pub(all) enum ExcessProperty {
 }
 
 ///|
+pub extend ExcessProperty with Eq::{equal, not_equal}
+
+///|
+pub extend ExcessProperty with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for ExcessProperty with fn output(self, logger) {
+  let s = match self {
+    Ignore => "ignore"
+    Error => "error"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend ExcessProperty with Show::{to_string, output}
+
+///|
+/// Parse an upstream `onExcessProperty` option string (`"ignore"` or `"error"`) into `ExcessProperty`.
+///
+/// - **Extension**: MoonBit enum parser for `Schema.ExcessProperty`.
+pub fn ExcessProperty::from_string(s : String) -> ExcessProperty? {
+  match s {
+    "ignore" => Some(Ignore)
+    "error" => Some(Error)
+    _ => None
+  }
+}
+
+///|
 /// One flattened validation issue entry with its property path and message.
 #derive(Eq, @debug.Debug)
 pub struct IssueEntry {
   path : Array[String]
   message : String
 }
+
+///|
+pub extend IssueEntry with Eq::{equal, not_equal}
+
+///|
+pub extend IssueEntry with @debug.Debug::{to_repr}
 
 ///|
 /// - **Extension**: MoonBit accessor for `IssueEntry`.
@@ -144,8 +222,11 @@ pub fn SchemaError::message(self : SchemaError) -> String {
 }
 
 ///|
+let sample_schema_error : SchemaError = SchemaError(message="")
+
+///|
 fn decode_schema_error_val(e : @ffi.Js) -> SchemaError {
-  if @ffi.ffi_is_mbt_error(e) {
+  if @ffi.ffi_same_proto(e, @ffi.js(sample_schema_error)) {
     e.cast()
   } else {
     SchemaError(message=ffi_message(e))
@@ -163,11 +244,7 @@ pub fn SchemaError::from_raw(raw : @Effect.RawError) -> SchemaError {
 
 ///|
 fn schema_error(e : @ffi.Js) -> @ffi.Js {
-  if @ffi.ffi_is_mbt_error(e) {
-    e
-  } else {
-    @ffi.js(decode_schema_error_val(e))
-  }
+  @ffi.js(decode_schema_error_val(e))
 }
 
 ///|
@@ -741,8 +818,8 @@ pub fn literal(value : String) -> Schema[String, String] {
 /// - **Upstream**: `effect/Schema.Literals`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5045
-pub fn literals(values : Array[String]) -> Schema[String, String] {
-  make(ffi_literals(FixedArray::from_array(values)))
+pub fn literals(values : ArrayView[String]) -> Schema[String, String] {
+  make(ffi_literals(FixedArray::makei(values.length(), fn(i) { values[i] })))
 }
 
 ///|
@@ -751,13 +828,13 @@ pub fn literals(values : Array[String]) -> Schema[String, String] {
 ///
 /// - **Extension**: MoonBit typed enum codec in `opraying/effect/Schema`.
 pub fn[T] enum_string(
-  variants : Array[(String, T)],
+  variants : ArrayView[(String, T)],
   to_str : (T) -> String,
 ) -> Schema[T, String] {
   if variants.is_empty() {
     abort("Schema.enum_string requires at least one variant")
   }
-  let keys = variants.map(fn(p) { p.0 })
+  let keys = Array::makei(variants.length(), fn(i) { variants[i].0 })
   let lookup : Map[String, T] = Map([])
   for p in variants {
     lookup[p.0] = p.1

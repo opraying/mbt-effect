@@ -16,6 +16,10 @@ extern "js" fn ffi_signal_options(signal : @js_async.AbortSignal) -> @ffi.Js =
   #| (signal) => ({ signal })
 
 ///|
+extern "js" fn ffi_signal_aborted(signal : @js_async.AbortSignal) -> Bool =
+  #| (signal) => Boolean(signal && signal.aborted)
+
+///|
 extern "js" fn ffi_runtime_run_promise_exit(
   runtime : @ffi.Js,
   eff : @ffi.Js,

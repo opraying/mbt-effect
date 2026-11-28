@@ -163,7 +163,10 @@ pub fn[A] Flag::with_description(self : Flag[A], desc : String) -> Flag[A] {
 /// - **Upstream**: `effect/cli/Flag.ChoiceWithValue`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#ChoiceWithValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L166
-pub fn[A] Flag::choice(name : String, choices : Array[(String, A)]) -> Flag[A] {
+pub fn[A] Flag::choice(
+  name : String,
+  choices : ArrayView[(String, A)],
+) -> Flag[A] {
   let pairs = FixedArray::makei(choices.length(), fn(i) {
     let (label, val) = choices[i]
     @ffi.ffi_pair(@ffi.js(label), @ffi.js(val))
@@ -324,7 +327,7 @@ pub fn[A] Argument::with_description(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1296
 pub fn[A] Argument::choice(
   name : String,
-  choices : Array[(String, A)],
+  choices : ArrayView[(String, A)],
 ) -> Argument[A] {
   let pairs = FixedArray::makei(choices.length(), fn(i) {
     let (label, val) = choices[i]
@@ -711,7 +714,7 @@ pub fn[E, R] Command::with_description(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L1728
 pub fn[E, R] Command::with_subcommands(
   self : Command[E, R],
-  subcommands : Array[Command[E, R]],
+  subcommands : ArrayView[Command[E, R]],
 ) -> Command[E, R] {
   let subs = FixedArray::makei(subcommands.length(), fn(i) {
     @ffi.js(subcommands[i])
@@ -728,10 +731,10 @@ pub fn[E, R] Command::with_subcommands(
 pub fn[E, R] Command::run_with_args(
   self : Command[E, R],
   version~ : String,
-  args : Array[String],
+  args : ArrayView[String],
 ) -> @Effect.Effect[Unit, Error, R] {
   let raw_eff = ffi_cmd_run_with(@ffi.js(self), ffi_cli_version_opts(version))(
-    FixedArray::from_array(args),
+    FixedArray::makei(args.length(), fn(i) { args[i] }),
   )
   let provided = @ffi.ffi_provide_layer(raw_eff, ffi_cli_config_layer())
   let mapped = @ffi.ffi_map_error(provided, fn(e) {

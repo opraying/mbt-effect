@@ -141,7 +141,7 @@ pub fn[Msg] WorkerRunner::send_unsafe(Self, Int32, Msg, transfers? : ArrayView[T
 #external
 pub type WorkerRunnerPlatform
 pub fn WorkerRunnerPlatform::service_id() -> String
-pub fn[R] WorkerRunnerPlatform::start(Self) -> @Effect.Effect[WorkerRunner, @Effect.UpstreamError, R]
+pub fn[R] WorkerRunnerPlatform::start(Self) -> @Effect.Effect[WorkerRunner, WorkerError, R]
 pub impl @Effect.ServiceTag for WorkerRunnerPlatform
 
 // Type aliases

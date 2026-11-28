@@ -1,12 +1,12 @@
 ///|
 test "OpenTelemetry: typed Layer and Effect construction is lazy" {
   let resource_layer : @Effect.Layer[
-    @Effect.NoEnv,
+    @Effect.Provided[@OpenTelemetry.Resource],
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @OpenTelemetry.resource_layer_empty()
   let tracer_layer : @Effect.Layer[
-    @Effect.NoEnv,
+    @Effect.Provided[@OpenTelemetry.OtelTracer],
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @OpenTelemetry.otel_tracer_layer().provide(
@@ -15,11 +15,12 @@ test "OpenTelemetry: typed Layer and Effect construction is lazy" {
   let logger_layer : @Effect.Layer[
     @Effect.NoEnv,
     @Effect.NoError,
-    @Effect.NoEnv,
+    @Effect.Provided[@OpenTelemetry.OtelLoggerProvider],
   ] = @OpenTelemetry.otel_logger_layer()
   let sdk_empty : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @OpenTelemetry.node_sdk_layer_empty()
+  ignore(logger_layer)
 
-  let combined = resource_layer.merge3(tracer_layer, logger_layer, fn(_, _, _) {
+  let combined = resource_layer.merge2(tracer_layer, fn(_, _) {
     @Effect.NoEnv::{ }
   })
   let rt : @Effect.ManagedRuntime[@Effect.NoEnv, @Effect.NoError] = @Effect.ManagedRuntime::make(
@@ -39,6 +40,7 @@ test "OpenTelemetry: typed Layer and Effect construction is lazy" {
   ] = @OpenTelemetry.otel_tracer_make_external_span(
     trace_id="0123456789abcdef0123456789abcdef",
     span_id="0123456789abcdef",
+    trace_state=(),
   )
 
   let ok : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(

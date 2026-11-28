@@ -5,6 +5,7 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Stream",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

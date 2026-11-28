@@ -137,7 +137,7 @@ async test "AiBedrock: typed generated layer overrides and converse accessors" {
     @Ai.AiError,
     @Effect.Provided[@AiBedrock.AmazonBedrockClient],
   ] = @AiBedrock.amazon_bedrock_client().flat_map(fn(cli) {
-    cli.converse(request=req).map(fn(res) { res.to_json().stringify() })
+    cli.converse(req).map(fn(res) { res.to_json().stringify() })
   })
   let err_prog : @Effect.Effect[
     String,

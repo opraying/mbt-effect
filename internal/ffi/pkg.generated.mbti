@@ -20,6 +20,8 @@ pub fn ffi_as_void(Js) -> Js
 
 pub fn ffi_byte_size_from_input_unsafe(Js) -> Js
 
+pub fn ffi_bytes_clone(Bytes) -> Bytes
+
 pub fn ffi_catch(Js, (Js) -> Js) -> Js
 
 pub fn ffi_catch_cause(Js, (Js) -> Js) -> Js
@@ -183,6 +185,8 @@ pub fn ffi_fork_child(Js) -> Js
 pub fn ffi_fork_scoped(Js) -> Js
 
 pub fn ffi_get(Js, String) -> Js
+
+pub fn ffi_get_string(Js, String) -> String
 
 pub fn ffi_i64_out(Int64) -> Js
 
@@ -507,6 +511,8 @@ pub fn ffi_timeout_or_else(Js, Js) -> Js
 pub fn ffi_timeout_or_else_opts(Js, () -> Js) -> Js
 
 pub fn ffi_to_bool(Js) -> Bool
+
+pub fn ffi_to_i64(Js) -> Int64
 
 pub fn ffi_to_int32(Js) -> Int32
 

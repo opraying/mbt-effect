@@ -224,7 +224,7 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
   //    read_resource_directory, read_skill_resource)
   let skill_layer : @Effect.Layer[
     @Effect.NoEnv,
-    @Effect.UpstreamError,
+    @Effect.IllegalArgumentError,
     @Effect.Provided[@Mcp.McpServer],
   ] = @Mcp.server_skill(
     @Mcp.SkillOptions::make(
@@ -248,7 +248,7 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
     @Effect.Provided[@Mcp.McpServer],
     Error,
     @Effect.Provided[@HttpApi.HttpRouter],
-  ] = @Mcp.server_layer_http(options=srv_opts)
+  ] = @Mcp.server_layer_http(srv_opts)
   let skills_prog : @Effect.Effect[
     (Int32, String, Int32, String),
     Error,
@@ -262,7 +262,7 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
       protocol=@Mcp.protocol_v2025_11_25(),
       skills=true,
     )
-    let transport = @Mcp.client_http(options=cli_opts)
+    let transport = @Mcp.client_http(cli_opts)
       .provide_service_some(http_cli, fn(s : @Effect.ScopeOnly, http) {
         McpHttpScopeEnv::{ http, scope: s.scope_cap(), }
       })
@@ -576,9 +576,7 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
   ] = @Effect.gen(g => {
     let tc = @Mcp.test_make_client(
       reg_layer,
-      options=@Mcp.McpTestOptionsHandle::make(protocols=[
-        @Mcp.protocol_v2025_11_25(),
-      ]),
+      @Mcp.McpTestOptionsHandle::make(protocols=[@Mcp.protocol_v2025_11_25()]),
     ).bind(g)
     let srv = tc.server()
     ignore(srv.notifications())

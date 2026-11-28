@@ -28,7 +28,7 @@ pub fn child_process_spawner_flatten_command(@Process.Command) -> FlattenedPipel
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner_layer() -> @Effect.Layer[@Effect.Provided[@Process.ChildProcessSpawner], E, RIn]
 
-pub fn[RIn] cluster_http_layer(options? : NodeClusterHttpOptions) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
+pub fn[RIn] cluster_http_layer(transport~ : String, serialization? : String, runner_health? : String) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
 
 pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
@@ -42,7 +42,7 @@ pub fn[E, RIn] cluster_socket_layer_dispatcher_k8s() -> @Effect.Layer[@Effect.No
 
 pub fn[E, RIn] cluster_socket_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
+pub fn[RIn] cluster_socket_layer_socket_server() -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Socket.SocketServerError, RIn]
 
 pub fn[E, RIn] crypto_layer() -> @Effect.Layer[NodeCrypto, E, RIn]
 
@@ -68,15 +68,15 @@ pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[@Crypto.CryptoServices, 
 
 pub fn[E, R] datagram_socket_from_socket(@Effect.Effect[@Socket.Socket, @Socket.DatagramSocketError, R], on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
 
-pub fn[E, RIn] datagram_socket_layer(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, kernel_receive_buffer_size? : Double, kernel_send_buffer_size? : Double, broadcast? : Bool, ttl? : Double, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Layer[@Effect.Provided[@Socket.DatagramSocket], E, RIn]
+pub fn[E, RIn] datagram_socket_layer(options? : NodeDatagramSocketOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Socket.DatagramSocket], E, RIn]
 
-pub fn[E, R] datagram_socket_make(family? : String, reuse_address? : Bool, reuse_port? : Bool, ipv6_only? : Bool, kernel_receive_buffer_size? : Double, kernel_send_buffer_size? : Double, broadcast? : Bool, ttl? : Double, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
+pub fn[E, R] datagram_socket_make(options? : NodeDatagramSocketOptionsHandle) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
 
 pub fn[E, R : HasDispatcher] dispatcher() -> @Effect.Effect[Dispatcher, E, R]
 
 pub fn[E, RIn] dns_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[RIn] dns_layer_config(options? : NodeDnsOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
+pub fn[RIn] dns_layer_config(NodeDnsOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, Error, RIn]
 
 pub fn[R : @Effect.HasScope] dns_make(name_servers? : ArrayView[String], timeout? : @Effect.Duration, tries? : Int32) -> @Effect.Effect[NodeDnsMakeResult, @Net.NetAddressError, R]
 
@@ -88,29 +88,29 @@ pub fn[E, RIn] fs_path_layer() -> @Effect.Layer[FsPathEnv, E, RIn]
 
 pub fn[E, R : HasHttpAgent] http_agent() -> @Effect.Effect[HttpAgent, E, R]
 
-pub fn[E, RIn] http_client_dispatcher_layer_global() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_client_dispatcher_layer_global() -> @Effect.Layer[@Effect.Provided[Dispatcher], E, RIn]
 
 pub fn[E, RIn] http_client_layer() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
-pub fn[E, RIn] http_client_layer_agent() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_client_layer_agent() -> @Effect.Layer[@Effect.Provided[HttpAgent], E, RIn]
 
-pub fn[E, RIn] http_client_layer_agent_options(options? : HttpAgentOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_client_layer_agent_options(options? : HttpAgentOptions) -> @Effect.Layer[@Effect.Provided[HttpAgent], E, RIn]
 
-pub fn[E, RIn] http_client_layer_dispatcher() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_client_layer_dispatcher() -> @Effect.Layer[@Effect.Provided[Dispatcher], E, RIn]
 
-pub fn[E, RIn] http_client_layer_dispatcher_options(options? : NodeHttpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] http_client_layer_dispatcher_options(options? : NodeHttpClientOptionsHandle) -> @Effect.Layer[@Effect.Provided[Dispatcher], E, RIn]
 
 pub fn[E, RIn] http_client_layer_fetch() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, RIn] http_client_layer_node_http() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
-pub fn[E, RIn] http_client_layer_node_http_no_agent() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+pub fn[E, RIn : HasHttpAgent] http_client_layer_node_http_no_agent() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, RIn] http_client_layer_node_http_options(options? : HttpAgentOptions) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, RIn] http_client_layer_undici() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
-pub fn[E, RIn] http_client_layer_undici_no_dispatcher() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+pub fn[E, RIn : HasDispatcher] http_client_layer_undici_no_dispatcher() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, RIn] http_client_layer_undici_options(options? : NodeHttpClientOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
@@ -130,7 +130,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Http.HasGenerator] http_platform_make
 
 pub fn[RIn] http_server_layer(() -> Http2SecureServer, NodeHttpServerOptions) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
-pub fn[RIn] http_server_layer_config(() -> Http2SecureServer, options? : NodeHttpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], Error, RIn]
+pub fn[RIn] http_server_layer_config(() -> Http2SecureServer, NodeHttpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], Error, RIn]
 
 pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -142,9 +142,9 @@ pub fn[RIn] http_server_layer_test() -> @Effect.Layer[NodeHttpServer, @Effect.Up
 
 pub fn[R : @Effect.HasScope] http_server_make(() -> Http2SecureServer, NodeHttpServerOptions) -> @Effect.Effect[NodeHttpServerMakeResult, @Effect.UpstreamError, R]
 
-pub fn[E, R] http_server_make_handler(@Effect.Effect[@Http.HttpServerResponse, E, R], options? : NodeHttpServerOptionsHandle) -> @Effect.Effect[NodeHttpServerMakeHandlerResult, E, R]
+pub fn[E, R] http_server_make_handler(@Effect.Effect[@Http.HttpServerResponse, E, R], scope~ : @Effect.Scope) -> @Effect.Effect[NodeHttpServerMakeHandlerResult, E, R]
 
-pub fn[E, R] http_server_make_upgrade_handler(@Effect.Effect[WebSocketServer, @Effect.NoError, @Effect.NoEnv], @Effect.Effect[@Http.HttpServerResponse, E, R], options? : NodeHttpServerOptionsHandle) -> @Effect.Effect[NodeHttpServerMakeUpgradeHandlerResult, E, R]
+pub fn[E, R] http_server_make_upgrade_handler(@Effect.Effect[WebSocketServer, @Effect.NoError, @Effect.NoEnv], @Effect.Effect[@Http.HttpServerResponse, E, R], scope~ : @Effect.Scope, high_water_mark? : Double) -> @Effect.Effect[NodeHttpServerMakeUpgradeHandlerResult, E, R]
 
 pub fn http_server_request_to_incoming_message(@Http.HttpServerRequest) -> NodeHttpServerRequestToIncomingMessageOut
 
@@ -174,9 +174,9 @@ pub fn[E, RIn] path_layer_posix() -> @Effect.Layer[@Effect.Provided[@Path.Path],
 
 pub fn[E, RIn] path_layer_win32() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
 
-pub fn[RIn] redis_layer(url? : String, username? : String, password? : String, name? : String, database? : Double, commands_queue_max_length? : Double, disable_offline_queue? : Bool, readonly_? : Bool, ping_interval? : Double, disable_client_info? : Bool, client_info_tag? : String, emit_invalidate? : Bool, maint_notifications? : String, maint_endpoint_type? : String, maint_relaxed_command_timeout? : Double, maint_relaxed_socket_timeout? : Double, max_connections? : Double, min_connections? : Double, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[@Persistence.Redis], @Effect.UpstreamError, RIn]
+pub fn[RIn] redis_layer(url? : String, username? : String, password? : String, name? : String, database? : Double, commands_queue_max_length? : Double, disable_offline_queue? : Bool, readonly_? : Bool, ping_interval? : Double, disable_client_info? : Bool, client_info_tag? : String, emit_invalidate? : Bool, maint_notifications? : String, maint_endpoint_type? : String, maint_relaxed_command_timeout? : Double, maint_relaxed_socket_timeout? : Double, max_connections? : Double, min_connections? : Double, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration) -> @Effect.Layer[NodeRedis, @Persistence.RedisError, RIn]
 
-pub fn[RIn] redis_layer_config(options? : NodeRedisOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Persistence.Redis], Error, RIn]
+pub fn[RIn] redis_layer_config(NodeRedisOptionsHandle) -> @Effect.Layer[NodeRedis, Error, RIn]
 
 pub fn[RIn] redis_service_layer(url? : String, username? : String, password? : String, name? : String, database? : Int32) -> @Effect.Layer[@Effect.Provided[NodeRedis], @Effect.UpstreamError, RIn]
 
@@ -186,53 +186,53 @@ pub fn[A, E] runtime_run_main(@Effect.Effect[A, E, @Effect.NoEnv], disable_error
 
 pub fn[E, RIn] services_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[A, E, R] sink_from_writable(options? : NodeSinkOptionsHandle) -> @Stream.Sink[Unit, A, E, R]
+pub fn[A, E, R] sink_from_writable(NodeSinkOptionsHandle) -> @Stream.Sink[Unit, A, E, R]
 
-pub fn sink_from_writable_channel(options? : NodeSinkOptionsHandle) -> Channel
+pub fn sink_from_writable_channel(NodeSinkOptionsHandle) -> @Stream.Channel
 
 pub fn[A, E, R] sink_pull_into_writable(@Effect.Effect[A, E, R], @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
 pub fn[R2, E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R2], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
 
-pub fn[RIn] socket_layer_net(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
+pub fn[RIn] socket_layer_net(NodeSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
 
-pub fn[RIn] socket_layer_tls(options? : NodeSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
+pub fn[RIn] socket_layer_tls(NodeSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
 
 pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn]
 
 pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[@Effect.Provided[@Socket.WebSocketConstructor], E, RIn]
 
-pub fn[E, R] socket_make_net(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> @Effect.Effect[@Socket.Socket, E, R]
+pub fn[E, R] socket_make_net(NodeSocketOptions) -> @Effect.Effect[@Socket.Socket, E, R]
 
-pub fn socket_make_net_channel(timeout? : Double, fd? : Double, allow_half_open? : Bool, readable? : Bool, writable? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double, open_timeout? : @Effect.Duration, chunk_size? : Double) -> Channel
+pub fn socket_make_net_channel(NodeSocketOptions) -> @Stream.Channel
 
-pub fn[E, R] socket_make_tls(options? : NodeSocketOptions) -> @Effect.Effect[@Socket.Socket, E, R]
+pub fn[E, R] socket_make_tls(NodeSocketOptions) -> @Effect.Effect[@Socket.Socket, E, R]
 
-pub fn socket_make_tls_channel(options? : NodeSocketOptions) -> Channel
+pub fn socket_make_tls_channel(NodeSocketOptions) -> @Stream.Channel
 
-pub fn[RIn] socket_server_layer(NodeSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer(NodeSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Socket.SocketServerError, RIn]
 
 pub fn[RIn] socket_server_layer_port(port~ : Int32, host? : String) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
 
-pub fn[RIn] socket_server_layer_tls(NodeSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer_tls(NodeSocketServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Socket.SocketServerError, RIn]
 
-pub fn[RIn] socket_server_layer_web_socket(ServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Effect.UpstreamError, RIn]
+pub fn[RIn] socket_server_layer_web_socket(ServerOptions) -> @Effect.Layer[@Effect.Provided[@Socket.SocketServer], @Socket.SocketServerError, RIn]
 
-pub fn[R : @Effect.HasScope] socket_server_make(NodeSocketServerOptions) -> @Effect.Effect[NodeSocketServerMakeResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope] socket_server_make(NodeSocketServerOptions) -> @Effect.Effect[NodeSocketServerMakeResult, @Socket.SocketServerError, R]
 
-pub fn[R : @Effect.HasScope] socket_server_make_tls(NodeSocketServerOptions) -> @Effect.Effect[NodeSocketServerMakeTlsResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope] socket_server_make_tls(NodeSocketServerOptions) -> @Effect.Effect[NodeSocketServerMakeTlsResult, @Socket.SocketServerError, R]
 
-pub fn[R : @Effect.HasScope] socket_server_make_web_socket(ServerOptions) -> @Effect.Effect[NodeSocketServerMakeWebSocketResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope] socket_server_make_web_socket(ServerOptions) -> @Effect.Effect[NodeSocketServerMakeWebSocketResult, @Socket.SocketServerError, R]
 
 pub fn[E, RIn] stdio_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Stdio], E, RIn]
 
-pub fn stream_from_duplex(options? : NodeStreamOptionsHandle) -> Channel
+pub fn stream_from_duplex(NodeStreamOptionsHandle) -> @Stream.Channel
 
-pub fn[E, R] stream_from_readable(options? : NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+pub fn[E, R] stream_from_readable(NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
 
-pub fn stream_from_readable_channel(options? : NodeStreamOptionsHandle) -> Channel
+pub fn stream_from_readable_channel(NodeStreamOptionsHandle) -> @Stream.Channel
 
-pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], options? : NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
 
 pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
 
@@ -256,7 +256,7 @@ pub fn[R] undici_balanced_pool(ArrayView[String]) -> @Effect.Effect[UndiciBalanc
 
 pub fn[R] undici_body_mixin() -> @Effect.Effect[UndiciBodyMixin?, @Effect.UpstreamError, R]
 
-pub fn undici_build_connector(port? : Int32, timeout? : Double, allow_h2? : Bool, prefer_h2? : Bool, max_cached_sessions? : Double, socket_path? : String, keep_alive? : Bool, keep_alive_initial_delay? : Double, type_of_service? : Double) -> Connector
+pub fn undici_build_connector(options? : BuildOptions) -> Connector
 
 pub fn[R] undici_cache_storage_class() -> @Effect.Effect[UndiciCacheStorageClass?, @Effect.UpstreamError, R]
 
@@ -330,7 +330,7 @@ pub fn undici_parse_mime_type(String) -> UndiciParseMIMETypeOut
 
 pub fn undici_ping(@Socket.WebSocket, body? : Bytes) -> Unit
 
-pub fn undici_pipeline(String, options? : UndiciOptions, PipelineHandler) -> Duplex
+pub fn undici_pipeline(String, UndiciOptions, PipelineHandler) -> Duplex
 
 pub fn[R] undici_pool(String) -> @Effect.Effect[UndiciPool, @Effect.UpstreamError, R]
 
@@ -350,7 +350,7 @@ pub fn[R] undici_round_robin_pool(String) -> @Effect.Effect[UndiciRoundRobinPool
 
 pub fn undici_serialize_a_mime_type(String) -> String
 
-pub fn undici_set_cookie(@Http.Headers, Cookie) -> Unit
+pub fn undici_set_cookie(@Http.Headers, name~ : String, value~ : String, expires? : Double, max_age? : Double, domain? : String, path? : String, secure? : Bool, http_only? : Bool, same_site? : String, unparsed? : ArrayView[String]) -> Unit
 
 pub fn undici_set_global_dispatcher(DispatcherImplementation) -> Unit
 
@@ -360,7 +360,7 @@ pub fn[R] undici_snapshot_agent_class() -> @Effect.Effect[UndiciSnapshotAgentCla
 
 pub fn[R] undici_socks5_proxy_agent_class() -> @Effect.Effect[UndiciSocks5ProxyAgentClass, @Effect.UpstreamError, R]
 
-pub fn undici_stream(String, options? : UndiciOptions, StreamFactory) -> UndiciStreamOut
+pub fn undici_stream(String, UndiciOptions, StreamFactory) -> UndiciStreamOut
 
 pub fn undici_upgrade(String, dispatcher? : Dispatcher, method_? : String, headers? : UndiciHeaders, protocol? : String, response_headers? : String) -> UndiciUpgradeOut
 
@@ -395,7 +395,8 @@ pub fn[R] ws_web_socket_class() -> @Effect.Effect[WsSocketClass, @Effect.Upstrea
 pub type ArrayBuffer
 
 #external
-pub type Channel
+pub type BuildOptions
+pub fn BuildOptions::from_json(@json.Json) -> Self
 
 #external
 pub type Connector
@@ -512,15 +513,14 @@ pub impl @Providers.HasStdio for NodeAppServices
 pub impl @Providers.HasTerminal for NodeAppServices
 
 #external
-pub type NodeClusterHttpOptions
-pub fn NodeClusterHttpOptions::from_json(@json.Json) -> Self
-
-#external
 pub type NodeConfig
 pub fn NodeConfig::from_json(@json.Json) -> Self
 
 #external
 pub type NodeCrypto
+
+#external
+pub type NodeDatagramSocketOptionsHandle
 
 #external
 pub type NodeDnsMakeResult
@@ -582,7 +582,7 @@ pub impl @Path.HasPath for NodeHttpTestEnv
 #external
 pub type NodeRedis
 pub fn NodeRedis::service_id() -> String
-pub fn[R] NodeRedis::use_(Self, NodeRedisF) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R]
+pub fn[R] NodeRedis::use_(Self, NodeRedisF) -> @Effect.Effect[@Schema.Unknown, @Persistence.RedisError, R]
 pub impl @Effect.ServiceTag for NodeRedis
 
 #external

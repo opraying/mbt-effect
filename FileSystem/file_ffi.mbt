@@ -59,5 +59,23 @@ extern "js" fn ffi_file_write(file : File, data : Bytes) -> @ffi.Js =
   #| (file, data) => file.write(data)
 
 ///|
+extern "js" fn ffi_file_write_slice(
+  file : File,
+  data : Bytes,
+  offset : Int32,
+  len : Int32,
+) -> @ffi.Js =
+  #| (file, data, offset, len) => file.write(offset === 0 && len === data.length ? data : data.subarray(offset, offset + len))
+
+///|
 extern "js" fn ffi_file_write_all(file : File, data : Bytes) -> @ffi.Js =
   #| (file, data) => file.writeAll(data)
+
+///|
+extern "js" fn ffi_file_write_all_slice(
+  file : File,
+  data : Bytes,
+  offset : Int32,
+  len : Int32,
+) -> @ffi.Js =
+  #| (file, data, offset, len) => file.writeAll(offset === 0 && len === data.length ? data : data.subarray(offset, offset + len))

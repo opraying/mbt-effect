@@ -627,12 +627,7 @@ async test "ChatAdapter descriptor/nativeStream, ChatInteraction group/layer/Reg
     label="Go",
     value=@Schema.string(),
   )
-  let cmd_ping = @Chat.interaction_command(
-    "ping",
-    options=@Chat.ChatInteractionOptions::from_json(
-      Json::object({ "description": Json::string("Ping") }),
-    ),
-  )
+  let cmd_ping = @Chat.interaction_command("ping", description="Ping")
   let grp = @Chat.interaction_group([btn_go.as_definition()]).add([
     cmd_ping.as_definition(),
   ])

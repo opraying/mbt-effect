@@ -47,9 +47,9 @@ pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
             Err(e) => wake(@ffi.ffi_fail(@ffi.js(e)))
           }
         },
-        // Rejected only when the task was cancelled: the fiber is already
-        // interrupted and no longer listens.
-        fn(_) { () },
+        // If cancelled, the fiber is already interrupted; otherwise forward
+        // unexpected JS rejection defects so the fiber never hangs.
+        fn(err) { if !ffi_signal_aborted(signal) { wake(@ffi.ffi_die(err)) } },
       )
     }),
   )

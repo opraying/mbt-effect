@@ -328,7 +328,7 @@ async test "State: Queue::dropping, sliding, shutdown, is_shutdown, and size" {
 async test "State: Cache::max_capacity, TypedScopedCache::max_capacity, Deferred::make_unsafe, and TxHashMap/TxHashSet" {
   let d : @State.Deferred[String, @Effect.NoError] = @State.Deferred::make_unsafe()
   let prog : @Effect.Effect[
-    (Int32, Int32, String, Double, Double),
+    (Int32, Int32, String, Int32, Int32),
     @Effect.NoError,
     @Effect.ScopeOnly,
   ] = @Effect.gen(g => {
@@ -349,7 +349,7 @@ async test "State: Cache::max_capacity, TypedScopedCache::max_capacity, Deferred
     let ts_sz = ts.size().bind(g)
     (c.max_capacity(), sc.max_capacity(), dv, tm_sz, ts_sz)
   })
-  assert_eq(prog |> @Effect.scoped |> @Async.wait, (7, 5, "fast", 0.0, 0.0))
+  assert_eq(prog |> @Effect.scoped |> @Async.wait, (7, 5, "fast", 0, 0))
 }
 
 ///|
@@ -487,7 +487,7 @@ async test "State: internal refs, strategies, cache/pool/deferred/fiber/tx inter
     let strat_sl : @State.PubSubStrategy[Int32] = @State.SlidingStrategy::make().as_strategy()
     let custom_ps = @State.pub_sub_make(
       @State.pub_sub_options(
-        atomic_pub_sub=fn() { @State.pub_sub_make_atomic_bounded(capacity=2.0) },
+        atomic_pub_sub=fn() { @State.pub_sub_make_atomic_bounded(2.0) },
         strategy=fn() {
           let s : @State.BackPressureStrategy[@State.PubSubMakeResult] = @State.BackPressureStrategy::make()
           s.as_strategy()

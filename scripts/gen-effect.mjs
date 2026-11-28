@@ -45,6 +45,7 @@ import {
   unmarshalEffectOptionOut,
   unmarshalEffectResultOut,
   unmarshalInt32Out,
+  unmarshalInt64Out,
   unmarshalMapOut,
   unmarshalOptBoolOut,
   unmarshalOptOut,
@@ -64,6 +65,7 @@ import {
   INT32_PARAM_TABLE,
   INT32_RETURN_FIELD_TABLE,
   INT32_RETURN_INDEX_FNS,
+  INT32_RETURN_TABLE,
   KNOWN_MBT_SERVICES,
   KNOWN_MBT_TYPES,
   RENAMED_UPSTREAM,
@@ -325,7 +327,8 @@ function shortHash(str) {
 function literalToEnumCtor(lit) {
   const raw = lit.slice(1, -1)
   if (!raw) return "Empty"
-  let ctor = pascal(raw)
+  const normalized = raw.replace(/\+/g, "_plus")
+  let ctor = pascal(normalized)
   if (!/^[A-Z]/.test(ctor)) ctor = "V" + ctor
   if (RESERVED_ENUM_CTORS.has(ctor)) ctor += "_"
   return ctor
@@ -506,7 +509,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       .flatMap((f) => splitTop(f, ","))
       .map((f) => f.trim())
       .filter(Boolean)
-    if (rawFields.length === 0 || rawFields.length > 8) return []
+    if (rawFields.length === 0 || rawFields.length > 12) return []
     const out = []
     for (const f of rawFields) {
       if (f.startsWith("[")) return []
@@ -563,10 +566,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       emittedTypes.has(clean) ||
       localServices.has(clean) ||
       localReferences.has(clean) ||
-      Object.hasOwn(KNOWN_MBT_SERVICES, clean) ||
       (ctx?.allowExistingOpaque && opaqueTypes.has(clean))
     ) {
       return { mbt: clean, isOpaqueFallback: false }
+    }
+    if (Object.hasOwn(KNOWN_MBT_SERVICES, clean)) {
+      const sInfo = KNOWN_MBT_SERVICES[clean]
+      if (sInfo.pkg === pkgName) return { mbt: clean, isOpaqueFallback: false }
+      if (canDependOn(pkgName, sInfo.pkg)) {
+        return { mbt: `@${sInfo.pkg}.${clean}`, isOpaqueFallback: false }
+      }
     }
     if (ctx?.dryOpaque) {
       ctx.sawDryOpaque = true
@@ -589,6 +598,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
       if (canDependOn(pkgName, info.pkg)) {
         return info
+      }
+    }
+    const localTrait = `Has${svcName}`
+    if (emittedTraits.has(localTrait)) {
+      return {
+        type: svcName,
+        trait: localTrait,
+        cap: `${snake(svcName)}_cap`,
       }
     }
     return undefined
@@ -1199,7 +1216,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     ) {
       return { mbt: "String" }
     }
-    if (pos === "in" && s === "Input" && ctx?.modSpec === "effect/http/Headers") {
+    if (pos === "in" && s === "Input" && ctx?.modSpec === "effect/http/Headers" && meta?.typeAliasModule !== "effect/http/Headers") {
       return { mbt: `${effPfx}Duration`, isDurationInput: true }
     }
     if (pos === "in" && s === "Input" && (meta?.typeAliasModule === "effect/net/SocketAddress" || ctx?.modSpec === "effect/net/SocketAddress")) {
@@ -1353,8 +1370,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (ctx?.forceInt32) return { mbt: "Int32", needsConversion: pos === "out" }
       return { mbt: "Double" }
     }
-    // 9A: Int64 input MUST normalize via ffi_i64_out (`BigInt.asIntN(64, x)`)
-    if (s === "bigint") return { mbt: "Int64", needsConversion: pos === "in" }
+    if (s === "Ordering" || s === "Ordering.Ordering") {
+      return { mbt: "Int32", needsConversion: pos === "out" }
+    }
+    // 9A: Int64 normalizes via ffi_i64_out (in) and ffi_to_i64 (out)
+    if (s === "bigint") return { mbt: "Int64", needsConversion: true }
     // effect/http/HttpBody exports class subclasses (`Empty`, `Raw`, `Uint8Array`, `FormData`, `Stream`)
     // that are ALL `HttpBody` instances (NOT globalThis.Uint8Array/Bytes!).
     if (
@@ -1401,7 +1421,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           return ctx?.forceInt32 ? { mbt: "Int32", needsConversion: pos === "out" } : { mbt: "Double" }
         }
         if (head === "bigint") {
-          return { mbt: "Int64", needsConversion: pos === "in" }
+          return { mbt: "Int64", needsConversion: true }
         }
       }
     }
@@ -1420,6 +1440,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (autoEnum) return autoEnum
 
       // Open unions `Model | (string & {})` or inline string-literal unions -> String (with doc hint for closed inline literals)
+      if (pos === "in" && unionParts.includes("string & {}")) {
+        return { mbt: "String" }
+      }
       if (unionParts.every((p) => isStringLiteral(p) || p === "string" || p === "string & {}")) {
         const isClosed = unionParts.every(isStringLiteral)
         return isClosed ? { mbt: "String", allowedLiterals: unionParts } : { mbt: "String" }
@@ -2243,8 +2266,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
     // B2: Normalize JS boolean via ffi_to_bool
     if (mapped.mbt === "Bool") return unmarshalBoolOut(jsExpr)
-    // 9A / Q2: Truncate Int32/UInt32 returns via `| 0`
+    // 9A / Q2: Truncate Int32/UInt32 returns via `| 0`, normalize Int64 via `ffi_to_i64`
     if (mapped.mbt === "Int32") return unmarshalInt32Out(jsExpr)
+    if (mapped.mbt === "Int64") return unmarshalInt64Out(jsExpr)
     if (mapped.mbt === "UInt" || mapped.mbt === "UInt32") return unmarshalUInt32Out(jsExpr)
     // B5: JS Date -> @Data.Utc
     if (mapped.isJsDate) return unmarshalUtcFromDate(jsExpr)
@@ -2603,6 +2627,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     return {
       activeTypeVars,
       candidateTypeVars,
+      unconstrainedTpNames,
       specializedTypeVars,
       taken,
       boundInputTypeVars: new Set(),
@@ -2668,9 +2693,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         candidateFields.length <= 32 &&
         candidateFields.every((f) => f.optional)
       const isReqBag =
+        !p.optional &&
         candidateFields.length > 0 &&
-        candidateFields.length <= 12 &&
-        (!p.optional || candidateFields.some((f) => !f.optional))
+        candidateFields.length <= 12
       if (isOptBag || isReqBag) {
         const dryCtx = {
           ...paramCtx,
@@ -2799,17 +2824,17 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           dryCtx.flags.hasUnusableFallbackER = false
           dryCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${f.name}`)
           const parsedF = parseNullishUnion(f.typeStr, f.nullable)
-          const fm = f.isCallback
-            ? mapCallbackOptionField(f, dryCtx)
-            : mapCoreType(parsedF.inner, "in", `${modShort}${pascal(f.name)}`, dryCtx, {
-                isDurationInput: f.isDurationInput,
-                isDuration: f.isDuration,
-                isDateTimeInput: f.isDateTimeInput,
-                isByteSizeInput: f.isByteSizeInput,
-                typeAliasName: f.typeAliasName,
-                typeAliasModule: f.typeAliasModule,
-                stringLiteralMembers: f.stringLiteralMembers,
-              })
+          const fm =
+            (!isReqBag && f.isCallback ? mapCallbackOptionField(f, dryCtx) : null) ??
+            mapCoreType(parsedF.inner, "in", `${modShort}${pascal(f.name)}`, dryCtx, {
+              isDurationInput: f.isDurationInput,
+              isDuration: f.isDuration,
+              isDateTimeInput: f.isDateTimeInput,
+              isByteSizeInput: f.isByteSizeInput,
+              typeAliasName: f.typeAliasName,
+              typeAliasModule: f.typeAliasModule,
+              stringLiteralMembers: f.stringLiteralMembers,
+            })
           if (!fm || dryCtx.sawDryOpaque || dryCtx.flags.hasUnusableFallbackER || hasOpaqueFallback(fm)) continue
           if (fm.isFn && !isReqBag && !f.isCallback) continue
           const fnField = ident(f.name)
@@ -2821,7 +2846,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           const safeJsKey = /^[A-Za-z_$][\w$]*$/.test(f.name) ? (RESERVED_IDENT.has(f.name) ? `opt_${f.name}` : f.name) : fnField
           mappedFields.push({ rawKey: f.name, jsKey: safeJsKey, fnName: fnField, fm, parsedF, fMeta: f, requiredField: !f.optional })
         }
-        const reqBagComplete = !isReqBag || mappedFields.length === candidateFields.length
+        const reqFieldCount = candidateFields.filter((f) => !f.optional).length
+        const mappedReqCount = mappedFields.filter((mf) => mf.requiredField).length
+        const reqBagComplete = !isReqBag || mappedReqCount === reqFieldCount
         if (!collision && mappedFields.length > 0 && reqBagComplete) {
           // Commit any non-dry generated enums / bound type vars now that expansion succeeded
           const commitCtx = {
@@ -2832,17 +2859,17 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           }
           for (const mf of mappedFields) {
             commitCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${mf.rawKey}`)
-            mf.fm = mf.fMeta.isCallback
-              ? mapCallbackOptionField(mf.fMeta, commitCtx)
-              : mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
-                  isDurationInput: mf.fMeta.isDurationInput,
-                  isDuration: mf.fMeta.isDuration,
-                  isDateTimeInput: mf.fMeta.isDateTimeInput,
-                  isByteSizeInput: mf.fMeta.isByteSizeInput,
-                  typeAliasName: mf.fMeta.typeAliasName,
-                  typeAliasModule: mf.fMeta.typeAliasModule,
-                  stringLiteralMembers: mf.fMeta.stringLiteralMembers,
-                })
+            mf.fm =
+              (!isReqBag && mf.fMeta.isCallback ? mapCallbackOptionField(mf.fMeta, commitCtx) : null) ??
+              mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
+                isDurationInput: mf.fMeta.isDurationInput,
+                isDuration: mf.fMeta.isDuration,
+                isDateTimeInput: mf.fMeta.isDateTimeInput,
+                isByteSizeInput: mf.fMeta.isByteSizeInput,
+                typeAliasName: mf.fMeta.typeAliasName,
+                typeAliasModule: mf.fMeta.typeAliasModule,
+                stringLiteralMembers: mf.fMeta.stringLiteralMembers,
+              })
             if (mf.fMeta.isCallback) {
               emittedCallbackOptions.push({ pkg: pkgName, site: `${modShort}.${expName}`, field: mf.fnName, sig: mf.fm.mbt })
             }
@@ -3744,9 +3771,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
             const allJsArgs = [recvFfiName, ...jsArgNames]
             const allCalls = ["self", ...directCallExprs]
             const jsMemberExpr = isProp ? `${recvFfiName}.${m.name}` : `${recvFfiName}.${m.name}(${jsCallArgs.join(", ")})`
-            const retCtx = INT32_RETURN_INDEX_FNS.has(`${svcName}.${m.name}`)
-              ? { ...ctx, forceTuple2IndexInt32: true }
-              : ctx
+            const retCtx = {
+              ...ctx,
+              ...(INT32_RETURN_INDEX_FNS.has(`${svcName}.${m.name}`) ? { forceTuple2IndexInt32: true } : {}),
+              ...(INT32_RETURN_TABLE.has(`${svcName}.${m.name}`) ? { forceInt32: true } : {}),
+            }
 
             if (retKind === "effect") {
               const retAMapped = mapType(mRetShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? mapUnknown(`${svcName}Result`, retCtx)
@@ -4003,9 +4032,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { mbtParams, ffiParams, directFfiParams, jsArgNames, callExprs, directCallExprs, durTparams, extraDocNotes } = bp
-        const retCtx = INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`)
-          ? { ...ctx, forceTuple2IndexInt32: true }
-          : ctx
+        const retCtx = {
+          ...ctx,
+          ...(INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`) ? { forceTuple2IndexInt32: true } : {}),
+          ...(INT32_RETURN_TABLE.has(`${modShort}.${exp.name}`) ? { forceInt32: true } : {}),
+        }
         const retAMapped = mapType(exp.returnShape.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Result`, retCtx, extractReturnShapeAMeta(exp.returnShape)) ?? mapUnknown(`${modShort}Result`, retCtx)
         if (ctx.flags.hasUnusableFallbackER) {
           restoreFfiState(ffiSnap)
@@ -4072,9 +4103,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { mbtParams, ffiParams, directFfiParams, jsArgNames, callExprs, directCallExprs, durTparams, extraDocNotes } = bp
-        const retCtx = INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`)
-          ? { ...ctx, forceTuple2IndexInt32: true }
-          : ctx
+        const retCtx = {
+          ...ctx,
+          ...(INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`) ? { forceTuple2IndexInt32: true } : {}),
+          ...(INT32_RETURN_TABLE.has(`${modShort}.${exp.name}`) ? { forceInt32: true } : {}),
+        }
         const retAMapped = mapType(exp.returnShape.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Elem`, retCtx, extractReturnShapeAMeta(exp.returnShape)) ?? mapUnknown(`${modShort}Elem`, retCtx)
         if (ctx.flags.hasUnusableFallbackER) {
           restoreFfiState(ffiSnap)
@@ -4231,16 +4264,33 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           modSpec,
           returnTypeStr: exp.returnType ?? "",
         })
+        let effectiveReturnType = exp.returnType ?? "void"
+        const retUnionParts = splitTop(effectiveReturnType, "|").map((p) => unwrapOuterType(p))
+        if (
+          retUnionParts.length >= 2 &&
+          retUnionParts.every((p) => ctx.unconstrainedTpNames.has(p) && ctx.candidateTypeVars.has(p))
+        ) {
+          const unifiedTarget = retUnionParts[0]
+          let targetMbt = unifiedTarget
+          while (ctx.taken.has(targetMbt)) targetMbt += "1"
+          ctx.taken.add(targetMbt)
+          for (const p of retUnionParts) {
+            ctx.activeTypeVars.set(p, targetMbt)
+          }
+          effectiveReturnType = unifiedTarget
+        }
         const bp = buildParams(exp.params, modShort, exp.name, ctx)
         if (!bp || ctx.flags.hasUnusableFallbackER) {
           restoreFfiState(ffiSnap)
           continue
         }
         const { mbtParams, ffiParams, directFfiParams, jsArgNames, callExprs, directCallExprs, durTparams, extraDocNotes } = bp
-        const retCtx = INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`)
-          ? { ...ctx, forceTuple2IndexInt32: true }
-          : ctx
-        const retMapped = mapType(exp.returnType ?? "void", "out", `${modShort}${pascal(exp.name)}Out`, retCtx, {
+        const retCtx = {
+          ...ctx,
+          ...(INT32_RETURN_INDEX_FNS.has(`${modShort}.${exp.name}`) ? { forceTuple2IndexInt32: true } : {}),
+          ...(INT32_RETURN_TABLE.has(`${modShort}.${exp.name}`) ? { forceInt32: true } : {}),
+        }
+        const retMapped = mapType(effectiveReturnType, "out", `${modShort}${pascal(exp.name)}Out`, retCtx, {
           nullable: exp.returnNullable,
           typeAliasName: exp.returnTypeAliasName,
           typeAliasModule: exp.returnTypeAliasModule,
@@ -4529,9 +4579,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       const toStrArms = info.variants.map((v) => `    ${v.ctor} => ${v.lit}`).join("\n")
       const fromStrArms = info.variants.map((v) => `    ${v.lit} => Some(${v.ctor})`).join("\n")
       typeLines.push(
-        `///|\n/// ${info.doc}\n///\n/// - **Extension**: Generated named string-union enum for \`${pkgName}\`.\n#derive(Eq)\npub(all) enum ${eName} {\n${ctors}\n}\n`,
+        `///|\n/// ${info.doc}\n///\n/// - **Extension**: Generated named string-union enum for \`${pkgName}\`.\n#derive(Eq, @debug.Debug)\npub(all) enum ${eName} {\n${ctors}\n}\n`,
       )
       typeLines.push(`///|\npub extend ${eName} with Eq::{equal, not_equal}\n`)
+      typeLines.push(`///|\npub extend ${eName} with @debug.Debug::{to_repr}\n`)
       typeLines.push(
         `///|\npub impl Show for ${eName} with fn output(self, logger) {\n  let s = match self {\n${toStrArms}\n  }\n  logger.write_string(s)\n}\n`,
       )
@@ -4557,6 +4608,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   const allText = Object.values(files).join("\n")
   const neededImports = new Set()
   if (/@ffi\./.test(allText)) neededImports.add("opraying/effect/internal/ffi")
+  if (/@debug\./.test(allText)) neededImports.add("moonbitlang/core/debug")
   for (const m of allText.matchAll(/@([A-Z][A-Za-z0-9]*)\./g)) {
     if (m[1] !== pkgName && ALL_MBT_PACKAGES.includes(m[1])) {
       neededImports.add(`opraying/effect/${m[1]}`)

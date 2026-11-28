@@ -21,6 +21,15 @@ pub fn DirectoryEntry::kind(self : DirectoryEntry) -> Type {
 }
 
 ///|
+/// Alias for `DirectoryEntry::kind`, matching `FileInfo::type_` (`entry.type`).
+///
+/// - **Upstream**: `effect/FileSystem.DirectoryEntry.type`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#DirectoryEntry
+pub fn DirectoryEntry::type_(self : DirectoryEntry) -> Type {
+  self.kind()
+}
+
+///|
 /// Whether this directory entry is a regular file (`kind() is Type::File`).
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
@@ -313,6 +322,53 @@ pub fn[R] File::write_all(
 ) -> @Effect.Effect[Unit, PlatformError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(ffi_file_write_all(self, data)),
+    PlatformError::from_raw,
+  )
+}
+
+///|
+/// Zero-copy slice counterpart of `File::write`: passes a `Uint8Array.subarray`
+/// view of `data` directly to `file.write` without copying.
+///
+/// - **Extension**: Zero-copy `BytesView` writer for `effect/FileSystem.File.write`.
+pub fn[R] File::write_view(
+  self : File,
+  data : BytesView,
+) -> @Effect.Effect[Int32, PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_file_write_slice(
+          self,
+          data.data(),
+          data.start_offset(),
+          data.length(),
+        ),
+        fn(n) { @ffi.js(@ffi.ffi_to_int32(n)) },
+      ),
+    ),
+    PlatformError::from_raw,
+  )
+}
+
+///|
+/// Zero-copy slice counterpart of `File::write_all`: passes a `Uint8Array.subarray`
+/// view of `data` directly to `file.writeAll` without copying.
+///
+/// - **Extension**: Zero-copy `BytesView` writer for `effect/FileSystem.File.writeAll`.
+pub fn[R] File::write_all_view(
+  self : File,
+  data : BytesView,
+) -> @Effect.Effect[Unit, PlatformError, R] {
+  @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(
+      ffi_file_write_all_slice(
+        self,
+        data.data(),
+        data.start_offset(),
+        data.length(),
+      ),
+    ),
     PlatformError::from_raw,
   )
 }

@@ -1,6 +1,7 @@
 ///|
 /// Why a platform operation failed: the `SystemErrorTag` of
 /// `effect/PlatformError`, plus `BadArgument`.
+#derive(Eq, @debug.Debug)
 pub(all) enum Reason {
   AlreadyExists
   BadResource
@@ -15,6 +16,12 @@ pub(all) enum Reason {
   WriteZero
   BadArgument
 }
+
+///|
+pub extend Reason with Eq::{equal, not_equal}
+
+///|
+pub extend Reason with @debug.Debug::{to_repr}
 
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
@@ -57,6 +64,7 @@ pub fn Reason::from_name(name : String) -> Reason {
 ///|
 /// `PlatformError` of Effect, decoded: match on `reason`.
 /// `operation` is "Module.method", `message` the message of the original.
+#derive(Eq, @debug.Debug)
 pub(all) suberror PlatformError {
   PlatformError(
     reason~ : Reason,
@@ -65,6 +73,12 @@ pub(all) suberror PlatformError {
     message~ : String,
   )
 }
+
+///|
+pub extend PlatformError with Eq::{equal, not_equal}
+
+///|
+pub extend PlatformError with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for PlatformError with fn output(self, logger) {
@@ -241,6 +255,14 @@ pub fn FileInfo::is_file(self : FileInfo) -> Bool {
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn FileInfo::is_directory(self : FileInfo) -> Bool {
   self.kind() == "Directory"
+}
+
+///|
+/// Whether this file info describes a symbolic link (`type_() is Type::SymbolicLink`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
+pub fn FileInfo::is_symlink(self : FileInfo) -> Bool {
+  self.kind() == "SymbolicLink"
 }
 
 ///|

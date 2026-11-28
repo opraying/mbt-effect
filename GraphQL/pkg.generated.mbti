@@ -36,9 +36,9 @@ pub fn[Res, REnc] mutation_no_vars(String, document~ : String, result~ : @Schema
 
 pub fn other_typename() -> GraphQLOtherTypenameOut
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_http(options? : GraphQLProtocolOptions) -> @Effect.Effect[GraphQLProtocolMakeHttpResult, E, R]
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_http(GraphQLProtocolOptions) -> @Effect.Effect[GraphQLProtocolMakeHttpResult, E, R]
 
-pub fn[E, R : @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_web_socket(options? : GraphQLProtocolOptions) -> @Effect.Effect[GraphQLProtocolMakeWebSocketResult, E, R]
+pub fn[E, R : @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_web_socket(url~ : String, headers? : @Http.Headers, connection_ack_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration) -> @Effect.Effect[GraphQLProtocolMakeWebSocketResult, E, R]
 
 pub fn[Vars, VEnc, Res, REnc] query(String, document~ : String, variables~ : @Schema.Schema[Vars, VEnc], result~ : @Schema.Schema[Res, REnc]) -> Operation[Vars, Res]
 
@@ -92,10 +92,10 @@ pub fn[Vars, Res, R] GraphQLClient::execute(Self, Operation[Vars, Res], Vars) ->
 pub fn[Vars, Res, R] GraphQLClient::execute_partial(Self, Operation[Vars, Res], Vars) -> @Effect.Effect[PartialResult[Res], GraphQLError, R]
 pub fn GraphQLClient::has_default_subscription_retry() -> Bool
 pub fn[Vars, Res, Item, R] GraphQLClient::items(Self, Operation[Vars, Res], variables~ : (String?) -> Vars, connection~ : (Res) -> Connection[Item]?) -> @Stream.Stream[Item, GraphQLError, R]
-pub fn[E, RIn] GraphQLClient::layer_test(GraphQLGroup, Array[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, RIn] GraphQLClient::layer_test(GraphQLGroup, ArrayView[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, RIn] GraphQLClient::layer_test_in(GraphQLGroup, ArrayView[HandlerEntryIn[RIn]]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, R : HasGraphQLProtocol] GraphQLClient::make(GraphQLGroup) -> @Effect.Effect[Self, E, R]
-pub fn GraphQLClient::make_test(GraphQLGroup, Array[HandlerEntry]) -> Self
+pub fn GraphQLClient::make_test(GraphQLGroup, ArrayView[HandlerEntry]) -> Self
 pub fn[Vars, Res, Item, R] GraphQLClient::pages(Self, Operation[Vars, Res], variables~ : (String?) -> Vars, connection~ : (Res) -> Connection[Item]?) -> @Stream.Stream[Connection[Item], GraphQLError, R]
 pub fn GraphQLClient::service_id() -> String
 pub fn[Vars, Item, R] GraphQLClient::subscribe(Self, Subscription[Vars, Item], Vars) -> @Stream.Stream[Item, GraphQLError, R]

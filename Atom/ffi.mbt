@@ -150,15 +150,16 @@ extern "js" fn ffi_result_cause(result : @ffi.Js) -> @ffi.Js =
 ///|
 /// The value of the success before this failure, or undefined.
 extern "js" fn ffi_result_previous(result : @ffi.Js) -> @ffi.Js =
-  #| (result) => result.previousSuccess._tag === "Some" ? result.previousSuccess.value : undefined
+  #| (result) => (result && result.previousSuccess && result.previousSuccess._tag === "Some") ? result.previousSuccess.value : undefined
 
 ///|
 #module("effect/Exit")
 extern "js" fn ffi_exit_fail_cause(cause : @ffi.Js) -> @ffi.Js = "failCause"
 
 ///|
-extern "js" fn ffi_is_undefined(value : @ffi.Js) -> Bool =
-  #| (value) => value === undefined
+fn ffi_is_undefined(value : @ffi.Js) -> Bool {
+  @ffi.ffi_is_undefined(value)
+}
 
 ///|
 #module("effect/reactivity/Atom")
@@ -213,12 +214,14 @@ extern "js" fn ffi_atom_ref_subscribe(
 extern "js" fn ffi_atom_fn_sync(f : (@ffi.Js, @ffi.Js) -> @ffi.Js) -> @ffi.Js = "fnSync"
 
 ///|
-extern "js" fn ffi_option_is_some(opt : @ffi.Js) -> Bool =
-  #| (opt) => opt !== null && opt !== undefined && opt._tag === "Some"
+fn ffi_option_is_some(opt : @ffi.Js) -> Bool {
+  @ffi.ffi_option_is_some(opt)
+}
 
 ///|
-extern "js" fn ffi_option_value(opt : @ffi.Js) -> @ffi.Js =
-  #| (opt) => opt.value
+fn ffi_option_value(opt : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_option_value(opt)
+}
 
 ///|
 extern "js" fn ffi_fn_ctx_get(ctx : @ffi.Js, atom : @ffi.Js) -> @ffi.Js =

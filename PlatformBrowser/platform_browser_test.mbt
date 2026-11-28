@@ -69,9 +69,21 @@ test "PlatformBrowser: typed Layer and Effect construction is lazy" {
     digest_layer,
     fn(http, kvs, ws, digest) { BrowserEnv::{ http, kvs, ws, digest, } },
   )
-  let _clipboard : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformBrowser.clipboard_layer()
-  let _geo : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformBrowser.geolocation_layer()
-  let _perms : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformBrowser.permissions_layer()
+  let _clipboard : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Clipboard],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.clipboard_layer()
+  let _geo : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Geolocation],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.geolocation_layer()
+  let _perms : @Effect.Layer[
+    @Effect.Provided[@PlatformBrowser.Permissions],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBrowser.permissions_layer()
 
   let rt : @Effect.ManagedRuntime[BrowserEnv, @Effect.NoError] = @Effect.ManagedRuntime::make(
     browser_layer,

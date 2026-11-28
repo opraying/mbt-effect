@@ -180,6 +180,31 @@ pub fn ChatCompletionStreamEvent::to_json(
 }
 
 ///|
+/// Options object for `@effect/ai-openai-compat/OpenAiClient`.
+///
+/// - **Upstream**: `@effect/ai-openai-compat/OpenAiClient.OpenAiClient`
+#external
+pub type OpenAiClientOptions
+
+///|
+/// Construct `OpenAiClientOptions` from a JSON object.
+///
+/// - **Extension**: JSON constructor for `OpenAiClientOptions`.
+pub fn OpenAiClientOptions::from_json(json : Json) -> OpenAiClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// Construct `OpenAiLanguageModelOverrides` from a JSON object.
+///
+/// - **Extension**: JSON constructor for `OpenAiLanguageModelOverrides`.
+pub fn OpenAiLanguageModelOverrides::from_json(
+  json : Json,
+) -> OpenAiLanguageModelOverrides {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 #module("@effect/ai-openai-compat/OpenAiClient")
 extern "js" fn ffi_curated_compat_client_make(
   options : OpenAiClientOptions,
@@ -351,6 +376,11 @@ pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(
 }
 
 ///|
+/// Options object for `open_ai_language_model_make`.
+#external
+pub type OpenAiLanguageModelArgs0
+
+///|
 /// Creates an OpenAI-compatible `LanguageModel` service requiring `HasOpenAiClient` (`OpenAiLanguageModel.make`).
 ///
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiLanguageModel.make`
@@ -455,6 +485,16 @@ pub fn[E, RIn : HasOpenAiClient] open_ai_language_model_model(
     ),
   )
 }
+
+///|
+/// Options object for `open_ai_embedding_model_make`.
+#external
+pub type OpenAiEmbeddingModelArgs0
+
+///|
+/// Options handle for `open_ai_embedding_model_model`.
+#external
+pub type OpenAiEmbeddingModelOptionsHandle
 
 ///|
 /// Creates an OpenAI-compatible `EmbeddingModel` service requiring `HasOpenAiClient` (`OpenAiEmbeddingModel.make`).

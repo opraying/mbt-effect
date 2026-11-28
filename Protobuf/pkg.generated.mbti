@@ -146,7 +146,7 @@ pub fn DescriptorRegistry::extension(Self, String) -> ExtensionDescriptor raise 
 pub fn DescriptorRegistry::find_extension(Self, String, Int32) -> ExtensionDescriptor raise ProtobufError
 pub fn DescriptorRegistry::from_descriptor_set(Bytes) -> Self raise ProtobufError
 pub fn DescriptorRegistry::from_file_json(String) -> Self raise ProtobufError
-pub fn DescriptorRegistry::from_message_fields(String, Array[FieldSpec], package_name? : String) -> Self raise ProtobufError
+pub fn DescriptorRegistry::from_message_fields(String, ArrayView[FieldSpec], package_name? : String) -> Self raise ProtobufError
 pub fn DescriptorRegistry::message(Self, String) -> MessageDescriptor raise ProtobufError
 
 #external

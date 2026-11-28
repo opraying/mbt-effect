@@ -43,15 +43,15 @@ pub fn[V, R] migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[Re
 
 pub fn[R] migrator_from_glob_empty() -> @Effect.Effect[Array[(Int32, String)], SqlError, R]
 
-pub fn[S, E, R : HasSqlClient] model_make_repository(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R]
+pub fn[S, T, E, R : HasSqlClient] model_make_repository(S, table_name~ : String, span_prefix~ : String, id_column~ : T) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R]
 
-pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(S, options? : SqlModelOptionsHandle) -> @Effect.Effect[SqlModelMakeResolversResult, E, R]
+pub fn[S, T, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(S, table_name~ : String, span_prefix~ : String, id_column~ : T) -> @Effect.Effect[SqlModelMakeResolversResult, E, R]
 
-pub fn resolver_grouped(SqlResolverOptionsHandle) -> RequestResolver
+pub fn resolver_grouped(SqlResolverOptionsHandle) -> @Effect.RequestResolver
 
 pub fn[T] resolver_sql_request(T) -> SqlRequest
 
-pub fn resolver_void_(SqlResolverOptionsHandle) -> RequestResolver
+pub fn resolver_void_(SqlResolverOptionsHandle) -> @Effect.RequestResolver
 
 pub fn[R : HasSqlClient] run_migrations(Map[String, @Effect.Effect[Unit, SqlError, SqlClientEnv]], table? : String) -> @Effect.Effect[Array[(Int32, String)], SqlError, R]
 
@@ -200,7 +200,7 @@ pub fn Literal::value(Self) -> String
 pub type Parameter
 pub fn Parameter::tag(Self) -> String
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum PrimitiveKind {
   Date
   Int8Array
@@ -215,6 +215,7 @@ pub fn PrimitiveKind::equal(Self, Self) -> Bool
 pub fn PrimitiveKind::from_string(String) -> Self?
 pub fn PrimitiveKind::not_equal(Self, Self) -> Bool
 pub fn PrimitiveKind::output(Self, &Logger) -> Unit
+pub fn PrimitiveKind::to_repr(Self) -> @debug.Repr
 pub fn PrimitiveKind::to_string(Self) -> String
 pub impl Show for PrimitiveKind
 
@@ -226,9 +227,6 @@ pub type RecordUpdateHelper
 
 #external
 pub type RecordUpdateHelperSingle
-
-#external
-pub type RequestResolver
 
 #external
 pub type ResolvedMigration
@@ -277,20 +275,20 @@ pub impl @Effect.UpstreamReference for SpanPropagationEnabled
 pub type SqlClient
 pub fn SqlClient::compile(Self, String, params? : ArrayView[SqlParam], without_transform? : Bool) -> (String, Array[SqlParam])
 pub fn SqlClient::driver(Self) -> String
-pub fn[R] SqlClient::execute(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Unit, SqlError, R]
-pub fn[R] SqlClient::execute_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Unit, SqlError, R]
+pub fn[R] SqlClient::execute(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Unit, SqlError, R]
+pub fn[R] SqlClient::execute_with(Self, String, ArrayView[&ToSqlParam]) -> @Effect.Effect[Unit, SqlError, R]
 pub fn[E, RIn] SqlClient::mock_layer_async((String, Array[SqlParam]) -> Result[Array[Row], String]) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
-pub fn[R] SqlClient::query(Self, String, params? : Array[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
 pub fn[R] SqlClient::query_raw_json(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[@json.Json, SqlError, R]
 pub fn[R] SqlClient::query_stream(Self, String, params? : ArrayView[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
 pub fn[R] SqlClient::query_unprepared(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
 pub fn[R] SqlClient::query_values(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R]
 pub fn[R] SqlClient::query_values_unprepared(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Array[SqlParam]], SqlError, R]
-pub fn[R] SqlClient::query_with(Self, String, Array[&ToSqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
+pub fn[R] SqlClient::query_with(Self, String, ArrayView[&ToSqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
 pub fn[R] SqlClient::query_without_transform(Self, String, params? : ArrayView[SqlParam]) -> @Effect.Effect[Array[Row], SqlError, R]
 pub fn SqlClient::service_id() -> String
-pub fn[R] SqlClient::stream(Self, String, params? : Array[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
-pub fn[R] SqlClient::stream_with(Self, String, Array[&ToSqlParam]) -> @Stream.Stream[Row, SqlError, R]
+pub fn[R] SqlClient::stream(Self, String, params? : ArrayView[SqlParam]) -> @Stream.Stream[Row, SqlError, R]
+pub fn[R] SqlClient::stream_with(Self, String, ArrayView[&ToSqlParam]) -> @Stream.Stream[Row, SqlError, R]
 pub fn[A, R] SqlClient::with_transaction(Self, @Effect.Effect[A, SqlError, R]) -> @Effect.Effect[A, SqlError, R]
 pub fn[A, E : Error, R] SqlClient::with_transaction_widen(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub impl @Effect.ServiceTag for SqlClient
@@ -330,13 +328,10 @@ pub type SqlModelMakeRepositoryResult
 
 #external
 pub type SqlModelMakeResolversResult
-pub fn SqlModelMakeResolversResult::delete_(Self) -> RequestResolver
-pub fn SqlModelMakeResolversResult::find_by_id(Self) -> RequestResolver
-pub fn SqlModelMakeResolversResult::insert(Self) -> RequestResolver
-pub fn SqlModelMakeResolversResult::insert_void(Self) -> RequestResolver
-
-#external
-pub type SqlModelOptionsHandle
+pub fn SqlModelMakeResolversResult::delete_(Self) -> @Effect.RequestResolver
+pub fn SqlModelMakeResolversResult::find_by_id(Self) -> @Effect.RequestResolver
+pub fn SqlModelMakeResolversResult::insert(Self) -> @Effect.RequestResolver
+pub fn SqlModelMakeResolversResult::insert_void(Self) -> @Effect.RequestResolver
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SqlParam {

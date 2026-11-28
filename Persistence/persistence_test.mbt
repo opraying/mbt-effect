@@ -861,7 +861,7 @@ async test "PersistedQueue: PersistedQueueError::from_raw and persisted_queue_ma
       @Persistence.PersistencePersistedQueue,
       @Effect.NoError,
       @Effect.NoEnv,
-    ] = fn(f) { f.make() }
+    ] = fn(f) { f.make(name="q", schema=@Schema.string()) }
     ignore(factory)
     true
   })

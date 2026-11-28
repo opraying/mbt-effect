@@ -1,12 +1,14 @@
 // ---- Shared Result / Try helpers ------------------------------------------------
 
 ///|
-extern "js" fn ffi_result_is_success(res : @ffi.Js) -> Bool =
-  #| (res) => res._tag === "Success"
+fn ffi_result_is_success(res : @ffi.Js) -> Bool {
+  @ffi.ffi_result_is_ok(res)
+}
 
 ///|
-extern "js" fn ffi_result_ok_val(res : @ffi.Js) -> @ffi.Js =
-  #| (res) => res.success
+fn ffi_result_ok_val(res : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_result_ok(res)
+}
 
 ///|
 extern "js" fn ffi_result_err_msg(res : @ffi.Js) -> String =
@@ -352,18 +354,22 @@ extern "js" fn ffi_semver_compare_core(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "c
 extern "js" fn ffi_semver_same_core(a : @ffi.Js, b : @ffi.Js) -> Bool = "sameCore"
 
 ///|
-extern "js" fn ffi_semver_range_any() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/SemVerRange").any;
-  #| }
+fn ffi_semver_range_any() -> @ffi.Js {
+  @ffi.js(ffi_sem_ver_range_parse_unsafe("*"))
+}
 
 ///|
-extern "js" fn ffi_jp_decode_uri_fragment(frag : String) -> @ffi.Js =
-  #| (frag) => {
+#module("effect/JsonPointer")
+extern "js" fn ffi_jp_decode_uri_fragment_raw(frag : String) -> @ffi.Js = "decodeUriFragment"
+
+///|
+extern "js" fn ffi_jp_decode_uri_fragment_try(
+  decode : (String) -> @ffi.Js,
+  frag : String,
+) -> @ffi.Js =
+  #| (decode, frag) => {
   #|   try {
-  #|     const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|     const val = req("effect/JsonPointer").decodeUriFragment(frag);
+  #|     const val = decode(frag);
   #|     if (val === undefined) return { ok: false, error: "Invalid JSON Pointer URI fragment: " + frag };
   #|     return { ok: true, value: val };
   #|   } catch (e) {
@@ -373,6 +379,11 @@ extern "js" fn ffi_jp_decode_uri_fragment(frag : String) -> @ffi.Js =
   #|     return { ok: false, error: msg };
   #|   }
   #| }
+
+///|
+fn ffi_jp_decode_uri_fragment(frag : String) -> @ffi.Js {
+  ffi_jp_decode_uri_fragment_try(ffi_jp_decode_uri_fragment_raw, frag)
+}
 
 ///|
 #module("effect/JsonPointer")
@@ -413,11 +424,11 @@ extern "js" fn ffi_cron_parse_error_make(
 
 ///|
 extern "js" fn ffi_data_err_message(err : @ffi.Js) -> String =
-  #| (e) => typeof e.message === "string" ? e.message : String(e)
+  #| (e) => (e !== null && typeof e === "object" && typeof e.message === "string") ? e.message : String(e)
 
 ///|
 extern "js" fn ffi_data_err_has_input(err : @ffi.Js) -> Bool =
-  #| (e) => typeof e.input === "string"
+  #| (e) => e !== null && typeof e === "object" && typeof e.input === "string"
 
 ///|
 extern "js" fn ffi_data_err_input(err : @ffi.Js) -> String =

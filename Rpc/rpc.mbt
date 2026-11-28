@@ -697,7 +697,7 @@ pub type RpcHandlers
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[E, RIn] RpcGroup::to_layer(
   self : RpcGroup,
-  entries : Array[HandlerEntry],
+  entries : ArrayView[HandlerEntry],
 ) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn] {
   let pairs : Array[@ffi.Js] = entries.map(fn(e) {
     @ffi.ffi_pair(@ffi.js(e.tag), e.fn_js)
@@ -1621,6 +1621,13 @@ pub fn Parser::decode(self : Parser, chunk : String) -> Array[Json] raise {
 }
 
 // ---- RpcServer & ServerProtocol (effect/rpc/RpcServer) ------------------------
+
+///|
+/// Encoded client-to-server RPC protocol envelope (`FromClientEncoded`).
+///
+/// - **Upstream**: `effect/rpc/RpcMessage.FromClientEncoded`
+#external
+pub type FromClientEncoded
 
 ///|
 /// Construct a `FromClientEncoded` envelope from `Json` for protocol/server tests.

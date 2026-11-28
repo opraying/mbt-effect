@@ -17,16 +17,19 @@ extern "js" fn ffi_cron_parse(
   #| }
 
 ///|
-extern "js" fn ffi_cron_ok(res : @ffi.Js) -> Bool =
-  #| (res) => res._tag === "Success"
+fn ffi_cron_ok(res : @ffi.Js) -> Bool {
+  @ffi.ffi_result_is_ok(res)
+}
 
 ///|
-extern "js" fn ffi_cron_val(res : @ffi.Js) -> @ffi.Js =
-  #| (res) => res.success
+fn ffi_cron_val(res : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_result_ok(res)
+}
 
 ///|
-extern "js" fn ffi_cron_err(res : @ffi.Js) -> @ffi.Js =
-  #| (res) => res.failure
+fn ffi_cron_err(res : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_result_err(res)
+}
 
 ///|
 #module("effect/Schedule")
@@ -107,9 +110,10 @@ extern "js" fn ffi_schedule_modify_delay(
 ) -> @ffi.Js = "modifyDelay"
 
 ///|
-extern "js" fn ffi_sched_res_is_success(r : @ffi.Js) -> Bool =
-  #| (r) => Boolean(r && r._tag === "Success")
+fn ffi_sched_res_is_success(r : @ffi.Js) -> Bool {
+  @ffi.ffi_result_is_ok(r)
+}
 
 ///|
 extern "js" fn ffi_sched_res_val(r : @ffi.Js) -> @ffi.Js =
-  #| (r) => r._tag === "Success" ? r.success : r.failure
+  #| (r) => (r !== null && typeof r === "object" && r._tag === "Success") ? r.success : (r == null ? undefined : r.failure)

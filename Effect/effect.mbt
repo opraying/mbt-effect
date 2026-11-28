@@ -1155,7 +1155,7 @@ pub fn[A, E, R] Effect::catch_tag(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4987
 pub fn[A, E, R] Effect::catch_tags(
   self : Effect[A, E, R],
-  handlers : Array[(String, (E) -> Effect[A, E, R])],
+  handlers : ArrayView[(String, (E) -> Effect[A, E, R])],
 ) -> Effect[A, E, R] {
   let tags = FixedArray::makei(handlers.length(), fn(i) { handlers[i].0 })
   let fns = FixedArray::makei(handlers.length(), fn(i) {

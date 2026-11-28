@@ -308,7 +308,13 @@ pub extern "js" fn ffi_tag_error(
   plain : Bool,
 ) -> Js =
   #| (e, tag, fields, plain) => {
+  #|   if (e === null || typeof e !== "object") {
+  #|     throw new Error("opraying/effect: TaggedError \"" + tag + "\" must be a MoonBit suberror object");
+  #|   }
   #|   const proto = Object.getPrototypeOf(e);
+  #|   if (!plain && (proto === null || proto === Object.prototype || !Object.hasOwn(proto, "$tag"))) {
+  #|     throw new Error("opraying/effect: TaggedError \"" + tag + "\" prototype decoration requires a MoonBit suberror constructor");
+  #|   }
   #|   if (plain || !Object.hasOwn(proto, "_tag")) {
   #|     let arity = 0;
   #|     while (Object.hasOwn(e, "_" + arity)) arity++;
@@ -366,7 +372,12 @@ pub extern "js" fn ffi_error_message(e : Js) -> String =
 
 ///|
 pub extern "js" fn ffi_get(value : Js, field : String) -> Js =
-  #| (value, field) => value[field]
+  #| (value, field) => value == null ? undefined : value[field]
+
+///|
+/// Read a string property from a JS value safely, returning `""` if nullish or non-string.
+pub extern "js" fn ffi_get_string(value : Js, field : String) -> String =
+  #| (value, field) => (value != null && typeof value[field] === "string") ? value[field] : ""
 
 ///|
 pub extern "js" fn ffi_same(a : Js, b : Js) -> Bool =
@@ -1256,6 +1267,23 @@ pub extern "js" fn ffi_i64_out(x : Int64) -> Js =
   #| (x) => BigInt.asIntN(64, x)
 
 ///|
+extern "js" fn ffi_i64_from_js_raw(neg_one : Js, v : Js) -> Int64 =
+  #| (negOne, v) => {
+  #|   const b = typeof v === "bigint" ? v : BigInt(Math.trunc(Number(v)));
+  #|   if (typeof negOne === "bigint") {
+  #|     return negOne < 0n ? BigInt.asIntN(64, b) : BigInt.asUintN(64, b);
+  #|   }
+  #|   const u = BigInt.asUintN(64, b);
+  #|   return { hi: Number((u >> 32n) & 0xffffffffn) | 0, lo: Number(u & 0xffffffffn) | 0 };
+  #| }
+
+///|
+/// Normalize a JS `BigInt` (or integral number) into MoonBit's internal `Int64` representation.
+pub fn ffi_to_i64(v : Js) -> Int64 {
+  ffi_i64_from_js_raw(js(-1L), v)
+}
+
+///|
 /// Normalize a MoonBit `UInt` to an unsigned 32-bit JS number (`>>> 0`).
 pub extern "js" fn ffi_u32_out(x : UInt32) -> Js =
   #| (x) => x >>> 0
@@ -1287,6 +1315,11 @@ pub extern "js" fn ffi_same_proto(a : Js, b : Js) -> Bool =
   #|   const pa = Object.getPrototypeOf(a);
   #|   return pa !== null && pa === Object.getPrototypeOf(b);
   #| }
+
+///|
+/// Return a defensive copy of a JS `Uint8Array` / MoonBit `Bytes` to prevent aliasing mutation.
+pub extern "js" fn ffi_bytes_clone(b : Bytes) -> Bytes =
+  #| (b) => b.slice()
 
 ///|
 #module("effect/Schema")

@@ -273,7 +273,9 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       "effect/schema/isMinLength",
       payload_num_schema("minLength"),
       fn(inp) {
-        let n : Int32 = ffi_field(ffi_reviver_payload(inp), "minLength").cast()
+        let n = @ffi.ffi_to_int32(
+          ffi_field(ffi_reviver_payload(inp), "minLength"),
+        )
         let flt : Filter[String] = is_min_length(n)
         @ffi.js(flt)
       },
@@ -282,7 +284,9 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       "effect/schema/isMaxLength",
       payload_num_schema("maxLength"),
       fn(inp) {
-        let n : Int32 = ffi_field(ffi_reviver_payload(inp), "maxLength").cast()
+        let n = @ffi.ffi_to_int32(
+          ffi_field(ffi_reviver_payload(inp), "maxLength"),
+        )
         let flt : Filter[String] = is_max_length(n)
         @ffi.js(flt)
       },
@@ -292,8 +296,8 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       payload_range_int_schema(),
       fn(inp) {
         let p = ffi_reviver_payload(inp)
-        let min : Int32 = ffi_field(p, "minimum").cast()
-        let max : Int32 = ffi_field(p, "maximum").cast()
+        let min = @ffi.ffi_to_int32(ffi_field(p, "minimum"))
+        let max = @ffi.ffi_to_int32(ffi_field(p, "maximum"))
         let flt : Filter[String] = is_between_length(min, max)
         @ffi.js(flt)
       },
@@ -302,7 +306,9 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       "effect/schema/isMinCodePoints",
       payload_num_schema("minCodePoints"),
       fn(inp) {
-        let n : Int32 = ffi_field(ffi_reviver_payload(inp), "minCodePoints").cast()
+        let n = @ffi.ffi_to_int32(
+          ffi_field(ffi_reviver_payload(inp), "minCodePoints"),
+        )
         @ffi.js(is_min_code_points(n))
       },
     ),
@@ -310,7 +316,9 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       "effect/schema/isMaxCodePoints",
       payload_num_schema("maxCodePoints"),
       fn(inp) {
-        let n : Int32 = ffi_field(ffi_reviver_payload(inp), "maxCodePoints").cast()
+        let n = @ffi.ffi_to_int32(
+          ffi_field(ffi_reviver_payload(inp), "maxCodePoints"),
+        )
         @ffi.js(is_max_code_points(n))
       },
     ),
@@ -319,8 +327,8 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       payload_range_int_schema(),
       fn(inp) {
         let p = ffi_reviver_payload(inp)
-        let min : Int32 = ffi_field(p, "minimum").cast()
-        let max : Int32 = ffi_field(p, "maximum").cast()
+        let min = @ffi.ffi_to_int32(ffi_field(p, "minimum"))
+        let max = @ffi.ffi_to_int32(ffi_field(p, "maximum"))
         @ffi.js(is_between_code_points(min, max))
       },
     ),
@@ -342,7 +350,7 @@ fn standard_revivers() -> FixedArray[@ffi.Js] {
       if ffi_is_null(v) || ffi_is_undefined(v) {
         @ffi.js(is_uuid())
       } else {
-        let ver : Int32 = v.cast()
+        let ver = @ffi.ffi_to_int32(v)
         @ffi.js(is_uuid(version=ver))
       }
     }),

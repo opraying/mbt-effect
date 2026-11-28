@@ -20,21 +20,19 @@ pub(open) trait HasScope {
 
 ///|
 /// An environment with nothing but a `Scope`: `Effect<_, _, Scope>`.
-pub struct ScopeOnly {
-  scope : Provided[Scope]
-}
+pub struct ScopeOnly(Provided[Scope])
 
 ///|
 /// The proof for `provide`-style functions: `(Provided[Scope]) -> ScopeOnly`.
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn ScopeOnly::new(scope : Provided[Scope]) -> ScopeOnly {
-  { scope, }
+  ScopeOnly(scope)
 }
 
 ///|
 pub impl HasScope for ScopeOnly with fn scope_cap(self) {
-  self.scope
+  self.0
 }
 
 ///|

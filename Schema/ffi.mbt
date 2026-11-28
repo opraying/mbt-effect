@@ -143,28 +143,34 @@ extern "js" fn ffi_object(
   #| }
 
 ///|
-extern "js" fn ffi_field(object : @ffi.Js, name : String) -> @ffi.Js =
-  #| (object, name) => object[name]
+fn ffi_field(object : @ffi.Js, name : String) -> @ffi.Js {
+  @ffi.ffi_get(object, name)
+}
 
 ///|
-extern "js" fn ffi_is_undefined(value : @ffi.Js) -> Bool =
-  #| (value) => value === undefined
+fn ffi_is_undefined(value : @ffi.Js) -> Bool {
+  @ffi.ffi_is_undefined(value)
+}
 
 ///|
 extern "js" fn ffi_is_null(value : @ffi.Js) -> Bool =
   #| (value) => value === null
 
 ///|
-extern "js" fn ffi_null() -> @ffi.Js =
-  #| () => null
+fn ffi_null() -> @ffi.Js {
+  @ffi.ffi_null()
+}
 
 ///|
 extern "js" fn ffi_json_schema_text(document : @ffi.Js) -> String =
-  #| (document) => JSON.stringify(document.schema)
+  #| (document) => JSON.stringify(document.schema) ?? "null"
 
 ///|
 extern "js" fn ffi_message(error : @ffi.Js) -> String =
-  #| (error) => (error !== null && typeof error === "object" && typeof error.message === "string") ? error.message : String(error)
+  #| (error) => {
+  #|   if (error !== null && typeof error === "object" && typeof error.message === "string") return error.message;
+  #|   try { return String(error); } catch { return "[unprintable error]"; }
+  #| }
 
 ///|
 #module("effect/Schema")
@@ -208,8 +214,9 @@ extern "js" fn ffi_tuple(elements : FixedArray[@ffi.Js]) -> @ffi.Js = "Tuple"
 extern "js" fn ffi_record(key : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "Record"
 
 ///|
-extern "js" fn ffi_tuple_at(tuple : @ffi.Js, index : Int32) -> @ffi.Js =
-  #| (tuple, index) => tuple[index]
+fn ffi_tuple_at(tuple : @ffi.Js, index : Int32) -> @ffi.Js {
+  @ffi.ffi_tuple_at(tuple, index)
+}
 
 ///|
 extern "js" fn ffi_entries(obj : @ffi.Js) -> FixedArray[@ffi.Js] =
@@ -296,23 +303,34 @@ extern "js" fn ffi_json_kind(v : @ffi.Js) -> Int32 =
 ///|
 extern "js" fn ffi_is_json_wire(v : @ffi.Js) -> Bool =
   #| (v) => {
-  #|   const check = (x) => {
+  #|   const seen = new Set();
+  #|   const check = (x, depth) => {
+  #|     if (depth > 64) return false;
   #|     if (x === null || typeof x === "boolean" || typeof x === "string") return true;
   #|     if (typeof x === "number") return Number.isFinite(x);
-  #|     if (Array.isArray(x)) return x.every(check);
   #|     if (typeof x === "object") {
+  #|       if (seen.has(x)) return false;
+  #|       if (Array.isArray(x)) {
+  #|         seen.add(x);
+  #|         const ok = x.every((item) => check(item, depth + 1));
+  #|         seen.delete(x);
+  #|         return ok;
+  #|       }
   #|       const p = Object.getPrototypeOf(x);
   #|       if (p !== Object.prototype && p !== null) return false;
-  #|       return Object.values(x).every(check);
+  #|       seen.add(x);
+  #|       const ok = Object.values(x).every((item) => check(item, depth + 1));
+  #|       seen.delete(x);
+  #|       return ok;
   #|     }
   #|     return false;
   #|   };
-  #|   return check(v);
+  #|   return check(v, 0);
   #| }
 
 ///|
 extern "js" fn ffi_json_pretty(v : @ffi.Js, indent : Int32) -> String =
-  #| (v, indent) => JSON.stringify(v, null, indent)
+  #| (v, indent) => JSON.stringify(v, null, indent) ?? "null"
 
 ///|
 extern "js" fn ffi_json_parse_try(s : String) -> @ffi.Js =
@@ -595,20 +613,24 @@ extern "js" fn ffi_issue_formatter_default() -> (@ffi.Js) -> String = "makeForma
 extern "js" fn ffi_issue_formatter_std_v1() -> (@ffi.Js) -> @ffi.Js = "makeFormatterStandardSchemaV1"
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_eff_succeed(value : @ffi.Js) -> @ffi.Js = "succeed"
+fn ffi_eff_succeed(value : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_succeed(value)
+}
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_eff_fail(error : @ffi.Js) -> @ffi.Js = "fail"
+fn ffi_eff_fail(error : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_fail(error)
+}
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_eff_sync(thunk : () -> @ffi.Js) -> @ffi.Js = "sync"
+fn ffi_eff_sync(thunk : () -> @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_sync(thunk)
+}
 
 ///|
-#module("effect/Option")
-extern "js" fn ffi_opt_some(value : @ffi.Js) -> @ffi.Js = "some"
+fn ffi_opt_some(value : @ffi.Js) -> @ffi.Js {
+  @ffi.ffi_option_some(value)
+}
 
 ///|
 extern "js" fn ffi_filter_and(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js =

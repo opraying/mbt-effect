@@ -851,7 +851,7 @@ async test "LanguageModel responses/getObjectName/capability, Model, Prompt, Too
   )
 
   let pd_factory = @Ai.tool_provider_defined(
-    options=@Ai.ToolOptionsHandle::from_json({
+    @Ai.ToolOptionsHandle::from_json({
       "id": "p.search",
       "customName": "my_search",
       "providerName": "web_search",

@@ -71,8 +71,14 @@ pub fn HttpClientError::message(self : HttpClientError) -> String {
 }
 
 ///|
+let sample_http_client_error : HttpClientError = HttpClientError(
+  reason=Unknown,
+  message="",
+)
+
+///|
 fn decode_http_error_val(e : @ffi.Js) -> HttpClientError {
-  if @ffi.ffi_is_mbt_error(e) {
+  if @ffi.ffi_same_proto(e, @ffi.js(sample_http_client_error)) {
     return e.cast()
   }
   let reason = match ffi_http_err_reason_tag(e) {
@@ -98,11 +104,7 @@ pub fn HttpClientError::from_raw(raw : @Effect.RawError) -> HttpClientError {
 
 ///|
 fn decode_http_error(e : @ffi.Js) -> @ffi.Js {
-  if @ffi.ffi_is_mbt_error(e) {
-    e
-  } else {
-    @ffi.js(decode_http_error_val(e))
-  }
+  @ffi.js(decode_http_error_val(e))
 }
 
 ///|
@@ -152,7 +154,7 @@ pub fn Headers::from_map(entries : Map[String, String]) -> Headers {
 /// - **Upstream**: `effect/http/Headers.fromInput`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L164
-pub fn Headers::from_pairs(pairs : Array[(String, String)]) -> Headers {
+pub fn Headers::from_pairs(pairs : ArrayView[(String, String)]) -> Headers {
   let raw = FixedArray::makei(pairs.length(), fn(i) {
     let (k, v) = pairs[i]
     @ffi.ffi_pair(@ffi.js(k), @ffi.js(v))
@@ -241,8 +243,14 @@ pub fn Headers::remove(self : Headers, key : String) -> Headers {
 /// - **Upstream**: `effect/http/Headers.removeMany`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#removeMany
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L473
-pub fn Headers::remove_many(self : Headers, keys : Array[String]) -> Headers {
-  ffi_headers_remove_many(@ffi.js(self), FixedArray::from_array(keys)).cast()
+pub fn Headers::remove_many(
+  self : Headers,
+  keys : ArrayView[String],
+) -> Headers {
+  ffi_headers_remove_many(
+    @ffi.js(self),
+    FixedArray::makei(keys.length(), fn(i) { keys[i] }),
+  ).cast()
 }
 
 ///|
@@ -360,7 +368,7 @@ pub fn UrlParams::from_map(entries : Map[String, String]) -> UrlParams {
 /// - **Upstream**: `effect/http/UrlParams.fromInput`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L180
-pub fn UrlParams::from_pairs(pairs : Array[(String, String)]) -> UrlParams {
+pub fn UrlParams::from_pairs(pairs : ArrayView[(String, String)]) -> UrlParams {
   let raw = FixedArray::makei(pairs.length(), fn(i) {
     let (k, v) = pairs[i]
     @ffi.ffi_pair(@ffi.js(k), @ffi.js(v))
@@ -421,7 +429,7 @@ pub fn UrlParams::append(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L595
 pub fn UrlParams::append_all(
   self : UrlParams,
-  entries : Array[(String, String)],
+  entries : ArrayView[(String, String)],
 ) -> UrlParams {
   ffi_url_params_append_all(
     @ffi.js(self),

@@ -434,11 +434,14 @@ pub fn[R] SocketWriter::close(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#fromTransformStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L1330
 pub fn[E, R] Socket::mock_duplex(
-  incoming : Array[String],
+  incoming : ArrayView[String],
   on_write : (String) -> Unit,
 ) -> @Effect.Effect[Socket, E, R] {
   let acquire = @ffi.ffi_sync(fn() {
-    ffi_mock_transform_stream(FixedArray::from_array(incoming), on_write)
+    ffi_mock_transform_stream(
+      FixedArray::makei(incoming.length(), fn(i) { incoming[i] }),
+      on_write,
+    )
   })
   @Effect.unsafe_from_js(ffi_socket_from_transform(acquire))
 }

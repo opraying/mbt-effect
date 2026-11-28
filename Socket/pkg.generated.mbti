@@ -156,7 +156,7 @@ pub fn[R] DatagramSocketWriter::write_string(Self, String, host? : String, port?
 pub type Socket
 pub fn[R : @Effect.HasScope] Socket::from_web_socket(@Effect.Effect[WebSocket, SocketError, R]) -> @Effect.Effect[Self, SocketError, R]
 pub fn[E, R] Socket::make_duplex() -> @Effect.Effect[(Self, Self), E, R]
-pub fn[E, R] Socket::mock_duplex(Array[String], (String) -> Unit) -> @Effect.Effect[Self, E, R]
+pub fn[E, R] Socket::mock_duplex(ArrayView[String], (String) -> Unit) -> @Effect.Effect[Self, E, R]
 pub fn[R : @Effect.HasScope] Socket::reader(Self) -> @Effect.Effect[SocketReader, SocketError, R]
 pub fn[R : @Effect.HasScope] Socket::reader_bytes(Self) -> @Effect.Effect[@Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv], SocketError, R]
 pub fn[R : @Effect.HasScope] Socket::reader_string(Self, encoding? : String) -> @Effect.Effect[@Effect.Effect[Array[String], SocketError, @Effect.NoEnv], SocketError, R]
@@ -192,7 +192,7 @@ pub fn[R] SocketReader::pull_strings(Self) -> @Effect.Effect[Array[String], Sock
 #external
 pub type SocketServer
 pub fn SocketServer::address(Self) -> SocketServerAddress
-pub fn[E, R] SocketServer::run(Self, (Socket) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[E, R] SocketServer::run(Self, (Socket) -> @Effect.Effect[Unit, E, R]) -> @Effect.Effect[Unit, SocketServerError, R]
 pub fn SocketServer::service_id() -> String
 pub impl @Effect.ServiceTag for SocketServer
 

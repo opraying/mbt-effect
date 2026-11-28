@@ -245,6 +245,11 @@ pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(
 }
 
 ///|
+/// Options object for `anthropic_language_model_make`.
+#external
+pub type AnthropicLanguageModelArgs0
+
+///|
 /// Creates an Anthropic `LanguageModel` service requiring `HasAnthropicClient` (`AnthropicLanguageModel.make`).
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.make`

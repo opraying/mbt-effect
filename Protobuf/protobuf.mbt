@@ -688,7 +688,7 @@ pub type MessageDescriptor
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufDescriptor.ts#L476
 pub fn DescriptorRegistry::from_message_fields(
   message_name : String,
-  fields : Array[FieldSpec],
+  fields : ArrayView[FieldSpec],
   package_name? : String,
 ) -> DescriptorRegistry raise ProtobufError {
   let raw_fields = FixedArray::makei(fields.length(), fn(i) {

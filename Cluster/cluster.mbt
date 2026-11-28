@@ -125,7 +125,7 @@ pub fn[R] EntityHandlerEntry::lift(
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[E, RIn : HasSharding] Entity::stateless_layer(
   self : Entity,
-  handlers : Array[EntityHandlerEntry],
+  handlers : ArrayView[EntityHandlerEntry],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   let tags = FixedArray::makei(handlers.length(), fn(i) { handlers[i].tag })
@@ -495,6 +495,11 @@ pub fn CronSchedule::skip_if_older_than(
 ) -> @Effect.Duration {
   ffi_cl_get_prop(@ffi.js(self), "skipIfOlderThan").cast()
 }
+
+///|
+/// Options object for `cron_make`.
+#external
+pub type ClusterCronOptionsHandle
 
 ///|
 /// Construct a `ClusterCronOptionsHandle` for `cron_make`.
@@ -1506,11 +1511,10 @@ pub fn envelope_request_transform() -> @Schema.Transformation[
   @Effect.NoEnv,
 ] {
   ffi_cl_st_transform(
-    ffi_cl_st_transform_opts(fn(u) { @ffi.js(ffi_envelope_make_request(u)) }, fn(
-      u,
-    ) {
-      u
-    }),
+    ffi_cl_st_transform_opts(
+      fn(u) { @ffi.js(ffi_envelope_make_request(u.cast())) },
+      fn(u) { u },
+    ),
   ).cast()
 }
 
@@ -1830,6 +1834,11 @@ pub fn[E, RIn : HasSharding] Entity::to_layer_queue(
 }
 
 ///|
+/// Options object for `entity_resource_make`.
+#external
+pub type EntityResourceOptionsHandle
+
+///|
 /// Construct `EntityResourceOptionsHandle` for `entity_resource_make`.
 ///
 /// - **Extension**: Constructor helper for `EntityResourceOptionsHandle`.
@@ -2055,6 +2064,13 @@ pub fn PodStatus::conditions(self : PodStatus) -> Array[PodCondition] {
   }
   out
 }
+
+///|
+/// Kubernetes Pod specification handle (`effect/cluster/K8sHttpClient.Pod`).
+///
+/// - **Upstream**: `effect/cluster/K8sHttpClient.Pod`
+#external
+pub type Pod
 
 ///|
 /// Effect creating a Kubernetes pod creation runner `(Pod) -> Effect[PodStatus, NoError, RPod]`.
@@ -2335,7 +2351,7 @@ pub fn message_storage_noop() -> MessageStorage {
     eff_success,
     fn(v) { ffi_cl_effect_succeed(v) },
   )
-  ffi_cl_effect_run_sync(ffi_message_storage_make(obj)).cast()
+  ffi_cl_effect_run_sync(ffi_message_storage_make(obj.cast())).cast()
 }
 
 // -----------------------------------------------------------------------------
@@ -2705,6 +2721,13 @@ pub fn[E, R : @Rpc.HasProtocol + @Effect.HasScope] runners_make_rpc_client() -> 
 // -----------------------------------------------------------------------------
 // Sharding methods
 // -----------------------------------------------------------------------------
+
+///|
+/// Entity/singleton registration event emitted by `Sharding.getRegistrationEvents`.
+///
+/// - **Upstream**: `effect/cluster/ShardingRegistrationEvent.ShardingRegistrationEvent`
+#external
+pub type ShardingRegistrationEvent
 
 ///|
 /// Return a `Stream` of entity and singleton registration events emitted by this runner.

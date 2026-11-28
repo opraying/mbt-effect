@@ -54,37 +54,18 @@ test "Providers: Redacted secrets, Stdio test layer, and PlatformServices bundle
 }
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_test_effect_fail(
-  err : @Providers.TerminalImpl,
-) -> @Providers.TerminalImpl = "fail"
-
-///|
-extern "js" fn ffi_make_failing_terminal_impl(
-  fail_fn : (@Providers.TerminalImpl) -> @Providers.TerminalImpl,
-) -> @Providers.TerminalImpl =
-  #| (failFn) => {
-  #|   const err = {
-  #|     _tag: "PlatformError",
-  #|     message: "tty permission denied",
-  #|     reason: {
-  #|       _tag: "PermissionDenied",
-  #|       module: "Terminal",
-  #|       method: "display",
-  #|       pathOrDescriptor: "/dev/tty",
-  #|       description: "tty permission denied",
-  #|     },
-  #|   };
-  #|   const failEff = failFn(err);
-  #|   return {
-  #|     columns: failEff,
-  #|     rows: failEff,
-  #|     size: failEff,
-  #|     readInput: failEff,
-  #|     readLine: failEff,
-  #|     display: () => failEff,
-  #|   };
-  #| }
+extern "js" fn ffi_make_tty_platform_error_raw() -> @Effect.RawError =
+  #| () => ({
+  #|   _tag: "PlatformError",
+  #|   message: "tty permission denied",
+  #|   reason: {
+  #|     _tag: "PermissionDenied",
+  #|     module: "Terminal",
+  #|     method: "display",
+  #|     pathOrDescriptor: "/dev/tty",
+  #|     description: "tty permission denied",
+  #|   },
+  #| })
 
 ///|
 test "Providers: Terminal read_line/size/QuitError, Stdio capture, and PlatformError decoding" {
@@ -172,8 +153,16 @@ test "Providers: Terminal read_line/size/QuitError, Stdio capture, and PlatformE
   assert_eq(stderr_buf, ["hello err"])
 
   // 4. Terminal::display preserves full PlatformError via PlatformError::from_raw
+  let tty_err = @FileSystem.PlatformError::from_raw(
+    ffi_make_tty_platform_error_raw(),
+  )
   let bad_term = @Providers.terminal_make(
-    ffi_make_failing_terminal_impl(ffi_test_effect_fail),
+    columns=@Effect.succeed(80.0),
+    rows=@Effect.succeed(24.0),
+    size=@Effect.die("unused"),
+    read_input=@Effect.die("unused"),
+    read_line=@Effect.fail(@Providers.QuitError(message="eof")),
+    display=fn(_) { @Effect.fail(tty_err) },
   )
   let err_res : @Effect.Effect[
     (@FileSystem.Reason, String, String?),

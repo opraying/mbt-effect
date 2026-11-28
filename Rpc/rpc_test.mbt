@@ -20,6 +20,30 @@ struct HandlersOnly {
 }
 
 ///|
+struct HandlersAndSer {
+  handlers : @Effect.Provided[@Rpc.RpcHandlers]
+  ser : @Effect.Provided[@Rpc.RpcSerialization]
+}
+
+///|
+struct TestRpcSerEnv {
+  ser : @Effect.Provided[@Rpc.RpcSerialization]
+  scope : @Effect.Provided[@Effect.Scope]
+}
+
+///|
+impl @Rpc.HasRpcSerialization for TestRpcSerEnv with fn rpc_serialization_cap(
+  self,
+) {
+  self.ser
+}
+
+///|
+impl @Effect.HasScope for TestRpcSerEnv with fn scope_cap(self) {
+  self.scope
+}
+
+///|
 async test "Rpc: typed unary & streaming procedures over Schema codecs via RpcTest" {
   let get_user = @Rpc.Rpc::make(
     "GetUser",
@@ -946,16 +970,20 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
   ] = http_grp.to_layer([
     http_ping.handler(fn(n) { @Effect.succeed("pong:" + n.to_string()) }),
   ])
-  let ser_layer : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @Rpc.serialization_layer_json()
+  let ser_layer : @Effect.Layer[
+    @Effect.Provided[@Rpc.RpcSerialization],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Rpc.serialization_layer_json()
   let srv_layer = @Effect.Layer::merge2(handlers_layer, ser_layer, fn(
     handlers,
-    _u,
+    ser,
   ) {
-    HandlersOnly::{ handlers, }
+    HandlersAndSer::{ handlers, ser, }
   })
 
   let srv_msgs : Array[Json] = []
-  let srv_session : @Effect.Effect[(Int32, String, Int32), Error, TestRpcEnv] = @Effect.gen(g => {
+  let srv_session : @Effect.Effect[(Int32, String, Int32), Error, TestRpcSerEnv] = @Effect.gen(g => {
       let proto_res = @Rpc.server_make_protocol_with_http_effect().bind(g)
       let proto = proto_res.protocol()
       let _http_eff : @Effect.Effect[
@@ -970,7 +998,7 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
       assert_false(proto.supports_transferables())
       assert_eq(proto.client_ids().bind_ok(g).length(), 0)
       let _codec = proto.codec_for(@Schema.string())
-      assert_eq(proto.disconnects().size_unsafe(), 0.0)
+      assert_eq(proto.disconnects().size_unsafe(), 0)
       proto
       .send(
         0,
@@ -991,9 +1019,7 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
       let srv_opts = @Rpc.RpcServerOptionsHandle::make(on_from_server=fn(msg) {
         @Effect.sync(fn() { srv_msgs.push(msg.to_json()) })
       })
-      let srv = @Rpc.server_make_no_serialization(http_grp, options=srv_opts).bind(
-        g,
-      )
+      let srv = @Rpc.server_make_no_serialization(http_grp, srv_opts).bind(g)
       srv
       .write(
         client_id=7,
@@ -1038,7 +1064,7 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
       )
       let http_req = @Http.server_request_from_client_request(http_cli_req)
       let http_res = inner_http
-        .provide_service_some(http_req, fn(env : TestRpcEnv, req) {
+        .provide_service_some(http_req, fn(env : TestRpcSerEnv, req) {
           RpcHttpReqEnv::{ req, scope: env.scope, }
         })
         .bind_ok(g)
@@ -1050,8 +1076,9 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
     },
   )
   let (http_status, http_body, msg_count) = srv_session
-    .scoped_some(fn(rest : HandlersOnly, scope) -> TestRpcEnv {
-      { handlers: rest.handlers, scope, }
+    .scoped_some(fn(rest : HandlersAndSer, scope) -> TestRpcSerEnv {
+      ignore(rest.handlers)
+      { ser: rest.ser, scope, }
     })
     .provide_layer(srv_layer.widen())
     |> @Async.wait

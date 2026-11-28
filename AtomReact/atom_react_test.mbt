@@ -41,7 +41,7 @@ test "AtomReact: typed Effect construction is lazy without react installed" {
     @AtomReact.FunctionComponentElement,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomReact.registry_context_registry_provider()
+  ] = @AtomReact.registry_context_registry_provider(children=())
   let _builder = make_lazy_react_effects
   let ok : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
     "react-lazy",

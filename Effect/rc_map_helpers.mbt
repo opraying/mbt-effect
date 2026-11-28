@@ -186,6 +186,20 @@ extern "js" fn ffi_lm_opts_with_idle_ttl(
   #| (opts, f) => ({ ...opts, idleTimeToLive: f })
 
 ///|
+/// Options object for `RequestResolver::as_cache` / `RequestResolver::persisted`
+/// with dynamic callback builders (`with_time_to_live`).
+#external
+pub type RequestResolverOptions
+
+///|
+/// Construct a `RequestResolverOptions` handle from a JSON object.
+///
+/// - **Extension**: JSON constructor for `effect/RequestResolver` options.
+pub fn RequestResolverOptions::from_json(json : Json) -> RequestResolverOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 extern "js" fn ffi_rr_opts_with_ttl(
   opts : RequestResolverOptions,
   f : (@ffi.Js, @ffi.Js) -> @ffi.Js,

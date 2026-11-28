@@ -26,8 +26,20 @@ priv struct Driver {
   mut effect : @ffi.Js
   mut wake_ok : (@ffi.Js) -> Unit
   mut wake_err : (@ffi.Js) -> Unit
-  mut handlers_ready : Bool
   mut handlers : @ffi.Js
+}
+
+///|
+fn Driver::arm(
+  self : Driver,
+  effect : @ffi.Js,
+  ok : (@ffi.Js) -> Unit,
+  err : (@ffi.Js) -> Unit,
+) -> Unit {
+  self.state = 1
+  self.effect = effect
+  self.wake_ok = ok
+  self.wake_err = err
 }
 
 ///|
@@ -72,16 +84,13 @@ pub fn[A, E : Error, R] gen(
       effect: empty,
       wake_ok: noop_wake,
       wake_err: noop_wake,
-      handlers_ready: false,
-      handlers: empty,
+      handlers: @ffi.ffi_undefined(),
     }
     run_coroutine(async fn() noraise {
-      let r : Result[A, E] = Ok(body(Gen::of(driver))) catch { e => Err(e) }
-      driver.state = 2
-      driver.effect = match r {
-        Ok(a) => @ffi.ffi_succeed(@ffi.js(a))
-        Err(e) => @ffi.ffi_fail(@ffi.js(e))
+      driver.effect = @ffi.ffi_succeed(@ffi.js(body(Gen::of(driver)))) catch {
+        e => @ffi.ffi_fail(@ffi.js(e))
       }
+      driver.state = 2
     })
     driver.next()
   }).cast()
@@ -92,13 +101,13 @@ fn Driver::next(self : Driver) -> @ffi.Js {
   if self.state == 2 {
     let eff = self.effect
     self.effect = @ffi.js(())
+    self.handlers = @ffi.ffi_undefined()
     eff
   } else if self.state == 1 {
     let eff = self.effect
     self.state = 0
     self.effect = @ffi.js(())
-    if !self.handlers_ready {
-      self.handlers_ready = true
+    if @ffi.ffi_is_undefined(self.handlers) {
       self.handlers = @ffi.ffi_match_handlers(
         fn(e) {
           let k = self.wake_err
@@ -137,7 +146,11 @@ pub async fn[A, E : Error, R] Gen::bind(
   self : Gen[E, R],
   effect : Effect[A, E, R],
 ) -> A raise E {
-  self.bind_other(effect)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    self
+    .driver()
+    .arm(@ffi.js(effect), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  })
 }
 
 ///|
@@ -150,7 +163,15 @@ pub async fn[A, E : Error, E2, R] Gen::bind_map(
   effect : Effect[A, E2, R],
   f : (E2) -> E,
 ) -> A raise E {
-  self.bind(effect.map_error(f))
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    self
+    .driver()
+    .arm(
+      @ffi.js(effect.map_error(f)),
+      unsafe_recast_wake(ok),
+      unsafe_recast_wake(err),
+    )
+  })
 }
 
 ///|
@@ -162,7 +183,11 @@ pub async fn[A, E, R] Gen::bind_ok(
   self : Gen[E, R],
   effect : Effect[A, NoError, R],
 ) -> A noraise {
-  self.bind_other(effect) catch {
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (NoError) -> Unit) {
+    self
+    .driver()
+    .arm(@ffi.js(effect), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  }) catch {
     // NoError has no accessible constructor: no value can arrive here.
     _ => panic()
   }
@@ -179,11 +204,9 @@ pub async fn[A, E, E2 : Error, R] Gen::bind_other(
   effect : Effect[A, E2, R],
 ) -> A raise E2 {
   suspend_coroutine(fn(ok : (A) -> Unit, err : (E2) -> Unit) {
-    let d = self.driver()
-    d.state = 1
-    d.effect = @ffi.js(effect)
-    d.wake_ok = unsafe_recast_wake(ok)
-    d.wake_err = unsafe_recast_wake(err)
+    self
+    .driver()
+    .arm(@ffi.js(effect), unsafe_recast_wake(ok), unsafe_recast_wake(err))
   })
 }
 
@@ -196,7 +219,15 @@ pub async fn[A, E2 : Error, R] Gen::widen(
   self : Gen[Error, R],
   effect : Effect[A, E2, R],
 ) -> A raise Error {
-  self.bind(effect.widen())
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (Error) -> Unit) {
+    self
+    .driver()
+    .arm(
+      @ffi.js(effect.widen()),
+      unsafe_recast_wake(ok),
+      unsafe_recast_wake(err),
+    )
+  })
 }
 
 ///|
@@ -215,9 +246,6 @@ pub fn[A, E : Error, E2 : Error, R] Gen::try_sync(
 }
 
 ///|
-fn[E2 : Error] widen_error(e : E2) -> Error = "%identity"
-
-///|
 /// Run a synchronous `raise E2` computation inside a `Gen[Error, R]` block,
 /// widening `E2` to `Error` automatically.
 ///
@@ -227,9 +255,7 @@ pub fn[A, E2 : Error, R] Gen::try_widen(
   f : () -> A raise E2,
 ) -> A raise Error {
   ignore(self)
-  f() catch {
-    e => raise widen_error(e)
-  }
+  f()
 }
 
 ///|
@@ -274,7 +300,11 @@ pub async fn[A, E : Error, R] Effect::bind(
   self : Effect[A, E, R],
   g : Gen[E, R],
 ) -> A raise E {
-  g.bind(self)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    g
+    .driver()
+    .arm(@ffi.js(self), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  })
 }
 
 ///|
@@ -286,7 +316,11 @@ pub async fn[A, E, E2 : Error, R] Effect::bind_other(
   self : Effect[A, E2, R],
   g : Gen[E, R],
 ) -> A raise E2 {
-  g.bind_other(self)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E2) -> Unit) {
+    g
+    .driver()
+    .arm(@ffi.js(self), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  })
 }
 
 ///|
@@ -297,7 +331,13 @@ pub async fn[A, E, R] Effect::bind_ok(
   self : Effect[A, NoError, R],
   g : Gen[E, R],
 ) -> A noraise {
-  g.bind_ok(self)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (NoError) -> Unit) {
+    g
+    .driver()
+    .arm(@ffi.js(self), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  }) catch {
+    _ => panic()
+  }
 }
 
 ///|
@@ -309,7 +349,15 @@ pub async fn[A, E : Error, E2, R] Effect::bind_map(
   g : Gen[E, R],
   f : (E2) -> E,
 ) -> A raise E {
-  g.bind_map(self, f)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    g
+    .driver()
+    .arm(
+      @ffi.js(self.map_error(f)),
+      unsafe_recast_wake(ok),
+      unsafe_recast_wake(err),
+    )
+  })
 }
 
 ///|
@@ -321,7 +369,11 @@ pub async fn[A, E : Error, R] Effect::yield_(
   self : Effect[A, E, R],
   g : Gen[E, R],
 ) -> A raise E {
-  g.bind(self)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    g
+    .driver()
+    .arm(@ffi.js(self), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  })
 }
 
 ///|
@@ -332,5 +384,9 @@ pub async fn[A, E : Error, R] yield_in(
   effect : Effect[A, E, R],
   g : Gen[E, R],
 ) -> A raise E {
-  g.bind(effect)
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E) -> Unit) {
+    g
+    .driver()
+    .arm(@ffi.js(effect), unsafe_recast_wake(ok), unsafe_recast_wake(err))
+  })
 }

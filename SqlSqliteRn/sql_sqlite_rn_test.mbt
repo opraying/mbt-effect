@@ -10,12 +10,12 @@ test "SqlSqliteRn: typed layer_filename constructs lazily and discharges HasSqlC
     location="default",
     encryption_key=key,
   )
-  let cfg = @SqlSqliteRn.sqlite_config("app.db")
+  let _cfg = @SqlSqliteRn.sqlite_config("app.db")
   let _l2 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
     @Sql.SqlError,
     @Effect.NoEnv,
-  ] = @SqlSqliteRn.sqlite_client_layer(cfg)
+  ] = @SqlSqliteRn.sqlite_client_layer(filename="app.db")
 
   let prog : @Effect.Effect[
     Array[@Sql.Row],

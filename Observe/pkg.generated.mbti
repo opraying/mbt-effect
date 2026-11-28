@@ -61,7 +61,7 @@ pub fn log_level_is_less_than(@Effect.LogLevel, @Effect.LogLevel) -> Bool
 
 pub fn log_level_is_less_than_or_equal_to(@Effect.LogLevel, @Effect.LogLevel) -> Bool
 
-pub fn log_level_order(@Effect.LogLevel, @Effect.LogLevel) -> Ordering
+pub fn log_level_order(@Effect.LogLevel, @Effect.LogLevel) -> Int32
 
 pub fn log_level_values() -> Array[@Effect.LogLevel]
 
@@ -105,7 +105,7 @@ pub fn metric_snapshot_unsafe(@Effect.Context) -> Array[Snapshot]
 
 pub fn[D : @Effect.ToDuration] metric_summary(String, max_age~ : D, max_size~ : Int32, quantiles~ : ArrayView[Double], description? : String) -> Summary
 
-pub fn metric_summary_with_timestamp(String, options? : MetricOptionsHandle) -> Summary
+pub fn metric_summary_with_timestamp(String, description? : String, max_age~ : @Effect.Duration, max_size~ : Double, quantiles~ : ArrayView[Double]) -> Summary
 
 pub fn metric_timer(String, description? : String, boundaries? : ArrayView[Double]) -> Histogram
 
@@ -119,29 +119,29 @@ pub fn native_tracer() -> Tracer
 
 pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(options? : OtlpExporterOptionsHandle) -> @Effect.Effect[OtlpExporterMakeResult, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(OtlpExporterOptionsHandle) -> @Effect.Effect[OtlpExporterMakeResult, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(base_url~ : String, service_name? : String, service_version? : String, headers? : Map[String, String]) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer(options? : OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer(OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer_from_config(logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(options? : OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(options? : OtlpLoggerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(options? : OtlpLoggerOptions) -> @Effect.Effect[Logger, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool) -> @Effect.Effect[Logger, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(options? : OtlpMetricsOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer_from_config(headers? : @Http.Headers) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_metrics_make(options? : OtlpMetricsOptions) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_metrics_make(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Effect[Unit, E, R]
 
-pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(options? : OtlpProxyOptions) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
+pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(base_url~ : String, headers? : @Http.Headers, max_body_size? : @FileSystem.ByteSizeInput, timeout? : @Effect.Duration) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_router_layer(base_url~ : String, prefix? : String, headers? : Map[String, String]) -> @Http.RouterLayer[E, RIn]
 
@@ -163,11 +163,11 @@ pub fn[E, RIn] otlp_serialization_layer_json() -> @Effect.Layer[@Effect.Provided
 
 pub fn[E, RIn] otlp_serialization_layer_protobuf() -> @Effect.Layer[@Effect.Provided[OtlpSerialization], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer(url~ : String, compression? : String, max_batch_size? : Double) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer_from_config(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_tracer_make(options? : OtlpTracerOptions) -> @Effect.Effect[Tracer, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_tracer_make(url~ : String, compression? : String, max_batch_size? : Double) -> @Effect.Effect[Tracer, E, R]
 
 pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R]
 
@@ -198,6 +198,19 @@ pub fn[A, E, R] with_tracer(@Effect.Effect[A, E, R], Tracer) -> @Effect.Effect[A
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AggregationTemporality {
+  Cumulative
+  Delta
+}
+pub fn AggregationTemporality::equal(Self, Self) -> Bool
+pub fn AggregationTemporality::from_string(String) -> Self?
+pub fn AggregationTemporality::not_equal(Self, Self) -> Bool
+pub fn AggregationTemporality::output(Self, &@builtin.Logger) -> Unit
+pub fn AggregationTemporality::to_repr(Self) -> @debug.Repr
+pub fn AggregationTemporality::to_string(Self) -> String
+pub impl Show for AggregationTemporality
+
 #external
 pub type AnyValue
 pub fn AnyValue::bool_value(Self) -> Bool?
@@ -302,7 +315,7 @@ pub fn Gauge::with_attributes(Self, Map[String, String]) -> Self
 #external
 pub type Histogram
 pub fn Histogram::as_metric(Self) -> Metric
-pub fn Histogram::make(String, Array[Double], description? : String) -> Self
+pub fn Histogram::make(String, ArrayView[Double], description? : String) -> Self
 pub fn[E, R] Histogram::observe(Self, Double) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Histogram::state(Self) -> @Effect.Effect[HistogramState, E, R]
 pub fn Histogram::with_attributes(Self, Map[String, String]) -> Self
@@ -317,9 +330,6 @@ pub(all) struct HistogramState {
 pub fn HistogramState::equal(Self, Self) -> Bool
 pub fn HistogramState::not_equal(Self, Self) -> Bool
 pub fn HistogramState::to_repr(Self) -> @debug.Repr
-
-#external
-pub type Hooks
 
 #external
 pub type KeyValue
@@ -375,7 +385,7 @@ pub fn Logger::format_json() -> Self
 pub fn Logger::format_log_fmt() -> Self
 pub fn Logger::format_simple() -> Self
 pub fn Logger::format_structured() -> Self
-pub fn[E, RIn] Logger::layer(Array[Self], merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] Logger::layer(ArrayView[Self], merge_with_existing? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn Logger::make((LogEntry) -> Unit) -> Self
 pub fn Logger::make_formatted((LogEntry) -> String) -> Self
 pub fn[T, U] Logger::map(Self, (T) -> U) -> Self
@@ -397,7 +407,7 @@ pub fn Metric::id(Self) -> String
 pub fn[T] Metric::input(Self, T) -> Unit
 pub fn[T, U] Metric::map_input(Self, (T, @Effect.Context) -> U) -> Self
 pub fn[T] Metric::modify_unsafe(Self, T, @Effect.Context) -> Unit
-pub fn Metric::register_unsafe(Self, @Effect.Context, Hooks) -> Registration
+pub fn[T, U] Metric::register_unsafe(Self, @Effect.Context, get~ : (@Effect.Context) -> T, update~ : (U, @Effect.Context) -> Unit, modify~ : (U, @Effect.Context) -> Unit) -> Registration
 pub fn[E, R] Metric::remove(Self) -> @Effect.Effect[Unit, E, R]
 pub fn Metric::remove_unsafe(Self, @Effect.Context) -> Unit
 pub fn Metric::type_(Self) -> String
@@ -405,9 +415,6 @@ pub fn[T] Metric::update_unsafe(Self, T, @Effect.Context) -> Unit
 pub fn Metric::value_unsafe(Self, @Effect.Context) -> @json.Json
 pub fn Metric::with_attributes(Self, Attributes) -> Self
 pub fn[T] Metric::with_constant_input(Self, T) -> Self
-
-#external
-pub type MetricOptionsHandle
 
 #external
 pub type MetricRegistry
@@ -430,21 +437,10 @@ pub fn MinimumTraceLevel::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for MinimumTraceLevel
 
 #external
-pub type Ordering
-
-#external
 pub type OtlpExporterMakeResult
 
 #external
 pub type OtlpExporterOptionsHandle
-
-#external
-pub type OtlpLoggerOptions
-pub fn OtlpLoggerOptions::from_json(@json.Json) -> Self
-
-#external
-pub type OtlpMetricsOptions
-pub fn OtlpMetricsOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OtlpOptions
@@ -452,10 +448,6 @@ pub fn OtlpOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OtlpProxyMakeResult
-
-#external
-pub type OtlpProxyOptions
-pub fn OtlpProxyOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OtlpSerialization

@@ -118,13 +118,39 @@ pub fn[A, B, Enc] Schema::transform_try_guarded(
 }
 
 ///|
+/// Single-pass transformation with fallible decode, infallible encode, and an
+/// explicit runtime type guard `is_target` on the decoded side (encoding-safe inside `union`).
+///
+/// - **Extension**: Encoding-safe guarded fallible-decode transform in `opraying/effect/Schema`.
+pub fn[A, B, Enc] Schema::transform_decode_try_guarded(
+  self : Schema[A, Enc],
+  decode : (A) -> B raise SchemaError,
+  encode : (B) -> A,
+  is_target : (Unknown) -> Bool,
+) -> Schema[B, Enc] {
+  let target = ffi_declare(fn(v) { is_target(Unknown::from(v)) })
+  let tr = ffi_transform_effect(
+    ffi_transform_options(
+      fn(a) {
+        try decode(a.cast()) catch {
+          SchemaError(message~) =>
+            ffi_eff_fail(make_invalid_value_issue(message))
+        } noraise {
+          b => ffi_eff_succeed(@ffi.js(b))
+        }
+      },
+      fn(b) { ffi_eff_succeed(@ffi.js(encode(b.cast()))) },
+    ),
+  )
+  make(ffi_decode_to(target, tr)(@ffi.js(self)))
+}
+
+///|
 /// One member of an encoding-safe `union` / `union_guarded`, pairing a member schema with
 /// a MoonBit predicate `accepts : (T) -> Bool` so encoding always dispatches to
 /// the exact matching branch.
-pub struct UnionMember[T] {
-  priv raw : @ffi.Js
-  priv _phantom : T?
-}
+#external
+pub type UnionMember[T]
 
 ///|
 /// Build an encoding-safe `UnionMember[T]` from any `Schema[T, Enc]` and an exact
@@ -138,8 +164,7 @@ pub fn[T, Enc] union_member(
   let guarded_target = ffi_declare_guarded(ffi_declare, fn(v) {
     accepts(v.cast())
   })
-  let wrapped = ffi_decode_to_passthrough(guarded_target)(@ffi.js(schema))
-  { raw: wrapped, _phantom: None, }
+  ffi_decode_to_passthrough(guarded_target)(@ffi.js(schema)).cast()
 }
 
 ///|
@@ -153,7 +178,7 @@ pub fn[T] union_guarded(
   mode? : UnionMode,
 ) -> Schema[T, Wire] {
   let arr : FixedArray[@ffi.Js] = FixedArray::makei(members.length(), fn(i) {
-    members[i].raw
+    @ffi.js(members[i])
   })
   let opts = ffi_union_mode_opts(
     match mode {

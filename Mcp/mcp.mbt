@@ -1103,7 +1103,12 @@ pub fn McpClientOptionsHandle::http(
 }
 
 ///|
-/// Construct `McpClientOptions` for `client_make`.
+/// Options object for `client_make_with_transport`.
+#external
+pub type McpClientOptions
+
+///|
+/// Construct `McpClientOptions` for `client_make_with_transport`.
 ///
 /// - **Extension**: Client options constructor in `opraying/effect/Mcp`.
 pub fn McpClientOptions::make(
@@ -1146,8 +1151,13 @@ pub fn[R : @Effect.HasScope] client_make_with_transport(
 ) -> @Effect.Effect[McpClient, McpError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  let base : @Effect.Effect[McpClient, McpError, @Effect.ScopeOnly] = client_make(
-    options?,
+  let opts_js = match options {
+    Some(o) => @ffi.js(o)
+    None => @ffi.ffi_undefined()
+  }
+  let base : @Effect.Effect[McpClient, McpError, @Effect.ScopeOnly] = @Effect.Effect::decode_error_raw(
+    @Effect.unsafe_from_js(ffi_client_make(opts_js)),
+    McpError::from_raw,
   )
   @Effect.unsafe_from_js(
     ffi_mcp_effect_provide_one_js(

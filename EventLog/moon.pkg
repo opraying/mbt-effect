@@ -6,6 +6,7 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Schema",
   "opraying/effect/Stream",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

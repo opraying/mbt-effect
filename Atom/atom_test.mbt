@@ -334,13 +334,6 @@ async test "Atom::debounce accepts ToDuration and Provided[Registry] satisfies H
 }
 
 ///|
-extern "js" fn ffi_test_serializable_opts_int(
-  key : String,
-  schema : @Schema.Schema[Int32, Int32],
-) -> @Atom.AtomOptionsHandle =
-  #| (key, schema) => ({ key, schema })
-
-///|
 extern "js" fn ffi_test_cast_atom(
   ser : @Atom.AtomSerializableOut,
 ) -> @Atom.Atom[Int32, Int32] =
@@ -442,7 +435,8 @@ async test "Atom: modify/set/update, fn_sync, with_equality, map_result, stream,
   let ser_atom = ffi_test_cast_atom(
     @Atom.serializable(
       @Atom.state(0).keep_alive(),
-      ffi_test_serializable_opts_int("counter-k1", @Schema.int()),
+      key="counter-k1",
+      schema=@Schema.int(),
     ),
   )
   let src_reg = @Atom.Registry::make()

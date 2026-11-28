@@ -5,6 +5,7 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Schema",
+  "moonbitlang/core/debug",
 }
 
 supported_targets = "js"

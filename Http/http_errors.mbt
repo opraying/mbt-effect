@@ -50,7 +50,7 @@ pub fn CookiesErrorReason::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Cookies.CookiesErrorReason`.
 pub fn CookiesErrorReason::tag(self : CookiesErrorReason) -> String {
-  @ffi.ffi_get(@ffi.js(self), "_tag").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "_tag")
 }
 
 ///|
@@ -93,7 +93,7 @@ pub fn HeaderParseErrorReason::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Headers.HeaderParseErrorReason`.
 pub fn HeaderParseErrorReason::tag(self : HeaderParseErrorReason) -> String {
-  @ffi.ffi_get(@ffi.js(self), "_tag").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "_tag")
 }
 
 ///|
@@ -101,7 +101,7 @@ pub fn HeaderParseErrorReason::tag(self : HeaderParseErrorReason) -> String {
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Headers.HeaderParseErrorReason`.
 pub fn HeaderParseErrorReason::input(self : HeaderParseErrorReason) -> String {
-  @ffi.ffi_get(@ffi.js(self), "input").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "input")
 }
 
 ///|
@@ -223,7 +223,7 @@ pub fn HttpBodyError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpBody.HttpBodyError`.
 pub fn HttpBodyError::reason_tag(self : HttpBodyError) -> String {
-  @ffi.ffi_get(@ffi.ffi_get(@ffi.js(self), "reason"), "_tag").cast()
+  @ffi.ffi_get_string(@ffi.ffi_get(@ffi.js(self), "reason"), "_tag")
 }
 
 // ---- HttpClientError: classes and redaction helpers ----------------------------
@@ -263,7 +263,7 @@ pub fn TransportError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.TransportError`.
 pub fn TransportError::message(self : TransportError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -301,7 +301,7 @@ pub fn EncodeError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.EncodeError`.
 pub fn EncodeError::message(self : EncodeError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -339,7 +339,7 @@ pub fn InvalidUrlError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.InvalidUrlError`.
 pub fn InvalidUrlError::message(self : InvalidUrlError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -378,7 +378,7 @@ pub fn StatusCodeError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.StatusCodeError`.
 pub fn StatusCodeError::message(self : StatusCodeError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -417,7 +417,7 @@ pub fn DecodeError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.DecodeError`.
 pub fn DecodeError::message(self : DecodeError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -456,7 +456,7 @@ pub fn EmptyBodyError::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.EmptyBodyError`.
 pub fn EmptyBodyError::message(self : EmptyBodyError) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -503,7 +503,7 @@ pub fn HttpClientErrorSchema::from_transport(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.HttpClientErrorSchema`.
 pub fn HttpClientErrorSchema::kind(self : HttpClientErrorSchema) -> String {
-  @ffi.ffi_get(@ffi.js(self), "kind").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "kind")
 }
 
 ///|
@@ -511,7 +511,7 @@ pub fn HttpClientErrorSchema::kind(self : HttpClientErrorSchema) -> String {
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/HttpClientError.HttpClientErrorSchema`.
 pub fn HttpClientErrorSchema::message(self : HttpClientErrorSchema) -> String {
-  @ffi.ffi_get(@ffi.js(self), "message").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "message")
 }
 
 ///|
@@ -766,7 +766,7 @@ pub fn MultipartErrorReason::make(
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Multipart.MultipartErrorReason`.
 pub fn MultipartErrorReason::tag(self : MultipartErrorReason) -> String {
-  @ffi.ffi_get(@ffi.js(self), "_tag").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "_tag")
 }
 
 ///|
@@ -789,7 +789,7 @@ pub type PersistedFile
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Multipart.PersistedFile`.
 pub fn PersistedFile::key(self : PersistedFile) -> String {
-  @ffi.ffi_get(@ffi.js(self), "key").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "key")
 }
 
 ///|
@@ -797,7 +797,7 @@ pub fn PersistedFile::key(self : PersistedFile) -> String {
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Multipart.PersistedFile`.
 pub fn PersistedFile::name(self : PersistedFile) -> String {
-  @ffi.ffi_get(@ffi.js(self), "name").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "name")
 }
 
 ///|
@@ -805,7 +805,7 @@ pub fn PersistedFile::name(self : PersistedFile) -> String {
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Multipart.PersistedFile`.
 pub fn PersistedFile::content_type(self : PersistedFile) -> String {
-  @ffi.ffi_get(@ffi.js(self), "contentType").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "contentType")
 }
 
 ///|
@@ -813,7 +813,7 @@ pub fn PersistedFile::content_type(self : PersistedFile) -> String {
 ///
 /// - **Extension**: MoonBit accessor for `effect/http/Multipart.PersistedFile`.
 pub fn PersistedFile::path(self : PersistedFile) -> String {
-  @ffi.ffi_get(@ffi.js(self), "path").cast()
+  @ffi.ffi_get_string(@ffi.js(self), "path")
 }
 
 ///|

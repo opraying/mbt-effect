@@ -140,6 +140,23 @@ pub fn AmazonBedrockClientConverseStreamElem::to_json(
 }
 
 ///|
+/// Options object for `@effect/ai-amazon-bedrock/AmazonBedrockClient`.
+///
+/// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockClient.AmazonBedrockClient`
+#external
+pub type AmazonBedrockClientOptions
+
+///|
+/// Construct `AmazonBedrockClientOptions` from a JSON object.
+///
+/// - **Extension**: JSON constructor for `AmazonBedrockClientOptions`.
+pub fn AmazonBedrockClientOptions::from_json(
+  json : Json,
+) -> AmazonBedrockClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 #module("@effect/ai-amazon-bedrock/AmazonBedrockClient")
 extern "js" fn ffi_curated_bedrock_client_make(
   options : AmazonBedrockClientOptions,
@@ -280,6 +297,11 @@ pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_be
     @Config.ConfigError::from_raw,
   )
 }
+
+///|
+/// Options object for `amazon_bedrock_language_model_make`.
+#external
+pub type AmazonBedrockLanguageModelArgs0
 
 ///|
 /// Creates an Amazon Bedrock `LanguageModel` service requiring `HasAmazonBedrockClient` (`AmazonBedrockLanguageModel.make`).

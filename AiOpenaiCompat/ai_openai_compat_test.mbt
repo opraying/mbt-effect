@@ -169,7 +169,9 @@ async test "AiOpenaiCompat: OpenAiLanguageModelConfig ServiceTag, layer, and ove
   )
   let overridden = @AiOpenaiCompat.open_ai_language_model_with_config_override(
       @AiOpenaiCompat.open_ai_language_model_config().map(fn(c) { c.to_json() }),
-      temperature=0.75,
+      @AiOpenaiCompat.OpenAiLanguageModelOverrides::from_json({
+        "temperature": 0.75,
+      }),
     ).provide_layer(cfg_layer)
     |> @Async.wait
   assert_true(overridden is Object({ "temperature": Number(0.75, ..), .. }))

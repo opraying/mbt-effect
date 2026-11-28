@@ -25,6 +25,13 @@ extern "js" fn ffi_curated_sqlite_memory_layer(
   #| (config) => () => import("@effect/sql-sqlite-wasm/SqliteClient").then((m) => m.layerMemory(config))
 
 ///|
+/// Memory configuration object for `@effect/sql-sqlite-wasm/SqliteClient`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.SqliteClientMemoryConfig`
+#external
+pub type SqliteClientMemoryConfig
+
+///|
 /// Build a typed `SqliteClientMemoryConfig` for `@effect/sql-sqlite-wasm`.
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteWasm`.

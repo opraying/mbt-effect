@@ -16,10 +16,8 @@ pub type Plan[Provides, In, PlanE, PlanR]
 ///|
 /// One step inside a `Plan`, pairing a `Layer` with optional attempt limits and
 /// retry predicates (`while_` / `while_effect`).
-pub struct PlanStep[Provides, In, PlanE, PlanR] {
-  priv raw : @ffi.Js
-  priv _phantom : (Provides?, In?, PlanE?, PlanR?)
-}
+#external
+pub type PlanStep[Provides, In, PlanE, PlanR]
 
 ///|
 /// Current execution-plan attempt metadata (`ExecutionPlan.Metadata`).
@@ -92,10 +90,7 @@ pub fn[Provides, In, PlanE, PlanR] PlanStep::make(
         }
       })
   }
-  {
-    raw: ffi_ep_step_obj(@ffi.js(provide), attempts_js, while_js),
-    _phantom: (None, None, None, None),
-  }
+  ffi_ep_step_obj(@ffi.js(provide), attempts_js, while_js).cast()
 }
 
 ///|
@@ -123,9 +118,9 @@ pub fn[Provides, In, PlanE, PlanR] Plan::make(
   if steps.is_empty() {
     abort("Plan::make requires at least one step")
   }
-  let mut acc = ffi_ep_make_1(steps[0].raw)
+  let mut acc = ffi_ep_make_1(@ffi.js(steps[0]))
   for i in 1..<steps.length() {
-    acc = ffi_ep_merge_2(acc, ffi_ep_make_1(steps[i].raw))
+    acc = ffi_ep_merge_2(acc, ffi_ep_make_1(@ffi.js(steps[i])))
   }
   acc.cast()
 }

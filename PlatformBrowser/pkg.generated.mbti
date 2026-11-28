@@ -17,7 +17,7 @@ pub fn[E, RIn] app_services_layer() -> @Effect.Layer[BrowserAppServices, E, RIn]
 
 pub fn[E, R : HasClipboard] clipboard() -> @Effect.Effect[Clipboard, E, R]
 
-pub fn[E, RIn] clipboard_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] clipboard_layer() -> @Effect.Layer[@Effect.Provided[Clipboard], E, RIn]
 
 pub fn clipboard_make(ClipboardImpl) -> Clipboard
 
@@ -51,11 +51,11 @@ pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R]
 
 pub fn[E, R : HasGeolocation] geolocation() -> @Effect.Effect[Geolocation, E, R]
 
-pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.Provided[Geolocation], E, RIn]
 
 pub fn[E, RIn] geolocation_service_layer() -> @Effect.Layer[@Effect.Provided[Geolocation], E, RIn]
 
-pub fn[R] geolocation_watch_position(enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double, buffer_size? : Double) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R]
+pub fn[R : HasGeolocation] geolocation_watch_position(enable_high_accuracy? : Bool, maximum_age? : Double, timeout? : Double, buffer_size? : Double) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R]
 
 pub fn[E, RIn] http_client_layer() -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
@@ -71,19 +71,19 @@ pub fn indexed_db_auto_increment() -> @Schema.Schema[Double, @Schema.Wire]
 
 pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[IndexedDbDatabase, E, R]
 
-pub fn[E, R] indexed_db_database_make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
+pub fn[E, R : HasIndexedDbDatabase] indexed_db_database_make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
 
 pub fn indexed_db_idb_valid_key() -> @Schema.Schema[@Schema.Unknown, @Schema.Wire]
 
-pub fn[E, RIn] indexed_db_layer_window() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] indexed_db_layer_window() -> @Effect.Layer[@Effect.Provided[IndexedDb], E, RIn]
 
 pub fn indexed_db_make(IndexedDbImpl) -> IndexedDb
 
-pub fn indexed_db_query_builder_make(p_0? : IndexedDbQueryBuilderT0) -> IndexedDbQueryBuilder
+pub fn indexed_db_query_builder_make(IndexedDbQueryBuilderT0) -> IndexedDbQueryBuilder
 
 pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[@Effect.Provided[IndexedDb], E, RIn]
 
-pub fn indexed_db_table_make(options? : IndexedDbTableOptionsHandle) -> IndexedDbTable
+pub fn indexed_db_table_make(IndexedDbTableOptionsHandle) -> IndexedDbTable
 
 pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
 
@@ -97,7 +97,7 @@ pub fn[E, RIn] key_value_store_layer_session_storage() -> @Effect.Layer[@Effect.
 
 pub fn[E, R : HasPermissions] permissions() -> @Effect.Effect[Permissions, E, R]
 
-pub fn[E, RIn] permissions_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] permissions_layer() -> @Effect.Layer[@Effect.Provided[Permissions], E, RIn]
 
 pub fn[E, RIn] permissions_service_layer() -> @Effect.Layer[@Effect.Provided[Permissions], E, RIn]
 
@@ -113,9 +113,9 @@ pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration,
 
 pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[@Effect.Provided[@Socket.WebSocketConstructor], E, RIn]
 
-pub fn[K, E, R] stream_from_event_listener_document(K, options? : BrowserStreamOptionsHandle) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R]
+pub fn[K, E, R] stream_from_event_listener_document(K, capture? : Bool, passive? : Bool, once? : Bool, buffer_size? : Double) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R]
 
-pub fn[K, E, R] stream_from_event_listener_window(K, options? : BrowserStreamOptionsHandle) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R]
+pub fn[K, E, R] stream_from_event_listener_window(K, capture? : Bool, passive? : Bool, once? : Bool, buffer_size? : Double) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R]
 
 pub fn[E, RIn] worker_layer(BrowserWorkerSpawn) -> @Effect.Layer[BrowserWorker, E, RIn]
 
@@ -163,9 +163,6 @@ pub type BrowserStreamFromEventListenerDocumentElem
 
 #external
 pub type BrowserStreamFromEventListenerWindowElem
-
-#external
-pub type BrowserStreamOptionsHandle
 
 #external
 pub type BrowserWorker
@@ -292,19 +289,16 @@ pub type IndexedDbTableOptionsHandle
 #external
 pub type IndexedDbTransaction
 pub fn IndexedDbTransaction::abort(Self) -> Unit
-pub fn[K] IndexedDbTransaction::add_event_listener(Self, K, IndexedDbTransactionListener, options? : IndexedDbTransactionOptionsHandle) -> Unit
+pub fn[K] IndexedDbTransaction::add_event_listener(Self, K, IndexedDbTransactionListener, once? : Bool, passive? : Bool, capture? : Bool) -> Unit
 pub fn IndexedDbTransaction::commit(Self) -> Unit
 pub fn IndexedDbTransaction::dispatch_event(Self, Event) -> Bool
 pub fn IndexedDbTransaction::object_store(Self, String) -> IDBObjectStore
-pub fn[K] IndexedDbTransaction::remove_event_listener(Self, K, IndexedDbTransactionListener, options? : IndexedDbTransactionOptionsHandle) -> Unit
+pub fn[K] IndexedDbTransaction::remove_event_listener(Self, K, IndexedDbTransactionListener, capture? : Bool) -> Unit
 pub fn IndexedDbTransaction::service_id() -> String
 pub impl @Effect.ServiceTag for IndexedDbTransaction
 
 #external
 pub type IndexedDbTransactionListener
-
-#external
-pub type IndexedDbTransactionOptionsHandle
 
 #external
 pub type IndexedDbVersion

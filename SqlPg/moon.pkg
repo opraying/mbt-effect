@@ -13,6 +13,7 @@ import {
   "opraying/effect/Config",
   "opraying/effect/Chat",
   "opraying/effect/Atom",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

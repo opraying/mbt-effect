@@ -8,6 +8,7 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Schema",
   "opraying/effect/Sql",
+  "opraying/effect/State",
   "opraying/effect/Stream",
 }
 
@@ -16,39 +17,35 @@ pub fn[E, R : HasD1Client] d1_client() -> @Effect.Effect[D1Client, E, R]
 
 pub fn d1_config(D1Database, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration) -> D1ClientConfig
 
-pub fn[RIn] layer(D1ClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
+pub fn[RIn] layer(db~ : D1Database, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
 
-pub fn[RIn] layer_config(config? : D1ClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
+pub fn[RIn] layer_config(D1ClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
 
 pub fn[RIn] layer_db(D1Database, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] make(D1ClientConfig) -> @Effect.Effect[D1ClientMakeResult, E, R]
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] make(db~ : D1Database, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[D1ClientMakeResult, E, R]
 
 // Errors
 
 // Types and methods
-#external
-pub type ArrayHelper
-pub fn ArrayHelper::tag(Self) -> String
-
 #external
 pub type D1Client
 pub fn[E, R] D1Client::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn D1Client::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[R] D1Client::batch(Self, ArrayView[@Sql.Fragment]) -> @Effect.Effect[D1ClientBatchResult, @Sql.SqlError, R]
 pub fn D1Client::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
-pub fn[V] D1Client::in_(Self, ArrayView[V]) -> ArrayHelper
-pub fn D1Client::insert(Self, ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+pub fn[V] D1Client::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
+pub fn D1Client::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn D1Client::join(Self, String, add_parens? : Bool, fallback? : String) -> D1ClientJoinOut
 pub fn D1Client::literal(Self, String) -> @Sql.Fragment
 pub fn[A, B, C, T, E] D1Client::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> D1ClientOnDialectOut
 pub fn[A, B, C, T, E, F] D1Client::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> D1ClientOnDialectOrElseOut
 pub fn D1Client::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[A, E, R] D1Client::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
-pub fn[A, E, R : @Effect.HasScope] D1Client::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : @Effect.HasScope] D1Client::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn D1Client::service_id() -> String
 pub fn[R] D1Client::unsafe_(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R]
-pub fn[A] D1Client::update(Self, A, omit? : ArrayView[String]) -> RecordUpdateHelperSingle
+pub fn[A] D1Client::update(Self, A, omit? : ArrayView[String]) -> @Sql.RecordUpdateHelperSingle
 pub fn[A, E : Error, R] D1Client::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn D1Client::without_transforms(Self) -> D1ClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for D1Client
@@ -76,18 +73,6 @@ pub type D1ClientWithoutTransformsOut
 
 #external
 pub type D1Database
-
-#external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
-
-#external
-pub type RecordInsertHelper
-
-#external
-pub type RecordUpdateHelperSingle
 
 // Type aliases
 

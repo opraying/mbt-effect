@@ -253,6 +253,26 @@ pub fn[A, E, R0] Stream::callback_scoped(
 }
 
 ///|
+/// Build a push-based `Stream` whose callback receives a typed
+/// `CallbackQueue[A, E]` and has access to both the stream's `Scope` and
+/// ambient services `R` via `@Effect.WithScope[R]` (`Stream.callback`).
+///
+/// - **Upstream**: `effect/Stream.callback`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#callback
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts
+pub fn[A, E, R] Stream::callback_scoped_with(
+  f : (CallbackQueue[A, E]) -> @Effect.Effect[Unit, E, @Effect.WithScope[R]],
+  buffer_size? : Int32,
+  strategy? : @Effect.BackpressureStrategy,
+) -> Stream[A, E, R] {
+  let opts = ffi_scomb_callback_opts(
+    scomb_opt_int_to_js(buffer_size),
+    scomb_strategy_to_js(strategy),
+  )
+  ffi_scomb_callback(fn(q) { @ffi.js(f(q.cast())) }, opts).cast()
+}
+
+///|
 /// Map each element to an inner stream, interrupting the previous inner stream
 /// whenever a new outer element arrives (`Stream.switchMap`).
 ///

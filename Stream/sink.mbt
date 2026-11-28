@@ -242,7 +242,15 @@ pub fn[In, E, R] Sink::find(pred : (In) -> Bool) -> Sink[In?, In, E, R] {
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Stream`.
 pub fn[E, R] Sink::mk_string() -> Sink[String, String, E, R] {
-  Sink::fold("", fn(acc, s) { acc + s })
+  let reduced : Sink[StringBuilder, String, E, R] = ffi_sink_reduce(
+    fn() { @ffi.js(StringBuilder()) },
+    fn(acc, s) {
+      let sb : StringBuilder = acc.cast()
+      sb.write_string(s.cast())
+      @ffi.js(sb)
+    },
+  ).cast()
+  reduced.map(fn(sb) { sb.to_string() })
 }
 
 ///|

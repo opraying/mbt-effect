@@ -73,7 +73,7 @@ pub fn[E, R] Client::take_request_json(Self) -> @Effect.Effect[String?, E, R]
 pub type DevToolsClient
 pub fn[E, R : @Socket.HasSocket + @Effect.HasScope] DevToolsClient::make() -> @Effect.Effect[Self, E, R]
 pub fn DevToolsClient::send_event(Self, DevToolsEvent) -> Unit
-pub fn DevToolsClient::send_unsafe(Self, arg? : DevToolsClientT) -> Unit
+pub fn DevToolsClient::send_unsafe(Self, DevToolsClientT) -> Unit
 pub fn DevToolsClient::service_id() -> String
 pub impl @Effect.ServiceTag for DevToolsClient
 

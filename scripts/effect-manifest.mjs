@@ -442,6 +442,7 @@ export const KNOWN_MBT_TYPES = {
   Span: { pkg: "Effect", type: "@Effect.Span" },
   MemoMap: { pkg: "Effect", type: "@Effect.MemoMap" },
   Context: { pkg: "Effect", type: "@Effect.Context" },
+  RequestResolver: { pkg: "Effect", type: "@Effect.RequestResolver" },
   Cause: { pkg: "Effect", type: "@Effect.CauseRaw", excludePkgs: ["Effect", "Schema"] },
   Exit: { pkg: "Effect", type: "@Effect.ExitRaw", excludePkgs: ["Effect", "Schema"] },
   ExternalSpan: { pkg: "Observe", type: "@Observe.ExternalSpan" },
@@ -456,12 +457,14 @@ export const KNOWN_MBT_TYPES = {
   JsonPatch: { pkg: "Data", type: "@Data.JsonPatch" },
   Latch: { pkg: "State", type: "@State.Latch" },
   Semaphore: { pkg: "State", type: "@State.Semaphore" },
+  Dequeue: { pkg: "State", type: "@State.Dequeue" },
   TxQueue: { pkg: "State", type: "@State.TxQueue" },
   TxDeferred: { pkg: "State", type: "@State.TxDeferred" },
   TxHashMap: { pkg: "State", type: "@State.TxHashMap" },
   TxHashSet: { pkg: "State", type: "@State.TxHashSet" },
   TxSemaphore: { pkg: "State", type: "@State.TxSemaphore" },
   Chunk: { pkg: "State", type: "@State.Chunk", excludePkgs: ["Schema"] },
+  Channel: { pkg: "Stream", type: "@Stream.Channel" },
   SocketAddress: { pkg: "Net", type: "@Net.SocketAddress" },
   DatagramSocketError: { pkg: "Socket", type: "@Socket.DatagramSocketError" },
   Headers: { pkg: "Http", type: "@Http.Headers" },
@@ -476,7 +479,16 @@ export const KNOWN_MBT_TYPES = {
   Row: { pkg: "Sql", type: "@Sql.Row" },
   Fragment: { pkg: "Sql", type: "@Sql.Fragment" },
   ResolvedMigration: { pkg: "Sql", type: "@Sql.ResolvedMigration" },
+  ArrayHelper: { pkg: "Sql", type: "@Sql.ArrayHelper" },
+  RecordInsertHelper: { pkg: "Sql", type: "@Sql.RecordInsertHelper" },
+  RecordUpdateHelperSingle: { pkg: "Sql", type: "@Sql.RecordUpdateHelperSingle" },
+  RecordUpdateHelper: { pkg: "Sql", type: "@Sql.RecordUpdateHelper" },
+  Compiler: { pkg: "Sql", type: "@Sql.Compiler" },
+  RpcGroup: { pkg: "Rpc", type: "@Rpc.RpcGroup" },
+  RpcClientProtocol: { pkg: "Rpc", type: "@Rpc.RpcClientProtocol" },
   HttpApi: { pkg: "HttpApi", type: "@HttpApi.HttpApi" },
+  HttpApiGroup: { pkg: "HttpApi", type: "@HttpApi.ApiGroup" },
+  HttpApiEndpoint: { pkg: "HttpApi", type: "@HttpApi.HttpApiEndpoint" },
   Prompt: { pkg: "Ai", type: "@Ai.Prompt", excludePkgs: ["Cli"] },
   Toolkit: { pkg: "Ai", type: "@Ai.Toolkit" },
   JsonSchema: { pkg: "Ai", type: "@Ai.JsonSchema" },
@@ -637,6 +649,141 @@ export const ERROR_DECODER_REGISTRY = {
     tsTags: ["ProtobufError"],
     fromRawFn: "ProtobufError::from_raw",
   },
+  IllegalArgumentError: {
+    pkg: "Effect",
+    mbtType: "IllegalArgumentError",
+    tsTags: ["IllegalArgumentError"],
+    fromRawFn: "IllegalArgumentError::from_raw",
+  },
+  ExceededCapacityError: {
+    pkg: "Effect",
+    mbtType: "ExceededCapacityError",
+    tsTags: ["ExceededCapacityError"],
+    fromRawFn: "ExceededCapacityError::from_raw",
+  },
+  UnknownError: {
+    pkg: "Effect",
+    mbtType: "UnknownError",
+    tsTags: ["UnknownError"],
+    fromRawFn: "UnknownError::from_raw",
+  },
+  SocketServerError: {
+    pkg: "Socket",
+    mbtType: "SocketServerError",
+    tsTags: ["SocketServerError"],
+    fromRawFn: "SocketServerError::from_raw",
+  },
+  DatagramSocketError: {
+    pkg: "Socket",
+    mbtType: "DatagramSocketError",
+    tsTags: ["DatagramSocketError"],
+    fromRawFn: "DatagramSocketError::from_raw",
+  },
+  QuitError: {
+    pkg: "Providers",
+    mbtType: "QuitError",
+    tsTags: ["QuitError"],
+    fromRawFn: "QuitError::from_raw",
+  },
+  PersistedQueueError: {
+    pkg: "Persistence",
+    mbtType: "PersistedQueueError",
+    tsTags: ["PersistedQueueError"],
+    fromRawFn: "PersistedQueueError::from_raw",
+  },
+  RedisError: {
+    pkg: "Persistence",
+    mbtType: "RedisError",
+    tsTags: ["RedisError"],
+    fromRawFn: "RedisError::from_raw",
+  },
+  ClusterError: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: [
+      "ClusterError",
+      "PersistenceError",
+      "MalformedMessage",
+      "EntityNotAssignedToRunner",
+      "RunnerUnavailable",
+      "AlreadyProcessingMessage",
+      "MailboxFull",
+      "RunnerNotRegistered",
+    ],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  PersistenceError: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["PersistenceError"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  MalformedMessage: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["MalformedMessage"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  EntityNotAssignedToRunner: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["EntityNotAssignedToRunner"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  RunnerUnavailable: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["RunnerUnavailable"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  AlreadyProcessingMessage: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["AlreadyProcessingMessage"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  MailboxFull: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["MailboxFull"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  RunnerNotRegistered: {
+    pkg: "Cluster",
+    mbtType: "ClusterError",
+    tsTags: ["RunnerNotRegistered"],
+    fromRawFn: "ClusterError::from_raw",
+  },
+  ChatError: {
+    pkg: "Chat",
+    mbtType: "ChatError",
+    tsTags: ["ChatError"],
+    fromRawFn: "ChatError::from_raw",
+  },
+  DnsError: {
+    pkg: "Net",
+    mbtType: "DnsError",
+    tsTags: ["DnsError"],
+    fromRawFn: "DnsError::from_raw",
+  },
+  WorkerError: {
+    pkg: "Workers",
+    mbtType: "WorkerError",
+    tsTags: ["WorkerError"],
+    fromRawFn: "WorkerError::from_raw",
+  },
+  SharedMemoryError: {
+    pkg: "Workers",
+    mbtType: "SharedMemoryError",
+    tsTags: ["SharedMemoryError"],
+    fromRawFn: "SharedMemoryError::from_raw",
+  },
+  JwtError: {
+    pkg: "Jose",
+    mbtType: "JoseError",
+    tsTags: ["JwtError", "JoseError"],
+    fromRawFn: "JoseError::from_raw",
+  },
 }
 
 // Functions whose 2-tuple return second element is a guaranteed Int32 index (truncated via `| 0`)
@@ -714,6 +861,7 @@ export const INT32_PARAM_TABLE = new Set([
   "Channel.flatMap.bufferSize",
   "Channel.fromIterableArray.chunkSize",
   "Channel.fromIteratorArray.chunkSize",
+  "Channel.mergeAll.bufferSize",
   "Channel.switchMap.bufferSize",
   "Sink.foldUntil.max",
   "Sink.take.n",
@@ -731,6 +879,7 @@ export const INT32_PARAM_TABLE = new Set([
   "Stream.groupByKey.bufferSize",
   "Stream.grouped.n",
   "Stream.groupedWithin.chunkSize",
+  "Stream.mergeAll.bufferSize",
   "Stream.range.chunkSize",
   "Stream.range.max",
   "Stream.range.min",
@@ -745,10 +894,13 @@ export const INT32_PARAM_TABLE = new Set([
   "CircuitBreaker.consecutive.failures",
   "CircuitBreaker.rate.minimumCalls",
   "CircuitBreaker.rate.size",
+  "PartitionedSemaphore.make.permits",
+  "PartitionedSemaphore.makeUnsafe.permits",
   "PartitionedSemaphore.release.permits",
   "PartitionedSemaphore.take.permits",
   "PartitionedSemaphore.withPermits.permits",
   "PartitionedSemaphore.withPermitsIfAvailable.permits",
+  "PubSub.makeAtomicBounded.capacity",
   "PubSub.makeAtomicUnbounded.replay",
   "PubSub.takeBetween.max",
   "PubSub.takeBetween.min",
@@ -944,6 +1096,8 @@ export const INT32_RETURN_FIELD_TABLE = new Set([
   // Http / FileSystem / Sql / Observe / Crypto / Chat
   "Http.HttpServerResponse.status",
   "FileSystem.FileInfo.mode",
+  "FileSystem.FileInfo.uid",
+  "FileSystem.FileInfo.gid",
   "SqlPg.SqlPgResult.rowCount",
   "SqlClickhouse.InsertResult.httpStatusCode",
   "SqlSqliteNode.BackupMetadata.totalPages",
@@ -959,6 +1113,30 @@ export const INT32_RETURN_FIELD_TABLE = new Set([
   "Crypto.RsaPss.saltLength",
   "Chat.TextInput.minLength",
   "Chat.TextInput.maxLength",
+])
+
+// 3c-3. Curated strictly-integer function/method return types (`<ModOrSvc>.<fnName>`).
+// Emits `Int32` via `@ffi.ffi_to_int32` instead of `Double`.
+export const INT32_RETURN_TABLE = new Set([
+  "Runtime.getErrorExitCode",
+  "DateTime.getPart",
+  "DateTime.getPartUtc",
+  "SemVer.parseComponent",
+  "Semaphore.release",
+  "Semaphore.take",
+  "Semaphore.releaseAll",
+  "TxChunk.size",
+  "TxHashMap.size",
+  "TxHashSet.size",
+  "TxPubSub.size",
+  "TxQueue.size",
+  "TxQueue.sizeUnsafe",
+  "TxRef.version",
+  "Queue.sizeUnsafe",
+  "PubSub.sizeUnsafe",
+  "TxReentrantLock.locks",
+  "TxReentrantLock.readLocks",
+  "TxReentrantLock.writeLocks",
 ])
 
 // 3d. Phase 9D (Q3): Curated shared enums keyed by sorted canonical TS union members.
@@ -999,6 +1177,20 @@ export const CURATED_ENUM_UNIONS = {
     fromJs: (expr, pfx) =>
       `${pfx}CookiePriority::from_string((${expr}).cast()).unwrap_or(${pfx}CookiePriority::Medium)`,
   },
+  '"all"|"first"': {
+    pkg: "Schema",
+    mbtType: "ParseErrors",
+    toJs: (expr) => `@ffi.js(${expr}.to_string())`,
+    fromJs: (expr, pfx) =>
+      `${pfx}ParseErrors::from_string((${expr}).cast()).unwrap_or(${pfx}ParseErrors::First)`,
+  },
+  '"error"|"ignore"': {
+    pkg: "Schema",
+    mbtType: "ExcessProperty",
+    toJs: (expr) => `@ffi.js(${expr}.to_string())`,
+    fromJs: (expr, pfx) =>
+      `${pfx}ExcessProperty::from_string((${expr}).cast()).unwrap_or(${pfx}ExcessProperty::Ignore)`,
+  },
 }
 
 export const CURATED_ENUM_ALIASES = {
@@ -1007,6 +1199,8 @@ export const CURATED_ENUM_ALIASES = {
   BackpressureStrategy: '"dropping"|"sliding"|"suspend"',
   SameSite: '"lax"|"none"|"strict"',
   CookiePriority: '"high"|"low"|"medium"',
+  ParseErrors: '"all"|"first"',
+  ExcessProperty: '"error"|"ignore"',
 }
 
 // 4. All 61 MoonBit package names (used by check-inference, api-snapshot, check-parity)

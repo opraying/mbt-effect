@@ -10,6 +10,7 @@ import {
   "opraying/effect/Providers",
   "opraying/effect/Schema",
   "opraying/effect/Sql",
+  "opraying/effect/State",
   "opraying/effect/Stream",
 }
 
@@ -22,11 +23,11 @@ pub fn mssql_client_default_parameter_types() -> Map[String, DataType]
 
 pub fn[RIn] mssql_client_layer(MssqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[RIn] mssql_client_layer_config(config? : MssqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+pub fn[RIn] mssql_client_layer_config(MssqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
 pub fn[R : @Atom.HasReactivity + @Effect.HasScope] mssql_client_make(MssqlClientConfig) -> @Effect.Effect[MssqlClientMakeResult, @Sql.SqlError, R]
 
-pub fn mssql_client_make_compiler(transform? : (String) -> String) -> Compiler
+pub fn mssql_client_make_compiler(transform? : (String) -> String) -> @Sql.Compiler
 
 pub fn mssql_config(String, port? : Int32, database? : String, username? : String, password? : @Providers.Redacted[String], domain? : String, instance_name? : String, encrypt? : Bool, trust_server? : Bool, connect_timeout? : @Effect.Duration, min_connections? : Int32, max_connections? : Int32) -> MssqlClientConfig
 
@@ -62,20 +63,7 @@ pub fn procedure_with_rows() -> ProcedureWithRowsOut
 
 // Types and methods
 #external
-pub type ArrayHelper
-pub fn ArrayHelper::tag(Self) -> String
-
-#external
-pub type Compiler
-
-#external
 pub type DataType
-
-#external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
 
 #external
 pub type MigratorOptions
@@ -87,8 +75,8 @@ pub fn[E, R] MssqlClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoErro
 pub fn MssqlClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[R] MssqlClient::call(Self, ProcedureWithValues) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], @Sql.SqlError, R]
 pub fn MssqlClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
-pub fn[V] MssqlClient::in_(Self, ArrayView[V]) -> ArrayHelper
-pub fn MssqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+pub fn[V] MssqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
+pub fn MssqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn MssqlClient::join(Self, String, add_parens? : Bool, fallback? : String) -> MssqlClientJoinOut
 pub fn MssqlClient::literal(Self, String) -> @Sql.Fragment
 pub fn[A, B, C, T, E] MssqlClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> MssqlClientOnDialectOut
@@ -96,11 +84,11 @@ pub fn[A, B, C, T, E, F] MssqlClient::on_dialect_or_else(Self, or_else~ : () -> 
 pub fn MssqlClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] MssqlClient::param(Self, DataType, V, output? : Bool, length? : Double, precision? : Double, scale? : Double) -> @Sql.Fragment
 pub fn[A, E, R] MssqlClient::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
-pub fn[A, E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn MssqlClient::service_id() -> String
 pub fn[R] MssqlClient::unsafe_(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R]
-pub fn[A] MssqlClient::update(Self, A, omit? : ArrayView[String]) -> RecordUpdateHelperSingle
-pub fn MssqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], String) -> RecordUpdateHelper
+pub fn[A] MssqlClient::update(Self, A, omit? : ArrayView[String]) -> @Sql.RecordUpdateHelperSingle
+pub fn MssqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], String) -> @Sql.RecordUpdateHelper
 pub fn[A, E : Error, R] MssqlClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn MssqlClient::without_transforms(Self) -> MssqlClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for MssqlClient
@@ -148,15 +136,6 @@ pub type ProcedureWithRowsOut
 
 #external
 pub type ProcedureWithValues
-
-#external
-pub type RecordInsertHelper
-
-#external
-pub type RecordUpdateHelper
-
-#external
-pub type RecordUpdateHelperSingle
 
 // Type aliases
 

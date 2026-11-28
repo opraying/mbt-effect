@@ -113,8 +113,8 @@ pub fn[E] CauseReason::die_option(self : CauseReason[E]) -> Defect? {
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[E, E2] CauseReason::map(
   self : CauseReason[E],
-  f : (E) -> E2,
-) -> CauseReason[E2] {
+  f : (E) -> E2 raise?,
+) -> CauseReason[E2] raise? {
   match self {
     FailReason(e) => FailReason(f(e))
     DieReason(d) => DieReason(d)
@@ -267,6 +267,18 @@ fn[E] encode_cause(cause : Cause[E]) -> @ffi.Js {
 }
 
 ///|
+/// Encode a typed MoonBit `Exit[A, E]` back into an upstream Effect `ExitRaw`
+/// handle (preserving compound causes attached to `Cause[E]`).
+///
+/// - **Extension**: MoonBit typed `Exit` -> upstream `ExitRaw` encoder in `opraying/effect/Effect`.
+pub fn[A, E] Exit::to_raw(self : Exit[A, E]) -> ExitRaw {
+  match self {
+    Success(a) => ffi_rr_exit_succeed(@ffi.js(a)).cast()
+    Failure(cause) => ffi_rr_exit_fail_cause(encode_cause(cause)).cast()
+  }
+}
+
+///|
 /// Return every reason contained in this `Cause` without dropping compound reasons
 /// (e.g. `Effect.ensuring(fail, die)` or `[Interrupt, Die]`).
 ///
@@ -362,7 +374,7 @@ pub fn[E] Cause::defects(self : Cause[E]) -> Array[Defect] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasFails
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L915
 pub fn[E] Cause::is_fail(self : Cause[E]) -> Bool {
-  self is Fail(_)
+  self.has_fail()
 }
 
 ///|
@@ -370,7 +382,7 @@ pub fn[E] Cause::is_fail(self : Cause[E]) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasDies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1023
 pub fn[E] Cause::is_die(self : Cause[E]) -> Bool {
-  self is Die(_)
+  self.has_die()
 }
 
 ///|
@@ -378,7 +390,7 @@ pub fn[E] Cause::is_die(self : Cause[E]) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#hasInterrupts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1099
 pub fn[E] Cause::is_interrupted(self : Cause[E]) -> Bool {
-  self is Interrupt
+  self.has_interrupt()
 }
 
 ///|
@@ -395,7 +407,7 @@ pub fn[E] Cause::failure_option(self : Cause[E]) -> E? {
 }
 
 ///|
-/// Extract the defect if the cause is `Die(d)` (`Cause.dieOption`).
+/// Extract the first defect if the cause contains any `Die(d)` (`Cause.findDefect`).
 ///
 /// - **Upstream**: `effect/Cause.findDefect`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#findDefect
@@ -403,7 +415,7 @@ pub fn[E] Cause::failure_option(self : Cause[E]) -> E? {
 pub fn[E] Cause::die_option(self : Cause[E]) -> Defect? {
   match self {
     Die(d) => Some(d)
-    _ => None
+    _ => self.defects().get(0)
   }
 }
 
@@ -450,10 +462,10 @@ pub fn[A, E, R] Effect::sandbox(
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[E, B] Cause::match_(
   self : Cause[E],
-  on_fail~ : (E) -> B,
-  on_die~ : (Defect) -> B,
-  on_interrupt~ : () -> B,
-) -> B {
+  on_fail~ : (E) -> B raise?,
+  on_die~ : (Defect) -> B raise?,
+  on_interrupt~ : () -> B raise?,
+) -> B raise? {
   match self {
     Fail(e) => on_fail(e)
     Die(d) => on_die(d)
@@ -558,7 +570,10 @@ pub fn[A, E] Exit::to_result(self : Exit[A, E]) -> Result[A, Cause[E]] {
 /// - **Upstream**: `effect/Exit.map`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Exit#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L880
-pub fn[A, B, E] Exit::map(self : Exit[A, E], f : (A) -> B) -> Exit[B, E] {
+pub fn[A, B, E] Exit::map(
+  self : Exit[A, E],
+  f : (A) -> B raise?,
+) -> Exit[B, E] raise? {
   match self {
     Success(a) => Success(f(a))
     Failure(c) => Failure(c)
@@ -583,8 +598,8 @@ pub fn[A, E, E2] Exit::map_error(
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E] Exit::flat_map(
   self : Exit[A, E],
-  f : (A) -> Exit[B, E],
-) -> Exit[B, E] {
+  f : (A) -> Exit[B, E] raise?,
+) -> Exit[B, E] raise? {
   match self {
     Success(a) => f(a)
     Failure(c) => Failure(c)
@@ -599,9 +614,9 @@ pub fn[A, B, E] Exit::flat_map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Exit.ts#L776
 pub fn[A, E, B] Exit::match_(
   self : Exit[A, E],
-  on_failure~ : (Cause[E]) -> B,
-  on_success~ : (A) -> B,
-) -> B {
+  on_failure~ : (Cause[E]) -> B raise?,
+  on_success~ : (A) -> B raise?,
+) -> B raise? {
   match self {
     Success(a) => on_success(a)
     Failure(c) => on_failure(c)

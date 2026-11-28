@@ -63,7 +63,7 @@ pub impl @Effect.ServiceTag for ChildProcessSpawner
 #external
 pub type Command
 pub fn Command::args(Self) -> Array[String]
-pub fn Command::make(String, args? : Array[String], cwd? : String, env? : Map[String, String], shell? : Bool) -> Self
+pub fn Command::make(String, args? : ArrayView[String], cwd? : String, env? : Map[String, String], shell? : Bool) -> Self
 pub fn Command::pipe_to(Self, Self) -> Self
 pub fn[R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(Self, String, args? : ArrayView[String]) -> @Effect.Effect[ChildProcessHandle, @FileSystem.PlatformError, R]
 pub fn Command::program(Self) -> String
@@ -88,7 +88,7 @@ pub fn CommandOutput::to_repr(Self) -> @debug.Repr
 pub fn CommandOutput::to_string(Self) -> String
 pub impl Show for CommandOutput
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Format {
   Posix
   Powershell
@@ -98,6 +98,7 @@ pub fn Format::equal(Self, Self) -> Bool
 pub fn Format::from_string(String) -> Self?
 pub fn Format::not_equal(Self, Self) -> Bool
 pub fn Format::output(Self, &Logger) -> Unit
+pub fn Format::to_repr(Self) -> @debug.Repr
 pub fn Format::to_string(Self) -> String
 pub impl Show for Format
 

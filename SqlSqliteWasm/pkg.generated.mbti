@@ -9,6 +9,7 @@ import {
   "opraying/effect/Path",
   "opraying/effect/Schema",
   "opraying/effect/Sql",
+  "opraying/effect/State",
   "opraying/effect/Stream",
 }
 
@@ -21,15 +22,15 @@ pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[SqliteClient, E
 
 pub fn[RIn] sqlite_client_layer(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[RIn] sqlite_client_layer_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+pub fn[RIn] sqlite_client_layer_config(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[RIn] sqlite_client_layer_memory(SqliteClientMemoryConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
+pub fn[RIn] sqlite_client_layer_memory(install_reactivity_hooks? : Bool, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[RIn] sqlite_client_layer_memory_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
+pub fn[RIn] sqlite_client_layer_memory_config(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
 pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make_memory(SqliteClientMemoryConfig) -> @Effect.Effect[SqliteClientMakeMemoryResult, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make_memory(install_reactivity_hooks? : Bool, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeMemoryResult, @Sql.SqlError, R]
 
 pub fn[E, R] sqlite_client_with_transferables(ArrayView[Transferable]) -> @Effect.Effect[SqliteClientWithTransferablesOut, E, R]
 
@@ -57,16 +58,6 @@ pub fn[E, R] transferables_override() -> @Effect.Effect[Transferables?, E, R]
 
 // Types and methods
 #external
-pub type ArrayHelper
-pub fn ArrayHelper::tag(Self) -> String
-
-#external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
-
-#external
 pub type MigratorOptions
 pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R], schema_directory? : String, table? : String) -> Self
 
@@ -74,29 +65,23 @@ pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @E
 pub type OpfsWorkerConfig
 
 #external
-pub type RecordInsertHelper
-
-#external
-pub type RecordUpdateHelperSingle
-
-#external
 pub type SqliteClient
 pub fn[E, R] SqliteClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn SqliteClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn SqliteClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[R] SqliteClient::import_(Self, Bytes) -> @Effect.Effect[Unit, @Sql.SqlError, R]
-pub fn[V] SqliteClient::in_(Self, ArrayView[V]) -> ArrayHelper
-pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> RecordInsertHelper
+pub fn[V] SqliteClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
+pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn SqliteClient::join(Self, String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut
 pub fn SqliteClient::literal(Self, String) -> @Sql.Fragment
 pub fn[A, B, C, T, E] SqliteClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> SqliteClientOnDialectOut
 pub fn[A, B, C, T, E, F] SqliteClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> SqliteClientOnDialectOrElseOut
 pub fn SqliteClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[A, E, R] SqliteClient::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
-pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[Dequeue, E, R]
+pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn SqliteClient::service_id() -> String
 pub fn[R] SqliteClient::unsafe_(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[Array[@Schema.Unknown], @Sql.SqlError, R]
-pub fn[A] SqliteClient::update(Self, A, omit? : ArrayView[String]) -> RecordUpdateHelperSingle
+pub fn[A] SqliteClient::update(Self, A, omit? : ArrayView[String]) -> @Sql.RecordUpdateHelperSingle
 pub fn[A, E : Error, R] SqliteClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn SqliteClient::without_transforms(Self) -> SqliteClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for SqliteClient

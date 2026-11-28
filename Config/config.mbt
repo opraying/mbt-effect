@@ -251,8 +251,11 @@ pub fn literal(value : String, name? : String) -> Config[String] {
 /// - **Upstream**: `effect/Config.Literals`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Literals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1548
-pub fn literals(values : Array[String], name? : String) -> Config[String] {
-  ffi_cfg_literals(FixedArray::from_array(values), name).cast()
+pub fn literals(values : ArrayView[String], name? : String) -> Config[String] {
+  ffi_cfg_literals(
+    FixedArray::makei(values.length(), fn(i) { values[i] }),
+    name,
+  ).cast()
 }
 
 ///|

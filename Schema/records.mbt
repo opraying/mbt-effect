@@ -319,9 +319,10 @@ pub fn[T] object(
       fn(raw) {
         let prev = obj.current
         obj.current = raw
-        let res = ctor()
-        obj.current = prev
-        @ffi.js(res)
+        defer {
+          obj.current = prev
+        }
+        @ffi.js(ctor())
       },
       fn(val) {
         let t : T = val.cast()
@@ -512,9 +513,10 @@ pub fn[T, RD, RE] object_with(
       fn(raw) {
         let prev = obj.current
         obj.current = raw
-        let res = ctor()
-        obj.current = prev
-        @ffi.js(res)
+        defer {
+          obj.current = prev
+        }
+        @ffi.js(ctor())
       },
       fn(val) {
         let t : T = val.cast()
@@ -717,7 +719,7 @@ fn[T] variant(schema : @ffi.Js) -> Variant[T] = "%identity"
 /// - **Upstream**: `effect/Schema.Union`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Union
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4941
-pub fn[T] tagged_union(variants : Array[Variant[T]]) -> Schema[T, Wire] {
+pub fn[T] tagged_union(variants : ArrayView[Variant[T]]) -> Schema[T, Wire] {
   make(
     ffi_union(
       FixedArray::makei(variants.length(), fn(i) { @ffi.js(variants[i]) }),

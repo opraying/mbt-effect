@@ -111,8 +111,7 @@ pub fn[E, RIn] clipboard_service_layer() -> @Effect.Layer[
   E,
   RIn,
 ] {
-  let layer : @Effect.Layer[@Effect.NoEnv, E, RIn] = clipboard_layer()
-  @Effect.unsafe_layer_from_js(layer)
+  clipboard_layer()
 }
 
 ///|
@@ -125,8 +124,7 @@ pub fn[E, RIn] geolocation_service_layer() -> @Effect.Layer[
   E,
   RIn,
 ] {
-  let layer : @Effect.Layer[@Effect.NoEnv, E, RIn] = geolocation_layer()
-  @Effect.unsafe_layer_from_js(layer)
+  geolocation_layer()
 }
 
 ///|
@@ -139,8 +137,7 @@ pub fn[E, RIn] permissions_service_layer() -> @Effect.Layer[
   E,
   RIn,
 ] {
-  let layer : @Effect.Layer[@Effect.NoEnv, E, RIn] = permissions_layer()
-  @Effect.unsafe_layer_from_js(layer)
+  permissions_layer()
 }
 
 ///|
@@ -153,8 +150,7 @@ pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[
   E,
   RIn,
 ] {
-  let layer : @Effect.Layer[@Effect.NoEnv, E, RIn] = indexed_db_layer_window()
-  @Effect.unsafe_layer_from_js(layer)
+  indexed_db_layer_window()
 }
 
 ///|

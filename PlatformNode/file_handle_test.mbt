@@ -45,7 +45,7 @@ async test "PlatformNode: File handle write, sync, stat, seek, read_alloc, read_
         .bind(sg)
       created_tmp = tmp_dir
       let file_path = tmp_dir + "/sample.bin"
-      let file = fs.open_(file_path, flag="w+").bind(sg)
+      let file = fs.open_(file_path, flag=@FileSystem.OpenFlag::WPlus).bind(sg)
 
       // Write data via both write_all and write, then sync and stat.
       file.write_all(b"Hello, ").bind(sg)

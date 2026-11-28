@@ -396,6 +396,18 @@ export function classifyExternType(mbtType, opts = {}) {
     if (innerHead === "FixedArray") {
       return classifyExternType(inner, opts)
     }
+    if (
+      position === "return" &&
+      (innerHead === "Int" || innerHead === "Int32" || innerHead === "UInt" || innerHead === "UInt32") &&
+      !allowRawInt32Return
+    ) {
+      return {
+        allowed: false,
+        code: "untruncated_int_return",
+        reason: `Optional integer return \`${t}\` is NOT truncated by moonc; return \`@ffi.Js\` and normalize via \`@ffi.ffi_to_int32\` (or allowlist if JS guarantees bounded int32 | undefined).`,
+        offendingType: t,
+      }
+    }
     if (strictExternalOption && !SAFE_UNBOXED_OPTION_BASES.has(innerHead)) {
       return {
         allowed: false,
@@ -625,6 +637,15 @@ export function marshalUIntIn(expr) {
  */
 export function unmarshalInt32Out(jsExpr) {
   return `@ffi.ffi_to_int32(${jsExpr})`
+}
+
+/**
+ * Normalize JS BigInt return (`@ffi.Js`) to MoonBit's internal `Int64` representation.
+ * @param {string} jsExpr
+ * @returns {string}
+ */
+export function unmarshalInt64Out(jsExpr) {
+  return `@ffi.ffi_to_i64(${jsExpr})`
 }
 
 /**

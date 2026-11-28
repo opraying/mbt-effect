@@ -157,6 +157,13 @@ pub fn[R] template_stream(
 // ---- ProblemDetails ------------------------------------------------------------
 
 ///|
+/// RFC 9457 Problem Details object (`effect/http/ProblemDetails.ProblemDetails`).
+///
+/// - **Upstream**: `effect/http/ProblemDetails.ProblemDetails`
+#external
+pub type ProblemDetails
+
+///|
 /// Media type for RFC 9457 Problem Details (`"application/problem+json"`).
 ///
 /// - **Upstream**: `effect/http/ProblemDetails.contentType`

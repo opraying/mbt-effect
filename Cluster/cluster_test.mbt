@@ -553,11 +553,7 @@ async test "cluster parity envelope, message, reply, message_storage, and runner
   ignore(partial_arr)
 
   let req = @Cluster.envelope_make_request(
-    options=@Cluster.EnvelopeOptionsHandle::make(
-      address=ea,
-      tag="Echo",
-      request_id=sf1,
-    ),
+    @Cluster.EnvelopeOptionsHandle::make(address=ea, tag="Echo", request_id=sf1),
   )
   assert_eq(req.tag(), "Echo")
   assert_eq(req.address().entity_id(), "w-1")
@@ -595,7 +591,7 @@ async test "cluster parity envelope, message, reply, message_storage, and runner
   assert_eq(sr_dup.tag(), "Duplicate")
 
   let ms_noop = @Cluster.message_storage_noop()
-  let del_eff : @Effect.Effect[Double, @Effect.UpstreamError, @Effect.NoEnv] = ms_noop.delete_processed(
+  let del_eff : @Effect.Effect[Double, @Cluster.ClusterError, @Effect.NoEnv] = ms_noop.delete_processed(
     entity_type="Worker",
     completed_before=0.0,
     limit=10.0,
@@ -673,6 +669,7 @@ struct ClusterEntityTestEnv {
   sharding : @Effect.Provided[@Cluster.Sharding]
   scope : @Effect.Provided[@Effect.Scope]
   ms : @Effect.Provided[@Cluster.MessageStorage]
+  addr : @Effect.Provided[@Cluster.CurrentAddress]
 }
 
 ///|
@@ -690,6 +687,13 @@ impl @Cluster.HasMessageStorage for ClusterEntityTestEnv with fn message_storage
   self,
 ) {
   self.ms
+}
+
+///|
+impl @Cluster.HasCurrentAddress for ClusterEntityTestEnv with fn current_address_cap(
+  self,
+) {
+  self.addr
 }
 
 ///|
@@ -795,9 +799,7 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
     let acq : @Effect.Effect[String, Error, @Effect.NoEnv] = @Effect.succeed(
       "resource-value",
     )
-    let res_handle = @Cluster.entity_resource_make(
-      options=@Cluster.EntityResourceOptionsHandle::make(acquire=acq),
-    ).bind(g)
+    let res_handle = @Cluster.entity_resource_make(acquire=acq.relax()).bind(g)
     let got = res_handle.get().bind(g)
     let got_str = @Schema.string().decode_unknown_sync(got)
     res_handle.close().bind(g)
@@ -813,15 +815,29 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
     (q_res, q_res2, was_reset, got_str, collected.length())
   })
 
+  let dummy_addr : @Cluster.CurrentAddress = @ffi.ffi_json_to_js({
+    "entityType": "Test",
+    "entityId": "e1",
+  }).cast()
+  let with_addr = prog.provide_service_some(dummy_addr, fn(
+    base : (
+      @Effect.Provided[@Cluster.Sharding],
+      @Effect.Provided[@Effect.Scope],
+      @Effect.Provided[@Cluster.MessageStorage],
+    ),
+    addr,
+  ) -> ClusterEntityTestEnv {
+    { sharding: base.0, scope: base.1, ms: base.2, addr, }
+  })
   let with_ms : @Effect.Effect[
     (String, String, Bool, String, Int32),
     Error,
     ShardingScopeEnv,
-  ] = prog.provide_service_some(@Cluster.message_storage_noop(), fn(
+  ] = with_addr.provide_service_some(@Cluster.message_storage_noop(), fn(
     base : ShardingScopeEnv,
     ms,
-  ) -> ClusterEntityTestEnv {
-    { sharding: base.sharding, scope: base.scope, ms, }
+  ) {
+    (base.sharding, base.scope, ms)
   })
   let with_sharding : @Effect.Effect[
     (String, String, Bool, String, Int32),

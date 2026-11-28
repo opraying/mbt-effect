@@ -36,7 +36,7 @@ pub fn[R] react_hydration_hydration_boundary(state? : ArrayView[@Atom.Dehydrated
 
 pub fn[R] registry_context() -> @Effect.Effect[ReactRegistryContext, @Effect.UpstreamError, R]
 
-pub fn[E, R] registry_context_registry_provider(children? : @Schema.Unknown, schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
+pub fn[V, E, R] registry_context_registry_provider(children? : V, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
 
 pub fn[E, R] registry_context_schedule_task(() -> Unit) -> @Effect.Effect[RegistryContextScheduleTaskOut, E, R]
 

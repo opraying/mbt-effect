@@ -296,7 +296,11 @@ impl UpstreamReference with fn to_raw_ref_value(self) {
 
 ///|
 impl UpstreamReference with fn from_raw_ref_value(raw) {
-  Some(@ffi.js(raw).cast())
+  if @ffi.ffi_is_nullish(@ffi.js(raw)) {
+    None
+  } else {
+    Some(@ffi.js(raw).cast())
+  }
 }
 
 ///|

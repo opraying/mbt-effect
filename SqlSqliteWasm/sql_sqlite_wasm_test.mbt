@@ -5,12 +5,12 @@ test "SqlSqliteWasm: typed layer_memory constructs lazily and discharges HasSqlC
     @Sql.SqlError,
     @Effect.NoEnv,
   ] = @SqlSqliteWasm.layer_memory(install_reactivity_hooks=true)
-  let cfg = @SqlSqliteWasm.sqlite_memory_config(install_reactivity_hooks=false)
+  let _cfg = @SqlSqliteWasm.sqlite_memory_config(install_reactivity_hooks=false)
   let _l2 : @Effect.Layer[
     @Effect.Provided[@Sql.SqlClient],
     @Sql.SqlError,
     @Effect.NoEnv,
-  ] = @SqlSqliteWasm.sqlite_client_layer_memory(cfg)
+  ] = @SqlSqliteWasm.sqlite_client_layer_memory(install_reactivity_hooks=false)
 
   let prog : @Effect.Effect[
     Array[@Sql.Row],

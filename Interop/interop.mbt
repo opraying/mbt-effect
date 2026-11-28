@@ -1,15 +1,22 @@
 ///|
 /// How one constructor of a `suberror` looks in TypeScript: the `_tag` and
 /// the names of its payload fields, in declaration order.
+#derive(Eq)
 pub struct ErrorTag {
   tag : String
   fields : Array[String]
 }
 
 ///|
+pub extend ErrorTag with Eq::{equal, not_equal}
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
-pub fn ErrorTag::new(tag : String, fields~ : Array[String] = []) -> ErrorTag {
-  { tag, fields, }
+pub fn ErrorTag::new(
+  tag : String,
+  fields~ : ArrayView[String] = [],
+) -> ErrorTag {
+  { tag, fields: fields.to_owned(), }
 }
 
 ///|

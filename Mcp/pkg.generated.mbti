@@ -13,19 +13,19 @@ import {
 }
 
 // Values
-pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(options? : McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
+pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
 
 pub fn[A] client_is_mcp_client(A) -> Bool
 
-pub fn[RIn : @Http.HasHttpClient] client_layer_http(options? : McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
+pub fn[RIn : @Http.HasHttpClient] client_layer_http(McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
 
-pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(options? : McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
+pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(McpClientOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn]
 
-pub fn[R : @Effect.HasScope] client_make(options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
+pub fn[R : @Effect.HasScope] client_make(name~ : String, version~ : String, title? : String, description? : String, website_url? : String, timeout? : @Effect.Duration) -> @Effect.Effect[McpClient, McpError, R]
 
 pub fn[R : @Effect.HasScope] client_make_with_transport(Transport, options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
 
-pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(options? : McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
+pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
 
 pub fn[R] client_toolkit(McpClient, prefix? : String) -> @Effect.Effect[WithHandler, McpError, R]
 
@@ -57,33 +57,33 @@ pub fn server_decode_name_header(String) -> String?
 
 pub fn[S, R] server_elicit(message~ : String, schema~ : S) -> @Effect.Effect[McpServerElicitResult, @Effect.UpstreamError, R]
 
-pub fn[RIn] server_layer(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn] server_layer(McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http(McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http_request_scoped(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn : @HttpApi.HasHttpRouter] server_layer_http_request_scoped(McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
-pub fn[RIn : @Providers.HasStdio] server_layer_stdio(options? : McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
+pub fn[RIn : @Providers.HasStdio] server_layer_stdio(McpServerOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn]
 
 pub fn[E, R : @Effect.HasScope] server_layer_to_web_client(@Effect.Layer[@Effect.Provided[McpServer], E, @Effect.Provided[@HttpApi.HttpRouter]]) -> @Effect.Effect[@Http.HttpClient, E, R]
 
 pub fn[E, R] server_middleware(@Effect.Effect[Fn, E, R], global? : Bool) -> Made
 
-pub fn[E, R] server_register_prompt(options? : McpServerOptionsHandle) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] server_register_prompt(McpServerOptionsHandle) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] server_register_resource(uri~ : String, name~ : String, description? : String, mime_type? : String, audience? : ArrayView[String], priority? : Double, content~ : @Effect.Effect[String, E, R], annotations? : @Effect.Context) -> @Effect.Effect[Unit, E, R]
 
-pub fn[R : HasMcpServer] server_register_skill(SkillOptions) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R : HasMcpServer] server_register_skill(SkillOptions) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
-pub fn[E, R] server_register_toolkit(@Ai.Toolkit, ToolkitOptions) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] server_register_toolkit(@Ai.Toolkit, options? : ToolkitOptions) -> @Effect.Effect[Unit, E, R]
 
-pub fn[R : HasMcpServer] server_run(options? : McpServerOptionsHandle) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R : HasMcpServer] server_run(McpServerOptionsHandle) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
-pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.IllegalArgumentError, RIn]
 
 pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
 
-pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(@Effect.Layer[A, E, R2], options? : McpTestOptionsHandle) -> @Effect.Effect[Client, Error, R]
+pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(@Effect.Layer[A, E, R2], McpTestOptionsHandle) -> @Effect.Effect[Client, Error, R]
 
 pub fn[E, R : HasToolDescriptor] tool_descriptor() -> @Effect.Effect[ToolDescriptor, E, R]
 
@@ -113,10 +113,6 @@ pub fn Client::server(Self) -> McpServer
 
 #external
 pub type Fn
-
-#external
-pub type JsonRpcNotification
-pub fn JsonRpcNotification::from_json(@json.Json) -> Self
 
 #external
 pub type JsonRpcResponse
@@ -201,8 +197,8 @@ pub type ToolkitOptions
 #external
 pub type Transport
 pub fn Transport::is_callable(Self, Tool) -> Bool
-pub fn[R] Transport::notify(Self, JsonRpcNotification) -> @Effect.Effect[Unit, McpError, R]
-pub fn[R] Transport::request(Self, message? : TransportMessage, tool? : Tool) -> @Effect.Effect[JsonRpcResponse, McpError, R]
+pub fn[R] Transport::notify(Self, jsonrpc~ : String, method_~ : String, id? : Unit) -> @Effect.Effect[Unit, McpError, R]
+pub fn[R] Transport::request(Self, TransportMessage, tool? : Tool) -> @Effect.Effect[JsonRpcResponse, McpError, R]
 pub fn Transport::service_id() -> String
 pub impl @Effect.ServiceTag for Transport
 

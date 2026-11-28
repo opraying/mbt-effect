@@ -73,6 +73,13 @@ pub impl HasHttpServer for @Effect.Provided[HttpServer] with fn http_server_cap(
 }
 
 ///|
+pub impl[R : HasHttpServer] HasHttpServer for @Effect.WithScope[R] with fn http_server_cap(
+  self,
+) {
+  self.inner.http_server_cap()
+}
+
+///|
 /// Retrieve the ambient `HttpServer` service from `R`.
 ///
 /// - **Upstream**: `effect/http/HttpServer.HttpServer`

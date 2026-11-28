@@ -8,6 +8,7 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Http",
   "opraying/effect/Path",
+  "opraying/effect/Providers",
   "opraying/effect/Schema",
   "opraying/effect/Stream",
 }
@@ -143,11 +144,11 @@ pub fn[E, R] ag_ui_server_agent_handler(Agent) -> @Effect.Effect[AgUiServerAgent
 
 pub fn[T] ag_ui_server_endpoint(String, T) -> HttpApiEndpoint
 
-pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut
+pub fn ag_ui_server_handler(AgUiServerRun) -> AgUiServerHandlerOut
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_http(AgUiServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn ag_ui_to_prompt(input? : AgUiInput, trust_client_instructions? : Bool) -> Prompt
+pub fn ag_ui_to_prompt(AgUiInput, trust_client_instructions? : Bool) -> Prompt
 
 pub fn ag_ui_with_run_lifecycle(thread_id~ : String, run_id~ : String) -> AgUiWithRunLifecycleOut
 
@@ -169,7 +170,7 @@ pub fn[R : HasDecisionModel] decision_model_decide(Definition, DecideOptions) ->
 
 pub fn[R : HasDecisionModel] decision_model_decide_settled(Definition, DecideOptions) -> @Effect.Effect[DecideSettledResponse, AiError, R]
 
-pub fn[E, R] decision_model_make(params? : DecisionModelParams) -> @Effect.Effect[DecisionModel, E, R]
+pub fn[E, R] decision_model_make(DecisionModelParams) -> @Effect.Effect[DecisionModel, E, R]
 
 pub fn default_id_generator() -> IdGenerator
 
@@ -179,7 +180,7 @@ pub fn[E, R : HasDimensions] dimensions() -> @Effect.Effect[Dimensions, E, R]
 
 pub fn[R : HasEmbeddingModel] embed(String) -> @Effect.Effect[Array[Double], AiError, R]
 
-pub fn[R : HasEmbeddingModel] embed_many(Array[String]) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R]
+pub fn[R : HasEmbeddingModel] embed_many(ArrayView[String]) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R]
 
 pub fn[E, R : HasEmbeddingModel] embedding_model() -> @Effect.Effect[EmbeddingModel, E, R]
 
@@ -199,9 +200,9 @@ pub fn[T, Enc] get_object_name(@Schema.Schema[T, Enc], object_name? : String) ->
 
 pub fn[E, R : HasIdGenerator] id_generator() -> @Effect.Effect[IdGenerator, E, R]
 
-pub fn[RIn] id_generator_layer(MakeOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn]
+pub fn[RIn] id_generator_layer(alphabet~ : String, prefix? : String, separator~ : String, size~ : Double) -> @Effect.Layer[@Effect.Provided[IdGenerator], @Effect.IllegalArgumentError, RIn]
 
-pub fn[R] id_generator_make(MakeOptions) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.UpstreamError, R]
+pub fn[R] id_generator_make(alphabet~ : String, prefix? : String, separator~ : String, size~ : Double) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.IllegalArgumentError, R]
 
 pub fn[E, R] idempotent() -> @Effect.Effect[Idempotent, E, R]
 
@@ -211,7 +212,7 @@ pub fn[T, A] language_model_default_codec_transformer(@Schema.Schema[T, A]) -> L
 
 pub fn[E, R : HasMeta] meta() -> @Effect.Effect[Meta, E, R]
 
-pub fn[E, RIn] model_make(Provider, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] model_make(Provider, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> @Effect.Layer[AiModel, E, RIn]
 
 pub fn[E, R : HasModelName] model_name() -> @Effect.Effect[ModelName, E, R]
 
@@ -225,7 +226,7 @@ pub fn prompt_assistant_message_schema() -> @Schema.Schema[@Schema.Unknown, @Sch
 
 pub fn prompt_content_from_string_schema() -> @Schema.Schema[@Schema.Unknown, String]
 
-pub fn prompt_file_part(PartConstructorParams) -> FilePart
+pub fn prompt_file_part(media_type~ : String, file_name? : String, data~ : String) -> FilePart
 
 pub fn prompt_from_messages(ArrayView[Message]) -> Prompt
 
@@ -237,25 +238,25 @@ pub fn[A] prompt_is_part(A) -> Bool
 
 pub fn[A] prompt_is_prompt(A) -> Bool
 
-pub fn prompt_make_message(String, params? : PromptParams) -> PromptMakeMessageOut
+pub fn prompt_make_message(String, PromptParams) -> PromptMakeMessageOut
 
-pub fn prompt_make_part(String, params? : PromptParams) -> PromptMakePartOut
+pub fn prompt_make_part(String, PromptParams) -> PromptMakePartOut
 
 pub fn prompt_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn prompt_provider_options_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn prompt_reasoning_part(PartConstructorParams) -> ReasoningPart
+pub fn prompt_reasoning_part(text~ : String) -> ReasoningPart
 
 pub fn prompt_system_message_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn prompt_text_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn prompt_tool_approval_request_part(PartConstructorParams) -> ToolApprovalRequestPart
+pub fn prompt_tool_approval_request_part(approval_id~ : String, tool_call_id~ : String) -> ToolApprovalRequestPart
 
-pub fn prompt_tool_approval_response_part(PartConstructorParams) -> ToolApprovalResponsePart
+pub fn prompt_tool_approval_response_part(approval_id~ : String, approved~ : Bool, reason? : String) -> ToolApprovalResponsePart
 
-pub fn prompt_tool_call_part(PartConstructorParams) -> ToolCallPart
+pub fn[V] prompt_tool_call_part(id~ : String, name~ : String, params~ : V, provider_executed~ : Bool) -> ToolCallPart
 
 pub fn prompt_tool_message(MessageConstructorParams) -> ToolMessage
 
@@ -263,7 +264,7 @@ pub fn prompt_tool_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Sch
 
 pub fn prompt_tool_model_output_to_text(ArrayView[ToolModelOutputPart]) -> String
 
-pub fn prompt_tool_result_part(PartConstructorParams) -> ToolResultPart
+pub fn[V] prompt_tool_result_part(id~ : String, name~ : String, is_failure~ : Bool, result~ : V, provider_executed~ : Bool) -> ToolResultPart
 
 pub fn prompt_user_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -293,7 +294,7 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R]
 
 pub fn tokenizer_make(tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv]) -> Service
 
-pub fn tool_dynamic(String, ToolOptionsHandle) -> Dynamic
+pub fn tool_dynamic(String, description? : String, failure_mode? : FailureMode, execution? : Execution) -> Dynamic
 
 pub fn tool_empty_params() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -317,7 +318,7 @@ pub fn[A] tool_is_provider_defined(A) -> Bool
 
 pub fn[A] tool_is_user_defined(A) -> Bool
 
-pub fn tool_provider_defined(options? : ToolOptionsHandle) -> ToolProviderDefinedOut
+pub fn tool_provider_defined(ToolOptionsHandle) -> ToolProviderDefinedOut
 
 pub fn tool_unsafe_secure_json_parse(String) -> @Schema.Unknown
 
@@ -325,7 +326,7 @@ pub fn toolkit_stringify_tool_arguments(@json.Json) -> String
 
 pub fn toolkit_stringify_tool_arguments_unknown(@Schema.Unknown) -> String
 
-pub fn[E, R : @Http.HasHttpClient] workload_identity_make(options? : WorkloadIdentityOptionsHandle) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
+pub fn[E, R : @Http.HasHttpClient] workload_identity_make(token_url~ : String, identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], exchange_request~ : (@Http.HttpClientRequest, String) -> @Http.HttpClientRequest) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
 
 // Errors
 pub(all) suberror AiError {
@@ -435,6 +436,9 @@ pub fn AiErrorKind::output(Self, &Logger) -> Unit
 pub fn AiErrorKind::to_repr(Self) -> @debug.Repr
 pub fn AiErrorKind::to_string(Self) -> String
 pub impl Show for AiErrorKind
+
+#external
+pub type AiModel
 
 #external
 pub type AiPersistence
@@ -606,6 +610,32 @@ pub fn EmbeddingUsage::not_equal(Self, Self) -> Bool
 pub fn EmbeddingUsage::schema() -> @Schema.Schema[Self, @Schema.Wire]
 pub fn EmbeddingUsage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
+pub(all) enum Execution {
+  Client
+  Server
+}
+pub fn Execution::equal(Self, Self) -> Bool
+pub fn Execution::from_string(String) -> Self?
+pub fn Execution::not_equal(Self, Self) -> Bool
+pub fn Execution::output(Self, &Logger) -> Unit
+pub fn Execution::to_repr(Self) -> @debug.Repr
+pub fn Execution::to_string(Self) -> String
+pub impl Show for Execution
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FailureMode {
+  Error_
+  Return
+}
+pub fn FailureMode::equal(Self, Self) -> Bool
+pub fn FailureMode::from_string(String) -> Self?
+pub fn FailureMode::not_equal(Self, Self) -> Bool
+pub fn FailureMode::output(Self, &Logger) -> Unit
+pub fn FailureMode::to_repr(Self) -> @debug.Repr
+pub fn FailureMode::to_string(Self) -> String
+pub impl Show for FailureMode
+
 pub(all) struct FailureOrigin(String)
 pub fn FailureOrigin::default_value() -> Self
 pub fn FailureOrigin::from_raw_ref_value(@Effect.RawRefValue) -> Self?
@@ -678,10 +708,6 @@ pub fn LanguageModelDefaultCodecTransformerOut::codec(Self) -> @Schema.Schema[@S
 pub fn LanguageModelDefaultCodecTransformerOut::json_schema(Self) -> JsonSchema
 
 #external
-pub type MakeOptions
-pub fn MakeOptions::from_json(@json.Json) -> Self
-
-#external
 pub type Message
 pub fn Message::role(Self) -> String
 pub fn Message::to_json(Self) -> @json.Json
@@ -725,9 +751,6 @@ pub fn[A, E, R] OpenWorld::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Eff
 pub fn OpenWorld::reference_id() -> String
 pub fn OpenWorld::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for OpenWorld
-
-#external
-pub type PartConstructorParams
 
 #external
 pub type Persisted
@@ -984,7 +1007,7 @@ pub fn Toolkit::merge(Self, Self) -> Self
 pub fn Toolkit::of(Self, ArrayView[ToolHandler]) -> Array[ToolHandler]
 pub fn[E, R] Toolkit::to_handlers(Self, ArrayView[ToolHandler]) -> @Effect.Effect[@Effect.Context, E, R]
 pub fn[E, R] Toolkit::to_handlers_in(Self, ArrayView[ToolHandlerIn[R]]) -> @Effect.Effect[@Effect.Context, E, R]
-pub fn[E, RIn] Toolkit::to_layer(Self, Array[ToolHandler]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
+pub fn[E, RIn] Toolkit::to_layer(Self, ArrayView[ToolHandler]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
 pub fn[E, RIn] Toolkit::to_layer_in(Self, ArrayView[ToolHandlerIn[RIn]]) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn]
 pub fn Toolkit::tools(Self) -> Map[String, AnyTool]
 
@@ -1004,9 +1027,6 @@ pub fn Usage::to_repr(Self) -> @debug.Repr
 
 #external
 pub type WorkloadIdentityMakeResult
-
-#external
-pub type WorkloadIdentityOptionsHandle
 
 // Type aliases
 

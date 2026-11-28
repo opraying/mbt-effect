@@ -15,11 +15,11 @@ pub fn[A, R] aead_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoErr
 
 pub fn[A] aead_is_key(A) -> Bool
 
-pub fn[A, R] aead_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] aead_key(name~ : String, key_length~ : Int32, nonce_length~ : Int32, Bytes) -> @Effect.Effect[Key, CryptoError, R]
 
 pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Aead], E, RIn]
 
-pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto_with(options? : AeadOptionsHandle) -> @Effect.Layer[@Effect.Provided[Aead], E, RIn]
+pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto_with(AeadOptionsHandle) -> @Effect.Layer[@Effect.Provided[Aead], E, RIn]
 
 pub fn[R] aead_to_bytes(Key) -> @Effect.Effect[Bytes, CryptoError, R]
 
@@ -63,13 +63,13 @@ pub fn[A] key_agreement_is_public_key(A) -> Bool
 
 pub fn[E, RIn : HasSecureRandom] key_agreement_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[KeyAgreement], E, RIn]
 
-pub fn[A, R] key_agreement_private_key(A, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
+pub fn[R] key_agreement_private_key(tag~ : String, name~ : String, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
 
-pub fn[A, R] key_agreement_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+pub fn[R] key_agreement_private_key_from_crypto_key(tag~ : String, name~ : String, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
 
-pub fn[A, R] key_agreement_public_key(A, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn[R] key_agreement_public_key(tag~ : String, name~ : String, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
 
-pub fn[A, R] key_agreement_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn[R] key_agreement_public_key_from_crypto_key(tag~ : String, name~ : String, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
 
 pub fn[R] key_agreement_to_bytes(PrivateKey) -> @Effect.Effect[Bytes, CryptoError, R]
 
@@ -77,7 +77,7 @@ pub fn key_agreement_x25519_name() -> String
 
 pub fn[E, R : HasKeyWrap] key_wrap() -> @Effect.Effect[KeyWrap, E, R]
 
-pub fn[A, R] key_wrap_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] key_wrap_from_crypto_key(tag~ : String, name~ : String, key_length~ : Int32, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
 
 pub fn[A] key_wrap_is_key(A) -> Bool
 
@@ -85,19 +85,19 @@ pub fn[A] key_wrap_is_private_key(A) -> Bool
 
 pub fn[A] key_wrap_is_public_key(A) -> Bool
 
-pub fn[A, R] key_wrap_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] key_wrap_key(tag~ : String, name~ : String, key_length~ : Int32, Bytes) -> @Effect.Effect[Key, CryptoError, R]
 
 pub fn[E, RIn : HasSecureRandom] key_wrap_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[KeyWrap], E, RIn]
 
-pub fn[A, R] key_wrap_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+pub fn[R] key_wrap_private_key_from_crypto_key(tag~ : String, name~ : String, hash~ : String, modulus_length~ : Double, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
 
-pub fn[A, R] key_wrap_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn[R] key_wrap_public_key_from_crypto_key(tag~ : String, name~ : String, hash~ : String, modulus_length~ : Double, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
 
 pub fn key_wrap_rsa_oaep(hash~ : DigestAlgo, modulus_length? : Int32) -> KeyWrapAlgo
 
 pub fn[R] key_wrap_to_bytes(Key) -> @Effect.Effect[Bytes, CryptoError, R]
 
-pub fn[A, R] mac_from_crypto_key(A, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] mac_from_crypto_key(name~ : String, hash~ : String, CryptoKey) -> @Effect.Effect[Key, CryptoError, R]
 
 pub fn mac_hmac_sha1_name() -> String
 
@@ -107,11 +107,11 @@ pub fn mac_hmac_sha512_name() -> String
 
 pub fn[A] mac_is_key(A) -> Bool
 
-pub fn[A, R] mac_key(A, Bytes) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] mac_key(name~ : String, hash~ : String, Bytes) -> @Effect.Effect[Key, CryptoError, R]
 
 pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Mac], E, RIn]
 
-pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto_with(options? : MacOptionsHandle) -> @Effect.Layer[@Effect.Provided[Mac], E, RIn]
+pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto_with(MacOptionsHandle) -> @Effect.Layer[@Effect.Provided[Mac], E, RIn]
 
 pub fn mac_timing_safe_equal(Bytes, Bytes) -> Bool
 
@@ -121,7 +121,7 @@ pub fn[E, R : HasPassword] password() -> @Effect.Effect[Password, E, R]
 
 pub fn[R] password_decode(String) -> @Effect.Effect[PasswordHash, CryptoError, R]
 
-pub fn password_encode(PasswordHash) -> String
+pub fn password_encode(algorithm~ : String, salt~ : Bytes, hash~ : Bytes) -> String
 
 pub fn[E, RIn : HasKdf + HasSecureRandom] password_layer(algorithm~ : KdfAlgo, salt_length? : Int32, hash_length? : Int32) -> @Effect.Layer[@Effect.Provided[Password], E, RIn]
 
@@ -159,13 +159,13 @@ pub fn[A] signature_is_public_key(A) -> Bool
 
 pub fn[E, RIn : HasSecureRandom] signature_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[Signature], E, RIn]
 
-pub fn[A, R] signature_private_key(A, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
+pub fn[R] signature_private_key(tag~ : String, name~ : String, Bytes) -> @Effect.Effect[PrivateKey, CryptoError, R]
 
-pub fn[A, R] signature_private_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
+pub fn[R] signature_private_key_from_crypto_key(tag~ : String, name~ : String, CryptoKey) -> @Effect.Effect[PrivateKey, CryptoError, R]
 
-pub fn[A, R] signature_public_key(A, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn[R] signature_public_key(tag~ : String, name~ : String, Bytes) -> @Effect.Effect[PublicKey, CryptoError, R]
 
-pub fn[A, R] signature_public_key_from_crypto_key(A, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
+pub fn[R] signature_public_key_from_crypto_key(tag~ : String, name~ : String, CryptoKey) -> @Effect.Effect[PublicKey, CryptoError, R]
 
 pub fn signature_rsa_pkcs1v15(hash~ : DigestAlgo, modulus_length? : Int32) -> SignatureAlgo
 
@@ -282,7 +282,7 @@ pub type Key
 pub type KeyAgreement
 pub fn[R] KeyAgreement::derive_shared_bits(Self, CryptoPrivateKey, CryptoPublicKey) -> @Effect.Effect[Bytes, CryptoError, R]
 pub fn[R] KeyAgreement::derive_shared_secret(Self, PrivateKey, PublicKey) -> @Effect.Effect[Bytes, CryptoError, R]
-pub fn[A, R] KeyAgreement::generate_key_pair(Self, A) -> @Effect.Effect[KeyPair, CryptoError, R]
+pub fn[R] KeyAgreement::generate_key_pair(Self, tag~ : String, name~ : String) -> @Effect.Effect[KeyPair, CryptoError, R]
 pub fn[R] KeyAgreement::generate_x25519_key_pair(Self) -> @Effect.Effect[CryptoKeyPair, CryptoError, R]
 pub fn[R] KeyAgreement::public_key_of(Self, PrivateKey) -> @Effect.Effect[PublicKey, CryptoError, R]
 pub fn KeyAgreement::service_id() -> String
@@ -293,11 +293,11 @@ pub type KeyPair
 
 #external
 pub type KeyWrap
-pub fn[A, R] KeyWrap::generate_key(Self, A) -> @Effect.Effect[Key, CryptoError, R]
-pub fn[A, R] KeyWrap::generate_key_pair(Self, A) -> @Effect.Effect[KeyPair, CryptoError, R]
+pub fn[R] KeyWrap::generate_key(Self, tag~ : String, name~ : String, key_length~ : Int32) -> @Effect.Effect[Key, CryptoError, R]
+pub fn[R] KeyWrap::generate_key_pair(Self, tag~ : String, name~ : String, hash~ : String, modulus_length~ : Double) -> @Effect.Effect[KeyPair, CryptoError, R]
 pub fn[R] KeyWrap::generate_wrap_key(Self, KeyWrapAlgo) -> @Effect.Effect[Key, CryptoError, R]
 pub fn KeyWrap::service_id() -> String
-pub fn[A, R] KeyWrap::unwrap(Self, UnwrapKey, A, Bytes) -> @Effect.Effect[SecretKey, CryptoError, R]
+pub fn[R] KeyWrap::unwrap(Self, UnwrapKey, name~ : String, Bytes) -> @Effect.Effect[SecretKey, CryptoError, R]
 pub fn[R] KeyWrap::unwrap_aead_key(Self, Key, Bytes) -> @Effect.Effect[AeadKey, CryptoError, R]
 pub fn[R] KeyWrap::unwrap_hmac_key(Self, Key, Bytes) -> @Effect.Effect[HmacKey, CryptoError, R]
 pub fn[R] KeyWrap::wrap(Self, WrapKey, Key) -> @Effect.Effect[Bytes, CryptoError, R]

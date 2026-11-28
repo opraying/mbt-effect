@@ -27,13 +27,16 @@ pub fn DataError::message(self : DataError) -> String {
 }
 
 ///|
+let sample_data_error : DataError = DataError(message="")
+
+///|
 /// Full-fidelity decoder from a raw upstream `DataError` into MoonBit
 /// `DataError`.
 ///
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Data`.
 pub fn DataError::from_raw(raw : @Effect.RawError) -> DataError {
   let e = @ffi.js(raw)
-  if @ffi.ffi_is_mbt_error(e) {
+  if @ffi.ffi_same_proto(e, @ffi.js(sample_data_error)) {
     e.cast()
   } else {
     DataError(message=@ffi.ffi_error_message(e))
@@ -278,8 +281,8 @@ pub fn json_pointer_parse(ptr : String) -> Array[String] raise DataError {
 /// - **Upstream**: `effect/JsonPointer.formatUriFragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPointer#formatUriFragment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPointer.ts#L173
-pub fn json_pointer_format(tokens : Array[String]) -> String {
-  ffi_jp_format_uri(FixedArray::from_array(tokens))
+pub fn json_pointer_format(tokens : ArrayView[String]) -> String {
+  ffi_jp_format_uri(FixedArray::makei(tokens.length(), fn(i) { tokens[i] }))
 }
 
 // ---- Cron -----------------------------------------------------------------------
@@ -686,6 +689,22 @@ pub fn Zoned::to_epoch_millis(self : Zoned) -> Double {
 pub fn Zoned::to_utc(self : Zoned) -> Utc {
   ffi_dt_to_utc(@ffi.js(self)).cast()
 }
+
+///|
+pub impl Eq for Zoned with fn equal(self, other) {
+  self.to_epoch_millis() == other.to_epoch_millis()
+}
+
+///|
+pub extend Zoned with Eq::{equal, not_equal}
+
+///|
+pub impl Compare for Zoned with fn compare(self, other) {
+  self.to_epoch_millis().compare(other.to_epoch_millis())
+}
+
+///|
+pub extend Zoned with Compare::{compare, op_lt, op_le, op_gt, op_ge}
 
 ///|
 pub impl Show for Zoned with fn output(self, logger) {

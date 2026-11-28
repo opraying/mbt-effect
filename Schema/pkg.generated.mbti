@@ -8,11 +8,11 @@ import {
 }
 
 // Values
-pub fn[A] aead_key(A) -> AeadKey
+pub fn aead_key(name~ : String, key_length~ : Int32, nonce_length~ : Int32) -> AeadKey
 
-pub fn[A] aead_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
+pub fn aead_key_from_bytes(name~ : String, key_length~ : Int32, nonce_length~ : Int32, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] aead_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn aead_key_from_format(tag~ : String, pem~ : Bool, name~ : String, key_length~ : Int32, nonce_length~ : Int32, allow_encode? : Bool) -> DecodeTo
 
 pub fn any() -> Schema[Unknown, Unknown]
 
@@ -62,11 +62,11 @@ pub fn char() -> Schema[String, String]
 
 pub fn[V] chunk(V) -> Chunk
 
-pub fn[A] cipher_key(A) -> CipherKey
+pub fn cipher_key(name~ : String, mode~ : String, key_length~ : Int32) -> CipherKey
 
-pub fn[A] cipher_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
+pub fn cipher_key_from_bytes(name~ : String, mode~ : String, key_length~ : Int32, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] cipher_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn cipher_key_from_format(tag~ : String, pem~ : Bool, name~ : String, mode~ : String, key_length~ : Int32, allow_encode? : Bool) -> DecodeTo
 
 pub fn class_(String) -> SchemaClassOut
 
@@ -98,7 +98,7 @@ pub fn declare_constructor() -> SchemaDeclareConstructorOut
 
 pub fn[T] declare_type((Unknown) -> Bool, title? : String, description? : String, identifier? : String, expected? : String, message? : String) -> Schema[T, T]
 
-pub fn[S] decode_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeExitOut
+pub fn[S] decode_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeExitOut
 
 pub fn[T : HasSchema, R] decode_json_as(String, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[T, SchemaError, R]
 
@@ -106,15 +106,15 @@ pub fn[T : HasSchema] decode_json_as_sync(String, errors? : ParseErrors, on_exce
 
 pub fn[T : HasSchema] decode_json_value_as_sync(@json.Json, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, report_input? : Bool) -> T raise SchemaError
 
-pub fn[S] decode_option(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeOptionOut
+pub fn[S] decode_option(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeOptionOut
 
-pub fn[S] decode_promise(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodePromiseOut
+pub fn[S] decode_promise(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodePromiseOut
 
-pub fn[S] decode_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeResultOut
+pub fn[S] decode_result(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeResultOut
 
-pub fn[S] decode_unknown_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownExitOut
+pub fn[S] decode_unknown_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownExitOut
 
-pub fn[S] decode_unknown_promise(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownPromiseOut
+pub fn[S] decode_unknown_promise(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaDecodeUnknownPromiseOut
 
 pub fn defect(include_stack? : Bool, exclude_cause? : Bool) -> Defect
 
@@ -162,9 +162,9 @@ pub fn duration_from_string() -> Schema[@Effect.Duration, String]
 
 pub fn encode(SchemaTransformation) -> SchemaEncodeOut
 
-pub fn[S] encode_effect(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeEffectOut
+pub fn[S] encode_effect(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeEffectOut
 
-pub fn[S] encode_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeExitOut
+pub fn[S] encode_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeExitOut
 
 pub fn[T : HasSchema, R] encode_json_as(T) -> @Effect.Effect[String, SchemaError, R]
 
@@ -174,25 +174,25 @@ pub fn[T : HasSchema] encode_json_value_as_sync(T) -> @json.Json raise SchemaErr
 
 pub fn[M] encode_keys(M) -> SchemaEncodeKeysOut
 
-pub fn[S] encode_option(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeOptionOut
+pub fn[S] encode_option(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeOptionOut
 
-pub fn[S] encode_promise(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodePromiseOut
+pub fn[S] encode_promise(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodePromiseOut
 
-pub fn[S] encode_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeResultOut
+pub fn[S] encode_result(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeResultOut
 
-pub fn[S] encode_sync(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeSyncOut
+pub fn[S] encode_sync(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeSyncOut
 
-pub fn[S] encode_unknown_exit(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownExitOut
+pub fn[S] encode_unknown_exit(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownExitOut
 
-pub fn[S] encode_unknown_option(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownOptionOut
+pub fn[S] encode_unknown_option(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownOptionOut
 
-pub fn[S] encode_unknown_promise(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownPromiseOut
+pub fn[S] encode_unknown_promise(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownPromiseOut
 
-pub fn[S] encode_unknown_result(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownResultOut
+pub fn[S] encode_unknown_result(S, errors? : ParseErrors, on_excess_property? : ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> SchemaEncodeUnknownResultOut
 
 pub fn[A] enum_(A) -> Enum
 
-pub fn[T] enum_string(Array[(String, T)], (T) -> String) -> Schema[T, String]
+pub fn[T] enum_string(ArrayView[(String, T)], (T) -> String) -> Schema[T, String]
 
 pub fn error(String) -> SchemaErrorOut
 
@@ -344,7 +344,7 @@ pub fn is_base64_url(message? : String, identifier? : String, expected? : String
 
 pub fn is_between(minimum~ : Double, maximum~ : Double, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Double]
 
-pub fn is_between_big_decimal(options? : SchemaOptionsHandle, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
+pub fn is_between_big_decimal(SchemaOptionsHandle, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[BigDecimal]
 
 pub fn is_between_big_int(minimum~ : Int64, maximum~ : Int64, exclusive_minimum? : Bool, exclusive_maximum? : Bool, message? : String, identifier? : String, expected? : String, title? : String, description? : String, documentation? : String, read_only? : Bool, write_only? : Bool, format? : String, content_encoding? : String, content_media_type? : String, http_api_status? : Double) -> Filter[Int64]
 
@@ -466,31 +466,31 @@ pub fn json_object() -> Schema[Map[String, @json.Json], Wire]
 
 pub fn json_to_unknown(@json.Json) -> Unknown
 
-pub fn[A] key_agreement_private_key(A) -> KeyAgreementPrivateKey
+pub fn key_agreement_private_key(tag~ : String, name~ : String) -> KeyAgreementPrivateKey
 
-pub fn[A] key_agreement_private_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
+pub fn key_agreement_private_key_from_bytes(tag~ : String, name~ : String, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] key_agreement_private_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn[A] key_agreement_private_key_from_format(tag~ : String, pem~ : Bool, A, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] key_agreement_public_key(A) -> KeyAgreementPublicKey
+pub fn key_agreement_public_key(tag~ : String, name~ : String) -> KeyAgreementPublicKey
 
-pub fn[A] key_agreement_public_key_from_bytes(A) -> DecodeTo
+pub fn key_agreement_public_key_from_bytes(tag~ : String, name~ : String) -> DecodeTo
 
-pub fn[A] key_agreement_public_key_from_format(Format, A) -> DecodeTo
+pub fn[A] key_agreement_public_key_from_format(tag~ : String, pem~ : Bool, A) -> DecodeTo
 
-pub fn[A] key_wrap_key(A) -> KeyWrapKey
+pub fn key_wrap_key(tag~ : String, name~ : String, key_length~ : Int32) -> KeyWrapKey
 
-pub fn[A] key_wrap_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
+pub fn key_wrap_key_from_bytes(tag~ : String, name~ : String, key_length~ : Int32, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] key_wrap_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn[A] key_wrap_key_from_format(tag~ : String, pem~ : Bool, A, allow_encode? : Bool) -> DecodeTo
 
 pub fn[A] key_wrap_private_key(A) -> KeyWrapPrivateKey
 
-pub fn[A] key_wrap_private_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn[A] key_wrap_private_key_from_format(tag~ : String, pem~ : Bool, A, allow_encode? : Bool) -> DecodeTo
 
 pub fn[A] key_wrap_public_key(A) -> KeyWrapPublicKey
 
-pub fn[A] key_wrap_public_key_from_format(Format, A) -> DecodeTo
+pub fn[A] key_wrap_public_key_from_format(tag~ : String, pem~ : Bool, A) -> DecodeTo
 
 pub fn link() -> SchemaLinkOut
 
@@ -498,7 +498,7 @@ pub fn link_decoding() -> SchemaLinkOut
 
 pub fn literal(String) -> Schema[String, String]
 
-pub fn literals(Array[String]) -> Schema[String, String]
+pub fn literals(ArrayView[String]) -> Schema[String, String]
 
 pub fn mac_address() -> Schema[Unknown, Unknown]
 
@@ -512,7 +512,7 @@ pub fn[A] mac_key(A) -> MacKey
 
 pub fn[A] mac_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] mac_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn[A] mac_key_from_format(tag~ : String, pem~ : Bool, A, allow_encode? : Bool) -> DecodeTo
 
 pub fn mac_locally_administered_address() -> Schema[Unknown, Unknown]
 
@@ -536,17 +536,17 @@ pub fn[T] make_filter((T) -> String?, title? : String, description? : String, ex
 
 pub fn[T] make_filter_group(ArrayView[Filter[T]], title? : String, description? : String, expected? : String, message? : String) -> Filter[T]
 
-pub fn make_is_between(derive_options? : SchemaDeriveOptions) -> SchemaMakeIsBetweenOut
+pub fn make_is_between(SchemaDeriveOptions) -> SchemaMakeIsBetweenOut
 
-pub fn make_is_greater_than(options? : SchemaOptionsHandle) -> SchemaMakeIsGreaterThanOut
+pub fn make_is_greater_than(SchemaOptionsHandle) -> SchemaMakeIsGreaterThanOut
 
-pub fn make_is_greater_than_or_equal_to(options? : SchemaOptionsHandle) -> SchemaMakeIsGreaterThanOrEqualToOut
+pub fn make_is_greater_than_or_equal_to(SchemaOptionsHandle) -> SchemaMakeIsGreaterThanOrEqualToOut
 
-pub fn make_is_less_than(options? : SchemaOptionsHandle) -> SchemaMakeIsLessThanOut
+pub fn make_is_less_than(SchemaOptionsHandle) -> SchemaMakeIsLessThanOut
 
-pub fn make_is_less_than_or_equal_to(options? : SchemaOptionsHandle) -> SchemaMakeIsLessThanOrEqualToOut
+pub fn make_is_less_than_or_equal_to(SchemaOptionsHandle) -> SchemaMakeIsLessThanOrEqualToOut
 
-pub fn make_is_multiple_of(options? : SchemaOptionsHandle) -> SchemaMakeIsMultipleOfOut
+pub fn[T] make_is_multiple_of(remainder~ : (T, T) -> T, zero~ : T) -> SchemaMakeIsMultipleOfOut
 
 pub fn[Enc] max_length(Schema[String, Enc], Int32) -> Schema[String, Enc]
 
@@ -664,7 +664,7 @@ pub fn[S] option_from_optional(S) -> OptionFromOptional
 
 pub fn[S] option_from_optional_key(S) -> OptionFromOptionalKey
 
-pub fn[S] option_from_optional_null_or(S, on_none_encoding~ : String) -> OptionFromOptionalNullOr
+pub fn[S] option_from_optional_null_or(S, on_none_encoding? : String) -> OptionFromOptionalNullOr
 
 pub fn[S] option_from_undefined_or(S) -> OptionFromUndefinedOr
 
@@ -742,17 +742,17 @@ pub fn sem_ver_range() -> Schema[Unknown, Unknown]
 
 pub fn sem_ver_range_from_string() -> Schema[Unknown, String]
 
-pub fn[A] signature_private_key(A) -> SignaturePrivateKey
+pub fn signature_private_key(tag~ : String, name~ : String) -> SignaturePrivateKey
 
-pub fn[A] signature_private_key_from_bytes(A, allow_encode? : Bool) -> DecodeTo
+pub fn signature_private_key_from_bytes(tag~ : String, name~ : String, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] signature_private_key_from_format(Format, A, allow_encode? : Bool) -> DecodeTo
+pub fn[A] signature_private_key_from_format(tag~ : String, pem~ : Bool, A, allow_encode? : Bool) -> DecodeTo
 
-pub fn[A] signature_public_key(A) -> SignaturePublicKey
+pub fn signature_public_key(tag~ : String, name~ : String) -> SignaturePublicKey
 
-pub fn[A] signature_public_key_from_bytes(A) -> DecodeTo
+pub fn signature_public_key_from_bytes(tag~ : String, name~ : String) -> DecodeTo
 
-pub fn[A] signature_public_key_from_format(Format, A) -> DecodeTo
+pub fn[A] signature_public_key_from_format(tag~ : String, pem~ : Bool, A) -> DecodeTo
 
 pub fn[A, E] slot(String, Schema[A, E]) -> Slot[A]
 
@@ -826,7 +826,7 @@ pub fn[T, A, B, C] tagged_struct3(String, (A, B, C) -> T, Field[T, A], Field[T, 
 
 pub fn[T, A, B, C, D] tagged_struct4(String, (A, B, C, D) -> T, Field[T, A], Field[T, B], Field[T, C], Field[T, D]) -> Schema[T, Wire]
 
-pub fn[T] tagged_union(Array[Variant[T]]) -> Schema[T, Wire]
+pub fn[T] tagged_union(ArrayView[Variant[T]]) -> Schema[T, Wire]
 
 pub fn tagged_union_cases(CasesByTag) -> TaggedUnion
 
@@ -1021,6 +1021,9 @@ pub(all) enum EncodingStrategy {
   Passthrough
   Omit
 }
+pub fn EncodingStrategy::equal(Self, Self) -> Bool
+pub fn EncodingStrategy::not_equal(Self, Self) -> Bool
+pub fn EncodingStrategy::to_repr(Self) -> @debug.Repr
 
 #external
 pub type Enum
@@ -1036,6 +1039,13 @@ pub(all) enum ExcessProperty {
   Ignore
   Error
 }
+pub fn ExcessProperty::equal(Self, Self) -> Bool
+pub fn ExcessProperty::from_string(String) -> Self?
+pub fn ExcessProperty::not_equal(Self, Self) -> Bool
+pub fn ExcessProperty::output(Self, &Logger) -> Unit
+pub fn ExcessProperty::to_repr(Self) -> @debug.Repr
+pub fn ExcessProperty::to_string(Self) -> String
+pub impl Show for ExcessProperty
 
 #external
 pub type Exit
@@ -1056,9 +1066,6 @@ pub fn[T] Filter::abort(Self[T]) -> Self[T]
 pub fn[T] Filter::and_(Self[T], Self[T]) -> Self[T]
 pub fn[T] Filter::annotate(Self[T], title? : String, description? : String, documentation? : String, identifier? : String, expected? : String, message? : String, format? : String) -> Self[T]
 pub fn Filter::for_int(Self[Double]) -> Self[Int32]
-
-#external
-pub type Format
 
 #external
 pub type Formatter
@@ -1112,8 +1119,11 @@ pub struct IssueEntry {
   path : Array[String]
   message : String
 }
+pub fn IssueEntry::equal(Self, Self) -> Bool
 pub fn IssueEntry::message(Self) -> String
+pub fn IssueEntry::not_equal(Self, Self) -> Bool
 pub fn IssueEntry::path(Self) -> Array[String]
+pub fn IssueEntry::to_repr(Self) -> @debug.Repr
 
 #external
 pub type JsonFromString
@@ -1237,6 +1247,13 @@ pub(all) enum ParseErrors {
   First
   All
 }
+pub fn ParseErrors::equal(Self, Self) -> Bool
+pub fn ParseErrors::from_string(String) -> Self?
+pub fn ParseErrors::not_equal(Self, Self) -> Bool
+pub fn ParseErrors::output(Self, &Logger) -> Unit
+pub fn ParseErrors::to_repr(Self) -> @debug.Repr
+pub fn ParseErrors::to_string(Self) -> String
+pub impl Show for ParseErrors
 
 #external
 pub type RawFilter
@@ -1299,6 +1316,7 @@ pub fn[T, Enc] Schema::to_representation(Self[T, Enc]) -> @json.Json raise Schem
 pub fn[T, Enc] Schema::to_type(Self[T, Enc]) -> Self[T, T]
 pub fn[A, B, Enc] Schema::transform(Self[A, Enc], (A) -> B, (B) -> A) -> Self[B, Enc]
 pub fn[A, B, Enc] Schema::transform_decode_try(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A) -> Self[B, Enc]
+pub fn[A, B, Enc] Schema::transform_decode_try_guarded(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A, (Unknown) -> Bool) -> Self[B, Enc]
 pub fn[A, B, Enc, RD, RE] Schema::transform_effect(Self[A, Enc], (A) -> @Effect.Effect[B, SchemaError, RD], (B) -> @Effect.Effect[A, SchemaError, RE]) -> SchemaWith[B, Enc, RD, RE]
 pub fn[A, B, Enc] Schema::transform_guarded(Self[A, Enc], (A) -> B, (B) -> A, (Unknown) -> Bool) -> Self[B, Enc]
 pub fn[A, B, Enc] Schema::transform_try(Self[A, Enc], (A) -> B raise SchemaError, (B) -> A raise SchemaError) -> Self[B, Enc]
@@ -1570,15 +1588,17 @@ pub type TupleWithRest
 #external
 pub type Union
 
-pub struct UnionMember[T] {
-  // private fields
-}
+#external
+pub type UnionMember[T]
 
 #derive(Eq, @debug.Debug)
 pub(all) enum UnionMode {
   AnyOf
   OneOf
 }
+pub fn UnionMode::equal(Self, Self) -> Bool
+pub fn UnionMode::not_equal(Self, Self) -> Bool
+pub fn UnionMode::to_repr(Self) -> @debug.Repr
 
 #external
 pub type UniqueSymbol

@@ -291,7 +291,7 @@ pub fn[A, E, R] Queue::size(self : Queue[A]) -> @Effect.Effect[Int32, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L898
 pub fn[A, E, R] Queue::offer_all(
   self : Queue[A],
-  values : Array[A],
+  values : ArrayView[A],
 ) -> @Effect.Effect[Bool, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
     @ffi.js(values[i])
@@ -333,6 +333,14 @@ pub fn[A, E, R] Queue::take_all(
     let raw : FixedArray[A] = xs.cast()
     @ffi.js(Array::from_fixed_array(raw))
   }).cast()
+}
+
+///|
+/// Take the next computed value from a `Dequeue` (e.g., returned by `Reactivity::query`).
+///
+/// - **Extension**: Typed value consumer for `Dequeue` in `opraying/effect/State`.
+pub fn[A, E, R] Dequeue::take_value(self : Dequeue) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(@ffi.ffi_queue_take(@ffi.js(self)))
 }
 
 ///|

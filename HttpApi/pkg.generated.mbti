@@ -32,15 +32,15 @@ pub fn[E, R] builder_security_set_cookie(ApiKey, @Providers.Redacted[String], do
 
 pub fn client_decode_response(HttpApi, group~ : String, endpoint~ : String) -> DecodeResponse
 
-pub fn[E, R] client_endpoint(HttpApi, options? : HttpApiClientOptionsHandle) -> @Effect.Effect[Method, E, R]
+pub fn[E, R] client_endpoint(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[Method, E, R]
 
-pub fn[E, R] client_group(HttpApi, options? : HttpApiClientOptionsHandle) -> @Effect.Effect[GroupByEndpoint, E, R]
+pub fn[E, R] client_group(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[GroupByEndpoint, E, R]
 
 pub fn[A] client_is_upgraded(A) -> Bool
 
 pub fn[E, R : @Http.HasHttpClient] client_make_client(HttpApi, base_url? : String, on_group? : (ApiGroup) -> Unit, on_endpoint? : (HttpApiEndpoint, ApiGroup) -> Unit) -> @Effect.Effect[Unit, E, R]
 
-pub fn[E, R] client_make_with(HttpApi, options? : HttpApiClientOptionsHandle) -> @Effect.Effect[Simplify, E, R]
+pub fn[E, R] client_make_with(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[Simplify, E, R]
 
 pub fn[T] client_url_builder(T, base_url? : String) -> UrlBuilder
 
@@ -104,13 +104,13 @@ pub fn[A, E, R] http_router_provide_request(@Effect.Layer[A, E, R]) -> HttpRoute
 
 pub fn http_router_route(String, String, HttpRouterHandler, uninterruptible? : Bool, redacted_params? : ArrayView[String]) -> Route
 
-pub fn[A, I, R] http_router_schema_json(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R : HasRouteContext] http_router_schema_json(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A, I, R] http_router_schema_no_body(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasRouteContext] http_router_schema_no_body(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
-pub fn[A, I, R] http_router_schema_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasRouteContext] http_router_schema_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
-pub fn[A, I, R] http_router_schema_path_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasRouteContext] http_router_schema_path_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
 pub fn http_router_text_response(String, status? : Int32) -> @Http.HttpServerResponse
 
@@ -130,13 +130,13 @@ pub fn middleware_is_security(AnyService) -> Bool
 
 pub fn[E, RIn] middleware_layer_client(Key, (ClientMiddlewareOptions) -> @Effect.Effect[ClientMiddlewareResponse, Error, RIn]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn] middleware_layer_problem_details(include_details? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] middleware_layer_problem_details(include_details? : Bool) -> @Effect.Layer[@Effect.Provided[ProblemDetails], E, RIn]
 
 pub fn[E, RIn] middleware_layer_schema_error_transform(Service, HttpApiMiddlewareTransform) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn no_content() -> @Schema.Schema[Unit, Unit]
 
-pub fn open_api_annotations(options? : OpenApiOptions) -> @Effect.Context
+pub fn open_api_annotations(OpenApiOptions) -> @Effect.Context
 
 pub fn[E, R : HasOverride] override_() -> @Effect.Effect[Override, E, R]
 
@@ -172,7 +172,7 @@ pub fn schema_as_multipart_stream(max_parts? : Int32, max_field_size? : @FileSys
 
 pub fn schema_as_no_content(HttpApiSchemaOptionsHandle) -> HttpApiSchemaAsNoContentOut
 
-pub fn schema_as_problem(options? : HttpApiSchemaOptions) -> HttpApiSchemaAsProblemOut
+pub fn schema_as_problem(type_? : String, title~ : String) -> HttpApiSchemaAsProblemOut
 
 pub fn schema_as_uint8_array(content_type? : String) -> HttpApiSchemaAsUint8ArrayOut
 
@@ -206,9 +206,9 @@ pub fn[H, HEnc] schema_rebuild_upgrade(String, @Schema.Schema[H, HEnc]) -> Upgra
 
 pub fn[S, H, HEnc] schema_rebuild_with_headers(Constraint, S, @Schema.Schema[H, HEnc]) -> WithHeaders
 
-pub fn schema_stream_ndjson(options? : HttpApiSchemaOptionsHandle) -> StreamNdjson
+pub fn[S] schema_stream_ndjson(schema~ : S, content_type? : ArrayView[String], max_bytes? : @FileSystem.ByteSizeInput, max_element_bytes? : @FileSystem.ByteSizeInput) -> StreamNdjson
 
-pub fn schema_stream_sse(options? : HttpApiSchemaOptionsHandle) -> StreamSse
+pub fn[T, E] schema_stream_sse(content_type? : String, events~ : T, error? : E, keep_alive? : @Effect.Duration) -> StreamSse
 
 pub fn schema_stream_uint8_array(content_type? : ArrayView[String], max_bytes? : @FileSystem.ByteSizeInput) -> StreamUint8Array
 
@@ -425,13 +425,13 @@ pub fn[S] HttpApi::annotate(Self, Key, S) -> Self
 pub fn HttpApi::annotate_merge(Self, @Effect.Context) -> Self
 pub fn HttpApi::annotations(Self) -> @Effect.Context
 pub fn[RDeps, E, RIn] HttpApi::build_router_layer(Self, ArrayView[@Effect.Layer[@Effect.Provided[ApiGroupService], E, RDeps]], deps~ : @Effect.Layer[RDeps, E, RIn], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, E, RDeps]]) -> @Http.RouterLayer[E, RIn]
-pub fn[E, RIn] HttpApi::group_layer(Self, String, Array[EndpointHandler]) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn]
+pub fn[E, RIn] HttpApi::group_layer(Self, String, ArrayView[EndpointHandler]) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn]
 pub fn[E, RIn] HttpApi::group_layer_in(Self, String, ArrayView[EndpointHandlerIn[RIn]]) -> @Effect.Layer[@Effect.Provided[ApiGroupService], E, RIn]
 pub fn HttpApi::group_names(Self) -> Array[String]
 pub fn HttpApi::make(String) -> Self
 pub fn HttpApi::middleware(Self, RequestMiddleware[@Effect.NoError]) -> Self
 pub fn HttpApi::prefix(Self, String) -> Self
-pub fn HttpApi::reflect(Self, options? : HttpApiOptionsHandle) -> Unit
+pub fn HttpApi::reflect(Self, HttpApiOptionsHandle) -> Unit
 pub fn HttpApi::to_openapi_json(Self) -> String
 pub fn[E, R : @Effect.HasScope] HttpApi::to_web_client(Self, @Effect.Layer[@Effect.Provided[ApiGroupService], @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[@Http.HttpClient, E, R]
 pub fn[RDeps, EDep, E, R : @Effect.HasScope] HttpApi::to_web_client_with(Self, ArrayView[@Effect.Layer[@Effect.Provided[ApiGroupService], EDep, RDeps]], deps~ : @Effect.Layer[RDeps, EDep, @Effect.NoEnv], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, EDep, RDeps]]) -> @Effect.Effect[@Http.HttpClient, E, R]
@@ -491,10 +491,6 @@ pub type HttpApiSchemaError
 
 #external
 pub type HttpApiSchemaGetEncodeToWithHeadersPartsOut
-
-#external
-pub type HttpApiSchemaOptions
-pub fn HttpApiSchemaOptions::from_json(@json.Json) -> Self
 
 #external
 pub type HttpApiSchemaOptionsHandle

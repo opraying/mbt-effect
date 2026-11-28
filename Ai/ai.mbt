@@ -382,7 +382,7 @@ fn validate_toolkit_handlers(
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[E, RIn] Toolkit::to_layer(
   self : Toolkit,
-  handlers : Array[ToolHandler],
+  handlers : ArrayView[ToolHandler],
 ) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn] {
   validate_toolkit_handlers(self, handlers.map(fn(h) { h.tool_name }))
   let pairs = handlers.map(fn(h) {
@@ -1057,14 +1057,17 @@ pub fn[R : HasEmbeddingModel] embed(
 ///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[R : HasEmbeddingModel] embed_many(
-  texts : Array[String],
+  texts : ArrayView[String],
 ) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R] {
   @Effect.gen(g => {
     let m = embedding_model().bind(g)
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
         @ffi.ffi_map_error(
-          ffi_emb_embed_many(@ffi.js(m), FixedArray::from_array(texts)),
+          ffi_emb_embed_many(
+            @ffi.js(m),
+            FixedArray::makei(texts.length(), fn(i) { texts[i] }),
+          ),
           decode_ai_error,
         ),
         fn(res) {
@@ -1543,7 +1546,7 @@ pub fn DecisionUsage::make(
 /// - **Upstream**: `effect/ai/DecisionModel.DecisionUsage`
 pub fn DecisionUsage::schema() -> @Schema.Schema[DecisionUsage, @Schema.Wire] {
   let cls = ffi_ai_module_prop(
-    @ffi.js(fn(p : @ffi.Js) { ffi_decision_model_make(p) }),
+    @ffi.js(fn(p : DecisionModelParams) { ffi_decision_model_make(p) }),
     "effect/ai/DecisionModel",
     "DecisionUsage",
   )
@@ -1793,7 +1796,7 @@ pub fn EmbeddingModel::resolver(
 /// - **Upstream**: `effect/ai/IdGenerator.defaultIdGenerator`
 pub fn default_id_generator() -> IdGenerator {
   ffi_ai_module_prop(
-    @ffi.js(fn(opts : MakeOptions) { ffi_id_generator_make(opts) }),
+    @ffi.js(fn(opts : @ffi.Js) { ffi_id_generator_make(opts) }),
     "effect/ai/IdGenerator",
     "defaultIdGenerator",
   ).cast()

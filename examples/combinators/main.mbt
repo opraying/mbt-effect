@@ -486,7 +486,11 @@ fn stage_data_fs_observe() -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
 
     let utc_parts = dt_parts.to_date_time().to_parts_utc()
     let dur_parts = @Effect.Duration::millis(125_450).parts()
-    let bs_fmt = bs_str.format(system="iec")
+    let bs_fmt = bs_str.format(
+      options=@FileSystem.FormatOptions::from_json(
+        Json::object({ "system": Json::string("iec") }),
+      ),
+    )
     println(
       "7. data+fs+refs: dt_parts=\{dt_parts.format_iso()} dt_i64=\{dt_i64.format_iso()} utc=\{utc_parts.year()}-\{utc_parts.month()}-\{utc_parts.day()}(wd=\{utc_parts.week_day()}) dur=\{dur_parts.minutes()}m\{dur_parts.seconds()}s\{dur_parts.millis()}ms bytes=\{bs_fmt}/\{bs_i64.to_number_unsafe().to_int()} log=\{log_val.0}(ov=\{log_ov}) trace=\{trace_val.0} ai_buf=\{ai_buf_val}",
     )
@@ -566,7 +570,9 @@ fn stage_state_and_file_handles() -> @Effect.Effect[Unit, Error, @Effect.NoEnv] 
         let tmp_dir = fs
           .make_temp_directory_scoped(prefix="mbt-combinators-")
           .bind(sg)
-        let file = fs.open_(tmp_dir + "/note.txt", flag="w+").bind(sg)
+        let file = fs
+          .open_(tmp_dir + "/note.txt", flag=@FileSystem.OpenFlag::WPlus)
+          .bind(sg)
         file.write_all(b"effect-v4").bind(sg)
         file.sync().bind(sg)
         let info = file.stat().bind(sg)

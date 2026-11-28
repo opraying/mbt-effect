@@ -90,7 +90,7 @@ async test "AiAnthropic: typed generated layer overrides and create_message acce
     @Effect.Provided[@AiAnthropic.AnthropicClient],
   ] = @AiAnthropic.anthropic_client().flat_map(fn(cli) {
     cli
-    .create_message(options=req_opts)
+    .create_message(req_opts)
     .map(fn(res) { (res.response().status(), res.body_json().stringify()) })
   })
   let ant_client_prog_layer : @Effect.Layer[

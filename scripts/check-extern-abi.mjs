@@ -27,6 +27,7 @@ const CANONICAL_UINT_NORMALIZERS = new Set(["internal/ffi/ffi.mbt::ffi_u32_out"]
 // are verified to return bounded or `| 0`-truncated 32-bit integers.
 // Every other `extern "js"` MUST NOT return raw `Int`/`Int32`/`UInt`/`UInt32`.
 const BOUNDED_INT_RETURN_ALLOWLIST = new Set([
+  "Ai/ffi.mbt::ffi_emb_many_tokens",
   "Data/ffi.mbt::ffi_json_patch_len",
   "Data/ffi.mbt::ffi_semver_major",
   "Data/ffi.mbt::ffi_semver_minor",
@@ -45,7 +46,6 @@ const BOUNDED_INT_RETURN_ALLOWLIST = new Set([
   "Schema/ffi.mbt::ffi_json_kind",
   "Sql/ffi.mbt::ffi_param_kind",
   "State/ffi.mbt::ffi_queue_capacity_int",
-  "Stream/ffi.mbt::ffi_to_int32",
   "Testing/ffi.mbt::ffi_check_runs",
   "Testing/ffi.mbt::ffi_check_shrinks",
   "internal/ffi/ffi.mbt::ffi_cause_kind",

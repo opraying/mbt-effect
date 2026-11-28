@@ -94,7 +94,7 @@ extern "js" fn ffi_env_record(pairs : FixedArray[@ffi.Js]) -> @ffi.Js =
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L731
 pub fn Command::make(
   program : String,
-  args~ : Array[String] = [],
+  args~ : ArrayView[String] = [],
   cwd? : String,
   env? : Map[String, String],
   shell~ : Bool = false,
@@ -111,7 +111,7 @@ pub fn Command::make(
   }
   ffi_cmd_make(
     program,
-    FixedArray::from_array(args),
+    FixedArray::makei(args.length(), fn(i) { args[i] }),
     ffi_cmd_options(cwd, FixedArray::from_array(pairs), has_env, shell),
   ).cast()
 }

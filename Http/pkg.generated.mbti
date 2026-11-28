@@ -34,7 +34,7 @@ pub fn[A] body_is_http_body_error(A) -> Bool
 
 pub fn[V, R] body_json(V, content_type? : String) -> @Effect.Effect[HttpBody, @Effect.UpstreamError, R]
 
-pub fn[S] body_json_schema(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpBodyJsonSchemaOut
+pub fn[S] body_json_schema(S, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpBodyJsonSchemaOut
 
 pub fn[V] body_json_unsafe(V, content_type? : String) -> HttpBody
 
@@ -106,13 +106,13 @@ pub fn client_request_query(String, url_params? : UrlParams, hash? : String, hea
 
 pub fn client_request_trace(String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> HttpClientRequest
 
-pub fn[A, I] client_response_schema_body_url_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaBodyUrlParamsOut
+pub fn[A, I] client_response_schema_body_url_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaBodyUrlParamsOut
 
-pub fn[A, I] client_response_schema_headers(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaHeadersOut
+pub fn[A, I] client_response_schema_headers(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaHeadersOut
 
-pub fn[A, I] client_response_schema_json(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaJsonOut
+pub fn[A, I] client_response_schema_json(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaJsonOut
 
-pub fn[A, I] client_response_schema_no_body(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaNoBodyOut
+pub fn[A, I] client_response_schema_no_body(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpClientResponseSchemaNoBodyOut
 
 pub fn cookies_from_iterable(ArrayView[Cookie]) -> Cookies
 
@@ -154,15 +154,15 @@ pub fn[E, R] effect_to_web_handler(@Effect.Effect[HttpServerResponse, E, R], mid
 
 pub fn[E, R, E2] effect_to_web_handler_layer(@Effect.Effect[HttpServerResponse, E, R], @Effect.Layer[Provided, E2, @Effect.NoEnv], memo_map? : @Effect.MemoMap) -> HttpEffectToWebHandlerLayerOut
 
-pub fn[E] effect_to_web_handler_layer_with(@Effect.Layer[Provided, E, @Effect.NoEnv], options? : HttpEffectOptionsHandle) -> HttpEffectToWebHandlerLayerWithOut
+pub fn[E] effect_to_web_handler_layer_with(@Effect.Layer[Provided, E, @Effect.NoEnv], to_handler~ : (@Effect.Context) -> @Effect.Effect[@Effect.Effect[HttpServerResponse, @Schema.Unknown, @Schema.Unknown], E, @Effect.NoEnv], memo_map? : @Effect.MemoMap) -> HttpEffectToWebHandlerLayerWithOut
 
 pub fn effect_to_web_handler_with(@Effect.Context) -> HttpEffectToWebHandlerWithOut
 
 pub fn[A, E, R] effect_with_pre_response_handler(@Effect.Effect[A, E, R], PreResponseHandler) -> @Effect.Effect[A, E, R]
 
-pub fn[E, RIn] etag_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] etag_layer() -> @Effect.Layer[@Effect.Provided[Generator], E, RIn]
 
-pub fn[E, RIn] etag_layer_weak() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] etag_layer_weak() -> @Effect.Layer[@Effect.Provided[Generator], E, RIn]
 
 pub fn[E, RIn] fetch_layer_async() -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
 
@@ -210,11 +210,11 @@ pub fn[A, E, RIn] http_server_with_log_address(@Effect.Layer[A, E, RIn]) -> @Eff
 
 pub fn[A] incoming_message_is_http_incoming_message(A) -> Bool
 
-pub fn[S] incoming_message_schema_body_json(S, errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyJsonOut
+pub fn[S] incoming_message_schema_body_json(S, errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyJsonOut
 
-pub fn[A, I] incoming_message_schema_body_url_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyUrlParamsOut
+pub fn[A, I] incoming_message_schema_body_url_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaBodyUrlParamsOut
 
-pub fn[A, I] incoming_message_schema_headers(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaHeadersOut
+pub fn[A, I] incoming_message_schema_headers(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpIncomingMessageSchemaHeadersOut
 
 pub fn[E, RIn] layer(HttpClient) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
 
@@ -264,7 +264,7 @@ pub fn mime_get_extension(String) -> String?
 
 pub fn mime_get_type(String) -> String?
 
-pub fn[E, R] multipart_collect_uint8_array(Channel) -> @Effect.Effect[Bytes, E, R]
+pub fn[E, R] multipart_collect_uint8_array(@Stream.Channel) -> @Effect.Effect[Bytes, E, R]
 
 pub fn multipart_files_schema() -> @Schema.Schema[Array[PersistedFile], @Schema.Unknown]
 
@@ -282,19 +282,19 @@ pub fn[A] multipart_is_stream_part(A) -> Bool
 
 pub fn multipart_limits_services(max_parts? : Int32, max_field_size? : @FileSystem.ByteSizeInput, max_file_size? : @FileSystem.ByteSizeInput, max_total_size? : @FileSystem.ByteSizeInput, field_mime_types? : ArrayView[String]) -> @Effect.Context
 
-pub fn multipart_make_channel(Map[String, String]) -> Channel
+pub fn multipart_make_channel(Map[String, String]) -> @Stream.Channel
 
 pub fn[E, R] multipart_make_config(Map[String, String]) -> @Effect.Effect[BaseConfig, E, R]
 
-pub fn multipart_parser_decode_field(PartInfo, Bytes) -> String
+pub fn multipart_parser_decode_field(name~ : String, filename? : String, content_type~ : String, content_type_parameters~ : Map[String, String], content_disposition~ : String, content_disposition_parameters~ : Map[String, String], headers~ : Map[String, Array[String]], Bytes) -> String
 
-pub fn multipart_parser_default_is_file(PartInfo) -> Bool
+pub fn multipart_parser_default_is_file(name~ : String, filename? : String, content_type~ : String, content_type_parameters~ : Map[String, String], content_disposition~ : String, content_disposition_parameters~ : Map[String, String], headers~ : Map[String, Array[String]]) -> Bool
 
 pub fn multipart_parser_make(HttpConfig) -> Parser
 
 pub fn multipart_persisted_file_schema() -> @Schema.Schema[PersistedFile, @Schema.Unknown]
 
-pub fn[A] multipart_schema_json(@Schema.Schema[A, @Schema.Unknown], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> MultipartSchemaJsonOut
+pub fn[A] multipart_schema_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> MultipartSchemaJsonOut
 
 pub fn[A, I] multipart_schema_persisted(@Schema.Schema[A, I]) -> MultipartSchemaPersistedOut
 
@@ -306,11 +306,11 @@ pub fn[E, R : HasParsedSearchParams] parsed_search_params() -> @Effect.Effect[Pa
 
 pub fn platform_compression_transform_web(String) -> HttpPlatformCompressionTransformWebOut
 
-pub fn[E, RIn : @FileSystem.HasFileSystem] platform_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @FileSystem.HasFileSystem] platform_layer() -> @Effect.Layer[@Effect.Provided[HttpPlatform], E, RIn]
 
-pub fn[E, R : @FileSystem.HasFileSystem] platform_make(impl_? : HttpPlatformImpl) -> @Effect.Effect[HttpPlatformMakeResult, E, R]
+pub fn[E, R : @FileSystem.HasFileSystem + HasGenerator] platform_make(HttpPlatformImpl) -> @Effect.Effect[HttpPlatformMakeResult, E, R]
 
-pub fn platform_make_compression_web(options? : HttpPlatformOptionsHandle) -> Compression
+pub fn platform_make_compression_web(HttpPlatformOptionsHandle) -> Compression
 
 pub fn problem_details_blank_type() -> String
 
@@ -322,7 +322,7 @@ pub fn[A, I] problem_details_optional_member(@Schema.Schema[A, I]) -> @Schema.Sc
 
 pub fn problem_details_schema() -> @Schema.Schema[ProblemDetails, @Schema.Unknown]
 
-pub fn problem_details_to_response(ProblemDetails) -> HttpServerResponse
+pub fn problem_details_to_response(type_~ : String, status? : Double, title? : String, detail? : String, instance? : String) -> HttpServerResponse
 
 pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
 
@@ -340,33 +340,33 @@ pub fn server_error_exit_response(@Effect.ExitRaw) -> HttpServerResponse
 
 pub fn[A] server_error_is_http_server_error(A) -> Bool
 
-pub fn server_make(options? : HttpServerOptionsHandle) -> HttpServerMakeOut
+pub fn server_make(HttpServerOptionsHandle) -> HttpServerMakeOut
 
 pub fn server_request_from_client_request(HttpClientRequest) -> HttpServerRequest
 
 pub fn server_request_from_web(Request) -> HttpServerRequest
 
-pub fn[A, I, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R : @FileSystem.HasFileSystem + HasHttpServerRequest + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A] server_request_schema_body_form_json(@Schema.Schema[A, @Schema.Unknown], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerRequestSchemaBodyFormJsonOut
+pub fn[A] server_request_schema_body_form_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerRequestSchemaBodyFormJsonOut
 
-pub fn[A, R] server_request_schema_body_json(@Schema.Schema[A, @Schema.Unknown], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, R : HasHttpServerRequest] server_request_schema_body_json(@Schema.Schema[A, @Schema.Unknown], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A, I, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_multipart(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R : @FileSystem.HasFileSystem + HasHttpServerRequest + @Path.HasPath + @Effect.HasScope] server_request_schema_body_multipart(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A, I, R] server_request_schema_body_url_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
+pub fn[A, I, R : HasHttpServerRequest] server_request_schema_body_url_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, Error, R]
 
-pub fn[A, I, R] server_request_schema_cookies(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasHttpServerRequest] server_request_schema_cookies(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
-pub fn[A, I, R] server_request_schema_headers(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasHttpServerRequest] server_request_schema_headers(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
-pub fn[A, I, R] server_request_schema_search_params(@Schema.Schema[A, I], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
+pub fn[A, I, R : HasParsedSearchParams] server_request_schema_search_params(@Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
 pub fn server_request_search_params_from_url(String) -> Map[String, Array[String]]
 
 pub fn server_request_to_client_request(HttpServerRequest) -> HttpClientRequest
 
-pub fn server_request_upgrade_channel() -> Channel
+pub fn server_request_upgrade_channel() -> @Stream.Channel
 
 pub fn[A] server_respondable_is_respondable(A) -> Bool
 
@@ -378,9 +378,9 @@ pub fn[V, E, R] server_respondable_to_response_or_else_defect(V, HttpServerRespo
 
 pub fn server_response_empty(status? : Int32, status_text? : String, headers? : Headers) -> HttpServerResponse
 
-pub fn[R] server_response_file(String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Double, offset? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R]
+pub fn[R : HasHttpPlatform] server_response_file(String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Double, offset? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R]
 
-pub fn[E, R] server_response_file_web(FileLike, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
+pub fn[E, R : HasHttpPlatform] server_response_file_web(name~ : String, last_modified~ : Double, size~ : Double, stream~ : () -> @Schema.Unknown, type_~ : String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn server_response_form_data(FormData, status? : Int32, status_text? : String, headers? : Headers) -> HttpServerResponse
 
@@ -406,7 +406,7 @@ pub fn[V] server_response_raw(V, status? : Int32, status_text? : String, headers
 
 pub fn server_response_redirect(String, status? : Int32, status_text? : String, headers? : Headers) -> HttpServerResponse
 
-pub fn[A, B] server_response_schema_json(@Schema.Schema[A, B], errors? : String, on_excess_property? : String, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerResponseSchemaJsonOut
+pub fn[A, B] server_response_schema_json(@Schema.Schema[A, B], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> HttpServerResponseSchemaJsonOut
 
 pub fn[E] server_response_stream(@Stream.Stream[Bytes, E, @Effect.NoEnv], status? : Int32, status_text? : String, headers? : Headers, content_type? : String, content_length? : Double) -> HttpServerResponse
 
@@ -422,9 +422,9 @@ pub fn server_response_url_params(UrlParams, status? : Int32, status_text? : Str
 
 pub fn[E, R] span_name_generator_override() -> @Effect.Effect[SpanNameGenerator?, E, R]
 
-pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(root~ : String, index? : String, spa? : Bool, cache_control? : String, mime_types? : Map[String, String], prefix? : String) -> @Effect.Layer[@Effect.NoEnv, @FileSystem.PlatformError, RIn]
+pub fn[RIn : @FileSystem.HasFileSystem + HasHttpPlatform + @Path.HasPath] static_server_layer(root~ : String, index? : String, spa? : Bool, cache_control? : String, mime_types? : Map[String, String], prefix? : String) -> @Effect.Layer[@Effect.NoEnv, @FileSystem.PlatformError, RIn]
 
-pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(root~ : String, index? : String, spa? : Bool, cache_control? : String, mime_types? : Map[String, String]) -> @Effect.Effect[@Effect.Effect[HttpServerResponse, HttpServerError, HttpServerRequest], @FileSystem.PlatformError, R]
+pub fn[R : @FileSystem.HasFileSystem + HasHttpPlatform + @Path.HasPath] static_server_make(root~ : String, index? : String, spa? : Bool, cache_control? : String, mime_types? : Map[String, String]) -> @Effect.Effect[@Effect.Effect[HttpServerResponse, HttpServerError, HttpServerRequest], @FileSystem.PlatformError, R]
 
 pub fn status_from_literal(String) -> HttpStatusFromLiteralOut
 
@@ -450,7 +450,7 @@ pub fn[E, R] tracer_header_filter_override() -> @Effect.Effect[TracerHeaderFilte
 
 pub fn[E, R] tracer_propagation_enabled() -> @Effect.Effect[TracerPropagationEnabled, E, R]
 
-pub fn url_from_string(String, base? : String) -> Result[String, IllegalArgumentError]
+pub fn url_from_string(String, base? : String) -> Result[String, @Effect.IllegalArgumentError]
 
 pub fn url_make(String, UrlParams, hash? : String) -> Result[String, UrlError]
 
@@ -510,9 +510,6 @@ pub impl Show for HttpClientError
 pub type BaseConfig
 
 #external
-pub type Channel
-
-#external
 pub type ClientAbort
 pub fn ClientAbort::service_id() -> String
 pub impl @Effect.ServiceTag for ClientAbort
@@ -520,7 +517,7 @@ pub impl @Effect.ServiceTag for ClientAbort
 #external
 pub type Compression
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum CompressionAlgorithm {
   Deflate
   Gzip
@@ -529,6 +526,7 @@ pub fn CompressionAlgorithm::equal(Self, Self) -> Bool
 pub fn CompressionAlgorithm::from_string(String) -> Self?
 pub fn CompressionAlgorithm::not_equal(Self, Self) -> Bool
 pub fn CompressionAlgorithm::output(Self, &Logger) -> Unit
+pub fn CompressionAlgorithm::to_repr(Self) -> @debug.Repr
 pub fn CompressionAlgorithm::to_string(Self) -> String
 pub impl Show for CompressionAlgorithm
 
@@ -565,9 +563,9 @@ pub fn Cookies::is_empty(Self) -> Bool
 pub fn Cookies::merge(Self, Self) -> Self
 pub fn Cookies::remove(Self, String) -> Self
 pub fn Cookies::set(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Result[Self, CookiesError]
-pub fn Cookies::set_all(Self, cookies? : ArrayView[CookiesCookiesItem]) -> Result[Self, CookiesError]
+pub fn Cookies::set_all(Self, ArrayView[CookiesCookiesItem]) -> Result[Self, CookiesError]
 pub fn Cookies::set_all_cookie(Self, ArrayView[Cookie]) -> Self
-pub fn Cookies::set_all_unsafe(Self, cookies? : ArrayView[CookiesCookiesItem]) -> Self
+pub fn Cookies::set_all_unsafe(Self, ArrayView[CookiesCookiesItem]) -> Self
 pub fn Cookies::set_cookie(Self, Cookie) -> Self
 pub fn Cookies::set_unsafe(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Self
 pub fn Cookies::to_cookie_header(Self) -> String
@@ -640,9 +638,6 @@ pub impl @Effect.UpstreamReference for FieldMimeTypes
 pub type File
 
 #external
-pub type FileLike
-
-#external
 pub type FormData
 pub fn FormData::append(Self, String, String) -> Unit
 pub fn FormData::get_string(Self, String) -> String?
@@ -654,7 +649,7 @@ pub type FormDataInput
 #external
 pub type Generator
 pub fn[E, R] Generator::from_file_info(Self, @FileSystem.FileInfo) -> @Effect.Effect[Etag, E, R]
-pub fn[E, R] Generator::from_file_web(Self, FileLike) -> @Effect.Effect[Etag, E, R]
+pub fn[E, R] Generator::from_file_web(Self, name~ : String, last_modified~ : Double, size~ : Double, stream~ : () -> @Schema.Unknown, type_~ : String) -> @Effect.Effect[Etag, E, R]
 pub fn Generator::service_id() -> String
 pub impl @Effect.ServiceTag for Generator
 
@@ -675,7 +670,7 @@ pub fn Headers::equal(Self, Self) -> Bool
 pub fn Headers::equivalence(Self, Self) -> Bool
 pub fn Headers::from_iter(Iter2[String, String]) -> Self
 pub fn Headers::from_map(Map[String, String]) -> Self
-pub fn Headers::from_pairs(Array[(String, String)]) -> Self
+pub fn Headers::from_pairs(ArrayView[(String, String)]) -> Self
 pub fn Headers::get(Self, String) -> String?
 pub fn Headers::has(Self, String) -> Bool
 pub fn Headers::is_empty(Self) -> Bool
@@ -689,7 +684,7 @@ pub fn Headers::op_index(Self, String) -> String?
 pub fn Headers::output(Self, &Logger) -> Unit
 pub fn Headers::redact(Self, String) -> Map[String, HeadersRedactOutVal]
 pub fn Headers::remove(Self, String) -> Self
-pub fn Headers::remove_many(Self, Array[String]) -> Self
+pub fn Headers::remove_many(Self, ArrayView[String]) -> Self
 pub fn Headers::set(Self, String, String) -> Self
 pub fn Headers::set_all(Self, Map[String, String]) -> Self
 pub fn Headers::to_array(Self) -> Array[(String, String)]
@@ -778,7 +773,7 @@ pub fn HttpClientRequest::hash(Self) -> String?
 pub fn HttpClientRequest::head(String) -> Self
 pub fn HttpClientRequest::headers(Self) -> Headers
 pub fn HttpClientRequest::method_(Self) -> String
-pub fn HttpClientRequest::modify(Self, HttpClientRequestOptions) -> Self
+pub fn HttpClientRequest::modify(Self, method_? : HttpMethod, url? : String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> Self
 pub fn HttpClientRequest::options(String) -> Self
 pub fn HttpClientRequest::patch(String) -> Self
 pub fn HttpClientRequest::post(String) -> Self
@@ -807,10 +802,6 @@ pub fn HttpClientRequest::url_params(Self) -> UrlParams
 pub type HttpClientRequestMakeOut
 
 #external
-pub type HttpClientRequestOptions
-pub fn HttpClientRequestOptions::from_json(@json.Json) -> Self
-
-#external
 pub type HttpClientRequestOptionsHandle
 
 #external
@@ -824,7 +815,7 @@ pub fn[R] HttpClientResponse::form_data(Self) -> @Effect.Effect[FormData, HttpCl
 pub fn HttpClientResponse::headers(Self) -> Headers
 pub fn[T, Enc, R] HttpClientResponse::json_schema(Self, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
 pub fn[R] HttpClientResponse::json_value(Self) -> @Effect.Effect[@json.Json, HttpClientError, R]
-pub fn[T] HttpClientResponse::match_status(Self, T) -> HttpClientResponseMatchStatusOut
+pub fn HttpClientResponse::match_status(Self, p_2xx? : (Self) -> @Schema.Unknown, p_3xx? : (Self) -> @Schema.Unknown, p_4xx? : (Self) -> @Schema.Unknown, p_5xx? : (Self) -> @Schema.Unknown, or_else~ : (Self) -> @Schema.Unknown) -> HttpClientResponseMatchStatusOut
 pub fn HttpClientResponse::mock(HttpClientRequest, status? : Int32, headers? : Map[String, String], body? : String) -> Self
 pub fn HttpClientResponse::request(Self) -> HttpClientRequest
 pub fn HttpClientResponse::status(Self) -> Int32
@@ -854,9 +845,6 @@ pub type HttpConfig
 
 #external
 pub type HttpEffectHandler
-
-#external
-pub type HttpEffectOptionsHandle
 
 #external
 pub type HttpEffectToWebHandlerLayerOut
@@ -908,7 +896,7 @@ pub type HttpIncomingMessageSchemaBodyUrlParamsOut
 #external
 pub type HttpIncomingMessageSchemaHeadersOut
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum HttpMethod {
   DELETE
   GET
@@ -924,6 +912,7 @@ pub fn HttpMethod::equal(Self, Self) -> Bool
 pub fn HttpMethod::from_string(String) -> Self?
 pub fn HttpMethod::not_equal(Self, Self) -> Bool
 pub fn HttpMethod::output(Self, &Logger) -> Unit
+pub fn HttpMethod::to_repr(Self) -> @debug.Repr
 pub fn HttpMethod::to_string(Self) -> String
 pub impl Show for HttpMethod
 
@@ -949,7 +938,7 @@ pub type HttpObject
 pub type HttpPlatform
 pub fn HttpPlatform::compression(Self) -> Compression
 pub fn[R] HttpPlatform::file_response(Self, String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Double, offset? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R]
-pub fn[E, R] HttpPlatform::file_web_response(Self, FileLike, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
+pub fn[E, R] HttpPlatform::file_web_response(Self, name~ : String, last_modified~ : Double, size~ : Double, stream~ : () -> @Schema.Unknown, type_~ : String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
 pub fn HttpPlatform::platform(Self) -> String
 pub fn HttpPlatform::service_id() -> String
 pub impl @Effect.ServiceTag for HttpPlatform
@@ -1033,8 +1022,8 @@ pub fn HttpServerResponse::set_body(Self, HttpBody) -> Self
 pub fn HttpServerResponse::set_body_keep_headers(Self, HttpBody) -> Self
 pub fn[R] HttpServerResponse::set_cookie(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
 pub fn HttpServerResponse::set_cookie_unsafe(Self, String, String, domain? : String, expires? : @Data.Utc, max_age? : @Effect.Duration, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Self
-pub fn[R] HttpServerResponse::set_cookies(Self, cookies? : ArrayView[HttpServerResponseCookiesItem]) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
-pub fn HttpServerResponse::set_cookies_unsafe(Self, cookies? : ArrayView[HttpServerResponseCookiesItem]) -> Self
+pub fn[R] HttpServerResponse::set_cookies(Self, ArrayView[HttpServerResponseCookiesItem]) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
+pub fn HttpServerResponse::set_cookies_unsafe(Self, ArrayView[HttpServerResponseCookiesItem]) -> Self
 pub fn HttpServerResponse::set_header(Self, String, String) -> Self
 pub fn HttpServerResponse::set_headers(Self, Headers) -> Self
 pub fn HttpServerResponse::set_status(Self, Int32, status_text? : String) -> Self
@@ -1050,9 +1039,6 @@ pub type HttpServerResponseSchemaJsonOut
 
 #external
 pub type HttpStatusFromLiteralOut
-
-#external
-pub type IllegalArgumentError
 
 #external
 pub type InternalError
@@ -1120,10 +1106,6 @@ pub type Parser
 
 #external
 pub type Part
-
-#external
-pub type PartInfo
-pub fn PartInfo::from_json(@json.Json) -> Self
 
 #external
 pub type Persisted
@@ -1313,13 +1295,13 @@ pub type UrlError
 #external
 pub type UrlParams
 pub fn UrlParams::append(Self, String, String) -> Self
-pub fn UrlParams::append_all(Self, Array[(String, String)]) -> Self
+pub fn UrlParams::append_all(Self, ArrayView[(String, String)]) -> Self
 pub fn UrlParams::empty() -> Self
 pub fn UrlParams::equal(Self, Self) -> Bool
 pub fn UrlParams::equivalence(Self, Self) -> Bool
 pub fn UrlParams::from_iter(Iter2[String, String]) -> Self
 pub fn UrlParams::from_map(Map[String, String]) -> Self
-pub fn UrlParams::from_pairs(Array[(String, String)]) -> Self
+pub fn UrlParams::from_pairs(ArrayView[(String, String)]) -> Self
 pub fn UrlParams::get_all(Self, String) -> Array[String]
 pub fn UrlParams::get_first(Self, String) -> String?
 pub fn UrlParams::get_last(Self, String) -> String?
@@ -1365,11 +1347,11 @@ pub type UrlParamsRedactOut
 pub type With
 pub fn[E] With::catch_(Self, (E) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[T] With::catch_tags(Self, T) -> Self
-pub fn With::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
+pub fn[E, R] With::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, E, R]) -> Self
 pub fn[E2] With::filter_or_fail(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> E2) -> Self
 pub fn With::map_request_input(Self, (HttpClientRequest) -> HttpClientRequest) -> Self
 pub fn With::map_request_input_effect(Self, (HttpClientRequest) -> @Effect.Effect[HttpClientRequest, @Schema.Unknown, @Schema.Unknown]) -> Self
-pub fn[O] With::retry(Self, O) -> Self
+pub fn With::retry(Self, times? : Double) -> Self
 pub fn With::tap(Self, (HttpClientResponse) -> @Effect.Effect[Unit, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[E] With::tap_error(Self, (E) -> @Effect.Effect[Unit, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[D : @Effect.ToDuration] With::timeout(Self, D) -> Self
@@ -1407,6 +1389,7 @@ pub(open) trait HasHttpServer {
   fn http_server_cap(Self) -> @Effect.Provided[HttpServer]
 }
 pub impl HasHttpServer for @Effect.Provided[HttpServer]
+pub impl[R : HasHttpServer] HasHttpServer for @Effect.WithScope[R]
 
 pub(open) trait HasHttpServerRequest {
   fn http_server_request_cap(Self) -> @Effect.Provided[HttpServerRequest]

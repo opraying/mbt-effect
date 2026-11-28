@@ -215,14 +215,10 @@ pub fn HttpClient::filter_or_else(
 /// - **Upstream**: `effect/http/HttpClient.filterOrElse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#filterOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts
-pub fn With::filter_or_else(
+pub fn[E, R] With::filter_or_else(
   self : With,
   pred : (HttpClientResponse) -> Bool,
-  or_else : (HttpClientResponse) -> @Effect.Effect[
-    HttpClientResponse,
-    @Schema.Unknown,
-    @Schema.Unknown,
-  ],
+  or_else : (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, E, R],
 ) -> With {
   ffi_hc_filter_or_else(@ffi.js(self), fn(res) { pred(res.cast()) }, fn(res) {
     @ffi.js(or_else(res.cast()))

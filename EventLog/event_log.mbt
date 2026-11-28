@@ -222,7 +222,7 @@ pub fn[Payload, Ok, Err] EventGroup::add(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L469
 pub fn[E, RIn] EventGroup::memory_layer_async(
   self : EventGroup,
-  handlers : Array[EventHandler],
+  handlers : ArrayView[EventHandler],
 ) -> @Effect.Layer[@Effect.Provided[EventLog], E, RIn] {
   let specs = FixedArray::from_array(self.specs)
   let tags = FixedArray::makei(handlers.length(), fn(i) { handlers[i].tag })
@@ -2274,7 +2274,7 @@ pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory() -> @Effec
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_server_encrypted_make_storage_memory_with(ffi_empty_obj()),
+    ffi_server_encrypted_make_storage_memory_with(ffi_empty_obj().cast()),
   )
 }
 

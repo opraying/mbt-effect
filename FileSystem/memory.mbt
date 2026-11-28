@@ -65,7 +65,7 @@ extern "js" fn ffi_handlers(
   #|   rename: (oldPath, newPath) => rename(oldPath, newPath),
   #|   copyFile: (fromPath, toPath) => copyFile(fromPath, toPath),
   #|   copy: (fromPath, toPath, options) => copy(fromPath, toPath, options?.overwrite === true),
-  #|   chmod: (path, mode) => chmod(path, mode),
+  #|   chmod: (path, mode) => chmod(path, Number(mode) | 0),
   #|   stat: (path) => stat(path),
   #|   lstat: (path) => stat(path),
   #|   stream: (path, options) => stream(path, Number(options?.offset ?? 0) | 0, Number(options?.bytesToRead ?? -1) | 0, Number(options?.chunkSize ?? 65536) | 0),
@@ -275,7 +275,7 @@ pub fn memory(
       fn(path) {
         lazy_(fn() {
           match m.take("readFile", normalize(path)) {
-            Ok(data) => @ffi.ffi_succeed(@ffi.js(data))
+            Ok(data) => @ffi.ffi_succeed(@ffi.js(@ffi.ffi_bytes_clone(data)))
             Err(e) => e
           }
         })
@@ -301,7 +301,9 @@ pub fn memory(
         })
       },
       fn(path, data) {
-        lazy_(fn() { m.put("writeFile", normalize(path), data) })
+        lazy_(fn() {
+          m.put("writeFile", normalize(path), @ffi.ffi_bytes_clone(data))
+        })
       },
       fn(path, text) {
         lazy_(fn() {

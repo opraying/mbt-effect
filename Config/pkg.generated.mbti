@@ -34,7 +34,7 @@ pub fn[A] is_config(A) -> Bool
 
 pub fn literal(String, name? : String) -> Config[String]
 
-pub fn literals(Array[String], name? : String) -> Config[String]
+pub fn literals(ArrayView[String], name? : String) -> Config[String]
 
 pub fn[R] log_level(name? : String) -> @Effect.Effect[@Effect.LogLevel, ConfigError, R]
 
@@ -48,7 +48,7 @@ pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dir(root_path? : String, 
 
 pub fn[R : @FileSystem.HasFileSystem] provider_from_dot_env(path? : String, expand_variables? : Bool, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, @FileSystem.PlatformError, R]
 
-pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider
+pub fn provider_make(ConfigProviderGet) -> ConfigProvider
 
 pub fn provider_make_array(Int32, value? : String) -> Node
 

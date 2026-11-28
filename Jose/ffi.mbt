@@ -97,20 +97,6 @@ extern "js" fn ffi_jwt_verify_opts(
   #| })
 
 ///|
-extern "js" fn ffi_jwt_verify_jwks_opts(
-  algorithms : FixedArray[String],
-  issuer : String?,
-  subject : String?,
-  audience : String?,
-) -> @ffi.Js =
-  #| (algorithms, issuer, subject, audience) => ({
-  #|   algorithms,
-  #|   ...(issuer !== undefined ? { issuer } : {}),
-  #|   ...(subject !== undefined ? { subject } : {}),
-  #|   ...(audience !== undefined ? { audience } : {}),
-  #| })
-
-///|
 #module("effect/jose/Jws")
 extern "js" fn ffi_jws_parse(token : String) -> @ffi.Js = "parse"
 

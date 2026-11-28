@@ -97,15 +97,13 @@ async test "Jose: WebCrypto ES256 keypair -> jwks_layer_local -> jwt_verify_with
     Error,
     @Crypto.CryptoServices,
   ] = @Effect.gen(g => {
-    let kp = @Jose.jwk_generate_key_pair(
-        @Jose.generate_key_pair_options(algorithm="ES256", kid="es-k1"),
-      )
+    let kp = @Jose.jwk_generate_key_pair(algorithm="ES256", kid="es-k1")
       .widen()
       .bind(g)
-    let priv_key = @Jose.jwk_import_private(input=kp.private_key(), "ES256")
+    let priv_key = @Jose.jwk_import_private(kp.private_key(), "ES256")
       .widen()
       .bind(g)
-    let pub_key = @Jose.jwk_import_public(jwk=kp.public_key(), "ES256")
+    let pub_key = @Jose.jwk_import_public(kp.public_key(), "ES256")
       .widen()
       .bind(g)
     let claims = SessionClaims::{ sub: "es-user", role: "maintainer", }
@@ -124,7 +122,7 @@ async test "Jose: WebCrypto ES256 keypair -> jwks_layer_local -> jwt_verify_with
       @Effect.Provided[@Jose.Jwks],
       Error,
       @Crypto.CryptoServices,
-    ] = @Jose.jwks_layer_local(key_set~)
+    ] = @Jose.jwks_layer_local(key_set)
     let verify_eff : @Effect.Effect[SessionClaims, Error, CryptoWithJwks] = @Jose.jwt_verify_with_jwks(
       session_claims_schema(),
       tok.value(),

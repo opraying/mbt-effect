@@ -22,9 +22,9 @@ pub fn circuit_breaker_failure(retry_after? : @Effect.Duration) -> Outcome
 
 pub fn[E, RIn : HasRedis] circuit_breaker_layer_store_redis(prefix? : String, probe_lease? : @Effect.Duration, idle_time_to_live? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[CircuitBreakerStore], E, RIn]
 
-pub fn[RIn : HasRedis] circuit_breaker_layer_store_redis_config(options? : CircuitBreakerOptionsHandle) -> @Effect.Layer[@Effect.Provided[CircuitBreakerStore], @Config.ConfigError, RIn]
+pub fn[RIn : HasRedis] circuit_breaker_layer_store_redis_config(CircuitBreakerOptionsHandle) -> @Effect.Layer[@Effect.Provided[CircuitBreakerStore], @Config.ConfigError, RIn]
 
-pub fn[E, R : HasCircuitBreakerStore + @Effect.HasScope] circuit_breaker_make(options? : CircuitBreakerOptionsHandle) -> @Effect.Effect[CircuitBreaker, E, R]
+pub fn[E, R : HasCircuitBreakerStore + @Effect.HasScope] circuit_breaker_make(CircuitBreakerOptionsHandle) -> @Effect.Effect[CircuitBreaker, E, R]
 
 pub fn[E, R : HasKeyValueStore] key_value_store() -> @Effect.Effect[KeyValueStore, E, R]
 
@@ -50,7 +50,7 @@ pub fn[E, RIn : HasRedis] persisted_queue_layer_store_redis(prefix? : String, po
 
 pub fn[RIn : @Sql.HasSqlClient] persisted_queue_layer_store_sql(table_name? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], @Sql.SqlError, RIn]
 
-pub fn[E, R : HasPersistedQueueFactory] persisted_queue_make(options? : PersistedQueueOptionsHandle) -> @Effect.Effect[PersistencePersistedQueue, E, R]
+pub fn[S, E, R : HasPersistedQueueFactory] persisted_queue_make(name~ : String, schema~ : S, max_attempts? : Double) -> @Effect.Effect[PersistencePersistedQueue, E, R]
 
 pub fn[E, R : HasPersistedQueueStore] persisted_queue_make_factory() -> @Effect.Effect[PersistedQueueFactory, E, R]
 
@@ -66,7 +66,7 @@ pub fn[E, RIn : HasRateLimiterStore] rate_limiter_layer() -> @Effect.Layer[@Effe
 
 pub fn[E, RIn : HasRedis] rate_limiter_layer_store_redis(prefix? : String) -> @Effect.Layer[@Effect.Provided[RateLimiterStore], E, RIn]
 
-pub fn[RIn : HasRedis] rate_limiter_layer_store_redis_config(options? : RateLimiterOptionsHandle) -> @Effect.Layer[@Effect.Provided[RateLimiterStore], @Config.ConfigError, RIn]
+pub fn[RIn : HasRedis] rate_limiter_layer_store_redis_config(RateLimiterOptionsHandle) -> @Effect.Layer[@Effect.Provided[RateLimiterStore], @Config.ConfigError, RIn]
 
 pub fn[E, R : HasRateLimiterStore] rate_limiter_make() -> @Effect.Effect[RateLimiter, E, R]
 
@@ -80,7 +80,7 @@ pub fn[E, R : HasRateLimiterStore] rate_limiter_store() -> @Effect.Effect[RateLi
 
 pub fn[E, R : HasRedis] redis() -> @Effect.Effect[Redis, E, R]
 
-pub fn[E, R : @Effect.HasScope] redis_make(options? : RedisOptionsHandle) -> @Effect.Effect[RedisMakeResult, E, R]
+pub fn[E, R : @Effect.HasScope] redis_make(RedisOptionsHandle) -> @Effect.Effect[RedisMakeResult, E, R]
 
 pub fn redis_script(lua~ : String, number_of_keys~ : Int32) -> Script
 
@@ -152,18 +152,12 @@ pub impl Show for RedisError
 
 // Types and methods
 #external
-pub type AdaptiveConsumeOptions
-
-#external
 pub type AdaptiveConsumeResult
 pub fn AdaptiveConsumeResult::delay(Self) -> @Effect.Duration
 pub fn AdaptiveConsumeResult::epoch(Self) -> Double
 pub fn AdaptiveConsumeResult::phase(Self) -> AdaptivePhase
 
-#external
-pub type AdaptiveFeedbackOptions
-
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum AdaptivePhase {
   Cooldown
   Inactive
@@ -174,6 +168,7 @@ pub fn AdaptivePhase::equal(Self, Self) -> Bool
 pub fn AdaptivePhase::from_string(String) -> Self?
 pub fn AdaptivePhase::not_equal(Self, Self) -> Bool
 pub fn AdaptivePhase::output(Self, &Logger) -> Unit
+pub fn AdaptivePhase::to_repr(Self) -> @debug.Repr
 pub fn AdaptivePhase::to_string(Self) -> String
 pub impl Show for AdaptivePhase
 
@@ -245,12 +240,6 @@ pub(all) struct ConsumeResult {
 }
 
 #external
-pub type Dequeue
-pub fn Dequeue::capacity(Self) -> Double
-pub fn Dequeue::schedule_running(Self) -> Bool
-pub fn Dequeue::strategy(Self) -> @Effect.BackpressureStrategy
-
-#external
 pub type KeyValueStore
 pub fn[R] KeyValueStore::clear(Self) -> @Effect.Effect[Unit, KeyValueStoreError, R]
 pub fn[R] KeyValueStore::clear_prefix(Self, String) -> @Effect.Effect[Unit, KeyValueStoreError, R]
@@ -302,12 +291,9 @@ pub fn[T, A, E : Error, R] PersistedQueue::take_in(Self[T], (T, String, Int32) -
 
 #external
 pub type PersistedQueueFactory
-pub fn[E, R] PersistedQueueFactory::make(Self, options? : PersistedQueueFactoryOptionsHandle) -> @Effect.Effect[PersistencePersistedQueue, E, R]
+pub fn[S, E, R] PersistedQueueFactory::make(Self, name~ : String, schema~ : S, max_attempts? : Double) -> @Effect.Effect[PersistencePersistedQueue, E, R]
 pub fn PersistedQueueFactory::service_id() -> String
 pub impl @Effect.ServiceTag for PersistedQueueFactory
-
-#external
-pub type PersistedQueueFactoryOptionsHandle
 
 #external
 pub type PersistedQueueMakeStoreRedisResult
@@ -316,14 +302,11 @@ pub type PersistedQueueMakeStoreRedisResult
 pub type PersistedQueueMakeStoreSqlResult
 
 #external
-pub type PersistedQueueOptionsHandle
-
-#external
 pub type PersistedQueueStore
-pub fn[R] PersistedQueueStore::cleanup(Self, time_to_live~ : @Effect.Duration, failed_time_to_live~ : @Effect.Duration) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
-pub fn[R] PersistedQueueStore::offer(Self, name~ : String, id~ : String, element~ : @Schema.Unknown, is_custom_id~ : Bool, delay? : @Effect.Duration, deduplicate? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
+pub fn[R] PersistedQueueStore::cleanup(Self, time_to_live~ : @Effect.Duration, failed_time_to_live? : @Effect.Duration) -> @Effect.Effect[Unit, PersistedQueueError, R]
+pub fn[V, R] PersistedQueueStore::offer(Self, name~ : String, id~ : String, element~ : V, is_custom_id~ : Bool, delay? : @Effect.Duration, deduplicate? : String) -> @Effect.Effect[Unit, PersistedQueueError, R]
 pub fn PersistedQueueStore::service_id() -> String
-pub fn[R : @Effect.HasScope] PersistedQueueStore::take(Self, name~ : String, max_attempts~ : Double, retry_delay~ : (Double) -> @Effect.Effect[@Effect.Duration, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[PersistedQueueStoreTakeResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope] PersistedQueueStore::take(Self, name~ : String, max_attempts~ : Double, retry_delay~ : (Double) -> @Effect.Effect[@Effect.Duration, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[PersistedQueueStoreTakeResult, PersistedQueueError, R]
 pub impl @Effect.ServiceTag for PersistedQueueStore
 
 #external
@@ -362,10 +345,10 @@ pub type RateLimiterOptionsHandle
 
 #external
 pub type RateLimiterStore
-pub fn[R] RateLimiterStore::adaptive_consume(Self, AdaptiveConsumeOptions) -> @Effect.Effect[AdaptiveConsumeResult, RateLimiterError, R]
-pub fn[R] RateLimiterStore::adaptive_feedback(Self, AdaptiveFeedbackOptions) -> @Effect.Effect[Unit, RateLimiterError, R]
+pub fn[R] RateLimiterStore::adaptive_consume(Self, key~ : String, tokens~ : Double, fallback_limit~ : Double, fallback_window~ : @Effect.Duration) -> @Effect.Effect[AdaptiveConsumeResult, RateLimiterError, R]
+pub fn[R] RateLimiterStore::adaptive_feedback(Self, key~ : String, epoch~ : Double, tokens~ : Double, status~ : Double, retry_after? : @Effect.Duration) -> @Effect.Effect[Unit, RateLimiterError, R]
 pub fn[E, RIn] RateLimiterStore::as_layer(Self) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
-pub fn[R] RateLimiterStore::fixed_window(Self, key~ : String, tokens~ : Double, refill_rate~ : @Effect.Duration, limit~ : Double) -> @Effect.Effect[(Double, Double), RateLimiterError, R]
+pub fn[R] RateLimiterStore::fixed_window(Self, key~ : String, tokens~ : Double, refill_rate~ : @Effect.Duration, limit? : Double) -> @Effect.Effect[(Double, Double), RateLimiterError, R]
 pub fn RateLimiterStore::service_id() -> String
 pub fn[R] RateLimiterStore::token_bucket(Self, key~ : String, tokens~ : Double, limit~ : Double, refill_rate~ : @Effect.Duration, allow_overflow~ : Bool) -> @Effect.Effect[(Double, Double), RateLimiterError, R]
 pub impl @Effect.ServiceTag for RateLimiterStore
@@ -377,7 +360,7 @@ pub fn[R] Redis::eval_strings(Self, Script, ArrayView[String]) -> @Effect.Effect
 pub fn[R : @Effect.HasScope] Redis::reserve(Self) -> @Effect.Effect[RedisConnection, RedisError, R]
 pub fn[R] Redis::send_strings(Self, String, ArrayView[String]) -> @Effect.Effect[@json.Json, Error, R]
 pub fn Redis::service_id() -> String
-pub fn[E, R : @Effect.HasScope] Redis::subscribe(Self, String) -> @Effect.Effect[Dequeue, E, R]
+pub fn[E, R : @Effect.HasScope] Redis::subscribe(Self, String) -> @Effect.Effect[@State.Dequeue, E, R]
 pub impl @Effect.ServiceTag for Redis
 
 #external

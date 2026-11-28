@@ -479,7 +479,7 @@ pub fn SqlClient::driver(self : SqlClient) -> String {
 pub fn[R] SqlClient::query(
   self : SqlClient,
   sql : String,
-  params~ : Array[SqlParam] = [],
+  params~ : ArrayView[SqlParam] = [],
 ) -> @Effect.Effect[Array[Row], SqlError, R] {
   let ps = FixedArray::makei(params.length(), fn(i) { params[i].to_js() })
   @Effect.unsafe_from_js(
@@ -503,7 +503,7 @@ pub fn[R] SqlClient::query(
 pub fn[R] SqlClient::execute(
   self : SqlClient,
   sql : String,
-  params~ : Array[SqlParam] = [],
+  params~ : ArrayView[SqlParam] = [],
 ) -> @Effect.Effect[Unit, SqlError, R] {
   let ps = FixedArray::makei(params.length(), fn(i) { params[i].to_js() })
   @Effect.unsafe_from_js(
@@ -524,7 +524,7 @@ pub fn[R] SqlClient::execute(
 pub fn[R] SqlClient::stream(
   self : SqlClient,
   sql : String,
-  params~ : Array[SqlParam] = [],
+  params~ : ArrayView[SqlParam] = [],
 ) -> @Stream.Stream[Row, SqlError, R] {
   let ps = FixedArray::makei(params.length(), fn(i) { params[i].to_js() })
   let stmt = ffi_sql_unsafe(@ffi.js(self), sql, ps)
@@ -540,9 +540,12 @@ pub fn[R] SqlClient::stream(
 pub fn[R] SqlClient::query_with(
   self : SqlClient,
   sql : String,
-  params : Array[&ToSqlParam],
+  params : ArrayView[&ToSqlParam],
 ) -> @Effect.Effect[Array[Row], SqlError, R] {
-  self.query(sql, params=params.map(fn(p) { p.to_sql_param() }))
+  self.query(
+    sql,
+    params=Array::makei(params.length(), fn(i) { params[i].to_sql_param() }),
+  )
 }
 
 ///|
@@ -552,9 +555,12 @@ pub fn[R] SqlClient::query_with(
 pub fn[R] SqlClient::execute_with(
   self : SqlClient,
   sql : String,
-  params : Array[&ToSqlParam],
+  params : ArrayView[&ToSqlParam],
 ) -> @Effect.Effect[Unit, SqlError, R] {
-  self.execute(sql, params=params.map(fn(p) { p.to_sql_param() }))
+  self.execute(
+    sql,
+    params=Array::makei(params.length(), fn(i) { params[i].to_sql_param() }),
+  )
 }
 
 ///|
@@ -564,9 +570,12 @@ pub fn[R] SqlClient::execute_with(
 pub fn[R] SqlClient::stream_with(
   self : SqlClient,
   sql : String,
-  params : Array[&ToSqlParam],
+  params : ArrayView[&ToSqlParam],
 ) -> @Stream.Stream[Row, SqlError, R] {
-  self.stream(sql, params=params.map(fn(p) { p.to_sql_param() }))
+  self.stream(
+    sql,
+    params=Array::makei(params.length(), fn(i) { params[i].to_sql_param() }),
+  )
 }
 
 ///|

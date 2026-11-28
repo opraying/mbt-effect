@@ -453,7 +453,7 @@ pub fn find_my_way_strict_config() -> RouterConfig {
 ///
 /// - **Extension**: Config-object constructor for `effect/http/FindMyWay.make`.
 pub fn find_my_way_make_with_config(config : RouterConfig) -> Router {
-  ffi_find_my_way_make_raw(@ffi.js(config)).cast()
+  ffi_find_my_way_make(@ffi.js(config))
 }
 
 ///|

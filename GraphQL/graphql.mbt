@@ -707,11 +707,11 @@ pub fn[E, R : HasGraphQLClient] graphql_client() -> @Effect.Effect[
 }
 
 ///|
-fn entries_object(entries : Array[HandlerEntry]) -> @ffi.Js {
-  let pairs = Array::makei(entries.length(), fn(i) {
+fn entries_object(entries : ArrayView[HandlerEntry]) -> @ffi.Js {
+  let pairs = FixedArray::makei(entries.length(), fn(i) {
     @ffi.ffi_pair(@ffi.js(entries[i].name), entries[i].fn_js)
   })
-  ffi_gql_from_entries(FixedArray::from_array(pairs))
+  ffi_gql_from_entries(pairs)
 }
 
 ///|
@@ -735,7 +735,7 @@ pub fn[E, R : HasGraphQLProtocol] GraphQLClient::make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L841
 pub fn GraphQLClient::make_test(
   group : GraphQLGroup,
-  handlers : Array[HandlerEntry],
+  handlers : ArrayView[HandlerEntry],
 ) -> GraphQLClient {
   ffi_gql_client_make_test(@ffi.js(group))(entries_object(handlers)).cast()
 }
@@ -748,7 +748,7 @@ pub fn GraphQLClient::make_test(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L892
 pub fn[E, RIn] GraphQLClient::layer_test(
   group : GraphQLGroup,
-  handlers : Array[HandlerEntry],
+  handlers : ArrayView[HandlerEntry],
 ) -> @Effect.Layer[@Effect.Provided[GraphQLClient], E, RIn] {
   let svc_key = @ffi.ffi_service_key_cached("effect/graphql/GraphQLClient")
   @Effect.unsafe_layer_from_js(

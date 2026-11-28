@@ -31,31 +31,31 @@ pub fn[E, RIn : @Http.HasHttpClient] model_layer(String, api_key? : @Providers.R
 
 pub fn[E, R : HasOpenRouterClient] open_router_client() -> @Effect.Effect[OpenRouterClient, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(OpenRouterClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] open_router_client_make(OpenRouterClientOptions) -> @Effect.Effect[Service, E, R]
+pub fn[E, R : @Http.HasHttpClient] open_router_client_make(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 
 pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRouterConfig, E, R]
 
 pub fn[A, E, R] open_router_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
 
-pub fn[E, RIn] open_router_decision_model_layer(options? : OpenRouterDecisionModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
-pub fn[E, R] open_router_decision_model_make(options? : OpenRouterDecisionModelOptions) -> @Effect.Effect[@Ai.DecisionModel, E, R]
+pub fn[E, R : HasOpenRouterClient] open_router_decision_model_make(model~ : String) -> @Effect.Effect[@Ai.DecisionModel, E, R]
 
-pub fn[E, RIn] open_router_decision_model_model(String, session_id? : String, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_model(String, session_id? : String, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
 pub fn[E, R : HasOpenRouterLanguageModelConfig] open_router_language_model_config() -> @Effect.Effect[OpenRouterLanguageModelConfig, E, R]
 
-pub fn[E, RIn] open_router_language_model_layer(options? : OpenRouterLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_language_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
-pub fn[E, R] open_router_language_model_make(args_0? : OpenRouterLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+pub fn[E, R : HasOpenRouterClient] open_router_language_model_make(model~ : String) -> @Effect.Effect[@Ai.LanguageModel, E, R]
 
-pub fn[E, RIn] open_router_language_model_model(String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_language_model_model(String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
-pub fn[A, E, R] open_router_language_model_with_config_override(@Effect.Effect[A, E, R], overrides? : OpenRouterLanguageModelOverrides) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] open_router_language_model_with_config_override(@Effect.Effect[A, E, R], OpenRouterLanguageModelOverrides) -> @Effect.Effect[A, E, R]
 
 pub fn open_router_schema_answer() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -71,9 +71,9 @@ pub fn open_router_schema_noul_question() -> @Schema.Schema[@Schema.Unknown, @Sc
 
 pub fn open_router_schema_score_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn[E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(OpenRouterWorkloadIdentityOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
+pub fn[R, E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], federation_policy_id~ : String, api_url? : String) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(OpenRouterWorkloadIdentityOptionsHandle) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R]
+pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], federation_policy_id~ : String, api_url? : String) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R]
 
 // Errors
 
@@ -127,21 +127,9 @@ pub fn OpenRouterClientError::request(Self) -> @Http.HttpClientRequest
 pub fn OpenRouterClientError::response(Self) -> @Http.HttpClientResponse
 
 #external
-pub type OpenRouterClientOptions
-pub fn OpenRouterClientOptions::from_json(@json.Json) -> Self
-
-#external
 pub type OpenRouterConfig
 pub fn OpenRouterConfig::service_id() -> String
 pub impl @Effect.ServiceTag for OpenRouterConfig
-
-#external
-pub type OpenRouterDecisionModelOptions
-pub fn OpenRouterDecisionModelOptions::from_json(@json.Json) -> Self
-
-#external
-pub type OpenRouterLanguageModelArgs0
-pub fn OpenRouterLanguageModelArgs0::from_json(@json.Json) -> Self
 
 #external
 pub type OpenRouterLanguageModelConfig
@@ -151,18 +139,11 @@ pub fn OpenRouterLanguageModelConfig::to_json(Self) -> @json.Json
 pub impl @Effect.ServiceTag for OpenRouterLanguageModelConfig
 
 #external
-pub type OpenRouterLanguageModelOptions
-pub fn OpenRouterLanguageModelOptions::from_json(@json.Json) -> Self
-
-#external
 pub type OpenRouterLanguageModelOverrides
 pub fn OpenRouterLanguageModelOverrides::from_json(@json.Json) -> Self
 
 #external
 pub type OpenRouterWorkloadIdentityMakeResult
-
-#external
-pub type OpenRouterWorkloadIdentityOptionsHandle
 
 #external
 pub type Service
