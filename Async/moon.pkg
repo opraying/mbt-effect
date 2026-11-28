@@ -1,11 +1,20 @@
-// The bridge between Effect fibers and moonbitlang/async tasks. The only
-// package of the module that imports moonbitlang/async.
+// The bridge between Effect fibers and moonbitlang/core/async tasks. The only
+// library package of the module that imports moonbitlang/core/async.
 
 import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
-  "moonbitlang/async",
-  "moonbitlang/async/js_async",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/js_async",
 }
 
 supported_targets = "js"
+
+// Async runs on the standard library's experimental async runtime.
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/js_async",
+  ],
+)

@@ -260,7 +260,7 @@ test "gen: 100k binds are stack safe" {
 }
 
 ///|
-async test "wait: await an effect from a moonbitlang/async task" {
+async test "wait: await an effect from a moonbitlang/core/async task" {
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
     @Effect.sleep(10).bind(g)
     let xs = @Effect.all(
@@ -285,7 +285,7 @@ async test "wait: await an effect from a moonbitlang/async task" {
 }
 
 ///|
-async test "from_async: a moonbitlang/async task as an effect" {
+async test "from_async: a moonbitlang/core/async task as an effect" {
   let e : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Async.from_async(async fn() {
     @async.sleep(10)
     7

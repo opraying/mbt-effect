@@ -69,7 +69,7 @@ fn[E, R] Gen::driver(self : Gen[E, R]) -> Driver = "%identity"
 /// Like a JavaScript generator, a body whose fiber is interrupted (or dies)
 /// is simply never resumed: use `ensuring` / `on_interrupt` for cleanup,
 /// not `defer`. Only `g.bind` may suspend the body; awaiting a
-/// `moonbitlang/async` operation here is a defect (use `from_async`).
+/// `moonbitlang/core/async` operation here is a defect (use `from_async`).
 ///
 /// - **Upstream**: `effect/Effect.gen`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#gen
@@ -129,7 +129,7 @@ fn Driver::next(self : Driver) -> @ffi.Js {
   } else {
     @ffi.ffi_die(
       @ffi.ffi_new_error(
-        "opraying/effect: a gen body suspended outside Gen::bind (moonbitlang/async operations need @Async.from_async)",
+        "opraying/effect: a gen body suspended outside Gen::bind (moonbitlang/core/async operations need @Async.from_async)",
       ),
     )
   }

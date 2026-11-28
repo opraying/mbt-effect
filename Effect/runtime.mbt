@@ -160,7 +160,7 @@ pub fn[A, E, R] Runtime::run_callback(
 ///|
 /// Build the layer as an effect. A build failure is the failure of this
 /// effect; the result is the same runtime, typed as built. (Awaited from a
-/// `moonbitlang/async` task by `@Async.ready`.)
+/// `moonbitlang/core/async` task by `@Async.ready`.)
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[R, ER, R0] ManagedRuntime::ready_effect(

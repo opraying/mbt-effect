@@ -124,7 +124,7 @@ let stream : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] =
 
 | Package | What |
 | --- | --- |
-| `Effect` | `Effect[A, E, R]`, `gen` (`bind*`, `widen`, `try_sync`), `tx`, `Exit`, `Cause`, `Duration` (`ToDuration`, `DurationPartsOut`), services & `UpstreamReference` (`ServiceTag`, `ReferenceTag`, `Provided[S]`, `RawRefValue`), `Layer` (`merge2..5`, `provide_merge`, `LayerMap`/`LayerRef`), `Span`, `TypedRcMap`, `RequestResolver`, `Scope`, `ManagedRuntime`. Zero dependency on `moonbitlang/async` |
+| `Effect` | `Effect[A, E, R]`, `gen` (`bind*`, `widen`, `try_sync`), `tx`, `Exit`, `Cause`, `Duration` (`ToDuration`, `DurationPartsOut`), services & `UpstreamReference` (`ServiceTag`, `ReferenceTag`, `Provided[S]`, `RawRefValue`), `Layer` (`merge2..5`, `provide_merge`, `LayerMap`/`LayerRef`), `Span`, `TypedRcMap`, `RequestResolver`, `Scope`, `ManagedRuntime`. Zero dependency on `moonbitlang/core/async` |
 | `Schema` | `Schema[T, Enc]` (`SchemaWith`, primitives, `int64`, `bytes_base64`/`hex`, refinements, `transform`, `array`, `nullable`, `tuple2..4`, `record_map`, `struct1..12`, `tagged_union`, `from_json_string`, sync codecs, JSON Schema) |
 | `Schedule` | `Schedule[Out, In, E, R]` (`recurs`, `spaced`, `fixed`, `exponential`, `cron`, `while_input`, `tap`, `min`/`max`); `retry`, `retry_times`, `repeat`, `retry_or_else` |
 | `State` | `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`, `PubSub`, `Latch`, `Semaphore`, `FiberSet`, `FiberMap`, `Cache` (`cache_make_with_ttl`), `ScopedCache` (`TypedScopedCache`), `Pool` (`make_with_ttl`, `PoolTtlStrategy`, `Stats`), `TxRef` |
@@ -160,7 +160,7 @@ let stream : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] =
 | `PlatformNode`, `PlatformBun`, `PlatformBrowser`, `OpenTelemetry`, `Vitest`, `AtomReact`, `AtomSolid`, `AtomVue` | Dedicated MoonBit packages for `@effect/platform-*`, `@effect/opentelemetry`, `@effect/vitest`, and `@effect/atom-{react,solid,vue}` |
 | `SqlPg`, `SqlMysql2`, `SqlMssql`, `SqlClickhouse`, `SqlLibsql`, `SqlD1`, `SqlSqliteNode`, `SqlSqliteBun`, `SqlSqliteWasm`, `SqlSqliteDo`, `SqlSqliteRn` | Dedicated `@effect/sql-*` driver packages with typed `@Providers.Redacted[String]` config & `Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]` builders |
 | `AiOpenai`, `AiOpenaiCompat`, `AiAnthropic`, `AiOpenrouter`, `AiBedrock` | Dedicated `@effect/ai-*` provider packages with typed `client_layer`, `model_layer` (`@Ai.LanguageModel`), and `embedding_layer` |
-| `Async` | Bridge to `moonbitlang/async`: `effect |> @Async.wait`, `from_async` |
+| `Async` | Bridge to `moonbitlang/core/async`: `effect |> @Async.wait`, `from_async` |
 | `Interop` | For MoonBit modules called from TypeScript: `_tag` errors (`tagged`), `JsError` |
 
 Operations that live in another package than `Effect` are pipeline functions: `effect |> @Schedule.retry(policy)`, `effect |> @Async.wait`, `effect |> @Interop.tagged`.

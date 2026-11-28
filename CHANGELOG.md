@@ -2,6 +2,13 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.4.0 — 2026-11-28
+
+### Changed
+- **Breaking**: the async runtime is the standard library's `moonbitlang/core/async` (bundled with moonc v0.10.22) instead of the separate `moonbitlang/async@0.22.10` module, which is dropped from `moon.mod`. The API is the same. Consumers import `moonbitlang/core/async` (and acknowledge it with `options("allow-experimental-packages": [ "moonbitlang/core/async" ])`) where they use `async fn main` / `async test` with `@Async.wait`; they no longer list `moonbitlang/async` in `moon.mod`.
+- **Breaking**: regenerated bindings and reworked curated overlays change public signatures in `Ai`, `AiAnthropic`, `AiBedrock`, `AiOpenai`, `AiOpenaiCompat`, `AiOpenrouter`, `Atom`, `AtomReact`, `AtomSolid`, `Chat`, `Cli`, `Cluster`, `Config`, `Crypto`, `Data`, `DevTools`, `Effect`, `Encoding`, `EventLog`, `FileSystem`, `GraphQL`, `Http`, `HttpApi`, `Interop`, `Jose`, `Mcp`, `Net`, `Observe`, `OpenTelemetry`, `Persistence`, `PlatformBrowser`, `PlatformBun`, `PlatformNode`, `Process`, `Protobuf`, `Providers`, `Rpc`, `Schema`, `Socket`, `Sql`, `SqlClickhouse`, `SqlD`, `SqlLibsql`, `SqlMssql`, `SqlMysql`, `SqlPg`, `SqlSqliteBun`, `SqlSqliteDo`, `SqlSqliteNode`, `SqlSqliteRn`, `SqlSqliteWasm`, `State`, `Stream`, `Vitest`, `Workers`, `Workflow` (see `./scripts/api-snapshot.sh diff` against the 0.3.13 baseline). `Cli/prompt_builders.mbt` is folded into the generated bindings.
+- `check-tree.sh` rejects non-test imports of `moonbitlang/core/async` (and the legacy `moonbitlang/async`) outside `Async/`.
+
 ## v0.3.13 — 2026-11-26
 
 ### Added

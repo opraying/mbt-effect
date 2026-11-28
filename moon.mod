@@ -4,7 +4,7 @@
 
 name = "opraying/effect"
 
-version = "0.3.13"
+version = "0.4.0"
 
 repository = "https://github.com/opraying/mbt-effect"
 
@@ -21,5 +21,4 @@ supported_targets = "js"
 description = "Effect (TypeScript) for MoonBit: typed Effect[A, E, R] values over the effect npm package"
 
 import {
-  "moonbitlang/async@0.22.10",
 }

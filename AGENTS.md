@@ -11,7 +11,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | Path | Role |
 | --- | --- |
 | `internal/ffi/ffi.mbt` | Shared `extern "js"` declarations (`pub`, visible inside this module only) and the `Js` type. `#module("effect/Effect")` imports are tree-shakable named ESM imports |
-| `Effect/` | `effect.mbt` (`delay`, `race`, `zip`, `tx`, `tx_retry`, `relax`, `timeout_or_fail`), `combinators.mbt`, `gen.mbt` (`gen`, `Gen::bind*`), `exit.mbt`, `error.mbt` (`UpstreamError`, `RawError`), `env.mbt` (`ServiceTag`, `ReferenceTag`, `UpstreamReference`, `RawRefValue`, `Provided[S]`), `layer.mbt` (`merge2..5`, `provide_merge`), `span_helpers.mbt` (`Span`, `LayerMap::unsafe_get`, `LayerRef::unsafe_get`), `rc_map_helpers.mbt` (`TypedRcMap`), `request_resolver.mbt`, `scope.mbt`, `runtime.mbt`. **No import of `moonbitlang/async` outside test files** |
+| `Effect/` | `effect.mbt` (`delay`, `race`, `zip`, `tx`, `tx_retry`, `relax`, `timeout_or_fail`), `combinators.mbt`, `gen.mbt` (`gen`, `Gen::bind*`), `exit.mbt`, `error.mbt` (`UpstreamError`, `RawError`), `env.mbt` (`ServiceTag`, `ReferenceTag`, `UpstreamReference`, `RawRefValue`, `Provided[S]`), `layer.mbt` (`merge2..5`, `provide_merge`), `span_helpers.mbt` (`Span`, `LayerMap::unsafe_get`, `LayerRef::unsafe_get`), `rc_map_helpers.mbt` (`TypedRcMap`), `request_resolver.mbt`, `scope.mbt`, `runtime.mbt`. **No import of `moonbitlang/core/async` outside test files** |
 | `Schema/` | `schema.mbt` (`Schema[T, Enc]`, `SchemaWith`, primitives, refinements, `transform`, `tuple2..4`, `record_map`, decode / encode, sync codecs), `records.mbt` (`field`, `slot`, `struct1..12`, `variant0..6`, `tagged_union`), `ffi.mbt` |
 | `Schedule/`, `State/`, `Stream/` | `Schedule` (`cron`, `retry`, `repeat`, `retry_or_else`); `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`, `PubSub`, `Latch`, `Semaphore`, `FiberSet`, `FiberMap`, `Cache` (`cache_make_with_ttl`), `ScopedCache` (`TypedScopedCache`), `Pool` (`make_with_ttl`, `PoolTtlStrategy`, `Stats`), `TxRef`; `Stream` + `Sink` + `Channel` + `CallbackQueue` + `to_pull` |
 | `Atom/` | `atom.mbt` (`Atom[A, W]`, `state`, `derived`, `effect`, `family`, `debounce`, `AtomRef`, `AsyncResult`, `AtomRuntime`), `registry.mbt` (`Registry`, `batch`, `HasRegistry`), `ffi.mbt` |
@@ -26,7 +26,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices` |
 | `Chat/`, `Net/`, `Workers/` | Expanded `effect/*` subpath domains (`effect/chat/*`, `effect/net/*`, `effect/workers/*`) completing 26/26 `effect@4.1.5` domain coverage |
 | `Platform*/`, `OpenTelemetry/`, `Vitest/`, `Atom{React,Solid,Vue}/`, `Sql*/`, `Ai*/` | All 24 official `@effect/*@4.1.5` ecosystem packages generated via `tsrs` semantic IR (`gen-effect.mjs`): static `#module("@effect/...")` on 148 peer-free modules + lazy dynamic `import()` strictly on peer-dep modules & constant `Layer` exports, plus curated typed config/layer builders |
-| `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only library package that imports `moonbitlang/async` |
+| `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only library package that imports `moonbitlang/core/async` |
 | `Interop/` | `TaggedError`, `tagged` / `tagged_plain`, `JsError`, `decode_error` / `encode_error`: only for MoonBit modules called from TypeScript |
 | `examples/app/`, `examples/workbench/`, `examples/combinators/` | 100% MoonBit applications (`app`: notes; `workbench`: 16-package Holt rehearsal; `combinators`: 8-stage combinator cookbook); `expected.txt` is their verified output |
 | `examples/module/` | MoonBit module -> `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
@@ -87,7 +87,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 
 - Do **not** loop `for p in …; moon check "$p"` or `for p in …; generate "$p"`. `effect-build.sh check` is ONE `moon check --deny-warn --target js` process.
 - Do **not** judge several failing packages with one `moon check`: it stops scheduling packages after the first failures. `check-inference.mjs` takes the plan from `moon check --dry-run` and runs each `moonc check` itself.
-- Do **not** make any library package other than `Async` import `moonbitlang/async` or `Async` outside test files, and do not add `extern "js"` under `examples/`.
+- Do **not** make any library package other than `Async` import `moonbitlang/core/async` or `Async` outside test files, and do not add `extern "js"` under `examples/`.
 - Do **not** hand-edit `*.generated.mbt`, `examples/*/dist/`, or `pkg.generated.mbti`. Hand-written `pub fn` declarations must keep `- **Upstream**:` or `- **Extension**:` provenance tags (enforced by `check-parity.mjs --check`).
 - Do **not** claim the Hermes bytecode was executed: the kit has a compiler, not a VM. The gate validates the header and runs the same bundle in a bare `vm` context.
 - Do **not** keep machine-local paths or credentials in this repo: tools are found through `PATH` and environment variables (`HERMESC`, `HERMES_KIT_DIR`, `API_BASELINE_DIR`).

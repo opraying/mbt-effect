@@ -43,7 +43,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | `./scripts/effect-build.sh hermes` | Bundle `examples/app` and `examples/workbench` with `rolldown`, run each in a bare 4-global `vm` context, and compile to Hermes bytecode v100 (`.hbc`). |
 | `./scripts/effect-build.sh parity [flags] [filter...]` | Full TypeScript <-> MoonBit parity & soundness audit across all 61 packages (`--missing`, `--signatures`, `--markdown`, `--json`, `--check`). |
 | `./scripts/effect-build.sh publish-check` | Verify `generated --check`, `check-tree.sh`, `extern-abi`, 0-warning `check`, and clean `.moonignore` archive contents (`moon package --list`). |
-| `./scripts/check-tree.sh` | Verify hand-written `@Pkg.` imports match `moon.pkg`, zero `extern "js"` in `examples/`, zero `moonbitlang/async` outside `Async/`, zero stray `.ts`/`.js` files. |
+| `./scripts/check-tree.sh` | Verify hand-written `@Pkg.` imports match `moon.pkg`, zero `extern "js"` in `examples/`, zero `moonbitlang/core/async` outside `Async/`, zero stray `.ts`/`.js` files. |
 | `./scripts/test-sdk-consumer.sh` | Unpack `_release/effect-<version>.tar.gz` into a clean temp `moon.work` consumer and run `moon check --deny-warn`, `moon build --release`, and `node`. |
 | `./scripts/new-app.sh <name>` | Scaffold a minimal runnable MoonBit Effect app under `examples/<name>/`. |
 

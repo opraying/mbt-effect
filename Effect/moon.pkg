@@ -1,5 +1,5 @@
 // The core: Effect[A, E, R], gen, Exit, services and proofs, Layer, Scope,
-// runtimes. No dependency on moonbitlang/async (see the Async package).
+// runtimes. No dependency on moonbitlang/core/async (see the Async package).
 
 import {
   "moonbitlang/core/debug",
@@ -9,6 +9,12 @@ import {
 supported_targets = "js"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "opraying/effect/Async",
 } for "test"
+
+// Async runs on the standard library's experimental async runtime.
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)

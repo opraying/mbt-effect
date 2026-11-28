@@ -17,6 +17,12 @@ import {
 supported_targets = "js"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "opraying/effect/Async",
 } for "test"
+
+// Async runs on the standard library's experimental async runtime.
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)
