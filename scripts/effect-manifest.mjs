@@ -382,6 +382,7 @@ export const KNOWN_MBT_SERVICES = {
   EventJournal: { pkg: "EventLog", type: "@EventLog.EventJournal", trait: "@EventLog.HasEventJournal", cap: "event_journal_cap" },
   Sharding: { pkg: "Cluster", type: "@Cluster.Sharding", trait: "@Cluster.HasSharding", cap: "sharding_cap" },
   McpServer: { pkg: "Mcp", type: "@Mcp.McpServer", trait: "@Mcp.HasMcpServer", cap: "mcp_server_cap" },
+  McpClient: { pkg: "Mcp", type: "@Mcp.McpClient", trait: "@Mcp.HasMcpClient", cap: "mcp_client_cap" },
   Digest: { pkg: "Crypto", type: "@Crypto.Digest", trait: "@Crypto.HasDigest", cap: "digest_cap" },
   Mac: { pkg: "Crypto", type: "@Crypto.Mac", trait: "@Crypto.HasMac", cap: "mac_cap" },
   Aead: { pkg: "Crypto", type: "@Crypto.Aead", trait: "@Crypto.HasAead", cap: "aead_cap" },

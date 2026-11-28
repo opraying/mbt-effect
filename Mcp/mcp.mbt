@@ -184,6 +184,36 @@ pub fn[E, RIn : HasMcpServer] prompt_layer(
 pub type McpClient
 
 ///|
+pub impl @Effect.ServiceTag for McpClient with fn service_id() {
+  "effect/ai/McpClient"
+}
+
+///|
+pub extend McpClient with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasMcpClient {
+  fn mcp_client_cap(Self) -> @Effect.Provided[McpClient]
+}
+
+///|
+pub impl HasMcpClient for @Effect.Provided[McpClient] with fn mcp_client_cap(
+  self,
+) {
+  self
+}
+
+///|
+/// Retrieve `McpClient` from the Effect environment.
+///
+/// - **Extension**: MoonBit capability accessor for `McpClient`.
+pub fn[E, R : HasMcpClient] mcp_client() -> @Effect.Effect[McpClient, E, R] {
+  let _cap : (R) -> @Effect.Provided[McpClient] = HasMcpClient::mcp_client_cap
+  ignore(_cap)
+  @Effect.service(HasMcpClient::mcp_client_cap)
+}
+
+///|
 /// Start an in-memory MCP server with `registrations`, complete the MCP
 /// handshake, and return a scoped `McpClient`.
 ///
@@ -1100,6 +1130,31 @@ pub fn McpClientOptionsHandle::http(
   skills~ : Bool = false,
 ) -> McpClientOptionsHandle {
   ffi_mcp_client_options_http(name, version, url, @ffi.js(protocol), skills).cast()
+}
+
+///|
+/// Construct `McpClientOptionsHandle` for `client_stdio` / `client_layer_stdio`.
+///
+/// - **Extension**: Stdio client options constructor in `opraying/effect/Mcp`.
+pub fn McpClientOptionsHandle::stdio(
+  name~ : String,
+  version~ : String,
+  command~ : String,
+  args? : ArrayView[String],
+  protocol~ : @Schema.Unknown,
+  skills~ : Bool = false,
+) -> McpClientOptionsHandle {
+  ffi_mcp_client_options_stdio(
+    name,
+    version,
+    command,
+    match args {
+      Some(xs) => @ffi.js(FixedArray::from_iter(xs.iter()))
+      None => @ffi.ffi_undefined()
+    },
+    @ffi.js(protocol),
+    skills,
+  ).cast()
 }
 
 ///|

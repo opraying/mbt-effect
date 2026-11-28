@@ -614,8 +614,8 @@ pub type SinkTakeWhileFilterEffectDoneItem
 #external
 pub type Stream[A, E, R]
 pub fn[A, E, R] Stream::accumulate(Self[A, E, R]) -> Self[Array[A], E, R]
-pub fn[A, B, E, R] Stream::aggregate(Self[A, E, R], Sink[B, StreamSink, E, R]) -> Self[B, E, R]
-pub fn[A, B, O, E, R] Stream::aggregate_within(Self[A, E, R], Sink[B, StreamSink, E, R], @Schedule.Schedule[O, B?, E, R]) -> Self[B, E, R]
+pub fn[A, B, E, R] Stream::aggregate(Self[A, E, R], Sink[B, A, E, R]) -> Self[B, E, R]
+pub fn[A, B, O, E, R] Stream::aggregate_within(Self[A, E, R], Sink[B, A, E, R], @Schedule.Schedule[O, B?, E, R]) -> Self[B, E, R]
 pub fn[A, B, E, R] Stream::as_(Self[A, E, R], B) -> Self[B, E, R]
 pub fn[A, B, E, R] Stream::bind(Self[A, E, R], String, (A) -> Self[B, E, R], concurrency? : @Effect.Concurrency, buffer_size? : Int32) -> Self[Simplify, E, R]
 pub fn[A, B, E, R] Stream::bind_effect(Self[A, E, R], String, (A) -> @Effect.Effect[B, E, R], concurrency? : @Effect.Concurrency, buffer_size? : Int32, unordered? : Bool) -> Self[Simplify, E, R]
@@ -933,9 +933,6 @@ pub type StreamServiceElem
 
 #external
 pub type StreamServiceOptionElemValue
-
-#external
-pub type StreamSink
 
 #external
 pub type StreamSplitElemItem

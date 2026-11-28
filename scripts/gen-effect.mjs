@@ -608,6 +608,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         cap: `${snake(svcName)}_cap`,
       }
     }
+    const prefixedSvc = `${pkgName}${svcName}`
+    const prefixedTrait = `Has${prefixedSvc}`
+    if (emittedTraits.has(prefixedTrait)) {
+      return {
+        type: prefixedSvc,
+        trait: prefixedTrait,
+        cap: `${snake(prefixedSvc)}_cap`,
+      }
+    }
     return undefined
   }
 
@@ -738,6 +747,8 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     emittedCbLen: emittedCallbackOptions.length,
     optFfiEntries: [...optFfiCache.entries()],
     usedFfiNames: new Set(usedFfiNames),
+    opaqueEntries: [...opaqueTypes.entries()],
+    enumEntries: [...generatedEnums.entries()],
     opaqueJsonEntries: [...opaqueJsonMeta.entries()].map(([k, v]) => [
       k,
       {
@@ -758,6 +769,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     for (const [k, v] of snap.optFfiEntries) optFfiCache.set(k, v)
     usedFfiNames.clear()
     for (const n of snap.usedFfiNames) usedFfiNames.add(n)
+    opaqueTypes.clear()
+    for (const [k, v] of snap.opaqueEntries) opaqueTypes.set(k, v)
+    generatedEnums.clear()
+    for (const [k, v] of snap.enumEntries) generatedEnums.set(k, v)
     opaqueJsonMeta.clear()
     for (const [k, v] of snap.opaqueJsonEntries) {
       opaqueJsonMeta.set(k, {
@@ -1473,7 +1488,22 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (pos === "in" && unionParts.includes("string") && unionParts.some((u) => u === "TimeZone" || u === "Function" || u === "RegExp" || /^Effect<string\b/.test(u) || /^InetAddressParts</.test(u))) {
         return { mbt: "String" }
       }
-      if (pos === "in" && unionParts.includes("number") && (unionParts.includes("TestOptions") || unionParts.some((u) => u.startsWith("{")) || pkgName === "Vitest")) {
+      if (
+        pos === "in" &&
+        unionParts.includes("string") &&
+        unionParts.includes("number") &&
+        unionParts.includes("boolean") &&
+        unionParts.some((u) => u.startsWith("{") || /\bJson\b/.test(u))
+      ) {
+        return { mbt: "Json", isJsonValue: true, needsConversion: true }
+      }
+      if (
+        pos === "in" &&
+        unionParts.includes("number") &&
+        !unionParts.includes("string") &&
+        !unionParts.includes("boolean") &&
+        (unionParts.includes("TestOptions") || unionParts.some((u) => u.startsWith("{")) || pkgName === "Vitest")
+      ) {
         return { mbt: "Double" }
       }
       if (pos === "in" && unionParts.some((u) => /^readonly\s+string\[\]$|^ReadonlyArray<string>$/.test(u)) && unionParts.some((u) => u.startsWith("{"))) {
@@ -1855,6 +1885,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
       if (kind === "env" && ctx?.allowOuterR && ctx?.outerEnvVars?.has(tr)) {
         return { mbt: "R", isTypeVar: true }
+      }
+      if (kind === "in" && tr.includes("|") && ctx?.activeTypeVars) {
+        const unionVars = splitTop(tr, "|").map((u) => unwrapOuterType(u.trim()))
+        if (unionVars.length >= 2 && unionVars.every((u) => /^[A-Z][A-Za-z0-9_]*$/.test(u))) {
+          const boundMatches = [...new Set(unionVars.filter((u) => ctx.activeTypeVars.has(u)).map((u) => ctx.activeTypeVars.get(u)))]
+          if (boundMatches.length === 1) {
+            return { mbt: boundMatches[0], isTypeVar: true }
+          }
+        }
       }
       const isErrOrEnv = kind === "err" || kind === "env" || kind === "rout"
       const argCtx = {
@@ -3225,7 +3264,12 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     for (const raw of splitTop(rawUnion ?? "never", "|")) {
       const clean = raw.replace(/.*\./, "").replace(/<[\s\S]*>$/, "").trim()
       if (!clean || clean === "never" || clean === "R" || clean.startsWith("Exclude<")) continue
-      const ref = refService(clean)
+      const aliasTarget =
+        pkgName === "Mcp" &&
+        (clean === "ToolkitRequirements" || clean === "ResourceRequirements" || clean === "PromptRequirements")
+          ? "McpServer"
+          : clean
+      const ref = refService(aliasTarget)
       if (ref && !reqs.some((x) => x.trait === ref.trait)) reqs.push(ref)
     }
     if (/AiOpen|AiAnthropic|AiBedrock|SqlClickhouse/.test(pkgName) && rawUnion?.includes("HttpClient")) {
@@ -4009,6 +4053,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         exp.uncurryInner &&
         (exp.uncurryInner.returnShape?.kind === "effect" ||
           exp.uncurryInner.returnShape?.kind === "value" ||
+          exp.uncurryInner.returnShape?.kind === "layer" ||
           (exp.uncurryInner.returnShape?.kind === "stream" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))))
       ) {
         const inner = exp.uncurryInner
@@ -4017,13 +4062,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const mergedTypeParams = [...(exp.typeParams ?? []), ...(inner.typeParams ?? [])]
         const ffiSnap = snapshotFfiState()
         const ctx = makeTypeVarCtx(mergedTypeParams, {
-          allowOuterE: innerRet.kind === "effect",
+          allowOuterE: innerRet.kind === "effect" || innerRet.kind === "layer",
           allowOuterR: innerRet.kind === "effect",
+          allowOuterRIn: innerRet.kind === "layer",
           allowDurationInput: true,
           modSpec,
           returnTypeStr: innerRet.kind === "effect" ? (innerRet.a ?? "") : (innerRet.typeStr ?? ""),
-          outerErrStr: innerRet.kind === "effect" ? (innerRet.e ?? "") : "",
-          outerErrResolved: innerRet.kind === "effect" ? (innerRet.eResolved ?? "") : "",
+          outerErrStr: innerRet.kind === "effect" || innerRet.kind === "layer" ? (innerRet.e ?? "") : "",
+          outerErrResolved: innerRet.kind === "effect" || innerRet.kind === "layer" ? (innerRet.eResolved ?? "") : "",
           outerEnvStr: innerRet.kind === "effect" ? (innerRet.r ?? "") : "",
         })
         const outerBp = buildParams(exp.params, modShort, exp.name, ctx)
@@ -4189,6 +4235,38 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const body = retM.mbt === "Unit" ? `ignore(${rawCall})` : fromJsExpr(rawCall, retM)
               const tpPrefix = tparams.length > 0 ? `[${tparams.join(", ")}]` : ""
               pubBlocks.push(`${expDoc}\npub fn${tpPrefix} ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${retM.mbt} {\n  ${body}\n}`)
+              continue
+            }
+          } else if (innerRet.kind === "layer") {
+            const meta = resolveLayerMeta(modSpec, innerRet, ctx)
+            if (!ctx.flags.hasUnusableFallbackER) {
+              const { pubName, ffiName } = pickPubSymbol(modSpec, exp, combinedBp, { mbt: `${effPfx}Layer` })
+              const layerRetSig = `${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, ${meta.reqVar}]`
+              const tparams = assembleTparams([...ctx.boundInputTypeVars], combinedDurTparams, {
+                includeE: !meta.hasFixedErr && meta.mbtErr === "E",
+                reqVar: meta.reqVar,
+                reqConstraint: meta.reqConstraint,
+                usedText: `${combinedBp.mbtParams.join(", ")} -> ${layerRetSig}`,
+                errorConstrainedVars: errorConstrainedVarsFor(meta.errInfo, ctx),
+              })
+              const extraLines = [...combinedExtraNotes, ...errorUnionDocLines(meta.errInfo)]
+              const expDoc = formatDocLines({
+                docBody: exp.docBody,
+                doc: exp.doc,
+                upstream: upstreamRef,
+                tsSig: exp.tsSig,
+                apiUrl: exp.apiUrl,
+                sourceUrl: exp.sourceUrl,
+                extraLines,
+              })
+              const errWitness = errorWitnessLinesFor(tparams)
+              ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${outerBp.directFfiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
+              const innerArgExpr = isSelfFirst ? combinedBp.callExprs[0] : innerBp.callExprs[0]
+              const baseLayer = `${effPfx}unsafe_layer_from_js(@ffi.ffi_call1(${ffiName}(${outerBp.directCallExprs.join(", ")}), ${innerArgExpr}))`
+              const finalLayer = wrapLayerWithError(baseLayer, meta.errInfo)
+              pubBlocks.push(
+                `${expDoc}\npub fn[${tparams.join(", ")}] ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${layerRetSig} {\n${meta.capLines}${errWitness}  ${finalLayer}\n}`,
+              )
               continue
             }
           }

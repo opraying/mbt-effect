@@ -420,6 +420,24 @@ extern "js" fn ffi_mcp_client_options_http(
   #| })
 
 ///|
+extern "js" fn ffi_mcp_client_options_stdio(
+  name : String,
+  version : String,
+  command : String,
+  args : @ffi.Js,
+  protocol : @ffi.Js,
+  skills : Bool,
+) -> @ffi.Js =
+  #| (name, version, command, args, protocol, skills) => ({
+  #|   name,
+  #|   version,
+  #|   command,
+  #|   ...(args !== undefined ? { args } : {}),
+  #|   protocol,
+  #|   extensions: { skills },
+  #| })
+
+///|
 extern "js" fn ffi_mcp_client_options_make(
   name : String,
   version : String,

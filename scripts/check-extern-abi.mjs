@@ -234,12 +234,30 @@ function parseExternDecls(src) {
       const type = trimmed.slice(colonIdx + 1).replace(/\s+/g, " ").trim()
       params.push({ name, type })
     }
+    // Capture inline `#|` body lines following `=` for return-value hygiene checks
+    let body = ""
+    let bIdx = eqIdx + 1
+    while (bIdx < cleaned.length && (cleaned[bIdx] === " " || cleaned[bIdx] === "\t" || cleaned[bIdx] === "\r" || cleaned[bIdx] === "\n")) bIdx++
+    if (cleaned.slice(bIdx, bIdx + 2) === "#|") {
+      const bodyLines = []
+      while (bIdx < cleaned.length) {
+        const lineEnd = cleaned.indexOf("\n", bIdx)
+        const rawLine = lineEnd < 0 ? cleaned.slice(bIdx) : cleaned.slice(bIdx, lineEnd)
+        const trimmedLine = rawLine.trimStart()
+        if (!trimmedLine.startsWith("#|")) break
+        bodyLines.push(trimmedLine.slice(2))
+        if (lineEnd < 0) break
+        bIdx = lineEnd + 1
+      }
+      body = bodyLines.join("\n")
+    }
     decls.push({
       fnName,
       tparams,
       line: declLine,
       params,
       retType: retType.replace(/\s+/g, " ").trim(),
+      body,
     })
   }
   return { decls, externTextCount }
@@ -341,6 +359,23 @@ for (const file of scanFiles) {
           type: decl.retType,
           code: check.code,
           reason: check.reason,
+        })
+      }
+      if (
+        decl.retType === "String" &&
+        decl.body &&
+        /\bJSON\.stringify\s*\(/.test(decl.body) &&
+        !/(\?\?|\|\||typeof\s+\w+\s*===\s*["']string["']|String\s*\()/.test(decl.body) &&
+        !/JSON\.stringify\s*\(\s*[\[{]/.test(decl.body)
+      ) {
+        violations.push({
+          file: rel,
+          line: decl.line,
+          fn: decl.fnName,
+          slot: "return",
+          type: decl.retType,
+          code: "unguarded_json_stringify",
+          reason: `\`extern "js" fn ${decl.fnName} -> String\` calls \`JSON.stringify(...)\` without a \`?? "null"\` / \`||\` fallback (can return \`undefined\` on functions/symbols/undefined).`,
         })
       }
     }

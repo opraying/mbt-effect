@@ -265,7 +265,7 @@ pub fn[T, R] OpenAiClientGenerated::create_completion(Self, payload~ : @json.Jso
 pub fn[T, R] OpenAiClientGenerated::create_container(Self, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::create_container_file(Self, String, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::create_conversation(Self, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
-pub fn[T, R] OpenAiClientGenerated::create_conversation_items(Self, String, params? : @json.Json, payload~ : Double, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[T, R] OpenAiClientGenerated::create_conversation_items(Self, String, params? : @json.Json, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::create_decision(Self, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::create_embedding(Self, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::create_eval(Self, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]

@@ -1092,9 +1092,6 @@ pub fn ProblemDetails::type_(Self) -> String
 pub type Provided
 
 #external
-pub type ReadableStream
-
-#external
 pub type ReadonlySet
 pub fn ReadonlySet::has(Self, String) -> Bool
 pub fn ReadonlySet::to_array(Self) -> Array[String]

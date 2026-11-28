@@ -100,7 +100,7 @@ pub fn[R : HasRouteContext] http_router_params() -> @Effect.Effect[Map[String, S
 
 pub fn http_router_prefix_path(String, String) -> String
 
-pub fn[A, E, R] http_router_provide_request(@Effect.Layer[A, E, R]) -> HttpRouterProvideRequestOut
+pub fn[A, R, B, R2, E, RIn] http_router_provide_request(@Effect.Layer[B, E, R2], @Effect.Layer[A, E, R]) -> @Effect.Layer[B, E, RIn]
 
 pub fn http_router_route(String, String, HttpRouterHandler, uninterruptible? : Bool, redacted_params? : ArrayView[String]) -> Route
 
@@ -519,9 +519,6 @@ pub type HttpRouterMiddleware
 
 #external
 pub type HttpRouterMiddlewareOut
-
-#external
-pub type HttpRouterProvideRequestOut
 
 pub(all) struct Identifier(String)
 pub fn Identifier::service_id() -> String

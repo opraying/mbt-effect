@@ -158,7 +158,7 @@ pub fn[E, R : HasAiPersistence] ai_persistence() -> @Effect.Effect[AiPersistence
 
 pub fn[V, R] chat_from_export(V) -> @Effect.Effect[AiChat, @Schema.SchemaError, R]
 
-pub fn[E, RIn] chat_layer_persisted(store_id~ : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn] chat_layer_persisted(store_id~ : String) -> @Effect.Layer[@Effect.Provided[AiPersistence], E, RIn]
 
 pub fn[E, R : @Effect.HasScope] chat_make_persisted(store_id~ : String) -> @Effect.Effect[Service, E, R]
 

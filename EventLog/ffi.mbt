@@ -146,7 +146,16 @@ extern "js" fn ffi_redacted_make(value : Bytes) -> RedactedBytes = "make"
 
 ///|
 #module("effect/Redacted")
-extern "js" fn ffi_redacted_value(redacted : RedactedBytes) -> Bytes = "value"
+extern "js" fn ffi_redacted_value_raw(redacted : RedactedBytes) -> @ffi.Js = "value"
+
+///|
+extern "js" fn ffi_clone_bytes(b : @ffi.Js) -> Bytes =
+  #| (b) => b instanceof Uint8Array ? b.slice() : new Uint8Array(b)
+
+///|
+fn ffi_redacted_value(redacted : RedactedBytes) -> Bytes {
+  ffi_clone_bytes(ffi_redacted_value_raw(redacted))
+}
 
 ///|
 #module("effect/Data")
@@ -383,7 +392,7 @@ extern "js" fn ffi_entry_fields_primary_key(v : EntryFieldsValue) -> String =
 
 ///|
 extern "js" fn ffi_entry_fields_payload(v : EntryFieldsValue) -> Bytes =
-  #| (v) => v.payload
+  #| (v) => v.payload.slice()
 
 ///|
 extern "js" fn ffi_entry_id(entry : Entry) -> EntryId =
@@ -391,7 +400,7 @@ extern "js" fn ffi_entry_id(entry : Entry) -> EntryId =
 
 ///|
 extern "js" fn ffi_entry_payload(entry : Entry) -> Bytes =
-  #| (entry) => entry.payload
+  #| (entry) => entry.payload.slice()
 
 ///|
 extern "js" fn ffi_entry_id_string(entry : Entry) -> String =
@@ -721,7 +730,7 @@ extern "js" fn ffi_framed_message_tag(msg : FramedMessage) -> String =
 
 ///|
 extern "js" fn ffi_framed_message_data(msg : FramedMessage) -> Bytes =
-  #| (msg) => msg.data
+  #| (msg) => msg.data.slice()
 
 // ---- EventLogServerEncrypted & Unencrypted FFI ------------------------------
 

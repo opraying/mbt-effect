@@ -2,6 +2,18 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.4.2 — 2026-11-29
+
+### Fixed
+- **`EventLog` `Uint8Array` isolation**: Cloned `Uint8Array` returns via `.slice()` in `EventLog/ffi.mbt` (`ffi_redacted_value`, `ffi_entry_fields_payload`, `ffi_entry_payload`, `ffi_framed_message_data`).
+- **`Mcp` & `Ai` typed service capabilities**: Implemented `ServiceTag`, `HasMcpClient`, `mcp_client()`, and `McpClientOptionsHandle::stdio(...)` in `Mcp/mcp.mbt`; `Mcp.client_layer_stdio` and `Mcp.client_layer_http` now return `Layer[Provided[McpClient], ...]`; `Mcp.server_register_toolkit`/`resource`/`prompt` now require `HasMcpServer`; `Ai.chat_layer_persisted` now returns `Layer[Provided[AiPersistence], ...]`.
+- **Generator soundness & uncurrying**:
+  - Fixed `AiOpenai.OpenAiClientGenerated::create_conversation_items` `payload` mis-mapping from `Double` to `Json` by guarding the `number | { ... }` union rule against JSON unions (`string | number | boolean | ...`).
+  - Fixed `Stream::aggregate` / `Stream::aggregate_within` sink input type from opaque `StreamSink` to `A` (`Sink[B, A, E, R]`).
+  - Snapshot and restore `opaqueTypes` and `generatedEnums` in `snapshotFfiState`/`restoreFfiState`.
+  - Extended `uncurryInner` to support `layer` return shapes.
+- **CI Gates**: Added `unguarded_json_stringify` check to `scripts/check-extern-abi.mjs` for `-> String` externs.
+
 ## v0.4.1 — 2026-11-29
 
 ### Fixed

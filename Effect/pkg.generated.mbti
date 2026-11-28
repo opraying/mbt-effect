@@ -278,11 +278,11 @@ pub fn[A, E, R : HasScope] layer_ref_make(Layer[A, E, R], idle_time_to_live? : D
 
 pub fn layer_ref_service() -> LayerRefServiceOut
 
-pub fn layer_satisfies_error_type() -> LayerSatisfiesErrorTypeOut
+pub fn[ROut, E2, R] layer_satisfies_error_type(Layer[ROut, E2, R]) -> Layer[ROut, E2, R]
 
-pub fn layer_satisfies_services_type() -> LayerSatisfiesServicesTypeOut
+pub fn[ROut, R, E] layer_satisfies_services_type(Layer[ROut, E, R]) -> Layer[ROut, E, R]
 
-pub fn layer_satisfies_success_type() -> LayerSatisfiesSuccessTypeOut
+pub fn[ROut, R, E] layer_satisfies_success_type(Layer[ROut, E, R]) -> Layer[ROut, E, R]
 
 pub fn[E, RIn] layer_span(String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Layer[NoEnv, E, RIn]
 
@@ -1489,15 +1489,6 @@ pub fn[ROut, E, RIn] LayerRef::unsafe_get(Self) -> Layer[ROut, E, RIn]
 
 #external
 pub type LayerRefServiceOut
-
-#external
-pub type LayerSatisfiesErrorTypeOut
-
-#external
-pub type LayerSatisfiesServicesTypeOut
-
-#external
-pub type LayerSatisfiesSuccessTypeOut
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LogLevel {
