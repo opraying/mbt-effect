@@ -581,6 +581,7 @@ pub fn IllegalArgumentError::to_repr(Self) -> @debug.Repr
 pub fn IllegalArgumentError::to_string(Self) -> String
 pub impl Show for IllegalArgumentError
 
+#derive(Eq, @debug.Debug)
 pub suberror NoError {
   NoError
 }
@@ -1571,6 +1572,7 @@ pub fn MinimumTraceLevel::reference_id() -> String
 pub fn MinimumTraceLevel::to_raw_ref_value(Self) -> RawRefValue
 pub impl UpstreamReference for MinimumTraceLevel
 
+#derive(Eq, @debug.Debug)
 pub(all) struct NoEnv {
 }
 

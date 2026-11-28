@@ -18,6 +18,7 @@ pub type Effect[A, E, R]
 ///|
 /// The environment of a runnable effect: it implements no capability trait,
 /// so `Effect[A, E, NoEnv]` proves that every requirement was provided.
+#derive(Eq, @debug.Debug)
 pub(all) struct NoEnv {}
 
 ///|
@@ -25,6 +26,7 @@ pub(all) struct NoEnv {}
 /// accessible constructor, and effects that cannot fail are polymorphic in
 /// `E`, so they fit.
 #warnings("-unused_constructor")
+#derive(Eq, @debug.Debug)
 pub suberror NoError {
   NoError
 }

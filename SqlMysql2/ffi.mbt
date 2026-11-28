@@ -1,42 +1,14 @@
 // Hand-written JS FFI stubs for SqlMysql2 curated bindings.
 
 ///|
-extern "js" fn ffi_mysql_module_prop(
+fn ffi_mysql_module_prop(
   _keep : @ffi.Js,
   module_id : String,
   name : String,
-) -> @ffi.Js =
-  #| (_keep, moduleId, name) => {
-  #|   const cacheKey = Symbol.for("opraying/effect/SqlMysql2.moduleCache");
-  #|   let cache = globalThis[cacheKey];
-  #|   if (!cache) {
-  #|     cache = Object.create(null);
-  #|     globalThis[cacheKey] = cache;
-  #|   }
-  #|   let mod = cache[moduleId];
-  #|   if (!mod) {
-  #|     let req = typeof require === "function" ? require : null;
-  #|     if (!req) {
-  #|       const proc = globalThis.process;
-  #|       const nodeMod = proc && typeof proc.getBuiltinModule === "function"
-  #|         ? proc.getBuiltinModule("module")
-  #|         : null;
-  #|       if (!nodeMod || typeof nodeMod.createRequire !== "function") {
-  #|         throw new Error("Cannot resolve module exports for " + moduleId);
-  #|       }
-  #|       const m = (new Error().stack || "").match(/file:\/\/[^\s)]+/);
-  #|       const base = m ? m[0].replace(/:\d+:\d+$/, "") : (proc.cwd() + "/package.json");
-  #|       req = nodeMod.createRequire(base);
-  #|     }
-  #|     mod = req(moduleId);
-  #|     cache[moduleId] = mod;
-  #|   }
-  #|   const val = mod[name];
-  #|   if (val === undefined) {
-  #|     throw new Error("Missing export " + moduleId + "." + name);
-  #|   }
-  #|   return val;
-  #| }
+) -> @ffi.Js {
+  ignore(_keep)
+  @ffi.ffi_module_export(module_id, name)
+}
 
 ///|
 extern "js" fn ffi_mysql_new_migration_error(

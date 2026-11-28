@@ -1539,3 +1539,35 @@ pub fn[V] ffi_record_to_map(obj : Js, decode : (Js) -> V) -> Map[String, V] {
   }
   out
 }
+
+///|
+/// Resolve and cache a named export from a Node/CJS/ESM module specifier.
+pub extern "js" fn ffi_module_export(module_id : String, name : String) -> Js =
+  #| (moduleId, name) => {
+  #|   const cacheKey = Symbol.for("opraying/effect/internal/ffi.moduleCache");
+  #|   let cache = globalThis[cacheKey];
+  #|   if (!cache) {
+  #|     cache = Object.create(null);
+  #|     globalThis[cacheKey] = cache;
+  #|   }
+  #|   let mod = cache[moduleId];
+  #|   if (!mod) {
+  #|     let req = typeof require === "function" ? require : null;
+  #|     if (!req) {
+  #|       const proc = globalThis.process;
+  #|       const nodeMod = proc && typeof proc.getBuiltinModule === "function"
+  #|         ? proc.getBuiltinModule("module")
+  #|         : null;
+  #|       if (!nodeMod || typeof nodeMod.createRequire !== "function") {
+  #|         throw new Error("Cannot resolve module exports for " + moduleId);
+  #|       }
+  #|       const base = typeof __filename === "string"
+  #|         ? __filename
+  #|         : (proc && typeof proc.cwd === "function" ? proc.cwd() + "/package.json" : "/package.json");
+  #|       req = nodeMod.createRequire(base);
+  #|     }
+  #|     mod = req(moduleId);
+  #|     cache[moduleId] = mod;
+  #|   }
+  #|   return mod[name];
+  #| }

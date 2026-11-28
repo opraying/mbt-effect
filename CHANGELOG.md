@@ -2,6 +2,12 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.4.3 — 2026-11-29
+
+### Changed
+- **Shared cached module export helper (`internal/ffi`)**: Added `@ffi.ffi_module_export(module_id, name)` and deduplicated 15 copy-pasted `ffi_*_module_prop` implementations across `Ai`, `AiAnthropic`, `AiBedrock`, `AiOpenai`, `AiOpenrouter`, `Schema`, `SqlLibsql`, `SqlMssql`, `SqlMysql2`, `SqlPg`, `SqlSqliteBun`, `SqlSqliteDo`, `SqlSqliteNode`, `SqlSqliteRn`, and `SqlSqliteWasm`.
+- **`Effect` ergonomics**: Derived `Eq` and `@debug.Debug` on `Effect.NoEnv` and `Effect.NoError`.
+
 ## v0.4.2 — 2026-11-29
 
 ### Fixed
