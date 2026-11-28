@@ -30,7 +30,7 @@ pub fn[A, E, R] sqlite_client_with_async_query(@Effect.Effect[A, E, R]) -> @Effe
 
 pub fn sqlite_config(String, location? : String, encryption_key? : @Providers.Redacted[String]) -> SqliteClientConfig
 
-pub fn[V, R] sqlite_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sqlite_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[V, R] sqlite_migrator_from_glob(Map[String, () -> V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 

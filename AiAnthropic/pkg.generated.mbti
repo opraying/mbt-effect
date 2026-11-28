@@ -33,19 +33,19 @@ pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[Anthropic
 
 pub fn[A, E, R] anthropic_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
 
-pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_layer(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[E, R : HasAnthropicClient] anthropic_language_model_make(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R]
 
-pub fn[E, R : HasAnthropicClient] anthropic_language_model_make_2(model~ : String) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+pub fn[E, R : HasAnthropicClient] anthropic_language_model_make_2(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.LanguageModel, E, R]
 
 pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_model(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
-pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_model_2(String, inference_geo? : String, max_tokens? : Double, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, top_k? : Double, top_p? : Double, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, RIn : HasAnthropicClient] anthropic_language_model_model_2(String, cache_control? : @json.Json, compaction? : @json.Json, context_management? : @json.Json, diagnostics? : @json.Json, inference_geo? : String, max_tokens? : Double, metadata? : @json.Json, output_format? : @json.Json, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, thinking? : @json.Json, top_k? : Double, top_p? : Double, output_config? : @json.Json, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
 pub fn[A, E, R] anthropic_language_model_with_config_override(@Effect.Effect[A, E, R], AnthropicLanguageModelOverrides) -> @Effect.Effect[A, E, R]
 
-pub fn anthropic_telemetry_add_gen_ai_annotations(@Effect.Span, AnthropicTelemetryAttributeOptions) -> Unit
+pub fn anthropic_telemetry_add_gen_ai_annotations(@Effect.Span, provider? : @json.Json, operation? : @json.Json, output? : @json.Json, request? : @json.Json, response? : @json.Json, usage? : @json.Json, anthropic? : @json.Json) -> Unit
 
 pub fn[T] anthropic_tool_bash_20241022(failure_mode? : T) -> ProviderDefined
 
@@ -157,7 +157,7 @@ pub fn anthropic_tool_type_action() -> @Schema.Schema[@Schema.Unknown, @Schema.U
 
 pub fn anthropic_tool_view_range() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn anthropic_tool_web_fetch_20250910(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String], max_content_tokens? : Int32) -> ProviderDefined
+pub fn anthropic_tool_web_fetch_20250910(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String], citations? : @json.Json, max_content_tokens? : Int32) -> ProviderDefined
 
 pub fn anthropic_tool_web_fetch_20250910_args() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -165,7 +165,7 @@ pub fn anthropic_tool_web_fetch_citations_config() -> @Schema.Schema[@Schema.Unk
 
 pub fn anthropic_tool_web_fetch_parameters() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn anthropic_tool_web_search_20250305(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String]) -> ProviderDefined
+pub fn anthropic_tool_web_search_20250305(max_uses? : Int32, allowed_domains? : ArrayView[String], blocked_domains? : ArrayView[String], user_location? : @json.Json) -> ProviderDefined
 
 pub fn anthropic_tool_web_search_20250305_args() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -199,8 +199,8 @@ pub impl @Effect.ServiceTag for AiAnthropicConfig
 
 #external
 pub type AnthropicClient
-pub fn[R] AnthropicClient::create_message(Self, AnthropicClientOptions) -> @Effect.Effect[AnthropicClientCreateMessageResult, @Ai.AiError, R]
-pub fn[R] AnthropicClient::create_message_stream(Self, AnthropicClientOptions) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
+pub fn[R] AnthropicClient::create_message(Self, payload~ : @json.Json, params? : @json.Json) -> @Effect.Effect[AnthropicClientCreateMessageResult, @Ai.AiError, R]
+pub fn[R] AnthropicClient::create_message_stream(Self, payload~ : @json.Json, params? : @json.Json) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
 pub fn AnthropicClient::service_id() -> String
 pub fn[S] AnthropicClient::stream_request(Self, S) -> AnthropicClientStreamRequestOut
 pub impl @Effect.ServiceTag for AnthropicClient
@@ -233,10 +233,6 @@ pub type AnthropicLanguageModelArgs0
 #external
 pub type AnthropicLanguageModelOverrides
 pub fn AnthropicLanguageModelOverrides::from_json(@json.Json) -> Self
-
-#external
-pub type AnthropicTelemetryAttributeOptions
-pub fn AnthropicTelemetryAttributeOptions::from_json(@json.Json) -> Self
 
 #external
 pub type AnthropicWorkloadIdentityMakeResult

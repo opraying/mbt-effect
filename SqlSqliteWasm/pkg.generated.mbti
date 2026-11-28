@@ -36,7 +36,7 @@ pub fn[E, R] sqlite_client_with_transferables(ArrayView[Transferable]) -> @Effec
 
 pub fn sqlite_memory_config(install_reactivity_hooks? : Bool) -> SqliteClientMemoryConfig
 
-pub fn[V, R] sqlite_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sqlite_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 

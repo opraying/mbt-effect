@@ -41,17 +41,17 @@ pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRo
 
 pub fn[A, E, R] open_router_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
 
-pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_layer(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
-pub fn[E, R : HasOpenRouterClient] open_router_decision_model_make(model~ : String) -> @Effect.Effect[@Ai.DecisionModel, E, R]
+pub fn[E, R : HasOpenRouterClient] open_router_decision_model_make(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.DecisionModel, E, R]
 
-pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_model(String, session_id? : String, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_decision_model_model(String, provider? : @json.Json, session_id? : String, user? : String, trace? : Map[String, @json.Json]) -> @Effect.Layer[@Effect.Provided[@Ai.DecisionModel], E, RIn]
 
 pub fn[E, R : HasOpenRouterLanguageModelConfig] open_router_language_model_config() -> @Effect.Effect[OpenRouterLanguageModelConfig, E, R]
 
-pub fn[E, RIn : HasOpenRouterClient] open_router_language_model_layer(model~ : String) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
+pub fn[E, RIn : HasOpenRouterClient] open_router_language_model_layer(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 
-pub fn[E, R : HasOpenRouterClient] open_router_language_model_make(model~ : String) -> @Effect.Effect[@Ai.LanguageModel, E, R]
+pub fn[E, R : HasOpenRouterClient] open_router_language_model_make(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.LanguageModel, E, R]
 
 pub fn[E, RIn : HasOpenRouterClient] open_router_language_model_model(String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn]
 

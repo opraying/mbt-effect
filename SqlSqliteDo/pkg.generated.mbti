@@ -31,7 +31,7 @@ pub fn sqlite_config_db(SqlStorage) -> SqliteClientConfig
 
 pub fn sqlite_config_storage(DurableObjectStorage) -> SqliteClientConfig
 
-pub fn[V, R] sqlite_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sqlite_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 

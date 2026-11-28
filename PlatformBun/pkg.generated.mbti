@@ -33,13 +33,13 @@ pub fn child_process_spawner_flatten_command(@Process.Command) -> FlattenedPipel
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner_layer() -> @Effect.Layer[@Effect.Provided[@Process.ChildProcessSpawner], E, RIn]
 
-pub fn[RIn] cluster_http_layer(transport~ : String, serialization? : String, runner_health? : String) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
+pub fn[RIn] cluster_http_layer(transport~ : String, serialization? : String, runner_health? : String, runner_health_k8s? : @json.Json, sharding_config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
 
 pub fn[RIn] cluster_http_layer_http_server() -> @Effect.Layer[@Effect.Provided[@Http.HttpServer], @Effect.UpstreamError, RIn]
 
 pub fn[E, RIn] cluster_http_layer_k8s_http_client() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[RIn] cluster_socket_layer(serialization? : String, runner_health? : String) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
+pub fn[RIn] cluster_socket_layer(serialization? : String, runner_health? : String, runner_health_k8s? : @json.Json, sharding_config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
 
 pub fn[E, RIn] cluster_socket_layer_client_protocol() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -69,7 +69,7 @@ pub fn[E, RIn] crypto_layer_signature() -> @Effect.Layer[@Effect.Provided[@Crypt
 
 pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[@Crypto.CryptoServices, E, RIn]
 
-pub fn[E, R] datagram_socket_from_udp_socket(PlatformBunEffect, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
+pub fn[E, R] datagram_socket_from_udp_socket(PlatformBunEffect, receive_buffer? : @json.Json, on_error? : (@Socket.DatagramSocketError) -> Unit) -> @Effect.Effect[@Socket.DatagramSocket, E, R]
 
 pub fn[E, RIn] datagram_socket_layer(options? : BunDatagramSocketOptionsHandle) -> @Effect.Layer[@Effect.Provided[@Socket.DatagramSocket], E, RIn]
 
@@ -149,7 +149,7 @@ pub fn[RIn] socket_layer_net(BunSocketOptions) -> @Effect.Layer[@Effect.Provided
 
 pub fn[RIn] socket_layer_tls(BunSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
 
-pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn]
+pub fn[E, RIn] socket_layer_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], headers? : @json.Json, high_water_mark? : Double) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn]
 
 pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[@Effect.Provided[@Socket.WebSocketConstructor], E, RIn]
 

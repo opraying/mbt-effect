@@ -11,7 +11,7 @@ import {
 // Values
 pub fn[T] arbitrary_all(T) -> TestingArbitrary
 
-pub fn arbitrary_configure_global(GlobalOptions) -> Unit
+pub fn arbitrary_configure_global(check? : @json.Json, sample? : @json.Json) -> Unit
 
 pub fn[A] arbitrary_is_arbitrary(A) -> Bool
 
@@ -142,10 +142,6 @@ pub(all) struct Counterexample[A] {
   shrinks : Int32
   message : String
 }
-
-#external
-pub type GlobalOptions
-pub fn GlobalOptions::from_json(@json.Json) -> Self
 
 pub(all) enum PropertyOutcome[A] {
   Passed(runs~ : Int32)

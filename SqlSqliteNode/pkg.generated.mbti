@@ -28,7 +28,7 @@ pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(filename~ 
 
 pub fn sqlite_config(String, read_only? : Bool, disable_wal? : Bool, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration, busy_timeout? : @Effect.Duration) -> SqliteClientConfig
 
-pub fn[V, R] sqlite_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] sqlite_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 

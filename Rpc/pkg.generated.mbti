@@ -70,9 +70,9 @@ pub fn[Err, E, RIn] middleware_layer_client(RpcMiddleware[Err], (RpcClientReques
 
 pub fn ndjson_decode_error(String) -> NdjsonDecodeError
 
-pub fn open_rpc_annotations(summary? : String, description? : String, deprecated? : Bool) -> @Effect.Context
+pub fn open_rpc_annotations(summary? : String, description? : String, deprecated? : Bool, external_docs? : @json.Json) -> @Effect.Context
 
-pub fn open_rpc_from_rpc_group(RpcGroup, OpenRpcOptions) -> OpenRPCSpec
+pub fn open_rpc_from_rpc_group(RpcGroup, info~ : @json.Json) -> OpenRPCSpec
 
 pub fn[E, R] parse_options_override() -> @Effect.Effect[ParseOptions?, E, R]
 
@@ -266,10 +266,6 @@ pub impl @Effect.ServiceTag for InitialMessage
 #external
 pub type OpenRPCSpec
 pub fn OpenRPCSpec::openrpc(Self) -> String
-
-#external
-pub type OpenRpcOptions
-pub fn OpenRpcOptions::from_json(@json.Json) -> Self
 
 #external
 pub type OutDefault

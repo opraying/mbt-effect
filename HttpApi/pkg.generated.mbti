@@ -156,9 +156,9 @@ pub fn[E, R : HasRouteContext] route_context() -> @Effect.Effect[RouteContext, E
 
 pub fn[E, R] router_config_override() -> @Effect.Effect[RouterConfig?, E, R]
 
-pub fn[E, RIn : HasHttpRouter] scalar_layer(HttpApi, options? : HttpApiScalarOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] scalar_layer(HttpApi, scalar? : @json.Json) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn : HasHttpRouter] scalar_layer_cdn(HttpApi, version? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasHttpRouter] scalar_layer_cdn(HttpApi, scalar? : @json.Json, version? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[T, Enc] schema_as_constraint(@Schema.Schema[T, Enc]) -> Constraint
 
@@ -457,10 +457,6 @@ pub type HttpApiMiddlewareTransform
 
 #external
 pub type HttpApiOptionsHandle
-
-#external
-pub type HttpApiScalarOptions
-pub fn HttpApiScalarOptions::from_json(@json.Json) -> Self
 
 #external
 pub type HttpApiSchemaAsFormUrlEncodedOut

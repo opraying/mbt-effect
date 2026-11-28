@@ -105,6 +105,21 @@ pub fn MessageStreamEvent::to_json(self : MessageStreamEvent) -> Json {
 }
 
 ///|
+/// Options object for `@effect/ai-anthropic/AnthropicClient`.
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.AnthropicClient`
+#external
+pub type AnthropicClientOptions
+
+///|
+/// Construct `AnthropicClientOptions` from a JSON object.
+///
+/// - **Extension**: JSON constructor for `AnthropicClientOptions`.
+pub fn AnthropicClientOptions::from_json(json : Json) -> AnthropicClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 #module("@effect/ai-anthropic/AnthropicClient")
 extern "js" fn ffi_curated_anthropic_client_make(
   options : AnthropicClientOptions,

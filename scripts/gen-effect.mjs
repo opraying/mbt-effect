@@ -1704,12 +1704,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
     }
 
-    const mRec = /^(?:ReadonlyRecord|Record)<string,\s*([\s\S]+)>$/.exec(s)
+    const mRec =
+      /^(?:ReadonlyRecord|Record)<string,\s*([\s\S]+)>$/.exec(s) ||
+      /^\{\s*(?:readonly\s+)?\[[A-Za-z_$][\w$]*\s*:\s*string\]\s*:\s*([^;{}]+?)\s*;?\s*\}$/.exec(s)
     if (mRec) {
       const recValRaw = mRec[1].trim()
       if (pos === "in" && /^\([^)]*\)\s*=>/.test(recValRaw)) return undefined
       const valM =
-        pos === "in" && recValRaw === "unknown" && (pkgName === "Effect" || pkgName.startsWith("Sql") || pkgName === "Observe")
+        pos === "in" &&
+        (recValRaw === "unknown" || recValRaw === "any" || recValRaw === "MutableJson" || recValRaw === "Json") &&
+        (pkgName === "Effect" || pkgName.startsWith("Sql") || pkgName === "Observe" || pkgName.startsWith("Ai") || pkgName === "Mcp")
           ? { mbt: "Json", isJsonValue: true, needsConversion: true }
           : mapCoreType(recValRaw, pos, `${fallbackHint}Val`, ctx)
       if (valM && !valM.isFn) {
@@ -2824,7 +2828,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           dryCtx.flags.hasUnusableFallbackER = false
           dryCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${f.name}`)
           const parsedF = parseNullishUnion(f.typeStr, f.nullable)
-          const fm =
+          let fm =
             (!isReqBag && f.isCallback ? mapCallbackOptionField(f, dryCtx) : null) ??
             mapCoreType(parsedF.inner, "in", `${modShort}${pascal(f.name)}`, dryCtx, {
               isDurationInput: f.isDurationInput,
@@ -2835,7 +2839,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               typeAliasModule: f.typeAliasModule,
               stringLiteralMembers: f.stringLiteralMembers,
             })
-          if (!fm || dryCtx.sawDryOpaque || dryCtx.flags.hasUnusableFallbackER || hasOpaqueFallback(fm)) continue
+          let useJsonFallback = false
+          if (
+            (!fm || dryCtx.sawDryOpaque || dryCtx.flags.hasUnusableFallbackER || hasOpaqueFallback(fm)) &&
+            f.isJsonObject
+          ) {
+            fm = { mbt: "Json", isJsonValue: true, needsConversion: true }
+            useJsonFallback = true
+          }
+          if (!useJsonFallback && (!fm || dryCtx.sawDryOpaque || dryCtx.flags.hasUnusableFallbackER || hasOpaqueFallback(fm))) continue
           if (fm.isFn && !isReqBag && !f.isCallback) continue
           const fnField = ident(f.name)
           if (seenOptField.has(fnField)) {
@@ -2844,7 +2856,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           }
           seenOptField.add(fnField)
           const safeJsKey = /^[A-Za-z_$][\w$]*$/.test(f.name) ? (RESERVED_IDENT.has(f.name) ? `opt_${f.name}` : f.name) : fnField
-          mappedFields.push({ rawKey: f.name, jsKey: safeJsKey, fnName: fnField, fm, parsedF, fMeta: f, requiredField: !f.optional })
+          mappedFields.push({ rawKey: f.name, jsKey: safeJsKey, fnName: fnField, fm, parsedF, fMeta: f, requiredField: !f.optional, useJsonFallback })
         }
         const reqFieldCount = candidateFields.filter((f) => !f.optional).length
         const mappedReqCount = mappedFields.filter((mf) => mf.requiredField).length
@@ -2859,17 +2871,18 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           }
           for (const mf of mappedFields) {
             commitCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${mf.rawKey}`)
-            mf.fm =
-              (!isReqBag && mf.fMeta.isCallback ? mapCallbackOptionField(mf.fMeta, commitCtx) : null) ??
-              mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
-                isDurationInput: mf.fMeta.isDurationInput,
-                isDuration: mf.fMeta.isDuration,
-                isDateTimeInput: mf.fMeta.isDateTimeInput,
-                isByteSizeInput: mf.fMeta.isByteSizeInput,
-                typeAliasName: mf.fMeta.typeAliasName,
-                typeAliasModule: mf.fMeta.typeAliasModule,
-                stringLiteralMembers: mf.fMeta.stringLiteralMembers,
-              })
+            mf.fm = mf.useJsonFallback
+              ? { mbt: "Json", isJsonValue: true, needsConversion: true }
+              : (!isReqBag && mf.fMeta.isCallback ? mapCallbackOptionField(mf.fMeta, commitCtx) : null) ??
+                mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
+                  isDurationInput: mf.fMeta.isDurationInput,
+                  isDuration: mf.fMeta.isDuration,
+                  isDateTimeInput: mf.fMeta.isDateTimeInput,
+                  isByteSizeInput: mf.fMeta.isByteSizeInput,
+                  typeAliasName: mf.fMeta.typeAliasName,
+                  typeAliasModule: mf.fMeta.typeAliasModule,
+                  stringLiteralMembers: mf.fMeta.stringLiteralMembers,
+                })
             if (mf.fMeta.isCallback) {
               emittedCallbackOptions.push({ pkg: pkgName, site: `${modShort}.${expName}`, field: mf.fnName, sig: mf.fm.mbt })
             }

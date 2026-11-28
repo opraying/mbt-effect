@@ -226,7 +226,7 @@ pub fn prompt_assistant_message_schema() -> @Schema.Schema[@Schema.Unknown, @Sch
 
 pub fn prompt_content_from_string_schema() -> @Schema.Schema[@Schema.Unknown, String]
 
-pub fn prompt_file_part(media_type~ : String, file_name? : String, data~ : String) -> FilePart
+pub fn prompt_file_part(media_type~ : String, file_name? : String, data~ : String, options? : @json.Json) -> FilePart
 
 pub fn prompt_from_messages(ArrayView[Message]) -> Prompt
 
@@ -246,17 +246,17 @@ pub fn prompt_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn prompt_provider_options_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn prompt_reasoning_part(text~ : String) -> ReasoningPart
+pub fn prompt_reasoning_part(text~ : String, options? : @json.Json) -> ReasoningPart
 
 pub fn prompt_system_message_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
 pub fn prompt_text_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
-pub fn prompt_tool_approval_request_part(approval_id~ : String, tool_call_id~ : String) -> ToolApprovalRequestPart
+pub fn prompt_tool_approval_request_part(approval_id~ : String, tool_call_id~ : String, options? : @json.Json) -> ToolApprovalRequestPart
 
-pub fn prompt_tool_approval_response_part(approval_id~ : String, approved~ : Bool, reason? : String) -> ToolApprovalResponsePart
+pub fn prompt_tool_approval_response_part(approval_id~ : String, approved~ : Bool, reason? : String, options? : @json.Json) -> ToolApprovalResponsePart
 
-pub fn[V] prompt_tool_call_part(id~ : String, name~ : String, params~ : V, provider_executed~ : Bool) -> ToolCallPart
+pub fn[V] prompt_tool_call_part(id~ : String, name~ : String, params~ : V, provider_executed~ : Bool, options? : @json.Json) -> ToolCallPart
 
 pub fn prompt_tool_message(MessageConstructorParams) -> ToolMessage
 
@@ -264,7 +264,7 @@ pub fn prompt_tool_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Sch
 
 pub fn prompt_tool_model_output_to_text(ArrayView[ToolModelOutputPart]) -> String
 
-pub fn[V] prompt_tool_result_part(id~ : String, name~ : String, is_failure~ : Bool, result~ : V, provider_executed~ : Bool) -> ToolResultPart
+pub fn[V] prompt_tool_result_part(id~ : String, name~ : String, is_failure~ : Bool, result~ : V, provider_executed~ : Bool, options? : @json.Json) -> ToolResultPart
 
 pub fn prompt_user_message_part_schema() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
@@ -284,7 +284,7 @@ pub fn[R : HasLanguageModel + HasToolHandlers] stream_text_with_tools(Prompt, to
 
 pub fn[E, R] strict_override() -> @Effect.Effect[Strict?, E, R]
 
-pub fn telemetry_add_gen_ai_annotations(@Effect.Span, GenAITelemetryAttributeOptions) -> Unit
+pub fn telemetry_add_gen_ai_annotations(@Effect.Span, provider? : @json.Json, operation? : @json.Json, output? : @json.Json, request? : @json.Json, response? : @json.Json, usage? : @json.Json) -> Unit
 
 pub fn telemetry_add_span_attributes(String, (String) -> String) -> TelemetryAddSpanAttributesOut
 
@@ -649,10 +649,6 @@ pub type FilePart
 pub fn FilePart::file_name(Self) -> String?
 pub fn FilePart::media_type(Self) -> String
 pub fn FilePart::type_(Self) -> String
-
-#external
-pub type GenAITelemetryAttributeOptions
-pub fn GenAITelemetryAttributeOptions::from_json(@json.Json) -> Self
 
 #external
 pub type GenerateObjectResponse[T]

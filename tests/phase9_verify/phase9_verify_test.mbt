@@ -1213,8 +1213,8 @@ test "Phase 10 WS-1: ToDateTimeInput, ToByteSize, from_json, and practical Upstr
   assert_eq(bs_i32.to_number(), Some(2048.0))
   assert_eq(bs_str.to_number(), Some(2048.0))
 
-  // WS-1.2: plain-object from_json constructor (OpenAiClientGeneratedOptions)
-  let req_opts = @AiOpenai.OpenAiClientGeneratedOptions::from_json(
+  // WS-1.2: plain-object from_json constructor (OpenAiLanguageModelOverrides)
+  let req_opts = @AiOpenai.OpenAiLanguageModelOverrides::from_json(
     Json::object({ "model": Json::string("gpt-5") }),
   )
   assert_eq(js_get_prop_str(@ffi.js(req_opts), "model"), "gpt-5")

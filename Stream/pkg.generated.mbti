@@ -801,9 +801,9 @@ pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub(Self[A, E, R], StreamOptio
 pub fn[A, E, R : @Effect.HasScope] Stream::to_pub_sub_take(Self[A, E, R], StreamOptions) -> @Effect.Effect[@State.PubSub[Take], E, R]
 pub fn[A, E, R : @Effect.HasScope] Stream::to_pull(Self[A, E, R]) -> @Effect.Effect[@Effect.Effect[FixedArray[A]?, E, R], E, R]
 pub fn[A, E, R : @Effect.HasScope] Stream::to_queue(Self[A, E, R], StreamOptions) -> @Effect.Effect[@State.Dequeue, E, R]
-pub fn[A, E] Stream::to_readable_stream(Self[A, E, @Effect.NoEnv], options? : StreamOptions) -> ReadableStream
-pub fn[A, E, R] Stream::to_readable_stream_effect(Self[A, E, R], options? : StreamOptions) -> @Effect.Effect[ReadableStream, E, R]
-pub fn[A, E, R] Stream::to_readable_stream_with(Self[A, E, R], @Effect.Context, options? : StreamOptions) -> ReadableStream
+pub fn[A, E] Stream::to_readable_stream(Self[A, E, @Effect.NoEnv], strategy? : @json.Json) -> ReadableStream
+pub fn[A, E, R] Stream::to_readable_stream_effect(Self[A, E, R], strategy? : @json.Json) -> @Effect.Effect[ReadableStream, E, R]
+pub fn[A, E, R] Stream::to_readable_stream_with(Self[A, E, R], @Effect.Context, strategy? : @json.Json) -> ReadableStream
 pub fn[A, A2, E, R] Stream::transduce(Self[A, E, R], Sink[A2, A, E, R]) -> Self[A2, E, R]
 pub fn[A, B, E, R] Stream::transform_pull(Self[A, E, R], (Pull, @Effect.Scope) -> @Effect.Effect[Pull, E, R]) -> Self[B, E, R]
 pub fn[A, E, R] Stream::transform_pull_bracket(Self[A, E, R], StreamF) -> Self[StreamTransformPullBracketElem, E, R]

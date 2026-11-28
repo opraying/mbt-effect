@@ -2,6 +2,7 @@
 package "opraying/effect/Vitest"
 
 import {
+  "moonbitlang/core/json",
   "opraying/effect/Effect",
 }
 
@@ -60,7 +61,7 @@ pub fn[E, R] on_test_finished(() -> Unit, timeout? : Double) -> @Effect.Effect[U
 
 pub fn[T, E, R] prop(String, T, VitestSelf, timeout? : Double) -> @Effect.Effect[Unit, E, R]
 
-pub fn[E, R] record_artifact(Test, type_~ : String) -> @Effect.Effect[VitestRecordArtifactOut, E, R]
+pub fn[E, R] record_artifact(Test, type_~ : String, location? : @json.Json) -> @Effect.Effect[VitestRecordArtifactOut, E, R]
 
 pub fn[E, R] should() -> @Effect.Effect[Should, E, R]
 

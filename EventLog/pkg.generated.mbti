@@ -123,13 +123,13 @@ pub fn[E, RIn] server_encrypted_layer_rpc_handlers() -> @Effect.Layer[@Effect.No
 
 pub fn[E, RIn] server_encrypted_layer_storage_memory() -> @Effect.Layer[@Effect.Provided[Storage], E, RIn]
 
-pub fn[E, RIn] server_encrypted_layer_storage_memory_with(EventLogServerEncryptedOptions) -> @Effect.Layer[@Effect.Provided[Storage], E, RIn]
+pub fn[E, RIn] server_encrypted_layer_storage_memory_with(compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], E, RIn]
 
 pub fn[E, R] server_encrypted_make_compaction_config(grace? : @Effect.Duration, lag? : @Effect.Duration, stage_ttl? : @Effect.Duration, threshold_floor? : Double, sweep_interval? : @Effect.Duration) -> @Effect.Effect[CompactionConfig, E, R]
 
 pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory() -> @Effect.Effect[Storage, E, R]
 
-pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory_with(EventLogServerEncryptedOptions) -> @Effect.Effect[EventLogServerEncryptedMakeStorageMemoryWithResult, E, R]
+pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory_with(compaction? : @json.Json) -> @Effect.Effect[EventLogServerEncryptedMakeStorageMemoryWithResult, E, R]
 
 pub fn[E, RIn] server_layer_auth_middleware() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -189,11 +189,11 @@ pub fn[RIn] sql_event_journal_layer(entry_table? : String, remotes_table? : Stri
 
 pub fn[R] sql_event_journal_make(entry_table? : String, remotes_table? : String, remote_cursors_table? : String) -> @Effect.Effect[SqlEventJournalMakeResult, @Effect.UpstreamError, R]
 
-pub fn[RIn] sql_event_log_server_encrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
+pub fn[RIn] sql_event_log_server_encrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
 
-pub fn[RIn] sql_event_log_server_encrypted_layer_storage_subtle(entry_table_prefix? : String, remote_id_table? : String) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
+pub fn[RIn] sql_event_log_server_encrypted_layer_storage_subtle(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
 
-pub fn[R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, @Effect.UpstreamError, R]
 
 pub fn[RIn] sql_event_log_server_unencrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, insert_batch_size? : Int32) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
 
@@ -528,10 +528,6 @@ pub type EventLogServerAuthorizationOptionsHandle
 
 #external
 pub type EventLogServerEncryptedMakeStorageMemoryWithResult
-
-#external
-pub type EventLogServerEncryptedOptions
-pub fn EventLogServerEncryptedOptions::from_json(@json.Json) -> Self
 
 #external
 pub type EventLogServerOptionsHandle

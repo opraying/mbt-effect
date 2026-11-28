@@ -3,6 +3,7 @@ package "opraying/effect/Cli"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "opraying/effect/Data",
   "opraying/effect/Effect",
   "opraying/effect/Providers",
@@ -76,37 +77,37 @@ pub fn[T, R] prompt_all(T) -> @Effect.Effect[PromptAllResult, @Providers.QuitErr
 
 pub fn[R] prompt_auto_complete(AutoCompleteOptions) -> @Effect.Effect[@Schema.Unknown, @Providers.QuitError, R]
 
-pub fn[R] prompt_confirm(message~ : String, initial? : Bool) -> @Effect.Effect[Bool, @Providers.QuitError, R]
+pub fn[R] prompt_confirm(message~ : String, initial? : Bool, label? : @json.Json, placeholder? : @json.Json, theme? : @json.Json) -> @Effect.Effect[Bool, @Providers.QuitError, R]
 
 pub fn[R] prompt_custom(PromptInitialState, Handlers) -> @Effect.Effect[@Schema.Unknown, @Providers.QuitError, R]
 
-pub fn[R] prompt_date(message~ : String, initial? : @Data.Utc, date_mask? : String, validate? : (@Data.Utc) -> @Effect.Effect[@Data.Utc, String, @Effect.NoEnv]) -> @Effect.Effect[@Data.Utc, @Providers.QuitError, R]
+pub fn[R] prompt_date(message~ : String, initial? : @Data.Utc, date_mask? : String, validate? : (@Data.Utc) -> @Effect.Effect[@Data.Utc, String, @Effect.NoEnv], locales? : @json.Json, theme? : @json.Json) -> @Effect.Effect[@Data.Utc, @Providers.QuitError, R]
 
-pub fn[R] prompt_file(type_? : String, message? : String, starting_path? : String, default_? : String, max_per_page? : Int32) -> @Effect.Effect[String, @Providers.QuitError, R]
+pub fn[R] prompt_file(type_? : String, message? : String, starting_path? : String, default_? : String, max_per_page? : Int32, theme? : @json.Json) -> @Effect.Effect[String, @Providers.QuitError, R]
 
-pub fn[R] prompt_hidden(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> @Effect.Effect[@Providers.Redacted[String], @Providers.QuitError, R]
+pub fn[R] prompt_hidden(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv], theme? : @json.Json) -> @Effect.Effect[@Providers.Redacted[String], @Providers.QuitError, R]
 
-pub fn[R] prompt_int(message~ : String, default_? : Double, min? : Double, max? : Double, increment_by? : Double, decrement_by? : Double, validate? : (Double) -> @Effect.Effect[Double, String, @Effect.NoEnv]) -> @Effect.Effect[Double, @Providers.QuitError, R]
+pub fn[R] prompt_int(message~ : String, default_? : Double, min? : Double, max? : Double, increment_by? : Double, decrement_by? : Double, validate? : (Double) -> @Effect.Effect[Double, String, @Effect.NoEnv], theme? : @json.Json) -> @Effect.Effect[Double, @Providers.QuitError, R]
 
 pub fn[A] prompt_is_prompt(A) -> Bool
 
-pub fn[R] prompt_list(delimiter? : String, message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> @Effect.Effect[Array[String], @Providers.QuitError, R]
+pub fn[R] prompt_list(delimiter? : String, theme? : @json.Json, message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> @Effect.Effect[Array[String], @Providers.QuitError, R]
 
 pub fn prompt_make_theme(prefix? : String, pointer? : String, pointer_small? : String, ellipsis? : String, tick? : String, arrow_up? : String, arrow_down? : String, checkbox_on? : String, checkbox_off? : String, description_separator? : String, password_mask? : String, toggle_separator? : String, primary_color? : String, muted_color? : String, success_color? : String, error_color? : String, submitted_color? : String, colors? : Bool) -> Theme
 
 pub fn[R] prompt_multi_select(PromptOptionsHandle) -> @Effect.Effect[Array[@Schema.Unknown], @Providers.QuitError, R]
 
-pub fn[R] prompt_number(precision? : Double, message~ : String, default_? : Double, min? : Double, max? : Double, increment_by? : Double, decrement_by? : Double, validate? : (Double) -> @Effect.Effect[Double, String, @Effect.NoEnv]) -> @Effect.Effect[Double, @Providers.QuitError, R]
+pub fn[R] prompt_number(precision? : Double, theme? : @json.Json, message~ : String, default_? : Double, min? : Double, max? : Double, increment_by? : Double, decrement_by? : Double, validate? : (Double) -> @Effect.Effect[Double, String, @Effect.NoEnv]) -> @Effect.Effect[Double, @Providers.QuitError, R]
 
-pub fn[R] prompt_password(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> @Effect.Effect[@Providers.Redacted[String], @Providers.QuitError, R]
+pub fn[R] prompt_password(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv], theme? : @json.Json) -> @Effect.Effect[@Providers.Redacted[String], @Providers.QuitError, R]
 
 pub fn[R] prompt_select(SelectOptions) -> @Effect.Effect[@Schema.Unknown, @Providers.QuitError, R]
 
-pub fn[R] prompt_string(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv]) -> @Effect.Effect[String, @Providers.QuitError, R]
+pub fn[R] prompt_string(message~ : String, default_? : String, validate? : (String) -> @Effect.Effect[String, String, @Effect.NoEnv], theme? : @json.Json) -> @Effect.Effect[String, @Providers.QuitError, R]
 
 pub fn[A, R] prompt_succeed(A) -> @Effect.Effect[A, @Providers.QuitError, R]
 
-pub fn[R] prompt_toggle(message~ : String, initial? : Bool, active? : String, inactive? : String) -> @Effect.Effect[Bool, @Providers.QuitError, R]
+pub fn[R] prompt_toggle(message~ : String, initial? : Bool, active? : String, inactive? : String, theme? : @json.Json) -> @Effect.Effect[Bool, @Providers.QuitError, R]
 
 pub fn[E, R] theme_override() -> @Effect.Effect[Theme?, E, R]
 

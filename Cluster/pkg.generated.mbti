@@ -105,7 +105,7 @@ pub fn entity_proxy_to_rpc_group(Entity) -> @Rpc.RpcGroup
 
 pub fn[A, E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] entity_resource_make(acquire~ : @Effect.Effect[A, E, R], idle_time_to_live? : @Effect.Duration, acquire_eagerly? : Bool) -> @Effect.Effect[EntityResource, E, R]
 
-pub fn[E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(api_version? : String, kind? : String, status? : PodStatus, idle_time_to_live? : @Effect.Duration) -> @Effect.Effect[EntityResource, E, R]
+pub fn[E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(api_version? : String, kind? : String, metadata? : @json.Json, spec? : @json.Json, status? : PodStatus, idle_time_to_live? : @Effect.Duration) -> @Effect.Effect[EntityResource, E, R]
 
 pub fn entity_type_make(String) -> String
 
@@ -323,7 +323,7 @@ pub fn[T] sharding_registration_event_match_(ShardingRegistrationEvent, T) -> Un
 
 pub fn sharding_registration_event_singleton_registered(address~ : SingletonAddress) -> SingletonRegistered
 
-pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(runner_storage? : String) -> @Effect.Layer[SingleRunner, @Config.ConfigError, RIn]
+pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(sharding_config? : @json.Json, runner_storage? : String) -> @Effect.Layer[SingleRunner, @Config.ConfigError, RIn]
 
 pub fn singleton_address(shard_id~ : ShardId, name~ : String) -> SingletonAddress
 

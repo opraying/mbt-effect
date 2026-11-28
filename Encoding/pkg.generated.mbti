@@ -198,21 +198,21 @@ pub fn tar_decode() -> @Stream.Channel
 
 pub fn[R] tar_decode_files(Bytes) -> @Effect.Effect[Array[(String, Bytes)], EncodingError, R]
 
-pub fn tar_directory(String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+pub fn tar_directory(String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
 pub fn tar_encode() -> @Stream.Channel
 
 pub fn[R] tar_encode_files(ArrayView[(String, Bytes)]) -> @Effect.Effect[Bytes, EncodingError, R]
 
-pub fn tar_file(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+pub fn tar_file(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
-pub fn[E, R] tar_file_stream(String, Double, @Stream.Stream[Bytes, E, R], mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+pub fn[E, R] tar_file_stream(String, Double, @Stream.Stream[Bytes, E, R], mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
-pub fn tar_hardlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+pub fn tar_hardlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
 pub fn[A] tar_is_tar_error(A) -> Bool
 
-pub fn tar_symlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double) -> Entry
+pub fn tar_symlink(String, String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
 pub fn xml_decode(max_token_size? : Double, max_depth? : Int32, positions? : Bool, namespaces? : String) -> @Stream.Channel
 

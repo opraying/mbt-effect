@@ -25,9 +25,9 @@ pub fn[A] is_socket_error(A) -> Bool
 
 pub fn make_channel() -> Channel
 
-pub fn[E, R : HasWebSocketConstructor] make_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> @Effect.Effect[Socket, E, R]
+pub fn[E, R : HasWebSocketConstructor] make_web_socket(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], headers? : @json.Json, high_water_mark? : Double) -> @Effect.Effect[Socket, E, R]
 
-pub fn make_web_socket_channel(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], high_water_mark? : Double) -> Channel
+pub fn make_web_socket_channel(String, open_timeout? : @Effect.Duration, protocols? : ArrayView[String], headers? : @json.Json, high_water_mark? : Double) -> Channel
 
 pub fn[E, R : HasSocket] socket() -> @Effect.Effect[Socket, E, R]
 

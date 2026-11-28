@@ -28,7 +28,7 @@ pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] libsql_client_make(LibsqlC
 
 pub fn libsql_config(String, auth_token? : @Providers.Redacted[String], encryption_key? : @Providers.Redacted[String], sync_url? : String, sync_interval? : Int32, tls? : Bool, int_mode? : String, concurrency? : Int32) -> LibsqlClientConfig
 
-pub fn[V, R] libsql_migrator_from_babel_glob(Map[String, V]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
+pub fn[R] libsql_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] libsql_migrator_from_file_system(String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R]
 

@@ -36,7 +36,7 @@ pub fn[Res, REnc] mutation_no_vars(String, document~ : String, result~ : @Schema
 
 pub fn other_typename() -> GraphQLOtherTypenameOut
 
-pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_http(GraphQLProtocolOptions) -> @Effect.Effect[GraphQLProtocolMakeHttpResult, E, R]
+pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_http(url~ : String, query_method? : String, subscriptions~ : @json.Json) -> @Effect.Effect[GraphQLProtocolMakeHttpResult, E, R]
 
 pub fn[E, R : @Effect.HasScope + @Socket.HasWebSocketConstructor] protocol_make_web_socket(url~ : String, headers? : @Http.Headers, connection_ack_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration) -> @Effect.Effect[GraphQLProtocolMakeWebSocketResult, E, R]
 
@@ -147,10 +147,6 @@ pub type GraphQLProtocolMakeHttpResult
 
 #external
 pub type GraphQLProtocolMakeWebSocketResult
-
-#external
-pub type GraphQLProtocolOptions
-pub fn GraphQLProtocolOptions::from_json(@json.Json) -> Self
 
 #external
 pub type GraphQLRequest

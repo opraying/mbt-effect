@@ -147,7 +147,7 @@ pub fn interaction_choice(ChatInteractionOptionsHandle) -> Choice
 
 pub fn interaction_close() -> SubmitReply
 
-pub fn interaction_command(String, description~ : String) -> Command
+pub fn interaction_command(String, description~ : String, argument? : @json.Json) -> Command
 
 pub fn[S] interaction_decode_value(S, String) -> ChatInteractionDecodeValueOutValue?
 
@@ -179,7 +179,7 @@ pub fn interaction_text_input(label~ : String, multiline? : Bool, placeholder? :
 
 pub fn[R : HasChatService] markdown_post(platform~ : String, id~ : String, String, options? : ChatMarkdownOptions) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
 
-pub fn[E, R : HasChatService + HasRegistry] markdown_stream(platform~ : String, id~ : String, @Stream.Stream[String, E, R], max_parts? : Double, min_write_interval? : @Effect.Duration, recipient? : String) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
+pub fn[E, R : HasChatService + HasRegistry] markdown_stream(platform~ : String, id~ : String, @Stream.Stream[String, E, R], reply_to? : @json.Json, max_parts? : Double, min_write_interval? : @Effect.Duration, recipient? : String) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R]
 
 pub fn message_mentions_self(ChatMessageMessage) -> Bool
 
@@ -347,12 +347,12 @@ pub fn[R] ChatService::download(Self, platform~ : String, id~ : String, ChatServ
 pub fn[R] ChatService::edit(Self, platform~ : String, id~ : String, String, markdown~ : String) -> @Effect.Effect[Unit, ChatError, R]
 pub fn[R] ChatService::fetch_message(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[ChatServiceFetchMessageResult, ChatError, R]
 pub fn[R] ChatService::fetch_message_checked(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[ChatServiceFetchMessageResult, ChatError, R]
-pub fn[R] ChatService::follow_up(Self, ChatServiceDeferred, markdown~ : String) -> @Effect.Effect[Unit, ChatError, R]
+pub fn[R] ChatService::follow_up(Self, tag~ : String, command~ : @json.Json, visibility~ : String, markdown~ : String) -> @Effect.Effect[Unit, ChatError, R]
 pub fn[R] ChatService::get_thread(Self, platform~ : String, id~ : String) -> @Effect.Effect[ThreadInfo, ChatError, R]
-pub fn[R] ChatService::get_user(Self, String, String, options? : ChatServiceOptions) -> @Effect.Effect[User, ChatError, R]
+pub fn[R] ChatService::get_user(Self, String, String, in_? : @json.Json) -> @Effect.Effect[User, ChatError, R]
 pub fn[R] ChatService::history(Self, platform~ : String, id~ : String, direction~ : String, from? : String) -> @Stream.Stream[ChatServiceHistoryElem, ChatError, R]
 pub fn[R] ChatService::opener(Self, platform~ : String, id~ : String) -> @Effect.Effect[ChatServiceOpenerResultValue?, ChatError, R]
-pub fn[R] ChatService::post(Self, platform~ : String, id~ : String, markdown~ : String) -> @Effect.Effect[Posted, ChatError, R]
+pub fn[R] ChatService::post(Self, platform~ : String, id~ : String, markdown~ : String, reply_to? : @json.Json) -> @Effect.Effect[Posted, ChatError, R]
 pub fn[R] ChatService::post_text(Self, platform~ : String, id~ : String, String) -> @Effect.Effect[Posted, ChatError, R]
 pub fn ChatService::service_id() -> String
 pub fn[R] ChatService::start_thread(Self, platform~ : String, id~ : String, String, name? : String) -> @Effect.Effect[ChatServiceStartThreadResult, ChatError, R]
@@ -361,10 +361,6 @@ pub impl @Effect.ServiceTag for ChatService
 #external
 pub type ChatServiceAttachment
 pub fn ChatServiceAttachment::from_json(@json.Json) -> Self
-
-#external
-pub type ChatServiceDeferred
-pub fn ChatServiceDeferred::from_json(@json.Json) -> Self
 
 #external
 pub type ChatServiceFetchMessageResult
@@ -383,10 +379,6 @@ pub type ChatServiceOpenerResultValue
 pub fn ChatServiceOpenerResultValue::id(Self) -> String
 pub fn ChatServiceOpenerResultValue::text(Self) -> String
 pub fn ChatServiceOpenerResultValue::timestamp(Self) -> @Data.Utc
-
-#external
-pub type ChatServiceOptions
-pub fn ChatServiceOptions::from_json(@json.Json) -> Self
 
 #external
 pub type ChatServiceStartThreadResult
@@ -410,10 +402,10 @@ pub fn ChatTest::platform(Self) -> String
 pub fn[E, R] ChatTest::refuse_files(Self, times? : Double) -> @Effect.Effect[Unit, E, R]
 pub fn ChatTest::self_id(Self) -> String
 pub fn ChatTest::service_id() -> String
-pub fn[E, R] ChatTest::submit(Self, ChatTestFrom, ChatTestOpened, ChatTestValues, user_id? : String) -> @Effect.Effect[ChatTestSubmitResult, E, R]
+pub fn[E, R] ChatTest::submit(Self, ChatTestFrom, tag~ : String, modal~ : @json.Json, ChatTestValues, user_id? : String) -> @Effect.Effect[ChatTestSubmitResult, E, R]
 pub fn[E, R] ChatTest::thread_messages(Self, platform~ : String, id~ : String) -> @Effect.Effect[Array[ChatMessageInfo], E, R]
 pub fn[E, R] ChatTest::user_post_text(Self, platform~ : String, id~ : String, text~ : String, author_id? : String, is_bot? : Bool, mentions_self? : Bool) -> @Effect.Effect[InboundEvent, E, R]
-pub fn[E, R] ChatTest::user_posts(Self, platform~ : String, id~ : String, text~ : String, author_id? : String, is_bot? : Bool, mentions_self? : Bool) -> @Effect.Effect[ChatTestUserPostsResult, E, R]
+pub fn[E, R] ChatTest::user_posts(Self, platform~ : String, id~ : String, text~ : String, author_id? : String, is_bot? : Bool, mentions_self? : Bool, reply_to? : @json.Json) -> @Effect.Effect[ChatTestUserPostsResult, E, R]
 pub impl @Effect.ServiceTag for ChatTest
 
 #external
@@ -473,10 +465,6 @@ pub type ChatTestMessage
 pub type ChatTestMessagesResult
 
 #external
-pub type ChatTestOpened
-pub fn ChatTestOpened::from_json(@json.Json) -> Self
-
-#external
 pub type ChatTestOptionsHandle
 
 #external
@@ -486,6 +474,7 @@ pub fn ChatTestSubmitResult::message_id(Self) -> String?
 pub fn ChatTestSubmitResult::metadata(Self) -> String?
 pub fn ChatTestSubmitResult::tag(Self) -> String
 pub fn ChatTestSubmitResult::user_id(Self) -> String
+pub fn ChatTestSubmitResult::values(Self) -> Map[String, String]
 
 #external
 pub type ChatTestUserPostsResult
@@ -544,6 +533,7 @@ pub fn Descriptor::platform(Self) -> String
 
 #external
 pub type FieldErrors
+pub fn FieldErrors::errors(Self) -> Map[String, String]
 pub fn FieldErrors::tag(Self) -> String
 
 #external

@@ -77,20 +77,17 @@ async test "AiAnthropic: typed generated layer overrides and create_message acce
   ] = @Ai.language_model().map(fn(_m) { true })
   assert_eq(check_lm.provide_layer(ant_lm_layer) |> @Async.wait, true)
 
-  let req_opts = @AiAnthropic.AnthropicClientOptions::from_json({
-    "payload": {
-      "model": "claude-sonnet-4-5",
-      "max_tokens": 16,
-      "messages": [{ "role": "user", "content": "hi" }],
-    },
-  })
   let prog : @Effect.Effect[
     (Int32, String),
     @Ai.AiError,
     @Effect.Provided[@AiAnthropic.AnthropicClient],
   ] = @AiAnthropic.anthropic_client().flat_map(fn(cli) {
     cli
-    .create_message(req_opts)
+    .create_message(payload={
+      "model": "claude-sonnet-4-5",
+      "max_tokens": 16,
+      "messages": [{ "role": "user", "content": "hi" }],
+    })
     .map(fn(res) { (res.response().status(), res.body_json().stringify()) })
   })
   let ant_client_prog_layer : @Effect.Layer[

@@ -129,19 +129,19 @@ pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer_from_conf
 
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(resource? : @json.Json, headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool) -> @Effect.Effect[Logger, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool) -> @Effect.Effect[Logger, E, R]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer_from_config(headers? : @Http.Headers) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer_from_config(resource? : @json.Json, headers? : @Http.Headers) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_metrics_make(url~ : String, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_metrics_make(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Effect[Unit, E, R]
 
-pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(base_url~ : String, headers? : @Http.Headers, max_body_size? : @FileSystem.ByteSizeInput, timeout? : @Effect.Duration) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
+pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(base_url~ : String, urls? : @json.Json, headers? : @Http.Headers, max_body_size? : @FileSystem.ByteSizeInput, timeout? : @Effect.Duration) -> @Effect.Effect[OtlpProxyMakeResult, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_router_layer(base_url~ : String, prefix? : String, headers? : Map[String, String]) -> @Http.RouterLayer[E, RIn]
 
