@@ -2,6 +2,14 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.4.1 — 2026-11-29
+
+### Fixed
+- **P0 FFI/ABI**: Guarded `JSON.stringify` returns with `?? "null"` (`HttpApi`, `DevTools`, `Protobuf`, `Ai`, `GraphQL`), added 32-bit range guard and `Authentication`/`Authorization` variants on `SqlError`, `.slice()` cloning on `Uint8Array`/`ArrayBuffer` returns (`Http`, `Persistence`, `Jose`, `Socket`), `Number.isFinite` / nullish / `Boolean(...)` / `typeof === "string"` guards (`internal/ffi`, `Effect`, `Atom`, `OpenTelemetry`).
+- **P0 Generator Soundness**: Preserved actual mapped error type vars (`E2`) and promoted multi-var error unions in `classifyTsError`, fixed `makeTypeVarCtx` (`outerErrVars`, `Exclude<RV, ...>`, `TxChunk::modify` `R` collision), preserved `resolveLayerMeta` bound `ROut`/`RIn` vars, fixed `Schedule` container regex, scoped `CookiePriority` to `Http`/`HttpApi`, and suppressed unsound `Layer.merge` & `Effect.repeatOrElse`.
+- **P1 Capabilities & Ergonomics**: Re-layered `PKG_LAYER` (`Config`, `Crypto`, `EventLog`, `Workflow`, `Cluster`) restoring 23 cross-package `Has*` bounds and 5 `SqlError` decoders in `EventLog`; uncurried single-stage closures returning `Effect`, `Stream`, or non-opaque values; mapped cross-package `Context.Key` → `@Effect.Key` and `MigrationError` → `@Sql.SqlError`; generalized `Record<string, unknown>` → `Map[String, Json]`; added `Effect::ignore_` and `Effect::fork_detach`; converged 12 `createRequire` sites to `#module(...)` / `@ffi`.
+- **CI Gates**: Added `unsoundFreeValueVar` gate, tightened `unsoundFreeE`, and restricted `BOUNDED_INT_RETURN_ALLOWLIST` on callback params.
+
 ## v0.4.0 — 2026-11-28
 
 ### Changed
