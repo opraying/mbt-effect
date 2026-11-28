@@ -146,9 +146,9 @@ pub fn open_ai_tool_mcp(allowed_tools? : ArrayView[String], authorization? : Str
 
 pub fn[T] open_ai_tool_shell(failure_mode? : T) -> ProviderDefined
 
-pub fn open_ai_tool_web_search(filters? : @json.Json, user_location? : @json.Json, search_context_size? : @Http.CookiePriority) -> ProviderDefined
+pub fn open_ai_tool_web_search(filters? : @json.Json, user_location? : @json.Json, search_context_size? : String) -> ProviderDefined
 
-pub fn open_ai_tool_web_search_preview(user_location? : @json.Json, search_context_size? : @Http.CookiePriority) -> ProviderDefined
+pub fn open_ai_tool_web_search_preview(user_location? : @json.Json, search_context_size? : String) -> ProviderDefined
 
 pub fn[R, E, RIn : @Http.HasHttpClient] open_ai_workload_identity_layer(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], identity_token_type? : String, identity_provider_id~ : String, service_account_id~ : String, token_url? : String) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 

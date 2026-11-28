@@ -108,7 +108,7 @@ pub fn serialization_ndjson() -> RpcSerialization
 
 pub fn server_client(Int32) -> ServerClient
 
-pub fn[E, RIn : HasProtocol] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @Schema.Unknown], disable_fatal_defects? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasProtocol] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn : HasRpcSerialization] server_layer_http(RpcServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -122,7 +122,7 @@ pub fn[E, RIn : HasRpcSerialization] server_layer_protocol_websocket(RpcServerOp
 
 pub fn[RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[@Effect.Provided[Protocol], @Effect.UpstreamError, RIn]
 
-pub fn[E, R : HasProtocol] server_make(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @Schema.Unknown], disable_fatal_defects? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasProtocol] server_make(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R : @Effect.HasScope] server_make_no_serialization(RpcGroup, RpcServerOptionsHandle) -> @Effect.Effect[RpcServer, E, R]
 

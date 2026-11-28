@@ -991,6 +991,7 @@ const sigAudit = {
   consumeOnlyBlockedSites: 0,
   consumeOnlyTop: [],
   unsoundFreeE: [],
+  unsoundFreeValueVar: [],
   optionalOptionsRequiredParam: [],
   openStringUnionOpaque: [],
 }
@@ -1068,12 +1069,37 @@ for (const p of pkgs) {
           (exp.kind === "layer" || exp.returnShape)
         ) {
           const tsErr = exp.kind === "layer" ? (exp.eResolved ?? exp.e) : (exp.returnShape?.eResolved ?? exp.returnShape?.e)
-          if (!isSoundFreeTsError(tsErr, exp.typeParams)) {
+          const freeEFromDifferentParam =
+            mbtErr === "E" &&
+            !/\bE\b/.test(fnSig.paramsText) &&
+            /\bE2\b/.test(fnSig.paramsText) &&
+            tsErr &&
+            tsErr.trim() !== "never"
+          if (!isSoundFreeTsError(tsErr, exp.typeParams) || freeEFromDifferentParam) {
             sigAudit.unsoundFreeE.push({
               pkg: p,
               qualName: fnSig.qualName,
               upstreamRef: prov.upstreamRef,
               tsErr: tsErr ?? "",
+            })
+          }
+        }
+        // Regression gate: unsound free output value type variable (e.g. `Effect[B, ...]` where `B` is unbound in params)
+        if (exp.kind === "fn" && exp.returnShape?.kind === "effect") {
+          const effValM = /Effect\[\s*([A-Z][A-Za-z0-9]*)\s*,/.exec(fnSig.retText)
+          const mv = effValM?.[1]
+          if (
+            mv &&
+            !["Unit", "Bool", "String", "Double", "Int32", "Int64", "Bytes", "Json", "Error", "E", "R", "RIn", "REnv"].includes(mv) &&
+            new RegExp(`\\b${mv}\\b`).test(fnSig.typeParams ?? "") &&
+            !new RegExp(`\\b${mv}\\b`).test(fnSig.paramsText ?? "") &&
+            (exp.returnShape.a ?? "").trim() !== "never"
+          ) {
+            sigAudit.unsoundFreeValueVar.push({
+              pkg: p,
+              qualName: fnSig.qualName,
+              upstreamRef: prov.upstreamRef,
+              mbtVar: mv,
             })
           }
         }
@@ -1810,6 +1836,13 @@ if (sigAudit.unsoundFreeE.length > 0) {
   console.error(`\nparity: ${sigAudit.unsoundFreeE.length} generated function(s) have unsound free polymorphic E:`)
   for (const u of sigAudit.unsoundFreeE.slice(0, 30)) {
     console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): TS E=${u.tsErr}`)
+  }
+  gateFailed = true
+}
+if (sigAudit.unsoundFreeValueVar.length > 0) {
+  console.error(`\nparity: ${sigAudit.unsoundFreeValueVar.length} generated function(s) have unsound free output value type var:`)
+  for (const u of sigAudit.unsoundFreeValueVar.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): free '${u.mbtVar}'`)
   }
   gateFailed = true
 }

@@ -515,12 +515,17 @@ pub fn[E, RIn] spawner_layer(
 }
 
 ///|
-extern "js" fn ffi_cmd_line_template(line : String) -> @ffi.Js =
-  #| (line) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const res = req("effect/process/CommandLine").template([line]);
-  #|   return res._tag === "Success" ? { ok: true, value: res.success } : { ok: false, error: res.failure };
-  #| }
+#module("effect/process/CommandLine")
+extern "js" fn ffi_cmd_line_template_raw(parts : FixedArray[String]) -> @ffi.Js = "template"
+
+///|
+extern "js" fn ffi_cmd_line_template_unpack(res : @ffi.Js) -> @ffi.Js =
+  #| (res) => res._tag === "Success" ? { ok: true, value: res.success } : { ok: false, error: res.failure }
+
+///|
+fn ffi_cmd_line_template(line : String) -> @ffi.Js {
+  ffi_cmd_line_template_unpack(ffi_cmd_line_template_raw([line]))
+}
 
 ///|
 /// Parse a POSIX shell command-line template string into words (`CommandLine.template`).

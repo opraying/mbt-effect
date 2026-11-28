@@ -71,7 +71,7 @@ extern "js" fn ffi_param_kind(v : @ffi.Js) -> Int32 =
   #|   if (typeof v === "boolean") return 4;
   #|   if (v instanceof Uint8Array) return 5;
   #|   if (typeof v === "bigint") return 6;
-  #|   if (typeof v === "number") return Number.isInteger(v) ? 2 : 3;
+  #|   if (typeof v === "number") return (Number.isInteger(v) && v >= -2147483648 && v <= 2147483647) ? 2 : 3;
   #|   return 1;
   #| }
 

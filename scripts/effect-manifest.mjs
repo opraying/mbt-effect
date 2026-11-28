@@ -1179,6 +1179,7 @@ export const CURATED_ENUM_UNIONS = {
   '"high"|"low"|"medium"': {
     pkg: "Http",
     mbtType: "CookiePriority",
+    onlyPkgs: ["Http", "HttpApi"],
     toJs: (expr) => `@ffi.js(${expr}.to_string())`,
     fromJs: (expr, pfx) =>
       `${pfx}CookiePriority::from_string((${expr}).cast()).unwrap_or(${pfx}CookiePriority::Medium)`,
@@ -1787,8 +1788,11 @@ export const SEMANTIC_EQUIV = {
 // 6. Upstream-keyed suppression & rename registries (Opus Q7 #2/#3, Stage 10B-2).
 // Always keyed by canonical upstream TS ref (`<modSpec>.<export>`), NEVER by generated MoonBit name.
 export const SUPPRESSED_UPSTREAM = new Set([
-  // Cross-package hand-written combinator (`Schedule/combinators.mbt`; `Effect` cannot import `Schedule`)
+  // Cross-package hand-written combinators (`Schedule/combinators.mbt`; `Effect` cannot import `Schedule`)
   "effect/Effect.retryOrElse",
+  "effect/Effect.repeatOrElse",
+  // Unsound generated merge erased ROut/RIn/E2 (superseded by hand-written `Layer::merge2..5`)
+  "effect/Layer.merge",
   // Pull-style `Done<...>` error-channel exports (cannot be safely widened to a free polymorphic `E`)
   "effect/Cause.done",
   "effect/Take.toPull",

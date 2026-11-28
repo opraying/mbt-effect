@@ -150,7 +150,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_ht
 
 pub fn ag_ui_to_prompt(AgUiInput, trust_client_instructions? : Bool) -> Prompt
 
-pub fn ag_ui_with_run_lifecycle(thread_id~ : String, run_id~ : String) -> AgUiWithRunLifecycleOut
+pub fn[E, R] ag_ui_with_run_lifecycle(@Stream.Stream[AgUiSelf, E, R], thread_id~ : String, run_id~ : String) -> @Stream.Stream[AgUiWithRunLifecycleElem, E, R]
 
 pub fn[E, R : HasAiChat] ai_chat() -> @Effect.Effect[AiChat, E, R]
 
@@ -383,6 +383,9 @@ pub fn AgUiResumeEntry::not_equal(Self, Self) -> Bool
 pub fn AgUiResumeEntry::to_repr(Self) -> @debug.Repr
 
 #external
+pub type AgUiSelf
+
+#external
 pub type AgUiServerAgentHandlerResult
 
 #external
@@ -406,7 +409,7 @@ pub fn AgUiTool::not_equal(Self, Self) -> Bool
 pub fn AgUiTool::to_repr(Self) -> @debug.Repr
 
 #external
-pub type AgUiWithRunLifecycleOut
+pub type AgUiWithRunLifecycleElem
 
 #external
 pub type Agent

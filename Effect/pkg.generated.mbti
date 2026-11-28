@@ -290,7 +290,7 @@ pub fn[E, RIn] layer_succeed_context(Context) -> Layer[NoEnv, E, RIn]
 
 pub fn[E, RIn] layer_sync_context(() -> Context) -> Layer[NoEnv, E, RIn]
 
-pub fn[A, E2, R, T, E, RIn] layer_update_service(Layer[A, E2, R], Key, (T) -> T) -> Layer[NoEnv, E, RIn]
+pub fn[A, R, T, E, RIn] layer_update_service(Layer[A, E, R], Key, (T) -> T) -> Layer[A, E, RIn]
 
 pub fn[E, R] log_to_stderr() -> Effect[LogToStderr, E, R]
 
@@ -418,9 +418,9 @@ pub fn[V] runtime_get_error_reported(V) -> Bool
 
 pub fn runtime_make_run_main(RuntimeF) -> RuntimeMakeRunMainOut
 
-pub fn[A, E2, E, R] satisfies_error_type(Effect[A, E2, R]) -> Effect[A, E, R]
+pub fn[A, E2, R] satisfies_error_type(Effect[A, E2, R]) -> Effect[A, E2, R]
 
-pub fn[A, R2, E, R] satisfies_services_type(Effect[A, E, R2]) -> Effect[A, E, R]
+pub fn[A, E, R] satisfies_services_type(Effect[A, E, R]) -> Effect[A, E, R]
 
 pub fn[A2, E, R] satisfies_success_type(Effect[A2, E, R]) -> Effect[A2, E, R]
 
@@ -1032,9 +1032,9 @@ pub fn[A, E, R] Effect::ensuring(Self[A, E, R], Self[Unit, NoError, R]) -> Self[
 pub fn[A, E, R] Effect::eventually(Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, E2, R] Effect::exit(Self[A, E, R]) -> Self[Exit[A, E], E2, R]
 pub fn[A, X, C, E, R] Effect::filter_map_or_else(Self[A, E, R], Filter, (X) -> Self[C, E, R]) -> Self[EffectFilterMapOrElseResult, E, R]
-pub fn[A, X, E2, E, R] Effect::filter_map_or_fail(Self[A, E, R], Filter, (X) -> E2) -> Self[EffectFilterMapOrFailResult, E, R]
+pub fn[A, X, E2 : Error, E : Error, R] Effect::filter_map_or_fail(Self[A, E, R], Filter, (X) -> E2) -> Self[EffectFilterMapOrFailResult, Error, R]
 pub fn[A, E, R] Effect::filter_or_else(Self[A, E, R], (A) -> Bool, (A) -> Self[A, E, R]) -> Self[A, E, R]
-pub fn[A, E2, E, R] Effect::filter_or_fail(Self[A, E, R], (A) -> Bool, (A) -> E2) -> Self[EffectFilterOrFailResult, E, R]
+pub fn[A, E2 : Error, E : Error, R] Effect::filter_or_fail(Self[A, E, R], (A) -> Bool, (A) -> E2) -> Self[EffectFilterOrFailResult, Error, R]
 pub fn[A, B, E, R] Effect::flat_map(Self[A, E, R], (A) -> Self[B, E, R]) -> Self[B, E, R]
 pub fn[A, B, E, R] Effect::flat_map_eager(Self[A, E, R], (A) -> Self[B, E, R]) -> Self[B, E, R]
 pub fn[A, E, R] Effect::flatten(Self[Self[A, E, R], E, R]) -> Self[A, E, R]
@@ -1055,11 +1055,11 @@ pub fn[A, E, R] Effect::is_success(Self[A, E, R]) -> Self[Bool, E, R]
 pub fn[A, B, E, R] Effect::let_(Self[A, E, R], String, (A) -> B) -> Self[Simplify, E, R]
 pub fn[A, E, R] Effect::link_spans(Self[A, E, R], ArrayView[AnySpan], attributes? : Map[String, @json.Json]) -> Self[A, E, R]
 pub fn[A, B, E, R] Effect::map(Self[A, E, R], (A) -> B) -> Self[B, E, R]
-pub fn[A, E2, A2, E, R] Effect::map_both(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E, R]
-pub fn[A, E2, A2, E, R] Effect::map_both_eager(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E, R]
+pub fn[A, E2, A2, E, R] Effect::map_both(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E2, R]
+pub fn[A, E2, A2, E, R] Effect::map_both_eager(Self[A, E, R], on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Self[A2, E2, R]
 pub fn[A, B, E, R] Effect::map_eager(Self[A, E, R], (A) -> B) -> Self[B, E, R]
 pub fn[A, E, E2, R] Effect::map_error(Self[A, E, R], (E) -> E2) -> Self[A, E2, R]
-pub fn[A, E2, E, R] Effect::map_error_eager(Self[A, E, R], (E) -> E2) -> Self[A, E, R]
+pub fn[A, E2, E, R] Effect::map_error_eager(Self[A, E, R], (E) -> E2) -> Self[A, E2, R]
 pub fn[A, B, E, E2, R] Effect::match_(Self[A, E, R], on_failure~ : (E) -> B, on_success~ : (A) -> B) -> Self[B, E2, R]
 pub fn[A, B, E, E2, R] Effect::match_cause(Self[A, E, R], on_failure~ : (Cause[E]) -> B, on_success~ : (A) -> B) -> Self[B, E2, R]
 pub fn[A, E, R] Effect::match_cause_eager(Self[A, E, R], EffectOptionsHandle) -> Self[EffectMatchCauseEagerResult, E, R]
@@ -1093,7 +1093,6 @@ pub fn[A, E, R] Effect::race(Self[A, E, R], Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, A2, E, R] Effect::race_first(Self[A, E, R], Self[A2, E, R], options? : EffectOptionsHandle) -> Self[EffectRaceFirstResult, E, R]
 pub fn[A, E, R] Effect::relax(Self[A, E, NoEnv]) -> Self[A, E, R]
 pub fn[A, E, R] Effect::repeat_n(Self[A, E, R], Int32) -> Self[A, E, R]
-pub fn[A, B, E, R] Effect::repeat_or_else(Self[A, E, R], EffectSchedule, EffectOrElse) -> Self[B, E, R]
 pub fn[A, E, R] Effect::replicate(Self[A, E, R], Int32) -> Array[Self[A, E, R]]
 pub fn[A, E, R] Effect::replicate_effect(Self[A, E, R], Int32, concurrency? : Concurrency) -> Self[Array[A], E, R]
 pub fn[A, E, R, S] Effect::requiring(Self[A, E, R], (R) -> Provided[S]) -> Self[A, E, R]
@@ -1193,9 +1192,6 @@ pub type EffectOnSyncError
 
 #external
 pub type EffectOptionsHandle
-
-#external
-pub type EffectOrElse
 
 #external
 pub type EffectPromiseResult
@@ -1306,7 +1302,7 @@ pub fn ExitRaw::get_success(Self) -> ExitGetSuccessOutValue?
 pub fn ExitRaw::has_dies(Self) -> Bool
 pub fn ExitRaw::has_fails(Self) -> Bool
 pub fn ExitRaw::has_interrupts(Self) -> Bool
-pub fn[E2, A, A2, E, R] ExitRaw::map_both(Self, on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Effect[A2, E, R]
+pub fn[E2, A, A2, E, R] ExitRaw::map_both(Self, on_failure~ : (E) -> E2, on_success~ : (A) -> A2) -> Effect[A2, E2, R]
 
 #external
 pub type Fail
@@ -1435,9 +1431,8 @@ pub fn[ROut, E, RIn] Layer::fresh(Self[ROut, E, RIn]) -> Self[ROut, E, RIn]
 pub fn[ROut, E, RIn] Layer::from_build((MemoMap, Scope) -> Effect[Context, E, RIn]) -> Self[ROut, E, RIn]
 pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(async (Gen[E, RIn]) -> S raise E) -> Self[Provided[S], E, RIn]
 pub fn[ROut, B, E, RIn] Layer::launch(Self[ROut, E, RIn]) -> Effect[B, E, RIn]
-pub fn[ROut, E2, R, ROut2, R2, E, RIn] Layer::layer_merge(Self[ROut, E2, R], Self[ROut2, E, R2]) -> Self[NoEnv, E, RIn]
-pub fn[A, R, E, RIn] Layer::layer_with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[NoEnv, E, RIn]
-pub fn[A, R, E, RIn] Layer::layer_with_span(Self[A, E, R], String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[NoEnv, E, RIn]
+pub fn[A, R, E, RIn] Layer::layer_with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[A, E, RIn]
+pub fn[A, R, E, RIn] Layer::layer_with_span(Self[A, E, R], String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[A, E, RIn]
 pub fn[ROut, E, E2, RIn] Layer::map_error(Self[ROut, E, RIn], (E) -> E2) -> Self[ROut, E2, RIn]
 pub fn[A, B, ROut, E, RIn] Layer::merge2(Self[A, E, RIn], Self[B, E, RIn], (A, B) -> ROut) -> Self[ROut, E, RIn]
 pub fn[A, B, C, ROut, E, RIn] Layer::merge3(Self[A, E, RIn], Self[B, E, RIn], Self[C, E, RIn], (A, B, C) -> ROut) -> Self[ROut, E, RIn]
@@ -1563,9 +1558,6 @@ pub type MemoMap
 pub fn[E, R] MemoMap::fork(Self) -> Effect[Self, E, R]
 pub fn[E, R] MemoMap::make() -> Effect[Self, E, R]
 pub fn MemoMap::make_unsafe() -> Self
-
-#external
-pub type Metadata
 
 #external
 pub type Metric

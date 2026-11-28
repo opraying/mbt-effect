@@ -275,8 +275,13 @@ extern "js" fn ffi_core_dur_value_millis(d : Duration) -> Double =
   #| (d) => d.value.millis
 
 ///|
-extern "js" fn ffi_core_dur_value_nanos(d : Duration) -> Int64 =
-  #| (d) => BigInt.asIntN(64, d.value.nanos)
+extern "js" fn ffi_core_dur_value_nanos_raw(d : Duration) -> @ffi.Js =
+  #| (d) => d.value.nanos
+
+///|
+fn ffi_core_dur_value_nanos(d : Duration) -> Int64 {
+  @ffi.ffi_to_i64(ffi_core_dur_value_nanos_raw(d))
+}
 
 ///|
 extern "js" fn ffi_core_combiner_combine(

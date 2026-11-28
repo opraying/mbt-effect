@@ -64,11 +64,11 @@ pub fn jwks_key_set_schema() -> @Schema.Schema[@json.Json, @Schema.Unknown]
 
 pub fn[E, RIn] jwks_layer_local(JwksKeySet) -> @Effect.Layer[@Effect.Provided[Jwks], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] jwks_layer_remote(url~ : String, time_to_live? : @Effect.Duration, cooldown? : @Effect.Duration, timeout? : @Effect.Duration, max_response_bytes? : Double, max_keys? : Double, filter? : (Map[String, @Schema.Unknown]) -> Bool) -> @Effect.Layer[@Effect.Provided[Jwks], JoseError, RIn]
+pub fn[RIn : @Http.HasHttpClient] jwks_layer_remote(url~ : String, time_to_live? : @Effect.Duration, cooldown? : @Effect.Duration, timeout? : @Effect.Duration, max_response_bytes? : Double, max_keys? : Double, filter? : (Map[String, @json.Json]) -> Bool) -> @Effect.Layer[@Effect.Provided[Jwks], JoseError, RIn]
 
 pub fn[E, R] jwks_make_local(JwksKeySet) -> @Effect.Effect[JwksMakeLocalResult, E, R]
 
-pub fn[R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(url~ : String, time_to_live? : @Effect.Duration, cooldown? : @Effect.Duration, timeout? : @Effect.Duration, max_response_bytes? : Double, max_keys? : Double, filter? : (Map[String, @Schema.Unknown]) -> Bool) -> @Effect.Effect[JwksMakeRemoteResult, JoseError, R]
+pub fn[R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(url~ : String, time_to_live? : @Effect.Duration, cooldown? : @Effect.Duration, timeout? : @Effect.Duration, max_response_bytes? : Double, max_keys? : Double, filter? : (Map[String, @json.Json]) -> Bool) -> @Effect.Effect[JwksMakeRemoteResult, JoseError, R]
 
 pub fn[R] jws_parse_payload(String) -> @Effect.Effect[Bytes, JoseError, R]
 

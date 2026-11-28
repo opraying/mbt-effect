@@ -258,7 +258,7 @@ extern "js" fn ffi_new_web_response(
 
 ///|
 extern "js" fn ffi_array_buffer_to_bytes(ab : @ffi.Js) -> Bytes =
-  #| (ab) => new Uint8Array(ab)
+  #| (ab) => new Uint8Array(ab).slice()
 
 // ---- HttpClient -----------------------------------------------------------------
 

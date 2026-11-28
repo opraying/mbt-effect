@@ -253,11 +253,8 @@ extern "js" fn ffi_curated_stream_channel(s : @ffi.Js) -> @ffi.Js =
   #| (s) => s.channel
 
 ///|
-extern "js" fn ffi_curated_stream_flatten_effect(s : @ffi.Js) -> @ffi.Js =
-  #| (s) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Stream").flattenEffect(s);
-  #| }
+#module("effect/Stream")
+extern "js" fn ffi_curated_stream_flatten_effect(s : @ffi.Js) -> @ffi.Js = "flattenEffect"
 
 ///|
 #module("effect/Channel")

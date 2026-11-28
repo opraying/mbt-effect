@@ -314,6 +314,8 @@ pub(all) enum SqlErrorKind {
   StatementTimeout
   ResultLengthMismatch
   Migration
+  Authentication
+  Authorization
   Unknown
 }
 pub fn SqlErrorKind::equal(Self, Self) -> Bool

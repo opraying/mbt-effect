@@ -143,7 +143,7 @@ pub fn sink_from_writable_channel(BunSinkOptionsHandle) -> @Stream.Channel
 
 pub fn[A, E, R] sink_pull_into_writable(@Effect.Effect[A, E, R], @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
-pub fn[R2, E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R2], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
+pub fn[E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
 
 pub fn[RIn] socket_layer_net(BunSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
 

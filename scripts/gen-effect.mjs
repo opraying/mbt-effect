@@ -136,11 +136,11 @@ const PKG_LAYER = {
   Schedule: 1, State: 1, Socket: 1, Interop: 1,
   Stream: 2,
   Schema: 3, FileSystem: 3, Async: 3, Atom: 3,
-  Data: 4, Path: 4, Process: 4, Encoding: 4, Config: 4,
-  Http: 5, Sql: 5, Workflow: 5, EventLog: 5, Providers: 5,
-  Persistence: 6, Observe: 6, Rpc: 6, HttpApi: 6, Ai: 6, GraphQL: 6,
-  Mcp: 7, Cluster: 7, Cli: 7, Crypto: 7, Testing: 7,
-  Chat: 8, Net: 8, Workers: 8, Jose: 8, DevTools: 8,
+  Data: 4, Path: 4, Process: 4, Encoding: 4,
+  Http: 5, Sql: 5, Config: 5, Providers: 5,
+  Persistence: 6, Observe: 6, Rpc: 6, HttpApi: 6, Ai: 6, GraphQL: 6, Crypto: 6,
+  Mcp: 7, Cli: 7, Testing: 7, EventLog: 7, Workflow: 7,
+  Chat: 8, Net: 8, Workers: 8, Jose: 8, DevTools: 8, Cluster: 8,
 }
 const canDependOn = (fromPkg, toPkg) =>
   fromPkg !== toPkg && (PKG_LAYER[toPkg] ?? 0) < (PKG_LAYER[fromPkg] ?? 9)
@@ -967,7 +967,18 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
 
     if (concrete.length === 0 && !hasUnresolved) {
-      return { mode: "poly", mbtErr: "E" }
+      if (typeVars.length === 0) return { mode: "poly", mbtErr: "E" }
+      const mappedVars = typeVars.map((tv) => ctx?.activeTypeVars?.get(tv) ?? "E")
+      const uniqVars = [...new Set(mappedVars)]
+      if (uniqVars.length === 1) {
+        return { mode: "poly", mbtErr: uniqVars[0] }
+      }
+      return {
+        mode: "mixed_union",
+        mbtErr: "Error",
+        tsNames: [],
+        typeVars,
+      }
     }
     if (typeVars.length > 0) {
       return {
@@ -1114,6 +1125,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (!isOpen) entry = CURATED_ENUM_UNIONS[CURATED_ENUM_ALIASES[aliasName]]
     }
     if (!entry) return null
+    if (entry.onlyPkgs && !entry.onlyPkgs.includes(pkgName)) return null
     if (entry.pkg !== pkgName && !canDependOn(pkgName, entry.pkg)) return null
     const pfx = entry.pkg === pkgName ? "" : `@${entry.pkg}.`
     return {
@@ -1712,8 +1724,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (pos === "in" && /^\([^)]*\)\s*=>/.test(recValRaw)) return undefined
       const valM =
         pos === "in" &&
-        (recValRaw === "unknown" || recValRaw === "any" || recValRaw === "MutableJson" || recValRaw === "Json") &&
-        (pkgName === "Effect" || pkgName.startsWith("Sql") || pkgName === "Observe" || pkgName.startsWith("Ai") || pkgName === "Mcp")
+        (recValRaw === "unknown" || recValRaw === "any" || recValRaw === "MutableJson" || recValRaw === "Json")
           ? { mbt: "Json", isJsonValue: true, needsConversion: true }
           : mapCoreType(recValRaw, pos, `${fallbackHint}Val`, ctx)
       if (valM && !valM.isFn) {
@@ -2616,12 +2627,12 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     const candidateTypeVars = new Set()
     for (const tpName of rawCandidates) {
       if (tpName === "E" && outerUsesPolyE) continue
-      if (tpName === "R" && allowOuterR) continue
+      if (tpName === "R" && allowOuterR && (!outerEnvStr || /\bR\b/.test(outerEnvStr))) continue
       candidateTypeVars.add(tpName)
     }
 
     const outerErrVars = new Set()
-    if (outerUsesPolyE && allowOuterR && outerErrStr) {
+    if (outerUsesPolyE && outerErrStr) {
       const errParts = splitTop(outerErrStr, "|")
         .map((p) => unwrapOuterType(p.trim()))
         .filter((p) => p && p !== "never")
@@ -2635,7 +2646,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         .map((p) => unwrapOuterType(p.trim()))
         .filter((p) => p && p !== "never")
       for (const p of envParts) {
-        if (unconstrainedTpNames.has(p)) outerEnvVars.add(p)
+        const mEx = /^Exclude<([^,]+),/.exec(p)
+        const base = mEx ? unwrapOuterType(mEx[1].trim()) : p
+        if (unconstrainedTpNames.has(base) || (envParts.length === 1 && rawCandidates.includes(base))) {
+          outerEnvVars.add(base)
+        }
       }
     }
     return {
@@ -3238,19 +3253,32 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
 
     let mbtROut = `${effPfx}NoEnv`
+    const rOutParts = splitTop(exp.rOut ?? "never", "|")
+      .map((r) => unwrapOuterType(r.trim()))
+      .filter((r) => r && r !== "never")
     if (provServices.length === 1) {
       mbtROut = `${effPfx}Provided[${provServices[0].type}]`
     } else if (provServices.length > 1) {
       const modBase = pascal(modSpec.split("/").pop())
       const bundleName = ensureOpaque(modBase === pkgName ? `${modBase}Env` : modBase, `Combined services provided by \`${modSpec}\`.`).mbt
       mbtROut = bundleName
+    } else if (rOutParts.length === 1 && ctx?.activeTypeVars?.has(rOutParts[0])) {
+      mbtROut = ctx.activeTypeVars.get(rOutParts[0])
     }
 
-    const { reqs, reqConstraint, capLines } = collectReqs(exp.rIn, "RIn")
+    const rInParts = splitTop(exp.rIn ?? "never", "|")
+      .map((r) => unwrapOuterType(r.trim()))
+      .filter((r) => r && r !== "never")
+    const reqVar =
+      rInParts.length === 1 && ctx?.activeTypeVars?.has(rInParts[0])
+        ? ctx.activeTypeVars.get(rInParts[0])
+        : "RIn"
+    const { reqs, reqConstraint, capLines } = collectReqs(exp.rIn, reqVar)
     const errInfo = classifyTsError(exp.e, ctx, exp.eResolved)
     return {
       mbtROut,
       reqs,
+      reqVar,
       reqConstraint,
       capLines,
       errInfo,
@@ -3979,7 +4007,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         exp.kind === "fn" &&
         !isLazyMod &&
         exp.uncurryInner &&
-        (exp.uncurryInner.returnShape?.kind === "effect" || exp.uncurryInner.returnShape?.kind === "value")
+        (exp.uncurryInner.returnShape?.kind === "effect" ||
+          exp.uncurryInner.returnShape?.kind === "value" ||
+          (exp.uncurryInner.returnShape?.kind === "stream" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))))
       ) {
         const inner = exp.uncurryInner
         const innerP0 = inner.params[0]
@@ -4046,7 +4076,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const errInfo = classifyTsError(innerRet.e, ctx, innerRet.eResolved)
               const mParamsStr = combinedBp.mbtParams.join(", ")
               const reqVar =
-                /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(innerRet.r ?? "")
+                /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer|Schedule)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(innerRet.r ?? "")
                   ? "REnv"
                   : "R"
               const { reqConstraint, capLines } = collectReqs(innerRet.r, reqVar)
@@ -4055,7 +4085,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
                 reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars],
                 combinedDurTparams,
                 {
-                  includeE: errInfo.kind === "poly",
+                  includeE: errInfo.mode === "poly" && errInfo.mbtErr === "E",
                   reqVar,
                   reqConstraint,
                   usedText: `${mParamsStr} -> ${effRetSig}`,
@@ -4082,6 +4112,54 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const finalEff = wrapEffectWithError(mappedEff, errInfo)
               pubBlocks.push(
                 `${expDoc}\npub fn[${tparams.join(", ")}] ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${effRetSig} {\n${capLines}${errWitness}  ${finalEff}\n}`,
+              )
+              continue
+            }
+          } else if (innerRet.kind === "stream") {
+            const retAMapped =
+              mapType(innerRet.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Elem`, ctx, extractReturnShapeAMeta(innerRet)) ??
+              mapUnknown(`${modShort}Elem`, ctx)
+            if (!ctx.flags.hasUnusableFallbackER) {
+              const { pubName, ffiName } = pickPubSymbol(modSpec, exp, combinedBp, retAMapped)
+              const errInfo = classifyTsError(innerRet.e, ctx, innerRet.eResolved)
+              const mParamsStr = combinedBp.mbtParams.join(", ")
+              const reqVar =
+                /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer|Schedule)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(innerRet.r ?? "")
+                  ? "REnv"
+                  : "R"
+              const { reqConstraint, capLines } = collectReqs(innerRet.r, reqVar)
+              const streamRetSig = `${streamPfx}Stream[${retAMapped.mbt}, ${errInfo.mbtErr}, ${reqVar}]`
+              const tparams = assembleTparams(
+                reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars],
+                combinedDurTparams,
+                {
+                  includeE: errInfo.mode === "poly" && errInfo.mbtErr === "E",
+                  reqVar,
+                  reqConstraint,
+                  usedText: `${mParamsStr} -> ${streamRetSig}`,
+                  errorConstrainedVars: errorConstrainedVarsFor(errInfo, ctx),
+                },
+              )
+              const extraLines = [...combinedExtraNotes, ...errorUnionDocLines(errInfo)]
+              const expDoc = formatDocLines({
+                docBody: exp.docBody,
+                doc: exp.doc,
+                upstream: upstreamRef,
+                tsSig: exp.tsSig,
+                apiUrl: exp.apiUrl,
+                sourceUrl: exp.sourceUrl,
+                extraLines,
+              })
+              const errWitness = errorWitnessLinesFor(tparams)
+              ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${outerBp.directFfiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
+              const innerArgExpr = isSelfFirst ? combinedBp.callExprs[0] : innerBp.callExprs[0]
+              const rawStream = `@ffi.ffi_call1(${ffiName}(${outerBp.directCallExprs.join(", ")}), ${innerArgExpr})`
+              const mappedStream = retAMapped.needsConversion
+                ? `@ffi.ffi_stream_map(${rawStream}, fn(_sv) { let _sc : ${retAMapped.mbt} = ${fromJsExpr("_sv", retAMapped)}; @ffi.js(_sc) })`
+                : rawStream
+              const finalStream = wrapStreamWithError(mappedStream, errInfo)
+              pubBlocks.push(
+                `${expDoc}\npub fn[${tparams.join(", ")}] ${pubName}(${combinedBp.mbtParams.join(", ")}) -> ${streamRetSig} {\n${capLines}${errWitness}  ${finalStream}\n}`,
               )
               continue
             }
@@ -4148,10 +4226,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const fnName = allocFnName(modSpec, exp.name)
         const meta = resolveLayerMeta(modSpec, exp.returnShape, ctx)
         const ffiName = allocFfiName(`ffi_${fnName}`)
-        const layerRetSig = `${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn]`
+        const layerRetSig = `${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, ${meta.reqVar}]`
         const tparams = assembleTparams([...ctx.boundInputTypeVars], durTparams, {
-          includeE: !meta.hasFixedErr,
-          reqVar: "RIn",
+          includeE: !meta.hasFixedErr && meta.mbtErr === "E",
+          reqVar: meta.reqVar,
           reqConstraint: meta.reqConstraint,
           usedText: `${mbtParams.join(", ")} -> ${layerRetSig}`,
           errorConstrainedVars: errorConstrainedVarsFor(meta.errInfo, ctx),
@@ -4212,11 +4290,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const mParamsStr = mbtParams.join(", ")
-        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
+        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer|Schedule)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, reqVar)
         const effRetSig = `${effPfx}Effect[${retAMapped.mbt}, ${errInfo.mbtErr}, ${reqVar}]`
         const tparams = assembleTparams(reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars], durTparams, {
-          includeE: errInfo.mode === "poly",
+          includeE: errInfo.mode === "poly" && errInfo.mbtErr === "E",
           reqVar,
           reqConstraint,
           usedText: `${mbtParams.join(", ")} -> ${effRetSig}`,
@@ -4283,11 +4361,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const mParamsStr = mbtParams.join(", ")
-        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
+        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer|Schedule)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, reqVar)
         const streamRetSig = `${streamPfx}Stream[${retAMapped.mbt}, ${errInfo.mbtErr}, ${reqVar}]`
         const tparams = assembleTparams(reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars], durTparams, {
-          includeE: errInfo.mode === "poly",
+          includeE: errInfo.mode === "poly" && errInfo.mbtErr === "E",
           reqVar,
           reqConstraint,
           usedText: `${mbtParams.join(", ")} -> ${streamRetSig}`,
@@ -4351,11 +4429,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const mParamsStr = mbtParams.join(", ")
-        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
+        const reqVar = /\bR\b/.test(mParamsStr) && !/(?:Effect|Stream|Sink|Layer|Schedule)\[[^\]]*,\s*R\]/.test(mParamsStr) && !/\bR\b/.test(exp.returnShape.r ?? "") ? "REnv" : "R"
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, reqVar)
         const sinkRetSig = `${streamPfx}Sink[${retAMapped.mbt}, ${inMapped.mbt}, ${errInfo.mbtErr}, ${reqVar}]`
         const tparams = assembleTparams(reqVar === "REnv" ? [...ctx.boundInputTypeVars, "R"] : [...ctx.boundInputTypeVars], durTparams, {
-          includeE: errInfo.mode === "poly",
+          includeE: errInfo.mode === "poly" && errInfo.mbtErr === "E",
           reqVar,
           reqConstraint,
           usedText: `${mbtParams.join(", ")} -> ${sinkRetSig}`,

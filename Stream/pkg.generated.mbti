@@ -162,7 +162,7 @@ pub fn[A, E, R] from_iterable_effect_repeat(@Effect.Effect[Array[A], E, R]) -> S
 
 pub fn[E, R] from_pub_sub_take(@State.PubSub[Take]) -> Stream[StreamFromPubSubTakeElem, E, R]
 
-pub fn[E2, E, R] from_pull(@Effect.Effect[Pull, E2, R]) -> Stream[StreamFromPullElem, E, R]
+pub fn[E2 : Error, R] from_pull(@Effect.Effect[Pull, E2, R]) -> Stream[StreamFromPullElem, Error, R]
 
 pub fn[E, R] from_queue(@State.Dequeue) -> Stream[StreamFromQueueElem, E, R]
 
@@ -403,7 +403,7 @@ pub fn[E, R] Channel::transform_pull(Self, (Pull, @Effect.Scope) -> @Effect.Effe
 pub fn[K] Channel::unwrap_reason(Self, K) -> Self
 pub fn Channel::update_context(Self, (@Effect.Context) -> @Effect.Context) -> Self
 pub fn[S] Channel::update_service(Self, @Effect.Key, (S) -> S) -> Self
-pub fn Channel::with_span(Self, String, root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self
+pub fn Channel::with_span(Self, String, attributes? : Map[String, @json.Json], root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self
 
 #external
 pub type ChannelF
@@ -704,7 +704,7 @@ pub fn[A, S, E, R] Stream::map_accum_array_effect(Self[A, E, R], () -> S, Stream
 pub fn[A, S, E, R] Stream::map_accum_effect(Self[A, E, R], () -> S, StreamF, options? : StreamOptionsHandle) -> Self[StreamMapAccumEffectElem, E, R]
 pub fn[A, B, E, R] Stream::map_array(Self[A, E, R], (Array[A], Int32) -> Array[B]) -> Self[B, E, R]
 pub fn[A, B, E, R] Stream::map_array_effect(Self[A, E, R], (Array[A], Int32) -> @Effect.Effect[Array[B], E, R]) -> Self[B, E, R]
-pub fn[A, A2, E2, E, R] Stream::map_both(Self[A, E, R], on_element~ : (A) -> A2, on_error~ : (E) -> E2) -> Self[A2, E, R]
+pub fn[A, A2, E2, E, R] Stream::map_both(Self[A, E, R], on_element~ : (A) -> A2, on_error~ : (E) -> E2) -> Self[A2, E2, R]
 pub fn[A, B, E, R] Stream::map_effect(Self[A, E, R], (A) -> @Effect.Effect[B, E, R], concurrency? : Int32) -> Self[B, E, R]
 pub fn[A, B, E, R] Stream::map_effect_with(Self[A, E, R], (A, Int32) -> @Effect.Effect[B, E, R], concurrency? : @Effect.Concurrency, unordered? : Bool) -> Self[B, E, R]
 pub fn[A, E, E2, R] Stream::map_error(Self[A, E, R], (E) -> E2) -> Self[A, E2, R]
@@ -812,7 +812,7 @@ pub fn[A, E, R] Stream::update_context(Self[A, E, R], (@Effect.Context) -> @Effe
 pub fn[A, S, E, R] Stream::update_service(Self[A, E, R], @Effect.Key, (S) -> S) -> Self[A, E, R]
 pub fn[A, E, R] Stream::when(Self[A, E, R], @Effect.Effect[Bool, E, R]) -> Self[A, E, R]
 pub fn[A, E : Error, R] Stream::with_execution_plan(Self[A, E, R], @Effect.ExecutionPlan, prevent_fallback_on_partial_stream? : Bool) -> Self[A, Error, R]
-pub fn[A, E, R] Stream::with_span(Self[A, E, R], String, root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self[A, E, R]
+pub fn[A, E, R] Stream::with_span(Self[A, E, R], String, attributes? : Map[String, @json.Json], root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> Self[A, E, R]
 pub fn[A, B, E, R] Stream::zip(Self[A, E, R], Self[B, E, R]) -> Self[(A, B), E, R]
 pub fn[A, A2, E, R] Stream::zip_flatten(Self[A, E, R], Self[A2, E, R]) -> Self[StreamZipFlattenElem, E, R]
 pub fn[A, E, R] Stream::zip_latest_all(ArrayView[Self[A, E, R]]) -> Self[Array[A], E, R]

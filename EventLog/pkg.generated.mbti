@@ -4,8 +4,13 @@ package "opraying/effect/EventLog"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "opraying/effect/Crypto",
   "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Rpc",
   "opraying/effect/Schema",
+  "opraying/effect/Sql",
   "opraying/effect/State",
   "opraying/effect/Stream",
 }
@@ -19,9 +24,9 @@ pub fn[E, R] current_store_id() -> @Effect.Effect[CurrentStoreId, E, R]
 
 pub fn decode_identity_string(String) -> EventLogDecodeIdentityStringOut
 
-pub fn encode_identity_string(EventLogIdentity) -> String
+pub fn encode_identity_string(public_key~ : String, private_key~ : @Providers.Redacted[Bytes]) -> String
 
-pub fn[E, RIn] encryption_layer() -> @Effect.Layer[@Effect.Provided[EventLogEncryption], E, RIn]
+pub fn[E, RIn : @Crypto.HasAead + @Crypto.HasDigest + @Crypto.HasSecureRandom] encryption_layer() -> @Effect.Layer[@Effect.Provided[EventLogEncryption], E, RIn]
 
 pub fn[E, RIn] encryption_layer_subtle() -> @Effect.Layer[@Effect.Provided[EventLogEncryption], E, RIn]
 
@@ -163,7 +168,7 @@ pub fn session_auth_challenge_ttl_millis() -> Int32
 
 pub fn[R] session_auth_decode_session_auth_payload(Bytes) -> @Effect.Effect[SessionAuthPayload, @Effect.UpstreamError, R]
 
-pub fn[E, R] session_auth_derive_signing_public_key(EventLogSessionAuthIdentity) -> @Effect.Effect[Bytes, E, R]
+pub fn[E, R] session_auth_derive_signing_public_key(public_key~ : String, private_key~ : @Providers.Redacted[Bytes]) -> @Effect.Effect[Bytes, E, R]
 
 pub fn session_auth_ed25519_public_key_length() -> Int32
 
@@ -185,19 +190,19 @@ pub fn[R] session_auth_verify_session_auth_payload_bytes(payload~ : Bytes, signi
 
 pub fn[R] session_auth_verify_session_authenticate_request(remote_id~ : String, challenge~ : Bytes, public_key~ : String, signing_public_key~ : Bytes, signature~ : Bytes, algorithm~ : String) -> @Effect.Effect[Bool, @Effect.UpstreamError, R]
 
-pub fn[RIn] sql_event_journal_layer(entry_table? : String, remotes_table? : String, remote_cursors_table? : String) -> @Effect.Layer[@Effect.Provided[EventJournal], @Effect.UpstreamError, RIn]
+pub fn[RIn : @Sql.HasSqlClient] sql_event_journal_layer(entry_table? : String, remotes_table? : String, remote_cursors_table? : String) -> @Effect.Layer[@Effect.Provided[EventJournal], @Sql.SqlError, RIn]
 
-pub fn[R] sql_event_journal_make(entry_table? : String, remotes_table? : String, remote_cursors_table? : String) -> @Effect.Effect[SqlEventJournalMakeResult, @Effect.UpstreamError, R]
+pub fn[R : @Sql.HasSqlClient] sql_event_journal_make(entry_table? : String, remotes_table? : String, remote_cursors_table? : String) -> @Effect.Effect[SqlEventJournalMakeResult, @Sql.SqlError, R]
 
-pub fn[RIn] sql_event_log_server_encrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] sql_event_log_server_encrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Sql.SqlError, RIn]
 
-pub fn[RIn] sql_event_log_server_encrypted_layer_storage_subtle(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
+pub fn[RIn : @Sql.HasSqlClient] sql_event_log_server_encrypted_layer_storage_subtle(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Layer[@Effect.Provided[Storage], @Sql.SqlError, RIn]
 
-pub fn[R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, @Effect.UpstreamError, R]
+pub fn[R : @Crypto.HasDigest + @Effect.HasScope + @Sql.HasSqlClient] sql_event_log_server_encrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String, compaction? : @json.Json) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, @Sql.SqlError, R]
 
-pub fn[RIn] sql_event_log_server_unencrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, insert_batch_size? : Int32) -> @Effect.Layer[@Effect.Provided[Storage], @Effect.UpstreamError, RIn]
+pub fn[RIn : @Sql.HasSqlClient] sql_event_log_server_unencrypted_layer_storage(entry_table_prefix? : String, remote_id_table? : String, insert_batch_size? : Int32) -> @Effect.Layer[@Effect.Provided[Storage], @Sql.SqlError, RIn]
 
-pub fn[R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String, insert_batch_size? : Int32) -> @Effect.Effect[SqlEventLogServerUnencryptedMakeStorageResult, @Effect.UpstreamError, R]
+pub fn[R : @Effect.HasScope + @Sql.HasSqlClient] sql_event_log_server_unencrypted_make_storage(entry_table_prefix? : String, remote_id_table? : String, insert_batch_size? : Int32) -> @Effect.Effect[SqlEventLogServerUnencryptedMakeStorageResult, @Sql.SqlError, R]
 
 pub fn[E, R : HasStorage] storage() -> @Effect.Effect[Storage, E, R]
 
@@ -395,6 +400,7 @@ pub type EventLogCrypto
 
 #external
 pub type EventLogDecodeIdentityStringOut
+pub fn EventLogDecodeIdentityStringOut::private_key(Self) -> @Providers.Redacted[Bytes]
 pub fn EventLogDecodeIdentityStringOut::public_key(Self) -> String
 pub fn EventLogDecodeIdentityStringOut::to_identity(Self) -> Identity
 
@@ -403,8 +409,8 @@ pub type EventLogEffect
 
 #external
 pub type EventLogEncryption
-pub fn[E, R] EventLogEncryption::decrypt(Self, EventLogEncryptionIdentity, String, ArrayView[EncryptedRemoteBatch]) -> @Effect.Effect[Array[RemoteEntry], E, R]
-pub fn[E, R] EventLogEncryption::encrypt(Self, EventLogEncryptionIdentity, String, ArrayView[Entry]) -> @Effect.Effect[Array[EncryptedBatch], E, R]
+pub fn[E, R] EventLogEncryption::decrypt(Self, public_key~ : String, private_key~ : @Providers.Redacted[Bytes], String, ArrayView[EncryptedRemoteBatch]) -> @Effect.Effect[Array[RemoteEntry], E, R]
+pub fn[E, R] EventLogEncryption::encrypt(Self, public_key~ : String, private_key~ : @Providers.Redacted[Bytes], String, ArrayView[Entry]) -> @Effect.Effect[Array[EncryptedBatch], E, R]
 pub fn[E, R] EventLogEncryption::generate_identity(Self) -> @Effect.Effect[EventLogEncryptionIdentity, E, R]
 pub fn EventLogEncryption::service_id() -> String
 pub fn[E, R] EventLogEncryption::sha256(Self, Bytes) -> @Effect.Effect[Bytes, E, R]
@@ -448,11 +454,11 @@ pub impl @Effect.ServiceTag for EventLogRemote
 
 #external
 pub type EventLogRemoteClient
-pub fn[R] EventLogRemoteClient::event_log_authenticate(Self, public_key~ : String, signing_public_key~ : Bytes, signature~ : Bytes, algorithm~ : String, context? : @Effect.Context) -> @Effect.Effect[EventLogRemoteClientEventLogAuthenticateResult, Error, R]
-pub fn EventLogRemoteClient::event_log_changes(Self, public_key~ : String, store_id~ : String, start_sequence~ : Double, stream_buffer_size? : Double, context? : @Effect.Context) -> EventLogRemoteClientEventLogChangesOut
-pub fn[R] EventLogRemoteClient::event_log_hello(Self, Unit, context? : @Effect.Context) -> @Effect.Effect[EventLogRemoteClientEventLogHelloResult, @Effect.UpstreamError, R]
-pub fn[R] EventLogRemoteClient::event_log_write_chunked(Self, tag? : String, id~ : Double, part~ : (Double, Double), data~ : Bytes, context? : @Effect.Context) -> @Effect.Effect[Array[EventLogRemoteClientEventLogWriteChunkedResultItem], Error, R]
-pub fn[R] EventLogRemoteClient::event_log_write_single(Self, data~ : Bytes, context? : @Effect.Context) -> @Effect.Effect[Array[EventLogRemoteClientEventLogWriteSingleResultItem], Error, R]
+pub fn[R] EventLogRemoteClient::event_log_authenticate(Self, public_key~ : String, signing_public_key~ : Bytes, signature~ : Bytes, algorithm~ : String, headers? : @Http.Headers, context? : @Effect.Context) -> @Effect.Effect[EventLogRemoteClientEventLogAuthenticateResult, Error, R]
+pub fn EventLogRemoteClient::event_log_changes(Self, public_key~ : String, store_id~ : String, start_sequence~ : Double, stream_buffer_size? : Double, headers? : @Http.Headers, context? : @Effect.Context) -> EventLogRemoteClientEventLogChangesOut
+pub fn[R] EventLogRemoteClient::event_log_hello(Self, Unit, headers? : @Http.Headers, context? : @Effect.Context) -> @Effect.Effect[EventLogRemoteClientEventLogHelloResult, @Rpc.RpcTransportError, R]
+pub fn[R] EventLogRemoteClient::event_log_write_chunked(Self, tag? : String, id~ : Double, part~ : (Double, Double), data~ : Bytes, headers? : @Http.Headers, context? : @Effect.Context) -> @Effect.Effect[Array[EventLogRemoteClientEventLogWriteChunkedResultItem], Error, R]
+pub fn[R] EventLogRemoteClient::event_log_write_single(Self, data~ : Bytes, headers? : @Http.Headers, context? : @Effect.Context) -> @Effect.Effect[Array[EventLogRemoteClientEventLogWriteSingleResultItem], Error, R]
 pub fn EventLogRemoteClient::service_id() -> String
 pub impl @Effect.ServiceTag for EventLogRemoteClient
 

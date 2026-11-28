@@ -16,7 +16,7 @@ extern "js" fn ffi_frame_to_string(frame : @ffi.Js) -> String =
 
 ///|
 extern "js" fn ffi_frame_to_bytes(frame : @ffi.Js) -> Bytes =
-  #| (frame) => frame instanceof Uint8Array ? frame : new TextEncoder().encode(String(frame))
+  #| (frame) => frame instanceof Uint8Array ? frame.slice() : new TextEncoder().encode(String(frame))
 
 ///|
 extern "js" fn ffi_writer_write_bytes(
@@ -278,7 +278,7 @@ extern "js" fn ffi_dg_reader_dropped(reader : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_dg_payload(dg : @ffi.Js) -> Bytes =
-  #| (d) => d.payload
+  #| (d) => d.payload instanceof Uint8Array ? d.payload.slice() : new Uint8Array(0)
 
 ///|
 extern "js" fn ffi_dg_address(dg : @ffi.Js) -> @ffi.Js =

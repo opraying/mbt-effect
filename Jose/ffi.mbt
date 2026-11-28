@@ -50,7 +50,7 @@ extern "js" fn ffi_jwks_key_set(keys : FixedArray[@ffi.Js]) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_decrypted_plaintext(dec : @ffi.Js) -> Bytes =
-  #| (dec) => dec.plaintext
+  #| (dec) => dec.plaintext instanceof Uint8Array ? dec.plaintext.slice() : new Uint8Array(0)
 
 ///|
 extern "js" fn ffi_make_jwe_key_resolver(
@@ -110,7 +110,7 @@ extern "js" fn ffi_jws_verify(token : String, key : @ffi.Js) -> @ffi.Js = "verif
 
 ///|
 extern "js" fn ffi_jws_payload_bytes(res : @ffi.Js) -> Bytes =
-  #| (r) => r.payload
+  #| (r) => r.payload instanceof Uint8Array ? r.payload.slice() : new Uint8Array(0)
 
 ///|
 extern "js" fn ffi_jose_const(

@@ -663,7 +663,10 @@ async test "EventLog Registry, Identity, EventLogSessionAuth constants & errors,
     let enc = @EventLog.event_log_encryption().bind(g)
     let gen_id = enc.generate_identity().bind(g)
     let id = gen_id.to_identity()
-    let encoded = @EventLog.encode_identity_string(id.to_log_identity())
+    let encoded = @EventLog.encode_identity_string(
+      public_key=id.public_key(),
+      private_key=@Providers.Redacted::make(id.private_key().value()),
+    )
     let decoded = @EventLog.decode_identity_string(encoded).to_identity()
     assert_eq(decoded.public_key(), id.public_key())
     assert_eq(decoded.private_key().value(), id.private_key().value())
@@ -676,7 +679,8 @@ async test "EventLog Registry, Identity, EventLogSessionAuth constants & errors,
     let _sa_id = raw_id.to_session_auth_identity()
     let _enc_id = raw_id.to_encryption_identity()
     let signing_pub = @EventLog.session_auth_derive_signing_public_key(
-      id.to_session_auth_identity(),
+      public_key=id.public_key(),
+      private_key=@Providers.Redacted::make(id.private_key().value()),
     ).bind(g)
     (id.public_key(), signing_pub.length())
   })

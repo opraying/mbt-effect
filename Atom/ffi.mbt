@@ -137,7 +137,7 @@ extern "js" fn ffi_result_tag(result : @ffi.Js) -> String =
 
 ///|
 extern "js" fn ffi_result_waiting(result : @ffi.Js) -> Bool =
-  #| (result) => result.waiting
+  #| (result) => Boolean(result.waiting)
 
 ///|
 extern "js" fn ffi_result_value(result : @ffi.Js) -> @ffi.Js =

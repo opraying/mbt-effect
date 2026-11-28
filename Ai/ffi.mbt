@@ -259,13 +259,13 @@ extern "js" fn ffi_res_reasoning_text(res : @ffi.Js) -> String? =
 extern "js" fn ffi_res_tool_call_details(
   res : @ffi.Js,
 ) -> FixedArray[FixedArray[String]] =
-  #| (res) => (res.toolCalls ?? []).map((c) => [String(c.id), String(c.name), JSON.stringify(c.params ?? null)])
+  #| (res) => (res.toolCalls ?? []).map((c) => [String(c.id), String(c.name), JSON.stringify(c.params ?? null) ?? "null"])
 
 ///|
 extern "js" fn ffi_res_tool_result_details(
   res : @ffi.Js,
 ) -> FixedArray[@ffi.Js] =
-  #| (res) => (res.toolResults ?? []).map((r) => [String(r.id), String(r.name), JSON.stringify(r.encodedResult ?? null), Boolean(r.isFailure)])
+  #| (res) => (res.toolResults ?? []).map((r) => [String(r.id), String(r.name), JSON.stringify(r.encodedResult ?? null) ?? "null", Boolean(r.isFailure)])
 
 ///|
 extern "js" fn ffi_tr_id(entry : @ffi.Js) -> String =

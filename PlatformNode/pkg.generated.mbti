@@ -192,7 +192,7 @@ pub fn sink_from_writable_channel(NodeSinkOptionsHandle) -> @Stream.Channel
 
 pub fn[A, E, R] sink_pull_into_writable(@Effect.Effect[A, E, R], @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 
-pub fn[R2, E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R2], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
+pub fn[E, R] socket_from_duplex(@Effect.Effect[Duplex, @Socket.SocketError, R], open_timeout? : @Effect.Duration, chunk_size? : Int32, tls_server? : Bool, disable_reconnects? : Bool) -> @Effect.Effect[@Socket.Socket, E, R]
 
 pub fn[RIn] socket_layer_net(NodeSocketOptions) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn]
 
@@ -338,7 +338,7 @@ pub fn[R] undici_proxy_agent(String) -> @Effect.Effect[UndiciProxyAgent, @Effect
 
 pub fn[R] undici_redirect_handler_class() -> @Effect.Effect[UndiciRedirectHandlerClass, @Effect.UpstreamError, R]
 
-pub fn undici_request(String, dispatcher? : Dispatcher, body? : String, headers? : UndiciHeaders, query? : Map[String, @Schema.Unknown], idempotent? : Bool, blocking? : Bool, type_of_service? : Double, headers_timeout? : Double, body_timeout? : Double, reset? : Bool, expect_continue? : Bool, response_headers? : String, high_water_mark? : Double) -> UndiciRequestOut
+pub fn undici_request(String, dispatcher? : Dispatcher, body? : String, headers? : UndiciHeaders, query? : Map[String, @json.Json], idempotent? : Bool, blocking? : Bool, type_of_service? : Double, headers_timeout? : Double, body_timeout? : Double, reset? : Bool, expect_continue? : Bool, response_headers? : String, high_water_mark? : Double) -> UndiciRequestOut
 
 pub fn[R] undici_response(body? : String, status? : Int32, status_text? : String, headers? : Map[String, String]) -> @Effect.Effect[UndiciResponse, @Effect.UpstreamError, R]
 

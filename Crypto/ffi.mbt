@@ -340,11 +340,8 @@ extern "js" fn ffi_crypto_family_mod(
   #| }
 
 ///|
-extern "js" fn ffi_digest_name_suffix(algo : @ffi.Js) -> String =
-  #| (algo) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/crypto/Digest").nameSuffix(algo);
-  #| }
+#module("effect/crypto/Digest")
+extern "js" fn ffi_digest_name_suffix(algo : @ffi.Js) -> String = "nameSuffix"
 
 ///|
 extern "js" fn ffi_crypto_algo_name(algo : @ffi.Js) -> String =

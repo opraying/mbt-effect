@@ -1295,7 +1295,13 @@ pub extern "js" fn ffi_i64_out(x : Int64) -> Js =
 ///|
 extern "js" fn ffi_i64_from_js_raw(neg_one : Js, v : Js) -> Int64 =
   #| (negOne, v) => {
-  #|   const b = typeof v === "bigint" ? v : BigInt(Math.trunc(Number(v)));
+  #|   let b;
+  #|   if (typeof v === "bigint") {
+  #|     b = v;
+  #|   } else {
+  #|     const n = Number(v);
+  #|     b = Number.isFinite(n) ? BigInt(Math.trunc(n)) : 0n;
+  #|   }
   #|   if (typeof negOne === "bigint") {
   #|     return negOne < 0n ? BigInt.asIntN(64, b) : BigInt.asUintN(64, b);
   #|   }
@@ -1441,7 +1447,7 @@ pub extern "js" fn ffi_url_from_string(s : String) -> Js =
 
 ///|
 pub extern "js" fn ffi_url_to_string(u : Js) -> String =
-  #| (u) => typeof u === "string" ? u : u.href
+  #| (u) => typeof u === "string" ? u : (u != null && typeof u.href === "string" ? u.href : "")
 
 ///|
 pub extern "js" fn ffi_exit_cause(exit : Js) -> Js =

@@ -396,7 +396,7 @@ extern "js" fn ffi_pb_json_parse(text : String) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_pb_json_stringify(val : @ffi.Js) -> @ffi.Js =
-  #| (val) => JSON.stringify(val, (_k, v) => typeof v === "bigint" ? v.toString() : v)
+  #| (val) => JSON.stringify(val, (_k, v) => typeof v === "bigint" ? v.toString() : v) ?? "null"
 
 ///|
 extern "js" fn ffi_pb_desc_const(name : String) -> @ffi.Js =

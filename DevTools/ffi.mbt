@@ -145,7 +145,7 @@ extern "js" fn ffi_dt_request_to_json(req : @ffi.Js) -> String =
   #|       seen.add(v);
   #|     }
   #|     return v;
-  #|   });
+  #|   }) ?? "null";
   #| }
 
 ///|

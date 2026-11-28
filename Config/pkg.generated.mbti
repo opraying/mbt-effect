@@ -4,8 +4,10 @@ package "opraying/effect/Config"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "opraying/effect/Data",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
+  "opraying/effect/Path",
   "opraying/effect/Schema",
 }
 
@@ -18,7 +20,7 @@ pub fn bool(name? : String) -> Config[Bool]
 
 pub fn[R] byte_size(name? : String) -> @Effect.Effect[@FileSystem.ByteSize, ConfigError, R]
 
-pub fn[R] date(name? : String) -> @Effect.Effect[Double, ConfigError, R]
+pub fn[R] date(name? : String) -> @Effect.Effect[@Data.Utc, ConfigError, R]
 
 pub fn duration(name? : String) -> Config[@Effect.Duration]
 
@@ -44,7 +46,7 @@ pub fn number(name? : String) -> Config[Double]
 
 pub fn port(name? : String) -> Config[Int32]
 
-pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dir(root_path? : String, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, E, R]
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] provider_from_dir(root_path? : String, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, E, R]
 
 pub fn[R : @FileSystem.HasFileSystem] provider_from_dot_env(path? : String, expand_variables? : Bool, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, @FileSystem.PlatformError, R]
 

@@ -7,6 +7,9 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/Schedule",
   "opraying/effect/State",
+  "opraying/effect/HttpApi",
+  "opraying/effect/Persistence",
+  "opraying/effect/Rpc",
 }
 
 supported_targets = "js"

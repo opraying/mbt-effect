@@ -486,6 +486,27 @@ pub fn[R] EventJournal::destroy(
 }
 
 ///|
+/// Encryption identity handle (`EventLogEncryptionIdentity`).
+///
+/// - **Extension**: Handle alias for `EventLogEncryption.generateIdentity`.
+#external
+pub type EventLogEncryptionIdentity
+
+///|
+/// EventLog identity handle (`EventLogIdentity`).
+///
+/// - **Extension**: Handle alias for `EventLog` identity helpers.
+#external
+pub type EventLogIdentity
+
+///|
+/// Session-auth identity handle (`EventLogSessionAuthIdentity`).
+///
+/// - **Extension**: Handle alias for `EventLogSessionAuth` identity helpers.
+#external
+pub type EventLogSessionAuthIdentity
+
+///|
 /// Generate a fresh encryption identity (`publicKey` + `privateKey`).
 ///
 /// - **Upstream**: `effect/eventlog/EventLogEncryption.EventLogEncryption.generateIdentity`

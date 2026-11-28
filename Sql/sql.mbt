@@ -13,6 +13,8 @@ pub(all) enum SqlErrorKind {
   StatementTimeout
   ResultLengthMismatch
   Migration
+  Authentication
+  Authorization
   Unknown
 }
 
@@ -35,6 +37,8 @@ pub impl Show for SqlErrorKind with fn output(self, logger) {
     StatementTimeout => "StatementTimeoutError"
     ResultLengthMismatch => "ResultLengthMismatch"
     Migration => "MigrationError"
+    Authentication => "AuthenticationError"
+    Authorization => "AuthorizationError"
     Unknown => "UnknownError"
   }
   logger.write_string(s)
@@ -94,6 +98,8 @@ fn decode_sql_error_val(e : @ffi.Js) -> SqlError {
     "StatementTimeoutError" => StatementTimeout
     "ResultLengthMismatch" => ResultLengthMismatch
     "MigrationError" => Migration
+    "AuthenticationError" => Authentication
+    "AuthorizationError" => Authorization
     _ => Unknown
   }
   SqlError(kind~, message=@ffi.ffi_error_message(e))
@@ -1157,7 +1163,7 @@ pub fn SqlError::result_length_mismatch(
 ///
 /// - **Upstream**: `effect/sql/SqlError.AuthenticationError`
 pub fn SqlError::authentication(message : String) -> SqlError {
-  SqlError(kind=Unknown, message~)
+  SqlError(kind=Authentication, message~)
 }
 
 ///|
@@ -1165,7 +1171,7 @@ pub fn SqlError::authentication(message : String) -> SqlError {
 ///
 /// - **Upstream**: `effect/sql/SqlError.AuthorizationError`
 pub fn SqlError::authorization(message : String) -> SqlError {
-  SqlError(kind=Unknown, message~)
+  SqlError(kind=Authorization, message~)
 }
 
 ///|

@@ -134,7 +134,7 @@ extern "js" fn ffi_otel_span_span_id(s : @ffi.Js) -> String =
 
 ///|
 extern "js" fn ffi_otel_span_parent_id(s : @ffi.Js) -> String? =
-  #| (s) => s.parentSpanId
+  #| (s) => (s != null && typeof s.parentSpanId === "string") ? s.parentSpanId : undefined
 
 ///|
 extern "js" fn ffi_otel_span_status_code(s : @ffi.Js) -> @ffi.Js =

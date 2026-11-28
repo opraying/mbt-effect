@@ -99,7 +99,7 @@ extern "js" fn ffi_api_add_group(api : @ffi.Js, group : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_json_stringify(v : @ffi.Js) -> String =
-  #| (v) => JSON.stringify(v)
+  #| (v) => JSON.stringify(v) ?? "null"
 
 ///|
 extern "js" fn ffi_handlers_handle(

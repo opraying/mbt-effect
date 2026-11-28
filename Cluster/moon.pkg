@@ -18,6 +18,7 @@ import {
   "opraying/effect/Observe",
   "opraying/effect/Stream",
   "opraying/effect/Schedule",
+  "opraying/effect/Crypto",
 }
 
 supported_targets = "js"

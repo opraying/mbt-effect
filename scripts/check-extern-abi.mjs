@@ -305,7 +305,7 @@ for (const file of scanFiles) {
         allowRawUInt64Param,
         allowRawUInt64Return,
         allowRawUIntParam,
-        allowRawInt32Return,
+        allowRawInt32Return: key === "FileSystem/memory.mbt::ffi_handlers",
         strictExternalOption: true,
       })
       if (!check.allowed) {

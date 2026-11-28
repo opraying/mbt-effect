@@ -3,6 +3,9 @@ package "opraying/effect/Workflow"
 
 import {
   "opraying/effect/Effect",
+  "opraying/effect/HttpApi",
+  "opraying/effect/Persistence",
+  "opraying/effect/Rpc",
   "opraying/effect/Schedule",
   "opraying/effect/Schema",
   "opraying/effect/State",
@@ -47,13 +50,13 @@ pub fn[A] is_result(A) -> Bool
 
 pub fn[A, E, R] provide_scope(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
-pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_http_api(WorkflowHttpApi, String, Workflows) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_http_api(@HttpApi.HttpApi, String, Workflows) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_rpc_handlers(Workflows, prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn proxy_to_http_api_group(String, Workflows) -> HttpApiGroup
+pub fn proxy_to_http_api_group(String, Workflows) -> @HttpApi.ApiGroup
 
-pub fn proxy_to_rpc_group(Workflows, prefix? : String) -> RpcGroup
+pub fn proxy_to_rpc_group(Workflows, prefix? : String) -> @Rpc.RpcGroup
 
 pub fn result(WorkflowOptionsHandle) -> Union
 
@@ -164,13 +167,13 @@ pub type DurableDeferredOptionsHandle
 #external
 pub type DurableQueue
 pub fn DurableQueue::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
-pub fn[E, RIn : HasWorkflowEngine] DurableQueue::durable_queue_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::durable_queue_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[Payload, PEnc] DurableQueue::from_schema(name~ : String, payload~ : @Schema.Schema[Payload, PEnc], idempotency_key~ : (Payload) -> String) -> Self
 pub fn DurableQueue::idempotency_key(Self, DurableQueuePayload) -> String
-pub fn[E, R : HasWorkflowEngine] DurableQueue::make_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::make_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Effect[Unit, E, R]
 pub fn DurableQueue::name(Self) -> String
 pub fn DurableQueue::payload_schema(Self) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
-pub fn[R : HasWorkflowEngine] DurableQueue::process(Self, DurableQueuePayload, options? : DurableQueueOptionsHandle) -> @Effect.Effect[DurableQueueProcessResult, Error, R]
+pub fn[R : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::process(Self, DurableQueuePayload, options? : DurableQueueOptionsHandle) -> @Effect.Effect[DurableQueueProcessResult, Error, R]
 
 #external
 pub type DurableQueueF
@@ -188,17 +191,11 @@ pub type DurableQueueProcessResult
 pub type Encoded
 
 #external
-pub type HttpApiGroup
-
-#external
 pub type InMemoryThreshold
 pub fn InMemoryThreshold::from_raw_ref_value(@Effect.RawRefValue) -> Self?
 pub fn InMemoryThreshold::reference_id() -> String
 pub fn InMemoryThreshold::to_raw_ref_value(Self) -> @Effect.RawRefValue
 pub impl @Effect.UpstreamReference for InMemoryThreshold
-
-#external
-pub type RpcGroup
 
 #external
 pub type Success
@@ -272,9 +269,6 @@ pub impl @Effect.ServiceTag for WorkflowEngine
 
 #external
 pub type WorkflowEngineMakeUnsafeOut
-
-#external
-pub type WorkflowHttpApi
 
 #external
 pub type WorkflowInstance

@@ -298,7 +298,7 @@ extern "js" fn ffi_gql_req_query(req : @ffi.Js) -> String =
 
 ///|
 extern "js" fn ffi_gql_req_vars_json(req : @ffi.Js) -> String =
-  #| (req) => JSON.stringify(req.variables ?? null)
+  #| (req) => JSON.stringify(req.variables ?? null) ?? "null"
 
 ///|
 extern "js" fn ffi_gql_scripted_answer(

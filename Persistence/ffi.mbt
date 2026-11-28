@@ -51,9 +51,9 @@ extern "js" fn ffi_kvs_memory_make(
   #|     }),
   #|     getUint8Array: (k) => syncEff(() => {
   #|       const v = store.get(k);
-  #|       return v === undefined ? undefined : typeof v === "string" ? enc.encode(v) : v;
+  #|       return v === undefined ? undefined : typeof v === "string" ? enc.encode(v) : v.slice();
   #|     }),
-  #|     set: (k, v) => syncEff(() => { store.set(k, v); }),
+  #|     set: (k, v) => syncEff(() => { store.set(k, v instanceof Uint8Array ? v.slice() : v); }),
   #|     remove: (k) => syncEff(() => { store.delete(k); }),
   #|     clear: syncEff(() => { store.clear(); }),
   #|     clearPrefix: (pfx) => syncEff(() => {

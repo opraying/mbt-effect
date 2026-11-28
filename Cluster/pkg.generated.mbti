@@ -4,6 +4,7 @@ package "opraying/effect/Cluster"
 import {
   "moonbitlang/core/json",
   "opraying/effect/Config",
+  "opraying/effect/Crypto",
   "opraying/effect/Data",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
@@ -323,7 +324,7 @@ pub fn[T] sharding_registration_event_match_(ShardingRegistrationEvent, T) -> Un
 
 pub fn sharding_registration_event_singleton_registered(address~ : SingletonAddress) -> SingletonRegistered
 
-pub fn[RIn : @Sql.HasSqlClient] single_runner_layer(sharding_config? : @json.Json, runner_storage? : String) -> @Effect.Layer[SingleRunner, @Config.ConfigError, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Sql.HasSqlClient] single_runner_layer(sharding_config? : @json.Json, runner_storage? : String) -> @Effect.Layer[SingleRunner, @Config.ConfigError, RIn]
 
 pub fn singleton_address(shard_id~ : ShardId, name~ : String) -> SingletonAddress
 
@@ -357,19 +358,19 @@ pub fn[E, RIn : HasMessageStorage + HasRpcClientProtocol + HasRunnerHealth + Has
 
 pub fn[E, RIn : HasMessageStorage + HasRpcClientProtocol + HasRunnerStorage + HasShardingConfig] socket_runner_layer_client_only() -> @Effect.Layer[SocketRunner, E, RIn]
 
-pub fn[E, RIn : HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer() -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
+pub fn[E, RIn : @Crypto.HasDigest + HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer() -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
 
 pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_migrations(prefix? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, RIn : HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer_storage(prefix? : String) -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
+pub fn[E, RIn : @Crypto.HasDigest + HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer_storage(prefix? : String) -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
 
-pub fn[E, RIn : HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer_with(prefix? : String) -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
+pub fn[E, RIn : @Crypto.HasDigest + HasShardingConfig + @Sql.HasSqlClient] sql_message_storage_layer_with(prefix? : String) -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
 
-pub fn[E, R : HasGenerator + @Sql.HasSqlClient] sql_message_storage_make(prefix? : String) -> @Effect.Effect[SqlMessageStorageMakeResult, E, R]
+pub fn[E, R : @Crypto.HasDigest + HasGenerator + @Sql.HasSqlClient] sql_message_storage_make(prefix? : String) -> @Effect.Effect[SqlMessageStorageMakeResult, E, R]
 
-pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(prefix? : String) -> @Effect.Effect[Encoded, E, R]
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_storage_make_encoded(prefix? : String) -> @Effect.Effect[Encoded, E, R]
 
-pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(prefix? : String) -> @Effect.Effect[Encoded, E, R]
+pub fn[E, R : @Crypto.HasDigest + @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(prefix? : String) -> @Effect.Effect[Encoded, E, R]
 
 pub fn[R] sql_message_storage_migrations(prefix? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 

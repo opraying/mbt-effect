@@ -7,6 +7,11 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/Stream",
   "opraying/effect/State",
+  "opraying/effect/Crypto",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Rpc",
+  "opraying/effect/Sql",
 }
 
 supported_targets = "js"

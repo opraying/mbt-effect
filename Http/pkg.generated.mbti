@@ -80,7 +80,7 @@ pub fn[A] client_is_transient_error(A) -> Bool
 
 pub fn client_is_transient_response(HttpClientResponse) -> Bool
 
-pub fn[R, E, RIn] client_layer_merged_context(@Effect.Effect[HttpClient, E, R]) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn]
+pub fn[R, E] client_layer_merged_context(@Effect.Effect[HttpClient, E, R]) -> @Effect.Layer[@Effect.Provided[HttpClient], E, R]
 
 pub fn client_make_with((@Effect.Effect[HttpClientRequest, @Schema.Unknown, @Schema.Unknown]) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown], Preprocess) -> With
 
@@ -144,7 +144,7 @@ pub fn effect_scope_disable_close(@Effect.Scope) -> Unit
 
 pub fn effect_scope_transfer_to_stream(HttpServerResponse) -> HttpServerResponse
 
-pub fn[E, R] effect_to_handled(@Effect.Effect[HttpServerResponse, E, R], (HttpServerRequest, HttpServerResponse) -> @Effect.Effect[@Schema.Unknown, @Schema.Unknown, @Schema.Unknown], middleware? : HttpMiddleware) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] effect_to_handled(@Effect.Effect[HttpServerResponse, E, R], (HttpServerRequest, HttpServerResponse) -> @Effect.Effect[@Schema.Unknown, @Schema.Unknown, R], middleware? : HttpMiddleware) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] effect_to_web_handler(@Effect.Effect[HttpServerResponse, E, R], middleware? : HttpMiddleware) -> HttpEffectToWebHandlerOut
 

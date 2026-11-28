@@ -24,9 +24,9 @@ pub fn[A, E, R] retry_times(@Effect.Effect[A, E, R], Int32, while_? : (E) -> Boo
 
 pub fn set_input_type() -> ScheduleSetInputTypeOut
 
-pub fn[Out, In, E2, R, E, REnv] to_step_with_metadata(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, REnv]
+pub fn[Out, In, E2, E, R] to_step_with_metadata(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, R]
 
-pub fn[Out, In, E2, R, E, REnv] to_step_with_sleep(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, REnv]
+pub fn[Out, In, E2, E, R] to_step_with_sleep(Schedule[Out, In, E2, R]) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, R]
 
 // Errors
 

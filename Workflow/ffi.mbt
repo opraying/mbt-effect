@@ -172,37 +172,40 @@ extern "js" fn ffi_wf_export(spec : String, name : String) -> @ffi.Js =
   #| }
 
 ///|
-extern "js" fn ffi_wf_annotation_key(name : String) -> @ffi.Js =
-  #| (name) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Context").Service(name);
-  #| }
+fn ffi_wf_annotation_key(name : String) -> @ffi.Js {
+  @ffi.ffi_service_key(name)
+}
 
 ///|
-extern "js" fn ffi_wf_exit_succeed(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Exit").succeed(value);
-  #| }
+#module("effect/Exit")
+extern "js" fn ffi_wf_exit_succeed(value : @ffi.Js) -> @ffi.Js = "succeed"
 
 ///|
-extern "js" fn ffi_wf_exit_fail(error : @ffi.Js) -> @ffi.Js =
-  #| (error) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/Exit").fail(error);
-  #| }
+#module("effect/Exit")
+extern "js" fn ffi_wf_exit_fail(error : @ffi.Js) -> @ffi.Js = "fail"
 
 ///|
-extern "js" fn ffi_activity_typed_make(
+#module("effect/workflow/Activity")
+extern "js" fn ffi_activity_make_raw(opts : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_activity_make_opts(
   name : String,
   success : @ffi.Js,
   error : @ffi.Js,
   execute : @ffi.Js,
 ) -> @ffi.Js =
-  #| (name, success, error, execute) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/workflow/Activity").make({ name, success, error, execute });
-  #| }
+  #| (name, success, error, execute) => ({ name, success, error, execute })
+
+///|
+fn ffi_activity_typed_make(
+  name : String,
+  success : @ffi.Js,
+  error : @ffi.Js,
+  execute : @ffi.Js,
+) -> @ffi.Js {
+  ffi_activity_make_raw(ffi_activity_make_opts(name, success, error, execute))
+}
 
 ///|
 extern "js" fn ffi_activity_name(act : @ffi.Js) -> String =
