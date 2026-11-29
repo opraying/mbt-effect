@@ -16,7 +16,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const IR_SCHEMA_VERSION = 8
+const IR_SCHEMA_VERSION = 9
 const CACHE_PATH = "_build/tsrs-ir.json"
 const OPTION_FIELDS_CAP = 32
 const RETURN_FIELDS_CAP = 20
@@ -549,7 +549,7 @@ function splitUnionTop(str) {
   for (let i = 0; i < str.length; i++) {
     const ch = str[i]
     if (ch === "(" || ch === "<" || ch === "[" || ch === "{") depth++
-    else if (ch === ")" || ch === ">" || ch === "]" || ch === "}") depth--
+    else if (ch === ")" || (ch === ">" && str[i - 1] !== "=") || ch === "]" || ch === "}") depth--
     if (ch === "|" && depth === 0) {
       parts.push(cur.trim())
       cur = ""
@@ -1556,6 +1556,10 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
     return { optionFields: undefined, skippedLargeOptions: undefined }
   }
   if (checker.getSignaturesOfType(objTy, Sync.SignatureKind.Call).length > 0) {
+    return { optionFields: undefined, skippedLargeOptions: undefined }
+  }
+  const objSym = objTy.getSymbol?.() ?? objTy.symbol
+  if (Boolean(objSym?.flags & Sync.SymbolFlags.Class)) {
     return { optionFields: undefined, skippedLargeOptions: undefined }
   }
   const props = checker.getPropertiesOfType(objTy)

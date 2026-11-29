@@ -931,4 +931,48 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
     calculate_next_run_from_previous=true,
     skip_if_older_than=@Effect.Duration::minutes(5),
   )
+
+  let sid_ms = @Cluster.shard_id_make("default", 0)
+  let ea_ms = @Cluster.entity_address_make(
+    @Cluster.EntityAddressOptionsHandle::make(
+      shard_id=sid_ms,
+      entity_type="Orders",
+      entity_id="ord-1",
+    ),
+  )
+  let sf_ms = @Cluster.snowflake_make(
+    machine_id=1.0,
+    sequence=1.0,
+    timestamp=1.0,
+  )
+  let noop_ms = @Cluster.message_storage_noop()
+  let ms_prog : @Effect.Effect[
+    (@Cluster.Snowflake?, Int32),
+    @Cluster.ClusterError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let pk_opts = @Cluster.MessageStorageOptionsHandle::for_primary_key(
+      address=ea_ms,
+      tag="Get",
+      id="pk-1",
+    )
+    let pk_hit = noop_ms.request_id_for_primary_key(pk_opts).bind(g)
+    let addr_opts = @Cluster.MessageStorageOptionsHandle::for_address(
+      address=ea_ms,
+      tag="Get",
+    )
+    let reqs = noop_ms.requests_for_address(addr_opts).bind(g)
+    noop_ms
+    .clear_replies(
+      sf_ms,
+      options=@Cluster.MessageStorageOptionsHandle::clear_replies(
+        expected_reply_id=sf_ms,
+      ),
+    )
+    .bind(g)
+    (pk_hit, reqs.length())
+  })
+  let (pk_hit, req_len) = ms_prog |> @Async.wait
+  assert_true(pk_hit is None)
+  assert_eq(req_len, 0)
 }

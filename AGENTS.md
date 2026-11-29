@@ -24,14 +24,14 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | `Cli/`, `Encoding/`, `Crypto/`, `Jose/`, `Socket/` | `Flag`, `Argument`, `Command`, `prompt_builders.mbt`; `Base64`, `Base64Url`, `Hex`, `Toml`, `Yaml`, `Ini`, `Json5`, `Jsonc`, `Csv`, streaming `Ndjson` (`ndjson_{encode,decode}_bytes`), `Sse`; WebCrypto `Digest`/`Mac`/`Aead`/`Signature`/`SecureRandom`; separate `Jose/` (`Jwt`, `Jwk`, `Jwks`, `Jws`, `Jwe`); duplex `Socket`, `SocketError`, `DatagramSocketError` |
 | `GraphQL/`, `Protobuf/`, `Data/`, `Testing/`, `DevTools/` | Schema-typed GraphQL `Operation`/`Subscription`/`GraphQLGroup`/`GraphQLClient`/`GraphQLProtocol`/`Resolver`; binary `ProtobufWriter`/`ProtobufReader`/`DescriptorRegistry`/`ProtobufMessage`; `JsonPatch`, `JsonPointer`, `Cron`, `SemVer`/`SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`, `ToDateTimeInput`, `PartsWithWeekday`); schema-driven `Arbitrary`, `TestConsole`, `TestClock`; `DevTools/` |
 | `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices` |
-| `Chat/`, `Net/`, `Workers/` | Expanded `effect/*` subpath domains (`effect/chat/*`, `effect/net/*`, `effect/workers/*`) completing 26/26 `effect@4.1.5` domain coverage |
-| `Platform*/`, `OpenTelemetry/`, `Vitest/`, `Atom{React,Solid,Vue}/`, `Sql*/`, `Ai*/` | All 24 official `@effect/*@4.1.5` ecosystem packages generated via `tsrs` semantic IR (`gen-effect.mjs`): static `#module("@effect/...")` on 148 peer-free modules + lazy dynamic `import()` strictly on peer-dep modules & constant `Layer` exports, plus curated typed config/layer builders |
+| `Chat/`, `Net/`, `Workers/` | Expanded `effect/*` subpath domains (`effect/chat/*`, `effect/net/*`, `effect/workers/*`) completing 26/26 `effect@4.1.7` domain coverage |
+| `Platform*/`, `OpenTelemetry/`, `Vitest/`, `Atom{React,Solid,Vue}/`, `Sql*/`, `Ai*/` | All 24 official `@effect/*@4.1.7` ecosystem packages generated via `tsrs` semantic IR (`gen-effect.mjs`): static `#module("@effect/...")` on 148 peer-free modules + lazy dynamic `import()` strictly on peer-dep modules & constant `Layer` exports, plus curated typed config/layer builders |
 | `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only library package that imports `moonbitlang/core/async` |
 | `Interop/` | `TaggedError`, `tagged` / `tagged_plain`, `JsError`, `decode_error` / `encode_error`: only for MoonBit modules called from TypeScript |
 | `examples/app/`, `examples/workbench/`, `examples/combinators/` | 100% MoonBit applications (`app`: notes; `workbench`: 16-package Holt rehearsal; `combinators`: 8-stage combinator cookbook); `expected.txt` is their verified output |
 | `examples/module/` | MoonBit module -> `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
 | `tests/inference/` | `prelude.mbt` + 95 `cases/*.mbt`, each with an `// expect:` header |
-| `tests/schema_derive/`, `tests/service_derive/`, `tests/infer-env/`, `tests/phase9_verify/` | Fixtures for `gen-schema`, `gen-service`, `infer-env`, and end-to-end Phase 9–11 runtime/ABI verification |
+| `tests/infer-env/`, `tests/phase9_verify/` | Fixtures for `infer-env` and end-to-end Phase 9–11 runtime/ABI verification |
 | `scripts/` | `effect-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `api-snapshot.sh`, `abi.mjs`, `check-extern-abi.mjs`, `check-ref-defaults.mjs`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs`, `TRANSLATOR.md` |
 
 ## Invariants
@@ -70,7 +70,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | # | Situation | Command (run from repo root) | Forbidden substitutes |
 | --- | --- | --- | --- |
 | R1 | Inner loop: regenerate one package after a generator/manifest edit | `./scripts/effect-build.sh generate <Pkg> --with-deps` then `./scripts/effect-build.sh check` | `for p in …; generate $p`; `ci.sh` |
-| R2 | Regenerate all checked-in generated files (`gen-effect` + `gen-schema` + `gen-service`) | `./scripts/effect-build.sh generate` then `./scripts/effect-build.sh check` | per-package generate loops; deleting `_build/tsrs-ir.json` first |
+| R2 | Regenerate all checked-in generated files (`gen-effect`) | `./scripts/effect-build.sh generate` then `./scripts/effect-build.sh check` | per-package generate loops; deleting `_build/tsrs-ir.json` first |
 | R3 | Whole-module 0-warning check after any `.mbt` edit (no generate) | `./scripts/effect-build.sh check` | per-package `moon check` loop; whole `ci.sh` |
 | R4 | Runtime tests (debug, or `--release` when JS object shape matters) | `./scripts/effect-build.sh test` / `./scripts/effect-build.sh test --release` | — |
 | R5 | Tree, ABI, ref-default, inference & parity invariants | `./scripts/check-tree.sh` + `./scripts/effect-build.sh extern-abi` + `ref-defaults` + `inference` + `parity --signatures --check` | skipping `--check` after generator/ABI edits |
@@ -79,7 +79,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 | R8 | Missing / superfluous `R` bounds in application code | `./scripts/effect-build.sh infer-env --prune --structs [path]` | hand-editing dozens of `Has*` bounds |
 | R9 | Anything under `examples/`, or `gen-dts.mjs` | `./scripts/effect-build.sh example` | skipping `consumer.ts` `tsc` check |
 | R10 | Bundle host-global contract & Hermes bytecode v100 | `./scripts/effect-build.sh hermes` | claiming `.hbc` was executed on Hermes VM |
-| R11 | Public API diff vs baseline (`0.3.0`) | `./scripts/api-snapshot.sh diff` (after `moon info --target js`) | — |
+| R11 | Public API diff vs baseline (`0.4.3`) | `./scripts/api-snapshot.sh diff` (after `moon info --target js`) | — |
 | R14 | Force regeneration bypassing IR cache (`_build/tsrs-ir.json`) | `./scripts/effect-build.sh generate --force` | `rm -rf _build` as the first move |
 | R15 | Refresh a single upstream package | `./scripts/effect-build.sh generate <Pkg>` | a full `gen-effect` regeneration |
 
@@ -97,5 +97,5 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check,
 - **Write-if-changed**: `gen-effect.mjs` only writes `*.generated.mbt` when formatted content actually differs, preserving mtimes so warm `moon check` stays incremental.
 - **IR cache & determinism**: `tsrs-ir.mjs` caches IR v8 at `_build/tsrs-ir.json` keyed on schema version and lockfile/package state; pass `--force` (R14) rather than deleting `_build/`.
 - **Single-process `check`**: `effect-build.sh check` runs one `moon check --deny-warn --target js` invocation (never a shell loop).
-- **Regression check**: After editing `scripts/{effect-build,ci,pack-sdk,check-tree,test-sdk-consumer,new-app}.sh` or `scripts/{tsrs-ir,gen-effect,gen-schema,gen-service,abi}.mjs`, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only effect --compare ../../mbt-platforms/.bench/after-opt.json`.
+- **Regression check**: After editing `scripts/{effect-build,ci,pack-sdk,check-tree,test-sdk-consumer,new-app}.sh` or `scripts/{tsrs-ir,gen-effect,abi}.mjs`, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only effect --compare ../../mbt-platforms/.bench/after-opt.json`.
 - **Translator contract**: Every emitter or ABI rule change must stay synchronized with [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).

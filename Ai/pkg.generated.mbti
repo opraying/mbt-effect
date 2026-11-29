@@ -278,6 +278,10 @@ pub fn[E, R] record_tool_arguments() -> @Effect.Effect[RecordToolArguments, E, R
 
 pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R]
 
+pub fn[R] skill_from_files(Map[String, String]) -> @Effect.Effect[Skill, @Effect.IllegalArgumentError, R]
+
+pub fn skill_make(frontmatter~ : @json.Json, instructions~ : String, files? : Map[String, String]) -> Skill
+
 pub fn[R : HasLanguageModel] stream_text(Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
 
 pub fn[R : HasLanguageModel + HasToolHandlers] stream_text_with_tools(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Stream.Stream[StreamChunk, Error, R]
@@ -326,7 +330,7 @@ pub fn toolkit_stringify_tool_arguments(@json.Json) -> String
 
 pub fn toolkit_stringify_tool_arguments_unknown(@Schema.Unknown) -> String
 
-pub fn[E, R : @Http.HasHttpClient] workload_identity_make(token_url~ : String, identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], exchange_request~ : (@Http.HttpClientRequest, String) -> @Http.HttpClientRequest) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
+pub fn[E, R : @Http.HasHttpClient] workload_identity_make(token_url~ : String, identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], exchange_request~ : (@Http.HttpClientRequest, String) -> @Http.HttpClientRequest, default_expires_in? : @Effect.Duration) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
 
 // Errors
 pub(all) suberror AiError {
@@ -852,6 +856,15 @@ pub impl @Effect.ServiceTag for RunInput
 
 #external
 pub type Service
+
+#external
+pub type Skill
+pub fn Skill::instructions(Self) -> String
+pub fn Skill::to_files(Self) -> SkillToFilesOut
+
+#external
+pub type SkillToFilesOut
+pub fn SkillToFilesOut::skill_md(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum StreamChunk {

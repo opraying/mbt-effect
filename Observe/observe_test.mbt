@@ -492,3 +492,40 @@ test "Observe: Clock nanos, LogLevel::values, Logger presets, Metric interface, 
     signals=["traces", "logs"],
   )
 }
+
+///|
+struct OtlpLoggerEnv {
+  http : @Effect.Provided[@Http.HttpClient]
+  ser : @Effect.Provided[@Observe.OtlpSerialization]
+}
+
+///|
+impl @Http.HasHttpClient for OtlpLoggerEnv with fn http_client_cap(self) {
+  self.http
+}
+
+///|
+impl @Observe.HasOtlpSerialization for OtlpLoggerEnv with fn otlp_serialization_cap(
+  self,
+) {
+  self.ser
+}
+
+///|
+test "Observe: OtlpLogger restored options (resource, headers, export_interval, shutdown_timeout)" {
+  let _mk = fn(http, ser) { OtlpLoggerEnv::{ http, ser, } }
+  ignore(_mk)
+  let _layer : @Effect.Layer[
+    @Effect.Provided[@Observe.Flusher],
+    @Effect.NoError,
+    OtlpLoggerEnv,
+  ] = @Observe.otlp_logger_layer(
+    url="http://127.0.0.1:4318/v1/logs",
+    resource={ "serviceName": "mbt-test" },
+    headers=@Http.Headers::from_map({ "x-otlp": "1" }),
+    export_interval=@Effect.Duration::seconds(2),
+    shutdown_timeout=@Effect.Duration::seconds(3),
+    exclude_log_spans=true,
+    merge_with_existing=false,
+  )
+}

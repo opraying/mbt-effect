@@ -16,7 +16,7 @@ import {
 // Values
 pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[ClientAbort, E, R]
 
-pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(retry_transient_errors? : Bool, on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
+pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(ping_interval? : @Effect.Duration, ping_timeout? : @Effect.Duration, retry_transient_errors? : Bool, on_transient_error? : (RpcTransportError) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
 
 pub fn[RIn] client_layer_protocol_worker(RpcClientOptionsHandle) -> @Effect.Layer[@Effect.Provided[Protocol], @Effect.UpstreamError, RIn]
 
@@ -24,7 +24,7 @@ pub fn[E, R : @Effect.HasScope] client_make_no_serialization(RpcGroup, RpcClient
 
 pub fn[E, R] client_make_protocol_http(@Http.HttpClient, options? : RpcClientOptionsHandle) -> @Effect.Effect[RpcClientMakeProtocolHttpResult, E, R]
 
-pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(retry_transient_errors? : Bool, on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[RpcClientMakeProtocolSocketResult, E, R]
+pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(ping_interval? : @Effect.Duration, ping_timeout? : @Effect.Duration, retry_transient_errors? : Bool, on_transient_error? : (RpcTransportError) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[RpcClientMakeProtocolSocketResult, E, R]
 
 pub fn[R : @Effect.HasScope] client_make_protocol_worker(RpcClientOptionsHandle) -> @Effect.Effect[RpcClientMakeProtocolWorkerResult, @Effect.UpstreamError, R]
 
@@ -108,7 +108,7 @@ pub fn serialization_ndjson() -> RpcSerialization
 
 pub fn server_client(Int32) -> ServerClient
 
-pub fn[E, RIn : HasProtocol] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[E, RIn : HasProtocol] server_layer(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool, on_disconnect? : (Double) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn : HasRpcSerialization] server_layer_http(RpcServerOptionsHandle) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
@@ -122,7 +122,7 @@ pub fn[E, RIn : HasRpcSerialization] server_layer_protocol_websocket(RpcServerOp
 
 pub fn[RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[@Effect.Provided[Protocol], @Effect.UpstreamError, RIn]
 
-pub fn[E, R : HasProtocol] server_make(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R : HasProtocol] server_make(RpcGroup, disable_tracing? : Bool, span_prefix? : String, span_attributes? : Map[String, @json.Json], disable_fatal_defects? : Bool, on_disconnect? : (Double) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R : @Effect.HasScope] server_make_no_serialization(RpcGroup, RpcServerOptionsHandle) -> @Effect.Effect[RpcServer, E, R]
 

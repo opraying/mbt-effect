@@ -15,7 +15,7 @@ pub fn[A] datagram_socket_is_datagram_socket_error(A) -> Bool
 
 pub fn datagram_socket_make(DatagramSocketOptionsHandle) -> DatagramSocket
 
-pub fn[E, R] datagram_socket_make_from_backing_socket((BackingEvents) -> @Effect.Effect[BackingSocket, DatagramSocketError, R], options? : DatagramSocketOptions) -> @Effect.Effect[DatagramSocket, E, R]
+pub fn[E, R] datagram_socket_make_from_backing_socket((BackingEvents) -> @Effect.Effect[BackingSocket, DatagramSocketError, R], receive_buffer? : @json.Json, on_error? : (DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
 
 pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[@Effect.Provided[WebSocketConstructor], E, RIn]
 
@@ -133,10 +133,6 @@ pub fn DatagramSocketErrorReason::output(Self, &Logger) -> Unit
 pub fn DatagramSocketErrorReason::to_repr(Self) -> @debug.Repr
 pub fn DatagramSocketErrorReason::to_string(Self) -> String
 pub impl Show for DatagramSocketErrorReason
-
-#external
-pub type DatagramSocketOptions
-pub fn DatagramSocketOptions::from_json(@json.Json) -> Self
 
 #external
 pub type DatagramSocketOptionsHandle

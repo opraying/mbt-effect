@@ -54,9 +54,9 @@ pub fn[R] jwk_import_public(JwkJwk, String) -> @Effect.Effect[PublicKey, JoseErr
 
 pub fn[R] jwk_import_spki(String, String, kid? : String) -> @Effect.Effect[PublicKey, JoseError, R]
 
-pub fn[R : @Crypto.HasDigest] jwk_thumbprint(ThumbprintInput, hash? : String) -> @Effect.Effect[String, JoseError, R]
+pub fn[R : @Crypto.HasDigest] jwk_thumbprint(ThumbprintInput, String?) -> @Effect.Effect[String, JoseError, R]
 
-pub fn[R : @Crypto.HasDigest] jwk_thumbprint_uri(ThumbprintInput, hash? : String) -> @Effect.Effect[String, JoseError, R]
+pub fn[R : @Crypto.HasDigest] jwk_thumbprint_uri(ThumbprintInput, String?) -> @Effect.Effect[String, JoseError, R]
 
 pub fn[E, R : HasJwks] jwks() -> @Effect.Effect[Jwks, E, R]
 

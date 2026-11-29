@@ -381,14 +381,6 @@ extern "js" fn ffi_mcp_server_completion(
   #| (srv, ref, name, value, args) => srv.completion(args === undefined ? { ref, argument: { name, value } } : { ref, argument: { name, value }, context: { arguments: args } })
 
 ///|
-extern "js" fn ffi_mcp_skill_options_make(
-  uri : String,
-  files : @ffi.Js,
-  annotations : @ffi.Js,
-) -> @ffi.Js =
-  #| (uri, files, annotations) => annotations === undefined ? { uri, files } : { uri, files, annotations }
-
-///|
 extern "js" fn ffi_mcp_server_options_make(
   name : String,
   version : String,

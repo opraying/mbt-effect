@@ -3546,3 +3546,52 @@ pub fn SingletonAddress::shard_id(self : SingletonAddress) -> ShardId {
 pub fn SingletonAddress::name(self : SingletonAddress) -> String {
   ffi_cl_get_prop(@ffi.js(self), "name").cast()
 }
+
+// -----------------------------------------------------------------------------
+// MessageStorageOptionsHandle constructors
+// -----------------------------------------------------------------------------
+
+///|
+/// Build options for `MessageStorage::request_id_for_primary_key`.
+///
+/// - **Extension**: Typed options builder for `MessageStorage.requestIdForPrimaryKey`.
+pub fn MessageStorageOptionsHandle::for_primary_key(
+  address~ : EntityAddress,
+  tag~ : String,
+  id~ : String,
+) -> MessageStorageOptionsHandle {
+  let obj = ffi_cl_new_obj()
+  ffi_cl_set_prop(obj, "address", @ffi.js(address))
+  ffi_cl_set_prop(obj, "tag", @ffi.js(tag))
+  ffi_cl_set_prop(obj, "id", @ffi.js(id))
+  obj.cast()
+}
+
+///|
+/// Build options for `MessageStorage::requests_for_address`.
+///
+/// - **Extension**: Typed options builder for `MessageStorage.requestsForAddress`.
+pub fn MessageStorageOptionsHandle::for_address(
+  address~ : EntityAddress,
+  tag~ : String,
+) -> MessageStorageOptionsHandle {
+  let obj = ffi_cl_new_obj()
+  ffi_cl_set_prop(obj, "address", @ffi.js(address))
+  ffi_cl_set_prop(obj, "tag", @ffi.js(tag))
+  obj.cast()
+}
+
+///|
+/// Build options for `MessageStorage::clear_replies`.
+///
+/// - **Extension**: Typed options builder for `MessageStorage.clearReplies`.
+pub fn MessageStorageOptionsHandle::clear_replies(
+  expected_reply_id? : Snowflake,
+) -> MessageStorageOptionsHandle {
+  let obj = ffi_cl_new_obj()
+  match expected_reply_id {
+    Some(id) => ffi_cl_set_prop(obj, "expectedReplyId", @ffi.js(id))
+    None => ()
+  }
+  obj.cast()
+}

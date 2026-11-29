@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn[E, R] close_timeout_override() -> @Effect.Effect[CloseTimeout?, E, R]
+
 pub fn[E, R : HasCollector] collector() -> @Effect.Effect[Collector, E, R]
 
 pub fn shared_memory_is_available() -> Bool
@@ -63,6 +65,13 @@ pub fn WorkerError::unknown(String) -> Self
 pub impl Show for WorkerError
 
 // Types and methods
+#external
+pub type CloseTimeout
+pub fn CloseTimeout::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CloseTimeout::reference_id() -> String
+pub fn CloseTimeout::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CloseTimeout
+
 #external
 pub type Collector
 pub fn[E, R] Collector::add_all(Self, ArrayView[Transferable]) -> @Effect.Effect[Unit, E, R]

@@ -1746,9 +1746,13 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
     }
 
+    const unwrappedRecS =
+      ctx?.modSpec === "effect/ai/Skill" && /^Readonly<([\s\S]+)>$/.test(s)
+        ? /^Readonly<([\s\S]+)>$/.exec(s)[1].trim()
+        : s
     const mRec =
-      /^(?:ReadonlyRecord|Record)<string,\s*([\s\S]+)>$/.exec(s) ||
-      /^\{\s*(?:readonly\s+)?\[[A-Za-z_$][\w$]*\s*:\s*string\]\s*:\s*([^;{}]+?)\s*;?\s*\}$/.exec(s)
+      /^(?:ReadonlyRecord|Record)<string,\s*([\s\S]+)>$/.exec(unwrappedRecS) ||
+      /^\{\s*(?:readonly\s+)?\[[A-Za-z_$][\w$]*\s*:\s*string\]\s*:\s*([^;{}]+?)\s*;?\s*\}$/.exec(unwrappedRecS)
     if (mRec) {
       const recValRaw = mRec[1].trim()
       if (pos === "in" && /^\([^)]*\)\s*=>/.test(recValRaw)) return undefined
@@ -3206,7 +3210,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           callExprs.push(ex)
           directCallExprs.push(ex)
         }
-      } else if (p.optional) {
+      } else if (p.optional && !candidateFields.some((f) => !f.optional)) {
         const optBase = mapped.baseMapped ?? mapped
         const paramType = outermostParamMbtType(optBase)
         mbtParams.push(`${pn}? : ${paramType}`)

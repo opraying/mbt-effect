@@ -566,9 +566,10 @@ test "HttpApi: annotations, RedactedNames, get_slot_parse_options, HttpApiEndpoi
   assert_eq(rn.query(), Some(["qSecret", "/^qSecret\\[/i"]))
   assert_eq(rn.headers(), Some(["authorization"]))
   assert_true(rn.params() is None)
-  assert_eq(@HttpApi.get_endpoint_redacted_params(api2, grp2, ep_get_raw), [
-    "id",
-  ])
+  assert_eq(@HttpApi.get_endpoint_redacted_params(api2, grp2, ep_get_raw), {
+    names: ["id"],
+    all: false,
+  })
   let spo = @HttpApi.get_slot_parse_options(api2.annotations())
   assert_eq(spo.has_slot("params"), false)
 

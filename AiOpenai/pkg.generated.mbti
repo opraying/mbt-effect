@@ -40,13 +40,13 @@ pub fn[E, R : HasOpenAiClientGenerated] open_ai_client_generated() -> @Effect.Ef
 
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClientGenerated], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig) -> @Effect.Layer[@Effect.Provided[OpenAiClientGenerated], @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClientGenerated], @Config.ConfigError, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] open_ai_client_generated_make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[OpenAiClient, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
 
 pub fn[E, RIn : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_client_layer_web_socket_mode() -> @Effect.Layer[@Effect.Provided[OpenAiSocket], E, RIn]
 

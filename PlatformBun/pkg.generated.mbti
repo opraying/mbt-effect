@@ -191,15 +191,15 @@ pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], BunStreamOpt
 
 pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
 
-pub fn[E, R] stream_to_array_buffer(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[ArrayBuffer, E, R]
+pub fn[E, R] stream_to_array_buffer(LazyArg, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[ArrayBuffer, E, R]
 
 pub fn[E, R] stream_to_readable(@Stream.Stream[String, E, R]) -> @Effect.Effect[Readable, E, R]
 
 pub fn[E] stream_to_readable_never(@Stream.Stream[String, E, @Effect.NoEnv]) -> Readable
 
-pub fn[E, R] stream_to_string(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[String, E, R]
+pub fn[E, R] stream_to_string(LazyArg, encoding? : String, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[String, E, R]
 
-pub fn[E, R] stream_to_uint8_array(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[Bytes, E, R]
+pub fn[E, R] stream_to_uint8_array(LazyArg, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[Bytes, E, R]
 
 pub fn[E, RIn] terminal_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Terminal], E, RIn]
 

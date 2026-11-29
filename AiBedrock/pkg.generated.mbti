@@ -24,7 +24,7 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon
 
 pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config(region? : AiBedrockConfig, api_url? : AiBedrockConfig, access_key_id? : AiBedrockConfig, secret_access_key? : AiBedrockConfig, session_token? : AiBedrockConfig, api_key? : AiBedrockConfig) -> @Effect.Layer[@Effect.Provided[AmazonBedrockClient], @Config.ConfigError, RIn]
 
-pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config_2(region? : AiBedrockConfig, api_url? : AiBedrockConfig, access_key_id? : AiBedrockConfig, secret_access_key? : AiBedrockConfig, session_token? : AiBedrockConfig, api_key? : AiBedrockConfig) -> @Effect.Layer[@Effect.Provided[AmazonBedrockClient], @Config.ConfigError, RIn]
+pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config_2(region? : AiBedrockConfig, api_url? : AiBedrockConfig, access_key_id? : AiBedrockConfig, secret_access_key? : AiBedrockConfig, session_token? : AiBedrockConfig, api_key? : AiBedrockConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[AmazonBedrockClient], @Config.ConfigError, RIn]
 
 pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make(AmazonBedrockClientOptions) -> @Effect.Effect[AmazonBedrockClient, E, R]
 

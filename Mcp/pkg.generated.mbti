@@ -75,13 +75,13 @@ pub fn[E, R : HasMcpServer] server_register_prompt(McpServerOptionsHandle) -> @E
 
 pub fn[E, R : HasMcpServer] server_register_resource(uri~ : String, name~ : String, description? : String, mime_type? : String, audience? : ArrayView[String], priority? : Double, content~ : @Effect.Effect[String, E, R], annotations? : @Effect.Context) -> @Effect.Effect[Unit, E, R]
 
-pub fn[R : HasMcpServer] server_register_skill(SkillOptions) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
+pub fn[R : HasMcpServer] server_register_skill(@Ai.Skill, uri~ : String, annotations? : @Effect.Context) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
 pub fn[E, R : HasMcpServer] server_register_toolkit(@Ai.Toolkit, options? : ToolkitOptions) -> @Effect.Effect[Unit, E, R]
 
 pub fn[R : HasMcpServer] server_run(McpServerOptionsHandle) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
-pub fn[RIn : HasMcpServer] server_skill(SkillOptions) -> @Effect.Layer[@Effect.NoEnv, @Effect.IllegalArgumentError, RIn]
+pub fn[RIn : HasMcpServer] server_skill(@Ai.Skill, uri~ : String, annotations? : @Effect.Context) -> @Effect.Layer[@Effect.NoEnv, @Effect.IllegalArgumentError, RIn]
 
 pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
 
@@ -183,10 +183,6 @@ pub fn[E, ROut, RIn] McpServerOptionsHandle::make(name~ : String, version~ : Str
 #external
 pub type McpTestOptionsHandle
 pub fn McpTestOptionsHandle::make(protocols~ : ArrayView[@Schema.Unknown], skills? : Bool) -> Self
-
-#external
-pub type SkillOptions
-pub fn SkillOptions::make(uri~ : String, files~ : Map[String, String], annotations? : @Effect.Context) -> Self
 
 #external
 pub type Tool

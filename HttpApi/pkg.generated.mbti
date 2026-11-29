@@ -76,7 +76,7 @@ pub fn[E, R : HasFormat] format() -> @Effect.Effect[Format, E, R]
 
 pub fn get_endpoint_redacted_names(HttpApi, ApiGroup, HttpApiEndpoint) -> RedactedNames?
 
-pub fn get_endpoint_redacted_params(HttpApi, ApiGroup, HttpApiEndpoint) -> Array[String]
+pub fn get_endpoint_redacted_params(HttpApi, ApiGroup, HttpApiEndpoint) -> EndpointRedactedParams
 
 pub fn get_slot_parse_options(@Effect.Context) -> SlotParseOptions
 
@@ -371,6 +371,12 @@ pub fn[R] EndpointHandler::lift(Self) -> EndpointHandlerIn[R]
 
 pub struct EndpointHandlerIn[R] {
   // private fields
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EndpointRedactedParams {
+  names : Array[String]
+  all : Bool
 }
 
 #external

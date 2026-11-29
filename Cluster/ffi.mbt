@@ -489,6 +489,7 @@ extern "js" fn ffi_cl_noop_storage_obj_fixed(
   #|   repliesFor: () => effEmpty,
   #|   repliesForUnfiltered: () => effEmpty,
   #|   requestIdForPrimaryKey: () => effNone,
+  #|   requestsForAddress: () => effEmpty,
   #|   unprocessedMessages: () => effEmpty,
   #|   unprocessedMessagesById: () => effEmpty,
   #|   resetAddress: () => effVoid,

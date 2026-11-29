@@ -33,7 +33,7 @@ pub fn[E, R : HasOpenRouterClient] open_router_client() -> @Effect.Effect[OpenRo
 
 pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], E, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], @Config.ConfigError, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] open_router_client_make(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 

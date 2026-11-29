@@ -123,6 +123,10 @@ pub fn pg_types_cidr(String?) -> Parameter
 
 pub fn pg_types_date(String?) -> Parameter
 
+pub fn pg_types_datemultirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_daterange(lower~ : String, upper~ : String, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
+
 pub fn pg_types_decode(Bytes, Int32, Int32, registry? : @Chat.Registry) -> Result[@Schema.Unknown, CodecError]
 
 pub fn[V] pg_types_encode(V, Int32, registry? : @Chat.Registry) -> Result[Bytes, CodecError]
@@ -139,7 +143,15 @@ pub fn pg_types_int2(Double?) -> Parameter
 
 pub fn pg_types_int4(Double?) -> Parameter
 
+pub fn pg_types_int4multirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_int4range(lower~ : Double, upper~ : Double, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
+
 pub fn pg_types_int8(Int64?) -> Parameter
+
+pub fn pg_types_int8multirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_int8range(lower~ : Int64, upper~ : Int64, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
 
 pub fn pg_types_interval(months~ : Double, days~ : Double, microseconds~ : Int64) -> Parameter
 
@@ -159,6 +171,10 @@ pub fn pg_types_name(String?) -> Parameter
 
 pub fn pg_types_numeric(String?) -> Parameter
 
+pub fn pg_types_nummultirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_numrange(lower~ : String, upper~ : String, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
+
 pub fn pg_types_oid(Double?) -> Parameter
 
 pub fn[A] pg_types_register(Int32, @Schema.Schema[A, @Schema.Unknown]) -> Unit
@@ -172,6 +188,14 @@ pub fn pg_types_timestamp(Double?) -> Parameter
 pub fn pg_types_timestamptz(Double?) -> Parameter
 
 pub fn pg_types_timetz(String?) -> Parameter
+
+pub fn pg_types_tsmultirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_tsrange(lower~ : Double, upper~ : Double, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
+
+pub fn pg_types_tstzmultirange(ArrayView[Range]) -> Parameter
+
+pub fn pg_types_tstzrange(lower~ : Double, upper~ : Double, lower_inclusive~ : Bool, upper_inclusive~ : Bool, empty~ : Bool) -> Parameter
 
 pub fn pg_types_unregister(Int32) -> Unit
 
@@ -237,6 +261,7 @@ pub fn[R] PgClient::notify(Self, String, String) -> @Effect.Effect[Unit, @Sql.Sq
 pub fn[A, B, C, T, E] PgClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> PgClientOnDialectOut
 pub fn[A, B, C, T, E, F] PgClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> PgClientOnDialectOrElseOut
 pub fn PgClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[R] PgClient::query_text_values(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Effect.Effect[TextResult, @Sql.SqlError, R]
 pub fn[A, E, R] PgClient::reactive(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Stream.Stream[A, E, R]
 pub fn[A, E, R : @Effect.HasScope] PgClient::reactive_mailbox(Self, ArrayView[String], @Effect.Effect[A, E, R]) -> @Effect.Effect[@State.Dequeue, E, R]
 pub fn PgClient::service_id() -> String
@@ -279,6 +304,7 @@ pub type PgClientWithoutTransformsOut
 pub type PgConnection
 pub fn[R : @Effect.HasScope] PgConnection::listen(Self, String) -> @Effect.Effect[@State.Dequeue, @Sql.SqlError, R]
 pub fn[R] PgConnection::query(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[SqlPgResult, @Sql.SqlError, R]
+pub fn[R] PgConnection::query_text_values(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[TextResult, @Sql.SqlError, R]
 pub fn[R] PgConnection::query_values(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[Array[Array[@Schema.Unknown]], @Sql.SqlError, R]
 pub fn PgConnection::service_id() -> String
 pub fn[R] PgConnection::stream(Self, String, params? : ArrayView[@Schema.Unknown]) -> @Stream.Stream[@Sql.Row, @Sql.SqlError, R]
@@ -304,6 +330,9 @@ pub type PgProtocolOptionsHandle
 pub type PgTypesEncodeParameterOutOk
 
 #external
+pub type Range
+
+#external
 pub type SqlPgConfig
 pub fn SqlPgConfig::from_json(@json.Json) -> Self
 
@@ -313,6 +342,12 @@ pub fn SqlPgResult::command(Self) -> String
 pub fn SqlPgResult::oid(Self) -> Double?
 pub fn SqlPgResult::row_count(Self) -> Int32
 pub fn SqlPgResult::rows(Self) -> Array[@Sql.Row]
+
+#external
+pub type TextResult
+pub fn TextResult::command(Self) -> String
+pub fn TextResult::oid(Self) -> Double?
+pub fn TextResult::row_count(Self) -> Double
 
 #external
 pub type ValueSink

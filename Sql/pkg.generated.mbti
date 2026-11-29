@@ -59,6 +59,8 @@ pub fn[E, R] safe_integers() -> @Effect.Effect[SafeIntegers, E, R]
 
 pub fn[R] schema_find_non_empty(SqlSchemaOptionsHandle, SqlSchemaRequest) -> @Effect.Effect[Array[SqlSchemaFindNonEmptyResultItem], Error, R]
 
+pub fn[E, R] span_name_generator_override() -> @Effect.Effect[SpanNameGenerator?, E, R]
+
 pub fn[E, R] span_propagation_enabled() -> @Effect.Effect[SpanPropagationEnabled, E, R]
 
 pub fn[E, R : HasSqlClient] sql_client() -> @Effect.Effect[SqlClient, E, R]
@@ -262,6 +264,13 @@ pub type Segment
 
 #external
 pub type Service
+
+#external
+pub type SpanNameGenerator
+pub fn SpanNameGenerator::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn SpanNameGenerator::reference_id() -> String
+pub fn SpanNameGenerator::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for SpanNameGenerator
 
 pub(all) struct SpanPropagationEnabled(Bool)
 pub fn SpanPropagationEnabled::default_value() -> Self

@@ -1121,18 +1121,31 @@ pub fn get_endpoint_redacted_names(
 }
 
 ///|
-/// Resolve merged redacted path parameter names for `endpoint` (`HttpApi.getEndpointRedactedParams`).
+/// Resolved redacted path parameters for an HTTP API endpoint (`getEndpointRedactedParams`).
+/// When `all` is `true`, upstream could not enumerate wire param names statically and callers
+/// must redact every path parameter.
+///
+/// - **Extension**: endpoint redacted parameters result record in `opraying/effect/HttpApi`.
+#derive(Eq, Debug)
+pub(all) struct EndpointRedactedParams {
+  names : Array[String]
+  all : Bool
+}
+
+///|
+/// Resolve merged redacted path parameter names and catch-all flag for `endpoint`.
 ///
 /// - **Upstream**: `effect/http-api/HttpApi.getEndpointRedactedParams`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#getEndpointRedactedParams
 pub fn get_endpoint_redacted_params(
   api : HttpApi,
   group : ApiGroup,
   endpoint : HttpApiEndpoint,
-) -> Array[String] {
-  Array::from_fixed_array(
-    ffi_api_get_endpoint_redacted_params(api, group, endpoint),
-  )
+) -> EndpointRedactedParams {
+  let raw = ffi_api_get_endpoint_redacted_params_raw(api, group, endpoint)
+  {
+    names: Array::from_fixed_array(ffi_extract_redacted_param_names(raw)),
+    all: ffi_extract_redacted_params_all(raw),
+  }
 }
 
 ///|

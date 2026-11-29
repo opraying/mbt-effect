@@ -1070,25 +1070,6 @@ pub fn[R] McpServer::completion(
 // ---- Option & Test Helpers (Extensions) ----------------------------------------
 
 ///|
-/// Construct `SkillOptions` for `server_skill` / `server_register_skill`.
-///
-/// - **Extension**: Skill options constructor in `opraying/effect/Mcp`.
-pub fn SkillOptions::make(
-  uri~ : String,
-  files~ : Map[String, String],
-  annotations? : @Effect.Context,
-) -> SkillOptions {
-  ffi_mcp_skill_options_make(
-    uri,
-    @ffi.ffi_map_to_record(files, fn(v) { @ffi.js(v) }),
-    match annotations {
-      Some(a) => @ffi.js(a)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
 /// Construct `McpServerOptionsHandle` for `server_layer`, `server_layer_http`, and `server_layer_stdio`.
 ///
 /// - **Extension**: Server options constructor in `opraying/effect/Mcp`.

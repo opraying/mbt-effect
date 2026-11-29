@@ -675,6 +675,7 @@ pub fn[R] MessageStorage::register_reply_handler(Self, IncomingRequest) -> @Effe
 pub fn[R] MessageStorage::replies_for(Self, ArrayView[OutgoingRequest]) -> @Effect.Effect[Array[Reply], Error, R]
 pub fn[R] MessageStorage::replies_for_unfiltered(Self, ArrayView[Snowflake]) -> @Effect.Effect[Array[Encoded], Error, R]
 pub fn[R] MessageStorage::request_id_for_primary_key(Self, MessageStorageOptionsHandle) -> @Effect.Effect[Snowflake?, ClusterError, R]
+pub fn[R] MessageStorage::requests_for_address(Self, MessageStorageOptionsHandle) -> @Effect.Effect[Array[PartialRequestEncoded], ClusterError, R]
 pub fn[R] MessageStorage::reset_address(Self, EntityAddress) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[R] MessageStorage::reset_addresses(Self, ArrayView[EntityAddress]) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[R] MessageStorage::reset_requests(Self, ArrayView[Snowflake]) -> @Effect.Effect[Unit, ClusterError, R]
@@ -698,6 +699,9 @@ pub type MessageStorageMakeResult
 
 #external
 pub type MessageStorageOptionsHandle
+pub fn MessageStorageOptionsHandle::clear_replies(expected_reply_id? : Snowflake) -> Self
+pub fn MessageStorageOptionsHandle::for_address(address~ : EntityAddress, tag~ : String) -> Self
+pub fn MessageStorageOptionsHandle::for_primary_key(address~ : EntityAddress, tag~ : String, id~ : String) -> Self
 
 #external
 pub type MessageStorageStorage
@@ -723,6 +727,15 @@ pub fn PartialRequest::sampled(Self) -> Bool?
 pub fn PartialRequest::span_id(Self) -> String?
 pub fn PartialRequest::tag(Self) -> String
 pub fn PartialRequest::trace_id(Self) -> String?
+
+#external
+pub type PartialRequestEncoded
+pub fn PartialRequestEncoded::headers(Self) -> Map[String, String]
+pub fn PartialRequestEncoded::request_id(Self) -> String
+pub fn PartialRequestEncoded::sampled(Self) -> Bool?
+pub fn PartialRequestEncoded::span_id(Self) -> String?
+pub fn PartialRequestEncoded::tag(Self) -> String
+pub fn PartialRequestEncoded::trace_id(Self) -> String?
 
 #external
 pub type Parts

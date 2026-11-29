@@ -5,8 +5,8 @@ Architecture invariants and "Do not" rules live in [`AGENTS.md`](AGENTS.md); the
 
 ## 1. Prerequisites & Environment
 
-- **MoonBit toolchain (`moon` / `moonc` v0.10.20)** and **Node.js (>= 22)** / **Bun**: provided reproducibly by `flake.nix`.
-- **JS runtime & AST dependencies** (`effect@4.1.5`, `typescript@7.x`, `tsrs@7.1.0-beta.tsrs4`, `@effect/*@4.1.5`, `rolldown`): pinned via `bun.lock` and installed into `node_modules/`.
+- **MoonBit toolchain (`moon` / `moonc` v0.10.22)** and **Node.js (>= 22)** / **Bun**: provided reproducibly by `flake.nix`.
+- **JS runtime & AST dependencies** (`effect@4.1.7`, `typescript@7.x`, `tsrs@7.1.0-beta.tsrs4`, `@effect/*@4.1.7`, `rolldown`): pinned via `bun.lock` and installed into `node_modules/`.
 - **Hermes bytecode compiler (`hermesc`, optional)**: resolved in order from `$HERMESC`, `$HERMES_KIT_DIR/bin/hermesc`, or `PATH`. When absent, `./scripts/effect-build.sh hermes` still bundles and executes the bare-VM 4-global check (`console`, `setTimeout`, `TextEncoder`, `TextDecoder`) and skips only `.hbc` emission.
 
 ```bash
@@ -31,7 +31,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | `./scripts/effect-build.sh build <path> [args...]` | Run `moon build <path> --target js` (fails cleanly if `<path>` is omitted). |
 | `./scripts/effect-build.sh run <path> [-- args...]` | Run `moon run <path> --target js` (fails cleanly if `<path>` is omitted). |
 | `./scripts/effect-build.sh pack [--generate] [--check]` | Stage consumer source SDK tarball `_release/effect-<version>.tar.gz` via `scripts/pack-sdk.sh` (`--check` runs `moon check --deny-warn --target js` on unpacked stage). |
-| `./scripts/effect-build.sh extern-abi` | Lint every `extern "js"` declaration across all packages against `moonc v0.10.20` JS ABI rules (`scripts/check-extern-abi.mjs`). |
+| `./scripts/effect-build.sh extern-abi` | Lint every `extern "js"` declaration across all packages against `moonc v0.10.22` JS ABI rules (`scripts/check-extern-abi.mjs`). |
 | `./scripts/effect-build.sh ref-defaults` | Verify every `UpstreamReference::default_value()` matches upstream JS defaults (`scripts/check-ref-defaults.mjs`). |
 | `./scripts/effect-build.sh inference [case...]` | Run the parallel `moonc check` 95-case type-inference matrix (`tests/inference/cases/*.mbt`). |
 | `./scripts/effect-build.sh infer-env [flags] [path...]` | Auto-apply missing (`--structs`) or unused (`--prune`) `Has*` capability bounds from compiler diagnostics. |
@@ -61,7 +61,7 @@ All developer workflows go through `./scripts/effect-build.sh` (aligned with the
 | **R8** | Missing or superfluous `R : Has...` bounds in application code | `./scripts/effect-build.sh infer-env --prune --structs [pkg-dir]` |
 | **R9** | Edited `examples/*` or `scripts/gen-dts.mjs` | `./scripts/effect-build.sh example` |
 | **R10** | Bundle/host-global or Hermes compatibility check | `HERMES_KIT_DIR=/path/to/hermes-kit ./scripts/effect-build.sh hermes` |
-| **R11** | Public API diff against the `0.3.0` baseline | `./scripts/api-snapshot.sh diff` |
+| **R11** | Public API diff against the `0.4.3` baseline | `./scripts/api-snapshot.sh diff` |
 | **R14** | Force regeneration bypassing `_build/tsrs-ir.json` cache | `./scripts/effect-build.sh generate --force` |
 | **R15** | Refresh one upstream package | `./scripts/effect-build.sh generate <Pkg>` |
 
@@ -98,7 +98,7 @@ Write `ServiceTag`, `Has*` proofs, accessors, and `impl Has*` for environment st
 
 ### 3.3 Effect Ecosystem Binding Generator (`gen-effect`)
 
-`scripts/gen-effect.mjs` reads `tsrs` semantic IR v8 (`_build/tsrs-ir.json`) extracted from `effect@4.1.5` and all 24 `@effect/*` packages, then emits formatted MoonBit bindings per package (`ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt`):
+`scripts/gen-effect.mjs` reads `tsrs` semantic IR v8 (`_build/tsrs-ir.json`) extracted from `effect@4.1.7` and all 24 `@effect/*` packages, then emits formatted MoonBit bindings per package (`ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt`):
 
 - `#external pub type <S>`, `ServiceTag`, `Has<S>`, `impl Has<S> for @Effect.Provided[<S>]`, and typed methods (`Effect`, `Stream`, `Sink`, `Option`, sync) with automatic `R : @Effect.HasScope` propagation.
 - **393 auto-generated data-record getters** across 150 `#external` handle types from IR v8 `returnFields` (with 42 curated `Int32` integer-contract getters in `INT32_RETURN_FIELD_TABLE` and strict multi-owner declaration checking enforced by `ambiguous-getter-owner = 0`).

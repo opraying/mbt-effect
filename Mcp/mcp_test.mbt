@@ -222,21 +222,16 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
 
   // 2. McpClient skills over in-memory HTTP transport (list_skills, get_skill,
   //    read_resource_directory, read_skill_resource)
+  let hello_skill = @Ai.skill_make(
+    frontmatter={ "name": "hello", "description": "Hello skill" },
+    instructions="# Hello\nBody\n",
+    files=Map([("references/info.txt", "extra info\n")]),
+  )
   let skill_layer : @Effect.Layer[
     @Effect.NoEnv,
     @Effect.IllegalArgumentError,
     @Effect.Provided[@Mcp.McpServer],
-  ] = @Mcp.server_skill(
-    @Mcp.SkillOptions::make(
-      uri="skill://demo/hello/SKILL.md",
-      files=Map([
-        (
-          "SKILL.md", "---\nname: hello\ndescription: Hello skill\n---\n\n# Hello\nBody\n",
-        ),
-        ("references/info.txt", "extra info\n"),
-      ]),
-    ),
-  )
+  ] = @Mcp.server_skill(hello_skill, uri="skill://demo/hello/SKILL.md")
   let srv_opts = @Mcp.McpServerOptionsHandle::make(
     name="skill-srv",
     version="1.0.0",

@@ -4,7 +4,7 @@
 
 Packages never invent private emitters or hand-edit `*.generated.mbt`. If an upstream `effect@4.x` / `@effect/*` API needs a shape listed under **Not yet**, extend `tsrs-ir.mjs` / `gen-effect.mjs` (with a runtime test in `tests/phase9_verify/` and a parity check) and regenerate.
 
-MoonBit compiles **to JavaScript**. Generated code calls `effect@4.1.5` and `@effect/*@4.1.5` directly through `#module("...")` ESM imports and inline `extern "js"` helpers; there is no second runtime and no generated `.ts`/`.js` glue.
+MoonBit compiles **to JavaScript**. Generated code calls `effect@4.1.7` and `@effect/*@4.1.7` directly through `#module("...")` ESM imports and inline `extern "js"` helpers; there is no second runtime and no generated `.ts`/`.js` glue.
 
 ## Source of truth
 
@@ -38,7 +38,7 @@ MoonBit compiles **to JavaScript**. Generated code calls `effect@4.1.5` and `@ef
 | **Generic higher-order callbacks inside option bags** | Not yet | Complex generic/polymorphic option callbacks (e.g. `Schema` codec hooks) remain opaque or hand-written until needed |
 | **Cross-module distinct handles for colliding short names** | Not yet | When two upstream modules declare distinct interfaces with the same short name inside one package (e.g. `Jwe.Decrypted` vs `Jwt.Decrypted`), only their identical-field intersection is emitted; fields whose `typeDeclModule` disagrees with the target handle's owner (e.g. `Jwk.PrivateKey.key: Signature.PrivateKey`) are suppressed |
 
-## Verified `moonc v0.10.20` JS ABI rules (`scripts/abi.mjs`)
+## Verified `moonc v0.10.22` JS ABI rules (`scripts/abi.mjs`)
 
 Every `extern "js"` declaration across all 61 packages is audited by `scripts/check-extern-abi.mjs` (0 violations required in CI):
 

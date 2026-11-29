@@ -231,6 +231,7 @@ export const EFFECT_MODULE_MAP = {
   "effect/ai/Telemetry": { pkg: "Ai", mbtTypes: ["Telemetry"] },
   "effect/ai/Tokenizer": { pkg: "Ai", mbtTypes: ["Tokenizer"] },
   "effect/ai/WorkloadIdentity": { pkg: "Ai", mbtTypes: ["WorkloadIdentity"] },
+  "effect/ai/Skill": { pkg: "Ai", mbtTypes: ["Skill"] },
   "effect/ai/McpServer": { pkg: "Mcp", mbtTypes: ["McpServer"] },
   "effect/ai/McpClient": { pkg: "Mcp", mbtTypes: ["McpClient"] },
   "effect/ai/McpProtocol": { pkg: "Mcp", mbtTypes: [] },
@@ -493,6 +494,7 @@ export const KNOWN_MBT_TYPES = {
   Prompt: { pkg: "Ai", type: "@Ai.Prompt", excludePkgs: ["Cli"] },
   Toolkit: { pkg: "Ai", type: "@Ai.Toolkit" },
   JsonSchema: { pkg: "Ai", type: "@Ai.JsonSchema" },
+  Skill: { pkg: "Ai", type: "@Ai.Skill" },
   Command: { pkg: "Process", type: "@Process.Command", excludePkgs: ["Cli", "Chat"] },
 }
 

@@ -460,11 +460,21 @@ extern "js" fn ffi_api_get_endpoint_redacted_names(
 
 ///|
 #module("effect/http-api/HttpApi")
-extern "js" fn ffi_api_get_endpoint_redacted_params(
+extern "js" fn ffi_api_get_endpoint_redacted_params_raw(
   api : HttpApi,
   group : ApiGroup,
   endpoint : HttpApiEndpoint,
-) -> FixedArray[String] = "getEndpointRedactedParams"
+) -> @ffi.Js = "getEndpointRedactedParams"
+
+///|
+extern "js" fn ffi_extract_redacted_param_names(
+  raw : @ffi.Js,
+) -> FixedArray[String] =
+  #| (r) => Array.isArray(r) ? r : (r !== null && typeof r === "object" && Array.isArray(r.names) ? r.names : [])
+
+///|
+extern "js" fn ffi_extract_redacted_params_all(raw : @ffi.Js) -> Bool =
+  #| (r) => Boolean(r !== null && typeof r === "object" && r.all === true)
 
 ///|
 #module("effect/http-api/HttpApi")

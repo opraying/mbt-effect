@@ -2,6 +2,29 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.5.0 — 2026-11-29
+
+### Changed
+- **Breaking**: `HttpApi.get_endpoint_redacted_params` now returns `EndpointRedactedParams` (`{ names : Array[String], all : Bool }`) instead of `Array[String]`, preserving upstream `effect/http-api/HttpApi.getEndpointRedactedParams` catch-all `all: true` signaling when wire parameter names are dynamic or unknown.
+
+### Added
+- **`Cluster.MessageStorageOptionsHandle`**: Added typed option constructors `for_primary_key`, `for_address`, and `clear_replies` so all `MessageStorage` query/cleanup methods can be invoked cleanly from MoonBit without JS handles.
+
+### Fixed
+- **Arrow `=>` depth bug in `tsrs-ir.mjs` `splitUnionTop` & option fallback guard**: Fixed `splitUnionTop` decrementing `depth` on `>` inside callback `=>` types and tightened `gen-effect.mjs`'s optional unexpanded-handle fallback (`!candidateFields.some((f) => !f.optional)`). Restored dropped `resource?`, `headers?`, `export_interval?`, `shutdown_timeout?`, `http_client?`, and typed option/config fields across `Ai`, `AiAnthropic`, `AiBedrock`, `AiOpenai`, `AiOpenaiCompat`, `AiOpenrouter`, `Http`, `Jose`, `Observe` (`OtlpLogger`, `OtlpTracer`, `logger_console_pretty*`), `PlatformBun`, `PlatformNode`, `Rpc`, `Socket`, and `Stream` (plus added `requestsForAddress` to `Cluster.message_storage_noop()`).
+
+## v0.4.4 — 2026-11-29
+
+### Added
+- **`effect/ai/Skill` (`Ai`)**: Bound `Skill`, `skill_make`, `Skill::to_files`, and `skill_from_files` in `opraying/effect/Ai`.
+
+### Changed
+- **Breaking**: Regenerated all 61 packages against `effect@4.1.7` and `@effect/*@4.1.7`; `Mcp.server_skill` and `Mcp.server_register_skill` now take `(skill : @Ai.Skill, uri~ : String, annotations? : @Effect.Context)` instead of `SkillOptions` (removed obsolete `SkillOptions::make`).
+
+### Fixed
+- **Nominal class preservation in option-bag expansion (`scripts/tsrs-ir.mjs`)**: Checked `objTy.getSymbol?.() ?? objTy.symbol` for `SymbolFlags.Class` in `serializeOptionFields` so class instances like `@Ai.Skill` stay nominal objects (`instanceof` safe) instead of plain records, and unwrapped `Readonly<Record<...>>` for `Skill` file maps.
+- **`HttpApi.get_endpoint_redacted_params`**: Adapted FFI extraction to `effect@4.1.7`'s `{ names, all }` return shape.
+
 ## v0.4.3 — 2026-11-29
 
 ### Changed

@@ -23,7 +23,7 @@ pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_2(api_key? : @Provid
 
 pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.Provided[AnthropicClient], @Config.ConfigError, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config_2(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig) -> @Effect.Layer[@Effect.Provided[AnthropicClient], @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config_2(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[AnthropicClient], @Config.ConfigError, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(AnthropicClientOptions) -> @Effect.Effect[AnthropicClient, E, R]
 

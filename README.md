@@ -2,24 +2,24 @@
 
 Effect (TypeScript, v4) for MoonBit. MoonBit compiles to JavaScript, and an `@Effect.Effect[A, E, R]` **is** an Effect v4 object with statically checked value (`A`), error (`E`), and capability requirements (`R`). There is no second runtime.
 
-It is built for applications where MoonBit and TypeScript are both first-party languages: MoonBit code owns the entire `effect@4.1.5` and `@effect/*@4.1.5` ecosystem without a line of glue TypeScript, and the build is `mbt -> js + d.ts`.
+It is built for applications where MoonBit and TypeScript are both first-party languages: MoonBit code owns the entire `effect@4.1.7` and `@effect/*@4.1.7` ecosystem without a line of glue TypeScript, and the build is `mbt -> js + d.ts`.
 
 ## Platform requirements
 
-- **MoonBit (`moon` / `moonc` v0.10.20)** with the JS backend (`supported_targets = "js"`)
-- **Node.js 22+** or **Bun** to run compiled JS and install npm `effect@4.1.5` / `@effect/*` packages
+- **MoonBit (`moon` / `moonc` v0.10.22)** with the JS backend (`supported_targets = "js"`)
+- **Node.js 22+** or **Bun** to run compiled JS and install npm `effect@4.1.7` / `@effect/*` packages
 - **Hermes bytecode compiler (`hermesc`, optional)**: via `$HERMESC`, `$HERMES_KIT_DIR/bin/hermesc`, or `PATH` for `.hbc` v100 emission
 
 ## Quick Start
 
 ### Using `opraying/effect` as a consumer
 
-Add `opraying/effect` in `moon.mod` (or resolve an unpacked SDK tarball via `moon.work`), and ensure `effect` (`4.1.5`) is installed in your JS host `node_modules/`:
+Add `opraying/effect` in `moon.mod` (or resolve an unpacked SDK tarball via `moon.work`), and ensure `effect` (`4.1.7`) is installed in your JS host `node_modules/`:
 
 ```
 // moon.mod
 import {
-  "opraying/effect@0.3.0",
+  "opraying/effect@0.4.4",
 }
 ```
 
@@ -47,11 +47,11 @@ moon run examples/combinators --target js
 ```bash
 direnv allow                        # or: nix develop
 ./scripts/effect-build.sh setup     # bun install --frozen-lockfile (npm fallback)
-./scripts/effect-build.sh generate  # gen-effect + gen-schema + gen-service
+./scripts/effect-build.sh generate  # regenerate *.generated.mbt via gen-effect
 ./scripts/effect-build.sh check     # one 0-warning moon check --deny-warn --target js
 ./scripts/effect-build.sh test      # debug runtime test suite (add --release for release ABI)
 ./scripts/effect-build.sh example   # app, workbench, combinators, module + tsc
-./scripts/test-sdk-consumer.sh      # unpack _release/effect-0.3.0.tar.gz and verify consumer build
+./scripts/test-sdk-consumer.sh      # unpack _release/effect-0.4.4.tar.gz and verify consumer build
 ./scripts/ci.sh                     # full pre-PR / release gate
 ```
 
@@ -60,14 +60,10 @@ direnv allow                        # or: nix develop
 Idiomatic MoonBit patterns across the `opraying/effect` ecosystem (exercised live in [`examples/combinators`](examples/combinators/main.mbt) and [`examples/app`](examples/app/main.mbt)):
 
 ```mbt nocheck
-// 1. Derive schemas (`gen-schema`) and services/environments (`gen-service`)
-/// @schema
+// 1. Define schemas via `@Schema` combinators and services via `ServiceTag` + `Has*`
 pub(all) struct Note { id : Int; title : String; done : Bool; tags : Array[String] }
 
-/// @service
 pub struct Store { load : (String) -> @Effect.Effect[Array[Note], AppError, @Effect.NoEnv] }
-
-/// @env
 pub struct AppEnv { fs : @Effect.Provided[@FileSystem.FileSystem]; store : @Effect.Provided[Store] }
 
 suberror AppError { Busy; Storage(String); Corrupt(String) }
@@ -116,11 +112,11 @@ let stream : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] =
 | `E1 \| E2` | inferred union | one `suberror` (`bind_map`, `map_error`) or the open `Error` |
 | `R1 \| R2` | inferred union | `fn[R : HasDb + HasLog]`; missing and unused bounds are compiler diagnostics, `infer-env` applies them |
 | providing | `Exclude<R, S>` | `Layer` with a proof closure (or zero-boilerplate `@Effect.Provided[S]` for single services); `NoEnv` is the only `R` that runs |
-| schema & service | runtime combinators | derived by `gen-schema` / `gen-service` from `/// @schema`, `/// @service`, `/// @env` and checked by `moonc` |
+| schema & service | runtime combinators | explicit `@Schema` combinators and `ServiceTag` / `Has*` impls checked by `moonc` |
 
 ## Packages
 
-61 public packages covering all **26/26** `effect@4.1.5` subpath domains and all **24/24** official `@effect/*@4.1.5` packages:
+61 public packages covering all **26/26** `effect@4.1.7` subpath domains and all **24/24** official `@effect/*@4.1.7` packages:
 
 | Package | What |
 | --- | --- |
@@ -178,12 +174,12 @@ No TypeScript and no JavaScript is generated into the repository; `examples/modu
 
 - [`BUILD.md`](BUILD.md) — unified CLI, forced recipes, schema/service/DTS codegen, DX reference, and SDK packaging
 - [`AGENTS.md`](AGENTS.md) — repository layout, JS ABI & runtime invariants, forced recipes, and contributor rules
-- [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md) — authoritative generator contract (`tsrs-ir.mjs` v8, `gen-effect.mjs`, `gen-schema.mjs`, `gen-service.mjs`, `gen-dts.mjs`)
+- [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md) — authoritative generator contract (`tsrs-ir.mjs` v8, `gen-effect.mjs`, `gen-dts.mjs`)
 - [`CHANGELOG.md`](CHANGELOG.md) — release history and migration notes
 
 ## Status
 
-`v0.3.0` — 61 public packages covering all 26 `effect@4.1.5` domains and all 24 official `@effect/*@4.1.5` packages via a single semantic generator (`scripts/gen-effect.mjs` + `scripts/tsrs-ir.mjs`), ABI-linted (`scripts/check-extern-abi.mjs`) with zero warnings on `moonc v0.10.20` and zero `@ffi.Js` leaks across public `.mbti` interfaces (393 auto-generated data-record getters across 150 handle types, 18 callback option fields, `ambiguous-getter-owner = 0`). The gate passes 256+ runtime tests in debug and `--release`, 95 type-inference cases, `infer-env`, all 4 examples (`app`, `workbench`, `combinators`, `module` + TypeScript `tsc`), consumer SDK tarball verification (`scripts/test-sdk-consumer.sh`), and bundles `examples/app` and `examples/workbench` into neutral IIFEs that run in a bare host (`console`, `setTimeout`, `TextEncoder`, `TextDecoder`) and compile to Hermes bytecode version 100 (validated, not executed).
+`v0.4.4` — 61 public packages covering all 26 `effect@4.1.7` domains and all 24 official `@effect/*@4.1.7` packages via a single semantic generator (`scripts/gen-effect.mjs` + `scripts/tsrs-ir.mjs`), ABI-linted (`scripts/check-extern-abi.mjs`) with zero warnings on `moonc v0.10.22` and zero `@ffi.Js` leaks across public `.mbti` interfaces.
 
 ## License
 

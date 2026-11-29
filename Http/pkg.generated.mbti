@@ -176,6 +176,8 @@ pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R]
 
 pub fn headers_format_http_date(@Data.DateTime) -> String
 
+pub fn headers_format_link(ArrayView[HeadersLinksItem]) -> String
+
 pub fn headers_from_record_unsafe(Map[String, String]) -> Headers
 
 pub fn[A] headers_is_header_parse_error(A) -> Bool
@@ -185,6 +187,8 @@ pub fn[A] headers_is_headers(A) -> Bool
 pub fn headers_is_redacted_name(String, ArrayView[String]) -> Bool
 
 pub fn headers_parse_http_date(String) -> Result[@Data.Utc, HeaderParseError]
+
+pub fn headers_parse_link(String) -> Array[Link]
 
 pub fn headers_parse_retry_after(String) -> Result[RetryAfter, HeaderParseError]
 
@@ -228,7 +232,7 @@ pub fn method_has_body(HttpMethod) -> Bool
 
 pub fn[A] method_is_http_method(A) -> Bool
 
-pub fn[E, R] middleware_compression(@Effect.Effect[HttpServerResponse, E, R], algorithms? : ArrayView[CompressionAlgorithm], min_size? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
+pub fn[E, R] middleware_compression(@Effect.Effect[HttpServerResponse, E, R], algorithms? : ArrayView[CompressionAlgorithm], min_size? : Double, compressible? : (String) -> Bool, levels? : @json.Json) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn[E, R] middleware_cors(@Effect.Effect[HttpServerResponse, E, R], allowed_methods? : ArrayView[String], allowed_headers? : ArrayView[String], exposed_headers? : ArrayView[String], max_age? : Double, credentials? : Bool) -> @Effect.Effect[HttpServerResponse, E, R]
 
@@ -655,6 +659,7 @@ pub fn HeaderParseErrorReason::tag(Self) -> String
 
 #external
 pub type Headers
+pub fn Headers::append(Self, String, String) -> Self
 pub fn Headers::empty() -> Self
 pub fn Headers::equal(Self, Self) -> Bool
 pub fn Headers::equivalence(Self, Self) -> Bool
@@ -684,6 +689,9 @@ pub fn Headers::to_string(Self) -> String
 pub impl Eq for Headers
 pub impl Show for Headers
 pub impl @debug.Debug for Headers
+
+#external
+pub type HeadersLinksItem
 
 #external
 pub type HeadersRedactOutVal
@@ -738,6 +746,7 @@ pub type HttpClientOptionsHandle
 pub type HttpClientRequest
 pub fn HttpClientRequest::accept(Self, String) -> Self
 pub fn HttpClientRequest::accept_json(Self) -> Self
+pub fn HttpClientRequest::append_header(Self, String, String) -> Self
 pub fn HttpClientRequest::append_url(Self, String) -> Self
 pub fn HttpClientRequest::append_url_param(Self, String, RedactedSecret) -> Self
 pub fn HttpClientRequest::append_url_params(Self, UrlParams) -> Self
@@ -802,6 +811,8 @@ pub fn[R] HttpClientResponse::form_data(Self) -> @Effect.Effect[FormData, HttpCl
 pub fn HttpClientResponse::headers(Self) -> Headers
 pub fn[T, Enc, R] HttpClientResponse::json_schema(Self, @Schema.Schema[T, Enc]) -> @Effect.Effect[T, Error, R]
 pub fn[R] HttpClientResponse::json_value(Self) -> @Effect.Effect[@json.Json, HttpClientError, R]
+pub fn HttpClientResponse::link(Self, String) -> String?
+pub fn HttpClientResponse::links(Self) -> Array[Link]
 pub fn HttpClientResponse::match_status(Self, p_2xx? : (Self) -> @Schema.Unknown, p_3xx? : (Self) -> @Schema.Unknown, p_4xx? : (Self) -> @Schema.Unknown, p_5xx? : (Self) -> @Schema.Unknown, or_else~ : (Self) -> @Schema.Unknown) -> HttpClientResponseMatchStatusOut
 pub fn HttpClientResponse::mock(HttpClientRequest, status? : Int32, headers? : Map[String, String], body? : String) -> Self
 pub fn HttpClientResponse::request(Self) -> HttpClientRequest
@@ -971,6 +982,7 @@ pub type HttpServerRequestOptionsHandle
 
 #external
 pub type HttpServerResponse
+pub fn HttpServerResponse::append_header(Self, String, String) -> Self
 pub fn HttpServerResponse::body(Self) -> HttpBody
 pub fn HttpServerResponse::cookies(Self) -> Cookies
 pub fn[R] HttpServerResponse::expire_cookie(Self, String, domain? : String, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> @Effect.Effect[Self, @Effect.UpstreamError, R]
@@ -1008,6 +1020,12 @@ pub fn InternalError::make(HttpServerRequest, description? : String, cause? : @S
 pub type InvalidUrlError
 pub fn InvalidUrlError::make(HttpClientRequest, description? : String, cause? : @Schema.Unknown) -> Self
 pub fn InvalidUrlError::message(Self) -> String
+
+#external
+pub type Link
+pub fn Link::params(Self) -> Map[String, String]
+pub fn Link::rel(Self) -> Array[String]
+pub fn Link::target(Self) -> String
 
 #external
 pub type MaxBodySize

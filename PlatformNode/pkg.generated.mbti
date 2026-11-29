@@ -24,9 +24,13 @@ pub fn[E, RIn] address_resolver_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, RIn] app_services_layer() -> @Effect.Layer[NodeAppServices, E, RIn]
 
+pub fn child_process_proxy_run() -> Unit
+
 pub fn child_process_spawner_flatten_command(@Process.Command) -> FlattenedPipeline
 
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner_layer() -> @Effect.Layer[@Effect.Provided[@Process.ChildProcessSpawner], E, RIn]
+
+pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner_layer_proxy_process(executable? : String, args? : ArrayView[String], env? : @json.Json, response_timeout? : @Effect.Duration) -> @Effect.Layer[NodeChildProcessSpawner, @FileSystem.PlatformError, RIn]
 
 pub fn[RIn] cluster_http_layer(transport~ : String, serialization? : String, runner_health? : String, runner_health_k8s? : @json.Json, sharding_config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn]
 
@@ -174,6 +178,8 @@ pub fn[E, RIn] path_layer_posix() -> @Effect.Layer[@Effect.Provided[@Path.Path],
 
 pub fn[E, RIn] path_layer_win32() -> @Effect.Layer[@Effect.Provided[@Path.Path], E, RIn]
 
+pub fn[E, R : HasProxyProcess] proxy_process() -> @Effect.Effect[ProxyProcess, E, R]
+
 pub fn[RIn] redis_layer(url? : String, socket? : @json.Json, username? : String, password? : String, name? : String, database? : Double, commands_queue_max_length? : Double, disable_offline_queue? : Bool, readonly_? : Bool, ping_interval? : Double, command_options? : @json.Json, disable_client_info? : Bool, client_info_tag? : String, emit_invalidate? : Bool, maint_notifications? : String, maint_endpoint_type? : String, maint_relaxed_command_timeout? : Double, maint_relaxed_socket_timeout? : Double, max_connections? : Double, min_connections? : Double, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration) -> @Effect.Layer[NodeRedis, @Persistence.RedisError, RIn]
 
 pub fn[RIn] redis_layer_config(NodeRedisOptionsHandle) -> @Effect.Layer[NodeRedis, Error, RIn]
@@ -236,15 +242,15 @@ pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], NodeStreamOp
 
 pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
 
-pub fn[E, R] stream_to_array_buffer(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[ArrayBuffer, E, R]
+pub fn[E, R] stream_to_array_buffer(LazyArg, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[ArrayBuffer, E, R]
 
 pub fn[E, R] stream_to_readable(@Stream.Stream[String, E, R]) -> @Effect.Effect[Readable, E, R]
 
 pub fn[E] stream_to_readable_never(@Stream.Stream[String, E, @Effect.NoEnv]) -> Readable
 
-pub fn[E, R] stream_to_string(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[String, E, R]
+pub fn[E, R] stream_to_string(LazyArg, encoding? : String, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[String, E, R]
 
-pub fn[E, R] stream_to_uint8_array(LazyArg, destroy_on_overflow? : Bool) -> @Effect.Effect[Bytes, E, R]
+pub fn[E, R] stream_to_uint8_array(LazyArg, max_bytes? : @FileSystem.ByteSizeInput, destroy_on_overflow? : Bool) -> @Effect.Effect[Bytes, E, R]
 
 pub fn[E, RIn] terminal_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Terminal], E, RIn]
 
@@ -513,6 +519,9 @@ pub impl @Providers.HasStdio for NodeAppServices
 pub impl @Providers.HasTerminal for NodeAppServices
 
 #external
+pub type NodeChildProcessSpawner
+
+#external
 pub type NodeCrypto
 
 #external
@@ -624,6 +633,11 @@ pub type Persisted
 
 #external
 pub type PipelineHandler
+
+#external
+pub type ProxyProcess
+pub fn ProxyProcess::service_id() -> String
+pub impl @Effect.ServiceTag for ProxyProcess
 
 #external
 pub type Readable
@@ -832,6 +846,11 @@ pub(open) trait HasNodeRedis {
   fn node_redis_cap(Self) -> @Effect.Provided[NodeRedis]
 }
 pub impl HasNodeRedis for @Effect.Provided[NodeRedis]
+
+pub(open) trait HasProxyProcess {
+  fn proxy_process_cap(Self) -> @Effect.Provided[ProxyProcess]
+}
+pub impl HasProxyProcess for @Effect.Provided[ProxyProcess]
 
 pub(open) trait HasRequestInit {
   fn request_init_cap(Self) -> @Effect.Provided[RequestInit]

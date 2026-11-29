@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/builtin",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "opraying/effect/Data",
   "opraying/effect/Effect",
   "opraying/effect/FileSystem",
   "opraying/effect/Http",
@@ -71,11 +72,11 @@ pub fn[E, R] log_trace(String) -> @Effect.Effect[Unit, E, R]
 
 pub fn[E, R] log_warn(String) -> @Effect.Effect[Unit, E, R]
 
-pub fn logger_console_pretty(mode? : String) -> Logger
+pub fn logger_console_pretty(format_date? : (@Data.Utc) -> String, mode? : String) -> Logger
 
-pub fn logger_console_pretty_browser(colors? : Bool) -> Logger
+pub fn logger_console_pretty_browser(colors? : Bool, format_date? : (@Data.Utc) -> String) -> Logger
 
-pub fn logger_console_pretty_tty(colors? : Bool) -> Logger
+pub fn logger_console_pretty_tty(colors? : Bool, format_date? : (@Data.Utc) -> String) -> Logger
 
 pub fn[A] logger_is_logger(A) -> Bool
 
@@ -125,15 +126,15 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(base_url~ : String, service
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer(OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer_from_config(logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_layer_from_config(resource? : @json.Json, headers? : @Http.Headers, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_protobuf(OtlpOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, max_queue_size? : Double, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(resource? : @json.Json, headers? : @Http.Headers, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_logger_layer_from_config(resource? : @json.Json, headers? : @Http.Headers, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, exclude_log_spans? : Bool, merge_with_existing? : Bool) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool) -> @Effect.Effect[Logger, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_logger_make(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, max_queue_size? : Double, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, shutdown_timeout? : @Effect.Duration, exclude_log_spans? : Bool) -> @Effect.Effect[Logger, E, R]
 
 pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_metrics_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration, temporality? : AggregationTemporality) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
@@ -163,11 +164,11 @@ pub fn[E, RIn] otlp_serialization_layer_json() -> @Effect.Layer[@Effect.Provided
 
 pub fn[E, RIn] otlp_serialization_layer_protobuf() -> @Effect.Layer[@Effect.Provided[OtlpSerialization], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer(url~ : String, compression? : String, max_batch_size? : Double) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, max_queue_size? : Double, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, shutdown_timeout? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer_from_config(options? : OtlpTracerOptions) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
+pub fn[E, RIn : @Http.HasHttpClient + HasOtlpSerialization] otlp_tracer_layer_from_config(resource? : @json.Json, headers? : @Http.Headers, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit) -> @Effect.Layer[@Effect.Provided[Flusher], E, RIn]
 
-pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_tracer_make(url~ : String, compression? : String, max_batch_size? : Double) -> @Effect.Effect[Tracer, E, R]
+pub fn[E, R : HasFlusher + @Http.HasHttpClient + HasOtlpSerialization + @Effect.HasScope] otlp_tracer_make(url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, export_interval? : @Effect.Duration, max_batch_size? : Double, max_queue_size? : Double, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, shutdown_timeout? : @Effect.Duration) -> @Effect.Effect[Tracer, E, R]
 
 pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R]
 
@@ -456,10 +457,6 @@ pub fn OtlpSerialization::metrics(Self, MetricsData) -> @Http.HttpBody
 pub fn OtlpSerialization::service_id() -> String
 pub fn OtlpSerialization::traces(Self, TraceData) -> @Http.HttpBody
 pub impl @Effect.ServiceTag for OtlpSerialization
-
-#external
-pub type OtlpTracerOptions
-pub fn OtlpTracerOptions::from_json(@json.Json) -> Self
 
 #external
 pub type ParentSpan

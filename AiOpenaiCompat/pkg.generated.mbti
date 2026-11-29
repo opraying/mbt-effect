@@ -33,7 +33,7 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_2(api_key? : @Provider
 
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiCompatConfig, api_url? : AiOpenaiCompatConfig, organization_id? : AiOpenaiCompatConfig, project_id? : AiOpenaiCompatConfig) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
 
-pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config_2(api_key? : AiOpenaiCompatConfig, api_url? : AiOpenaiCompatConfig, organization_id? : AiOpenaiCompatConfig, project_id? : AiOpenaiCompatConfig) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
+pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config_2(api_key? : AiOpenaiCompatConfig, api_url? : AiOpenaiCompatConfig, organization_id? : AiOpenaiCompatConfig, project_id? : AiOpenaiCompatConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(OpenAiClientOptions) -> @Effect.Effect[OpenAiClient, E, R]
 
