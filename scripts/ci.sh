@@ -103,7 +103,7 @@ else
   fi
 fi
 
-cc_script="$(cd .. && pwd)/mbt-platforms/scripts/check-callability.mjs"
+cc_script="$(cd ../.. && pwd)/mbt-platforms/scripts/check-callability.mjs"
 if [[ -f "$cc_script" ]]; then
   echo "==> 13. .mbti API callability ratchet ($cc_script)"
   node "$cc_script" --repo mbt-effect
