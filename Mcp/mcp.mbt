@@ -1192,7 +1192,7 @@ pub fn[R : @Effect.HasScope] client_make_with_transport(
     None => @ffi.ffi_undefined()
   }
   let base : @Effect.Effect[McpClient, McpError, @Effect.ScopeOnly] = @Effect.Effect::decode_error_raw(
-    @Effect.unsafe_from_js(ffi_client_make(opts_js)),
+    @Effect.unsafe_from_js(ffi_mcp_client_make(opts_js)),
     McpError::from_raw,
   )
   @Effect.unsafe_from_js(

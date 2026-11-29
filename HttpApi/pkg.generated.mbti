@@ -553,6 +553,7 @@ pub type Only
 #external
 pub type OpenApiOptions
 pub fn OpenApiOptions::from_json(@json.Json) -> Self
+pub fn OpenApiOptions::make(identifier? : String, title? : String, version? : String, description? : String, summary? : String, deprecated? : Bool, external_docs? : @json.Json, format? : String, override_? : Map[String, @json.Json], exclude? : Bool) -> Self
 
 #external
 pub type Override

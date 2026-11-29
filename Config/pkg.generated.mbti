@@ -50,8 +50,6 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] provider_from_dir(root_
 
 pub fn[R : @FileSystem.HasFileSystem] provider_from_dot_env(path? : String, expand_variables? : Bool, preserve_empty_strings? : Bool) -> @Effect.Effect[ConfigProvider, @FileSystem.PlatformError, R]
 
-pub fn provider_make(ConfigProviderGet) -> ConfigProvider
-
 pub fn provider_make_array(Int32, value? : String) -> Node
 
 pub fn provider_make_record(ArrayView[String], value? : String) -> Node
@@ -122,6 +120,7 @@ pub fn ConfigProvider::from_map(Map[String, String], preserve_empty_strings? : B
 pub fn[E, RIn] ConfigProvider::layer(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[E, RIn] ConfigProvider::layer_add(Self) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[R] ConfigProvider::load(Self, ArrayView[String]) -> @Effect.Effect[Node?, ConfigError, R]
+pub fn ConfigProvider::make(ConfigProviderGet) -> Self
 pub fn ConfigProvider::map_input(Self, (Array[String]) -> Array[String]) -> Self
 pub fn ConfigProvider::nested(Self, String) -> Self
 pub fn ConfigProvider::or_else(Self, Self) -> Self

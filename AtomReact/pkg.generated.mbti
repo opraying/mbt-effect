@@ -36,11 +36,9 @@ pub fn[R] react_hydration_hydration_boundary(state? : ArrayView[@Atom.Dehydrated
 
 pub fn[R] registry_context() -> @Effect.Effect[ReactRegistryContext, @Effect.UpstreamError, R]
 
-pub fn[V, E, R] registry_context_registry_provider(children? : V, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
+pub fn[V, E, R] registry_context_registry_provider(children? : V, schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[FunctionComponentElement, E, R]
 
 pub fn[E, R] registry_context_schedule_task(() -> Unit) -> @Effect.Effect[RegistryContextScheduleTaskOut, E, R]
-
-pub fn[E, R] scoped_atom_make(ScopedAtomF) -> @Effect.Effect[ScopedAtom, E, R]
 
 // Errors
 
@@ -92,6 +90,7 @@ pub type RegistryContextScheduleTaskOut
 
 #external
 pub type ScopedAtom
+pub fn[E, R] ScopedAtom::make(ScopedAtomF) -> @Effect.Effect[Self, E, R]
 
 #external
 pub type ScopedAtomF

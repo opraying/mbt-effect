@@ -39,8 +39,6 @@ pub fn[RIn] pg_client_layer_config(PgClientConfig) -> @Effect.Layer[@Effect.Prov
 
 pub fn[R, E, RIn] pg_client_layer_from(@Effect.Effect[PgClientAcquire, E, R]) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] pg_client_make(PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R]
-
 pub fn[R : @Atom.HasReactivity + @Effect.HasScope] pg_client_make_client(PgClientOptions) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R]
 
 pub fn pg_client_make_compiler(transform? : (String) -> String, transform_json? : Bool) -> @Sql.Compiler
@@ -48,8 +46,6 @@ pub fn pg_client_make_compiler(transform? : (String) -> String, transform_json? 
 pub fn pg_config_url(@Providers.Redacted[String], ssl? : Bool, application_name? : String, max_connections? : Int32, min_connections? : Int32, connect_timeout? : @Effect.Duration, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration, transform_json? : Bool, prepare? : Bool) -> PgPoolConfig
 
 pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[PgConnection, E, R]
-
-pub fn[R : @Effect.HasScope] pg_connection_make(SqlPgConfig) -> @Effect.Effect[PgConnection, @Sql.SqlError, R]
 
 pub fn[R] pg_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
@@ -68,8 +64,6 @@ pub fn pg_migrator_migration_error(String, kind? : String) -> @Effect.UpstreamEr
 pub fn[R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + HasPgClient + @Sql.HasSqlClient] pg_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
 pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R]
-
-pub fn[R : @Effect.HasScope] pg_pool_make(SqlPgConfig) -> @Effect.Effect[PgPool, @Sql.SqlError, R]
 
 pub fn pg_protocol_decode_ssl_response(Int32) -> Result[String, ParseError]
 
@@ -257,6 +251,7 @@ pub fn PgClient::join(Self, String, add_parens? : Bool, fallback? : String) -> P
 pub fn[V] PgClient::json(Self, V) -> @Sql.Fragment
 pub fn[R : @Effect.HasScope] PgClient::listen(Self, String) -> @Effect.Effect[@State.Dequeue, @Sql.SqlError, R]
 pub fn PgClient::literal(Self, String) -> @Sql.Fragment
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] PgClient::make(PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, @Sql.SqlError, R]
 pub fn[R] PgClient::notify(Self, String, String) -> @Effect.Effect[Unit, @Sql.SqlError, R]
 pub fn[A, B, C, T, E] PgClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> PgClientOnDialectOut
 pub fn[A, B, C, T, E, F] PgClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> PgClientOnDialectOrElseOut
@@ -296,6 +291,7 @@ pub type PgClientOnDialectOut
 #external
 pub type PgClientOptions
 pub fn PgClientOptions::from_json(@json.Json) -> Self
+pub fn PgClientOptions::make(url? : @Providers.Redacted[String], host? : String, port? : Double, path? : String, database? : String, username? : String, connect_timeout? : @Effect.Duration, keep_alive? : @Effect.Duration, application_name? : String, startup_parameters? : @json.Json, startup_options? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String, transform_json? : Bool, types? : @Chat.Registry, multiplex? : Bool, multiplex_concurrency? : Double, prepare? : Bool, prepared_statement_cache_size? : Double, max_message_size? : Double, on_acquire? : @Effect.Effect[Unit, @Effect.NoError, @Schema.Unknown], acquire_for_stream? : Bool) -> Self
 
 #external
 pub type PgClientWithoutTransformsOut
@@ -303,6 +299,7 @@ pub type PgClientWithoutTransformsOut
 #external
 pub type PgConnection
 pub fn[R : @Effect.HasScope] PgConnection::listen(Self, String) -> @Effect.Effect[@State.Dequeue, @Sql.SqlError, R]
+pub fn[R : @Effect.HasScope] PgConnection::make(SqlPgConfig) -> @Effect.Effect[Self, @Sql.SqlError, R]
 pub fn[R] PgConnection::query(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[SqlPgResult, @Sql.SqlError, R]
 pub fn[R] PgConnection::query_text_values(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[TextResult, @Sql.SqlError, R]
 pub fn[R] PgConnection::query_values(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[Array[Array[@Schema.Unknown]], @Sql.SqlError, R]
@@ -313,6 +310,7 @@ pub impl @Effect.ServiceTag for PgConnection
 #external
 pub type PgPool
 pub fn[E, R] PgPool::invalidate(Self, PgConnection) -> @Effect.Effect[Unit, E, R]
+pub fn[R : @Effect.HasScope] PgPool::make(SqlPgConfig) -> @Effect.Effect[Self, @Sql.SqlError, R]
 pub fn PgPool::service_id() -> String
 pub fn[A, E : Error, R] PgPool::use_(Self, (PgConnection) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub impl @Effect.ServiceTag for PgPool

@@ -24,8 +24,6 @@ pub fn[E, RIn] sqlite_client_layer(filename~ : String, location? : String, encry
 
 pub fn[RIn] sqlite_client_layer_config(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(filename~ : String, location? : String, encryption_key? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeResult, E, R]
-
 pub fn[A, E, R] sqlite_client_with_async_query(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
 pub fn sqlite_config(String, location? : String, encryption_key? : @Providers.Redacted[String]) -> SqliteClientConfig
@@ -68,6 +66,7 @@ pub fn[V] SqliteClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn SqliteClient::join(Self, String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut
 pub fn SqliteClient::literal(Self, String) -> @Sql.Fragment
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] SqliteClient::make(filename~ : String, location? : String, encryption_key? : String, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeResult, E, R]
 pub fn[A, B, C, T, E] SqliteClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> SqliteClientOnDialectOut
 pub fn[A, B, C, T, E, F] SqliteClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> SqliteClientOnDialectOrElseOut
 pub fn SqliteClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

@@ -221,7 +221,7 @@ pub type TypedLayerMap[K, ROut, E]
 /// `Layer[ROut, E, RIn]` per key (`LayerMap.make`).
 ///
 /// - **Extension**: Typed wrapper for `effect/LayerMap.make` in `opraying/effect/Effect`.
-pub fn[K, ROut, E, E2, R : HasScope] typed_layer_map_make(
+pub fn[K, ROut, E, E2, R : HasScope] TypedLayerMap::make(
   lookup : (K) -> Layer[ROut, E, R],
   options? : LayerMapOptions,
 ) -> Effect[TypedLayerMap[K, ROut, E], E2, R] {

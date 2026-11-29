@@ -13,8 +13,6 @@ pub fn[A] cron_is_cron(A) -> Bool
 
 pub fn[A] cron_is_cron_parse_error(A) -> Bool
 
-pub fn cron_make(seconds? : ArrayView[Double], minutes~ : ArrayView[Double], hours~ : ArrayView[Double], days~ : ArrayView[Double], months~ : ArrayView[Double], weekdays~ : ArrayView[Double], and_? : Bool, tz? : TimeZone, on_dst_overlap? : DstOverlapPolicy) -> Cron
-
 pub fn cron_parse_unsafe(String, tz? : String, on_dst_overlap? : DstOverlapPolicy) -> Cron
 
 pub fn cron_prev(Cron, now? : DateTimeInput) -> Utc
@@ -119,8 +117,6 @@ pub fn[A] sem_ver_is_sem_ver(A) -> Bool
 
 pub fn[A] sem_ver_is_sem_ver_error(A) -> Bool
 
-pub fn sem_ver_make(major~ : Double, minor~ : Double, patch~ : Double, prerelease? : ArrayView[String], build? : ArrayView[String]) -> SemVer
-
 pub fn sem_ver_parse_component(String, String) -> Double raise DataError
 
 pub fn sem_ver_parse_unsafe(String) -> SemVer
@@ -176,6 +172,7 @@ pub fn Cron::equals(Self, Self) -> Bool
 pub fn Cron::equivalence(Self, Self) -> Bool
 pub fn Cron::format(Self) -> String
 pub fn Cron::hours(Self) -> Array[Int32]
+pub fn Cron::make(seconds? : ArrayView[Double], minutes~ : ArrayView[Double], hours~ : ArrayView[Double], days~ : ArrayView[Double], months~ : ArrayView[Double], weekdays~ : ArrayView[Double], and_? : Bool, tz? : TimeZone, on_dst_overlap? : DstOverlapPolicy) -> Self
 pub fn Cron::matches_millis(Self, Double) -> Bool
 pub fn Cron::minutes(Self) -> Array[Int32]
 pub fn Cron::months(Self) -> Array[Int32]
@@ -395,6 +392,7 @@ pub fn SemVer::is_less_than(Self, Self) -> Bool
 pub fn SemVer::is_less_than_or_equal_to(Self, Self) -> Bool
 pub fn SemVer::is_prerelease(Self) -> Bool
 pub fn SemVer::major(Self) -> Int32
+pub fn SemVer::make(major~ : Double, minor~ : Double, patch~ : Double, prerelease? : ArrayView[String], build? : ArrayView[String]) -> Self
 pub fn SemVer::max(Self, Self) -> Self
 pub fn SemVer::min(Self, Self) -> Self
 pub fn SemVer::minor(Self) -> Int32

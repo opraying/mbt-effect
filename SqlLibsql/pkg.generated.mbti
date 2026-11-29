@@ -24,8 +24,6 @@ pub fn[E, RIn] libsql_client_layer(LibsqlClientConfig) -> @Effect.Layer[@Effect.
 
 pub fn[RIn] libsql_client_layer_config(LibsqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] libsql_client_make(LibsqlClientConfig) -> @Effect.Effect[LibsqlClientMakeResult, E, R]
-
 pub fn libsql_config(String, auth_token? : @Providers.Redacted[String], encryption_key? : @Providers.Redacted[String], sync_url? : String, sync_interval? : Int32, tls? : Bool, int_mode? : String, concurrency? : Int32) -> LibsqlClientConfig
 
 pub fn[R] libsql_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
@@ -56,6 +54,7 @@ pub fn[V] LibsqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn LibsqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn LibsqlClient::join(Self, String, add_parens? : Bool, fallback? : String) -> LibsqlClientJoinOut
 pub fn LibsqlClient::literal(Self, String) -> @Sql.Fragment
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] LibsqlClient::make(LibsqlClientConfig) -> @Effect.Effect[LibsqlClientMakeResult, E, R]
 pub fn[A, B, C, T, E] LibsqlClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> LibsqlClientOnDialectOut
 pub fn[A, B, C, T, E, F] LibsqlClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> LibsqlClientOnDialectOrElseOut
 pub fn LibsqlClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

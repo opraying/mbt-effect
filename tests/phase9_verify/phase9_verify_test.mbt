@@ -1590,10 +1590,10 @@ async test "Phase 11: returnFields getters, Bucket C callback optionFields, KVS 
   assert_true(ext_span.sampled())
 
   // 1d) Cluster.RunnerAddress & Cluster.ShardId (Int32 port/id getters)
-  let addr = @Cluster.runner_address_make("10.0.0.1", 9000)
+  let addr = @Cluster.RunnerAddress::make("10.0.0.1", 9000)
   assert_eq(addr.host(), "10.0.0.1")
   assert_eq(addr.port(), 9000)
-  let shard = @Cluster.shard_id_make("orders", 7)
+  let shard = @Cluster.ShardId::make("orders", 7)
   assert_eq(shard.group(), "orders")
   assert_eq(shard.id(), 7)
 

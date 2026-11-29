@@ -432,15 +432,15 @@ async test "cluster parity errors, metrics, schemas, deliver_at, and snowflake" 
   let sf_back = sf_str.encode_json_sync(sf)
   assert_eq(sf_back, "\"123456789\"")
 
-  let sid = @Cluster.shard_id_make("default", 3)
-  let ea = @Cluster.entity_address_make(
+  let sid = @Cluster.ShardId::make("default", 3)
+  let ea = @Cluster.EntityAddress::make(
     @Cluster.EntityAddressOptionsHandle::make(
       shard_id=sid,
       entity_type="Order",
       entity_id="o-1",
     ),
   )
-  let ra = @Cluster.runner_address_make("127.0.0.1", 8443)
+  let ra = @Cluster.RunnerAddress::make("127.0.0.1", 8443)
   let sa = @Cluster.singleton_address(shard_id=sid, name="cron-job")
   assert_eq(sa.name(), "cron-job")
   assert_eq(sa.shard_id().id(), 3)
@@ -519,8 +519,8 @@ async test "cluster parity errors, metrics, schemas, deliver_at, and snowflake" 
 
 ///|
 async test "cluster parity envelope, message, reply, message_storage, and runners" {
-  let sid = @Cluster.shard_id_make("default", 1)
-  let ea = @Cluster.entity_address_make(
+  let sid = @Cluster.ShardId::make("default", 1)
+  let ea = @Cluster.EntityAddress::make(
     @Cluster.EntityAddressOptionsHandle::make(
       shard_id=sid,
       entity_type="Worker",
@@ -799,7 +799,7 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
     let acq : @Effect.Effect[String, Error, @Effect.NoEnv] = @Effect.succeed(
       "resource-value",
     )
-    let res_handle = @Cluster.entity_resource_make(acquire=acq.relax()).bind(g)
+    let res_handle = @Cluster.EntityResource::make(acquire=acq.relax()).bind(g)
     let got = res_handle.get().bind(g)
     let got_str = @Schema.string().decode_unknown_sync(got)
     res_handle.close().bind(g)
@@ -881,7 +881,7 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
       sharding.register_entity(tmp_entity, tmp_handlers).bind(g)
 
       let sid = sharding.get_shard_id("u-1", "__missing__")
-      let ea = @Cluster.entity_address_make(
+      let ea = @Cluster.EntityAddress::make(
         @Cluster.EntityAddressOptionsHandle::make(
           shard_id=sid,
           entity_type="DirectRegTmp",
@@ -932,15 +932,15 @@ async test "cluster parity entity, sharding methods, entity_resource, workflow_e
     skip_if_older_than=@Effect.Duration::minutes(5),
   )
 
-  let sid_ms = @Cluster.shard_id_make("default", 0)
-  let ea_ms = @Cluster.entity_address_make(
+  let sid_ms = @Cluster.ShardId::make("default", 0)
+  let ea_ms = @Cluster.EntityAddress::make(
     @Cluster.EntityAddressOptionsHandle::make(
       shard_id=sid_ms,
       entity_type="Orders",
       entity_id="ord-1",
     ),
   )
-  let sf_ms = @Cluster.snowflake_make(
+  let sf_ms = @Cluster.Snowflake::make(
     machine_id=1.0,
     sequence=1.0,
     timestamp=1.0,

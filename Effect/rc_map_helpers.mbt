@@ -30,7 +30,7 @@ extern "js" fn ffi_rcm_make_opts(
 /// optional `capacity`, and optional fixed `idle_time_to_live` (`RcMap.make`).
 ///
 /// For dynamic per-key TTLs accepting any `D : ToDuration`, use
-/// `rc_map_make_with`.
+/// `TypedRcMap::make_with`.
 ///
 /// Key equality uses Effect's runtime `Equal`/`Hash` (`MutableHashMap`), which
 /// compares JS primitives (`String`, `Int32`, `Bool`, `Double`) as well as
@@ -40,7 +40,7 @@ extern "js" fn ffi_rcm_make_opts(
 /// - **Upstream**: `effect/RcMap.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts
-pub fn[K, A, E, E2, R : HasScope] rc_map_make(
+pub fn[K, A, E, E2, R : HasScope] TypedRcMap::make(
   lookup~ : (K) -> Effect[A, E, R],
   capacity? : Int32,
   idle_time_to_live? : Duration,
@@ -68,7 +68,7 @@ pub fn[K, A, E, E2, R : HasScope] rc_map_make(
 /// optional `capacity`, and a dynamic per-key `idle_time_to_live_fn` returning
 /// any `D : ToDuration` (`RcMap.make`).
 ///
-/// For a fixed or omitted idle TTL, use `rc_map_make`.
+/// For a fixed or omitted idle TTL, use `TypedRcMap::make`.
 ///
 /// Key equality uses Effect's runtime `Equal`/`Hash` (`MutableHashMap`), which
 /// compares JS primitives (`String`, `Int32`, `Bool`, `Double`) as well as
@@ -76,7 +76,7 @@ pub fn[K, A, E, E2, R : HasScope] rc_map_make(
 /// (not via custom MoonBit `Eq` trait implementations).
 ///
 /// - **Extension**: Typed per-key idle-TTL constructor over `effect/RcMap.make`.
-pub fn[K, A, E, E2, R : HasScope, D : ToDuration] rc_map_make_with(
+pub fn[K, A, E, E2, R : HasScope, D : ToDuration] TypedRcMap::make_with(
   lookup~ : (K) -> Effect[A, E, R],
   capacity? : Int32,
   idle_time_to_live_fn~ : (K) -> D,

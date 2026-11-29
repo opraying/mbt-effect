@@ -16,7 +16,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const IR_SCHEMA_VERSION = 9
+const IR_SCHEMA_VERSION = 10
 const CACHE_PATH = "_build/tsrs-ir.json"
 const OPTION_FIELDS_CAP = 32
 const RETURN_FIELDS_CAP = 20
@@ -1588,7 +1588,7 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
       isUnionIncludingUndefined(Sync, checker.getBaseConstraintOfType?.(pt))
     return !isOpt
   })
-  const maxProps = hasRequiredProp ? 12 : OPTION_FIELDS_CAP
+  const maxProps = OPTION_FIELDS_CAP
   if (nonInternalProps.length > maxProps) {
     return {
       optionFields: undefined,

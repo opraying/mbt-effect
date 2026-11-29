@@ -35,8 +35,6 @@ pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(api_key? : @Provid
 
 pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(api_key? : AiOpenrouterConfig, api_url? : AiOpenrouterConfig, site_referrer? : AiOpenrouterConfig, site_title? : AiOpenrouterConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenRouterClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] open_router_client_make(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
-
 pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRouterConfig, E, R]
 
 pub fn[A, E, R] open_router_config_with_client_transform(@Effect.Effect[A, E, R], (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[A, E, R]
@@ -91,6 +89,7 @@ pub type OpenRouterClient
 pub fn[R] OpenRouterClient::create_chat_completion(Self, OpenRouterClientCreateChatCompletionOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionResult, @Ai.AiError, R]
 pub fn[R] OpenRouterClient::create_chat_completion_stream(Self, OpenRouterClientCreateChatCompletionStreamOptions) -> @Effect.Effect[OpenRouterClientCreateChatCompletionStreamResult, @Ai.AiError, R]
 pub fn[R] OpenRouterClient::create_decisions(Self, OpenRouterClientCreateDecisionsOptions) -> @Effect.Effect[OpenRouterClientCreateDecisionsResult, @Ai.AiError, R]
+pub fn[E, R : @Http.HasHttpClient] OpenRouterClient::make(api_key? : @Providers.Redacted[String], api_url? : String, site_referrer? : String, site_title? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 pub fn OpenRouterClient::service_id() -> String
 pub impl @Effect.ServiceTag for OpenRouterClient
 

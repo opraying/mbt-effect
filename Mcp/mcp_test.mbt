@@ -222,7 +222,7 @@ async test "McpProtocol adapters, McpClient skills, and McpServer direct APIs" {
 
   // 2. McpClient skills over in-memory HTTP transport (list_skills, get_skill,
   //    read_resource_directory, read_skill_resource)
-  let hello_skill = @Ai.skill_make(
+  let hello_skill = @Ai.Skill::make(
     frontmatter={ "name": "hello", "description": "Hello skill" },
     instructions="# Hello\nBody\n",
     files=Map([("references/info.txt", "extra info\n")]),

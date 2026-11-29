@@ -67,8 +67,6 @@ pub fn[D : @Effect.ToDuration, E, R] test_clock_adjust(D) -> @Effect.Effect[Unit
 
 pub fn[E, RIn] test_clock_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, R : @Effect.HasScope] test_clock_make(warning_delay? : @Effect.Duration) -> @Effect.Effect[TestClock, E, R]
-
 pub fn[E, R] test_clock_set_time(Double) -> @Effect.Effect[Unit, E, R]
 
 pub fn[A, E, R] test_clock_with((TestClock) -> @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
@@ -153,6 +151,7 @@ pub(all) enum PropertyOutcome[A] {
 pub type TestClock
 pub fn[D : @Effect.ToDuration, E, R] TestClock::adjust(Self, D) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TestClock::current_time_millis(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R : @Effect.HasScope] TestClock::make(warning_delay? : @Effect.Duration) -> @Effect.Effect[Self, E, R]
 pub fn[E, R] TestClock::set_time(Self, Double) -> @Effect.Effect[Unit, E, R]
 
 #external

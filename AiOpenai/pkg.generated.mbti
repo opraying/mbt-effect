@@ -42,15 +42,11 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(api_key? : @
 
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClientGenerated], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] open_ai_client_generated_make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[OpenAiClient, E, R]
-
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], E, RIn]
 
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpenaiConfig, api_url? : AiOpenaiConfig, organization_id? : AiOpenaiConfig, project_id? : AiOpenaiConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
 
 pub fn[E, RIn : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_client_layer_web_socket_mode() -> @Effect.Layer[@Effect.Provided[OpenAiSocket], E, RIn]
-
-pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 
 pub fn[A, E, R : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_client_with_web_socket_mode(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
@@ -171,6 +167,7 @@ pub fn[R] OpenAiClient::create_decisions(Self, OpenAiClientCreateDecisionsOption
 pub fn[R] OpenAiClient::create_embedding(Self, OpenAiClientCreateEmbeddingOptions) -> @Effect.Effect[OpenAiClientCreateEmbeddingResult, @Ai.AiError, R]
 pub fn[R] OpenAiClient::create_response(Self, OpenAiClientCreateResponseOptions) -> @Effect.Effect[OpenAiClientCreateResponseResult, @Ai.AiError, R]
 pub fn[R] OpenAiClient::create_response_stream(Self, OpenAiClientCreateResponseStreamOptions) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, @Ai.AiError, R]
+pub fn[E, R : @Http.HasHttpClient] OpenAiClient::make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 pub fn OpenAiClient::service_id() -> String
 pub impl @Effect.ServiceTag for OpenAiClient
 
@@ -482,6 +479,7 @@ pub fn[T, R] OpenAiClientGenerated::list_voice_consents(Self, params? : @json.Js
 pub fn[T, R] OpenAiClientGenerated::list_webhook_endpoints(Self, params? : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::list_webhook_event_types(Self, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::listexternalstorageconfigurations(Self, params? : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
+pub fn[E, R : @Http.HasHttpClient] OpenAiClientGenerated::make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[OpenAiClient, E, R]
 pub fn[T, R] OpenAiClientGenerated::modify_assistant(Self, String, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::modify_certificate(Self, String, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
 pub fn[T, R] OpenAiClientGenerated::modify_message(Self, String, String, payload~ : @json.Json, config? : T) -> @Effect.Effect[WithOptionalResponse, Error, R]
@@ -675,6 +673,7 @@ pub impl @Effect.ServiceTag for OpenAiLanguageModelConfig
 #external
 pub type OpenAiLanguageModelOverrides
 pub fn OpenAiLanguageModelOverrides::from_json(@json.Json) -> Self
+pub fn OpenAiLanguageModelOverrides::make(metadata? : Map[String, String], top_logprobs? : Double, temperature? : Double, top_p? : Double, user? : String, safety_identifier? : String, prompt_cache_key? : String, prompt_cache_retention? : String, prompt_cache_options? : @json.Json, service_tier? : String, previous_response_id? : String, model? : String, reasoning? : @json.Json, background? : Bool, max_output_tokens? : Double, max_tool_calls? : Double, truncation? : String, include_? : ArrayView[String], store? : Bool, instructions? : String, conversation? : String, modalities? : ArrayView[String], seed? : Double, file_id_prefixes? : ArrayView[String], text? : @json.Json, strict_json_schema? : Bool, use_item_references? : Bool, reasoning_model? : Bool) -> Self
 
 #external
 pub type OpenAiSocket

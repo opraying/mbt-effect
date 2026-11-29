@@ -28,13 +28,9 @@ pub fn[Ok, Err, R : HasWorkflowInstance] compensate_with_cause(@Effect.Effect[Ok
 
 pub fn[E, R] current_attempt() -> @Effect.Effect[CurrentAttempt, E, R]
 
-pub fn durable_clock_make(name~ : String, duration~ : @Effect.Duration) -> DurableClock
-
 pub fn[Ok, Err, R : HasWorkflowEngine + HasWorkflowInstance] durable_deferred_into(@Effect.Effect[Ok, Err, R], DurableDeferred[Ok, Err]) -> @Effect.Effect[Ok, Err, R]
 
 pub fn[R : HasWorkflowEngine] durable_deferred_race_all(DurableDeferredOptionsHandle) -> @Effect.Effect[Success, Error, R]
-
-pub fn durable_queue_make(DurableQueueOptionsHandle) -> DurableQueue
 
 pub fn[E, R : HasWorkflowEngine] durable_sleep(name~ : String, millis~ : Int32) -> @Effect.Effect[Unit, E, R]
 
@@ -141,6 +137,7 @@ pub type DeferredState
 pub type DurableClock
 pub fn DurableClock::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
 pub fn DurableClock::duration(Self) -> @Effect.Duration
+pub fn DurableClock::make(name~ : String, duration~ : @Effect.Duration) -> Self
 pub fn DurableClock::name(Self) -> String
 
 #external
@@ -167,13 +164,14 @@ pub type DurableDeferredOptionsHandle
 #external
 pub type DurableQueue
 pub fn DurableQueue::deferred(Self) -> DurableDeferred[Unit, @Effect.NoError]
-pub fn[E, RIn : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::durable_queue_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 pub fn[Payload, PEnc] DurableQueue::from_schema(name~ : String, payload~ : @Schema.Schema[Payload, PEnc], idempotency_key~ : (Payload) -> String) -> Self
 pub fn DurableQueue::idempotency_key(Self, DurableQueuePayload) -> String
+pub fn DurableQueue::make(DurableQueueOptionsHandle) -> Self
 pub fn[E, R : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::make_worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Effect[Unit, E, R]
 pub fn DurableQueue::name(Self) -> String
 pub fn DurableQueue::payload_schema(Self) -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 pub fn[R : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::process(Self, DurableQueuePayload, options? : DurableQueueOptionsHandle) -> @Effect.Effect[DurableQueueProcessResult, Error, R]
+pub fn[E, RIn : @Persistence.HasPersistedQueueFactory + HasWorkflowEngine] DurableQueue::worker(Self, DurableQueueF, concurrency? : Int32) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 #external
 pub type DurableQueueF

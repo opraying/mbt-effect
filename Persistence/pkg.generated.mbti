@@ -24,8 +24,6 @@ pub fn[E, RIn : HasRedis] circuit_breaker_layer_store_redis(prefix? : String, pr
 
 pub fn[RIn : HasRedis] circuit_breaker_layer_store_redis_config(CircuitBreakerOptionsHandle) -> @Effect.Layer[@Effect.Provided[CircuitBreakerStore], @Config.ConfigError, RIn]
 
-pub fn[E, R : HasCircuitBreakerStore + @Effect.HasScope] circuit_breaker_make(CircuitBreakerOptionsHandle) -> @Effect.Effect[CircuitBreaker, E, R]
-
 pub fn[E, R : HasKeyValueStore] key_value_store() -> @Effect.Effect[KeyValueStore, E, R]
 
 pub fn[E, RIn : @Sql.HasSqlClient] key_value_store_layer_sql(table? : String) -> @Effect.Layer[@Effect.Provided[KeyValueStore], E, RIn]
@@ -49,8 +47,6 @@ pub fn[E, RIn] persisted_queue_layer_store_memory() -> @Effect.Layer[@Effect.Pro
 pub fn[E, RIn : HasRedis] persisted_queue_layer_store_redis(prefix? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], E, RIn]
 
 pub fn[RIn : @Sql.HasSqlClient] persisted_queue_layer_store_sql(table_name? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], @Sql.SqlError, RIn]
-
-pub fn[S, E, R : HasPersistedQueueFactory] persisted_queue_make(name~ : String, schema~ : S, max_attempts? : Double) -> @Effect.Effect[PersistencePersistedQueue, E, R]
 
 pub fn[E, R : HasPersistedQueueStore] persisted_queue_make_factory() -> @Effect.Effect[PersistedQueueFactory, E, R]
 
@@ -80,8 +76,6 @@ pub fn[E, R : HasRateLimiterStore] rate_limiter_store() -> @Effect.Effect[RateLi
 
 pub fn[E, R : HasRedis] redis() -> @Effect.Effect[Redis, E, R]
 
-pub fn[E, R : @Effect.HasScope] redis_make(RedisOptionsHandle) -> @Effect.Effect[RedisMakeResult, E, R]
-
 pub fn redis_script(lua~ : String, number_of_keys~ : Int32) -> Script
 
 pub fn[E, R : HasUserDirectories] user_directories() -> @Effect.Effect[UserDirectories, E, R]
@@ -89,8 +83,6 @@ pub fn[E, R : HasUserDirectories] user_directories() -> @Effect.Effect[UserDirec
 pub fn[E, RIn] user_directories_layer() -> @Effect.Layer[@Effect.Provided[UserDirectories], E, RIn]
 
 pub fn[E, RIn] user_directories_layer_platform(String) -> @Effect.Layer[@Effect.Provided[UserDirectories], E, RIn]
-
-pub fn user_directories_make(platform? : String) -> UserDirectories
 
 pub fn[A, E, R] with_memory_persistence(@Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 
@@ -205,6 +197,7 @@ pub type CircuitBreaker
 pub fn[A, R] CircuitBreaker::execute(Self, @Effect.Effect[A, CircuitBreakerError, R], key~ : String) -> @Effect.Effect[A, CircuitBreakerError, R]
 pub fn[A, E : Error, R] CircuitBreaker::execute_widen(Self, @Effect.Effect[A, E, R], key~ : String) -> @Effect.Effect[A, Error, R]
 pub fn[E, RIn : HasCircuitBreakerStore] CircuitBreaker::layer(trip_policy~ : TripPolicy, open_millis~ : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
+pub fn[E, R : HasCircuitBreakerStore + @Effect.HasScope] CircuitBreaker::make(CircuitBreakerOptionsHandle) -> @Effect.Effect[Self, E, R]
 pub fn[E, RIn] CircuitBreaker::memory_layer(trip_policy~ : TripPolicy, open_millis~ : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, RIn] CircuitBreaker::memory_store_layer() -> @Effect.Layer[@Effect.Provided[CircuitBreakerStore], E, RIn]
 pub fn CircuitBreaker::service_id() -> String
@@ -316,6 +309,7 @@ pub fn PersistedQueueStoreTakeResult::id(Self) -> String
 
 #external
 pub type PersistencePersistedQueue
+pub fn[S, E, R : HasPersistedQueueFactory] PersistencePersistedQueue::make(name~ : String, schema~ : S, max_attempts? : Double) -> @Effect.Effect[Self, E, R]
 
 #external
 pub type RateLimiter
@@ -357,6 +351,7 @@ pub impl @Effect.ServiceTag for RateLimiterStore
 pub type Redis
 pub fn Redis::eval(Self, Script) -> RedisEvalOut
 pub fn[R] Redis::eval_strings(Self, Script, ArrayView[String]) -> @Effect.Effect[@json.Json, RedisError, R]
+pub fn[E, R : @Effect.HasScope] Redis::make(RedisOptionsHandle) -> @Effect.Effect[RedisMakeResult, E, R]
 pub fn[R : @Effect.HasScope] Redis::reserve(Self) -> @Effect.Effect[RedisConnection, RedisError, R]
 pub fn[R] Redis::send_strings(Self, String, ArrayView[String]) -> @Effect.Effect[@json.Json, Error, R]
 pub fn Redis::service_id() -> String
@@ -407,6 +402,7 @@ pub fn[R] UserDirectories::cache(Self, String) -> @Effect.Effect[String, @FileSy
 pub fn[R] UserDirectories::config(Self, String) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
 pub fn[R] UserDirectories::data(Self, String) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
 pub fn[R] UserDirectories::home(Self) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
+pub fn UserDirectories::make(platform? : String) -> Self
 pub fn UserDirectories::service_id() -> String
 pub fn[R] UserDirectories::state(Self, String) -> @Effect.Effect[String, @FileSystem.PlatformError, R]
 pub impl @Effect.ServiceTag for UserDirectories

@@ -496,6 +496,7 @@ pub fn ChatThreadMakeOut::platform(Self) -> String
 #external
 pub type ChatThreadThat
 pub fn ChatThreadThat::from_json(@json.Json) -> Self
+pub fn ChatThreadThat::make(platform~ : String, id~ : String) -> Self
 
 #external
 pub type ChatUiLinkButtonOut

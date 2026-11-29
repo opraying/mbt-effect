@@ -25,8 +25,6 @@ pub fn[RIn] mssql_client_layer(MssqlClientConfig) -> @Effect.Layer[@Effect.Provi
 
 pub fn[RIn] mssql_client_layer_config(MssqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] mssql_client_make(MssqlClientConfig) -> @Effect.Effect[MssqlClientMakeResult, @Sql.SqlError, R]
-
 pub fn mssql_client_make_compiler(transform? : (String) -> String) -> @Sql.Compiler
 
 pub fn mssql_config(String, port? : Int32, database? : String, username? : String, password? : @Providers.Redacted[String], domain? : String, instance_name? : String, encrypt? : Bool, trust_server? : Bool, connect_timeout? : @Effect.Duration, min_connections? : Int32, max_connections? : Int32) -> MssqlClientConfig
@@ -47,11 +45,7 @@ pub fn mssql_migrator_migration_error(String, kind? : String) -> @Effect.Upstrea
 
 pub fn[R : @Sql.HasSqlClient] mssql_migrator_run(MigratorOptions) -> @Effect.Effect[Array[(Double, String)], Error, R]
 
-pub fn parameter_make(String, DataType, output? : Bool, length? : Double, precision? : Double, scale? : Double) -> Parameter
-
 pub fn procedure_compile(Procedure) -> ProcedureCompileOut
-
-pub fn procedure_make(String) -> Procedure
 
 pub fn procedure_output_param() -> ProcedureOutputParamOut
 
@@ -79,6 +73,7 @@ pub fn[V] MssqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn MssqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn MssqlClient::join(Self, String, add_parens? : Bool, fallback? : String) -> MssqlClientJoinOut
 pub fn MssqlClient::literal(Self, String) -> @Sql.Fragment
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] MssqlClient::make(MssqlClientConfig) -> @Effect.Effect[MssqlClientMakeResult, @Sql.SqlError, R]
 pub fn[A, B, C, T, E] MssqlClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> MssqlClientOnDialectOut
 pub fn[A, B, C, T, E, F] MssqlClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> MssqlClientOnDialectOrElseOut
 pub fn MssqlClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
@@ -113,12 +108,14 @@ pub type MssqlClientWithoutTransformsOut
 
 #external
 pub type Parameter
+pub fn Parameter::make(String, DataType, output? : Bool, length? : Double, precision? : Double, scale? : Double) -> Self
 pub fn Parameter::name(Self) -> String
 pub fn Parameter::tag(Self) -> String
 pub fn Parameter::type_(Self) -> DataType
 
 #external
 pub type Procedure
+pub fn Procedure::make(String) -> Self
 pub fn Procedure::name(Self) -> String
 pub fn Procedure::tag(Self) -> String
 

@@ -1013,7 +1013,7 @@ pub fn[K, R : HasScope] LayerMap::context_effect_option(
       @ffi.js(opt)
     }),
   )
-  Effect::decode_error_or_upstream_raw(raw, _gen_try_decode_union_none)
+  raw.decode_error_to_upstream()
 }
 
 ///|

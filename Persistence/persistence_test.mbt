@@ -544,7 +544,7 @@ test "Persistence: from_raw decoders guard null, undefined, circular null-proto,
 
 ///|
 test "Persistence: UserDirectories::home and Redis::send_strings signature" {
-  let ud = @Persistence.user_directories_make(platform="linux")
+  let ud = @Persistence.UserDirectories::make(platform="linux")
   let home = ud.home().run_sync()
   assert_true(home.length() >= 0)
   let _redis_send : (@Persistence.Redis, String, ArrayView[String]) -> @Effect.Effect[

@@ -412,7 +412,7 @@ async test "Http: Parity completion - Cookies, Headers, HttpBody, HttpClientErro
   let _sfs = @Http.multipart_single_file_schema()
 
   // UrlParams.params
-  let up = @Http.url_params_make([
+  let up = @Http.UrlParams::make([
     @Http.UrlParamsParamsItem::from_pair("k1", "v1"),
     @Http.UrlParamsParamsItem::from_pair("k2", "v2"),
   ])

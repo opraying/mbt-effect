@@ -21,13 +21,9 @@ pub fn redacted_make_equivalence(Equivalence) -> Equivalence
 
 pub fn[E, R : HasStdio] stdio() -> @Effect.Effect[Stdio, E, R]
 
-pub fn stdio_make(StdioOptionsHandle) -> Stdio
-
 pub fn[E, R : HasTerminal] terminal() -> @Effect.Effect[Terminal, E, R]
 
 pub fn[A] terminal_is_quit_error(A) -> Bool
-
-pub fn terminal_make(columns~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], rows~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], size~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_input~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_line~ : @Effect.Effect[String, QuitError, @Effect.NoEnv], display~ : (String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, @Effect.NoEnv]) -> Terminal
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -85,6 +81,7 @@ pub fn[T] Redacted::wipe_unsafe(Self[T]) -> Bool
 #external
 pub type Stdio
 pub fn[E, R] Stdio::args(Self) -> @Effect.Effect[Array[String], E, R]
+pub fn Stdio::make(StdioOptionsHandle) -> Self
 pub fn[R] Stdio::read_stdin_bytes(Self) -> @Effect.Effect[Array[Bytes], @FileSystem.PlatformError, R]
 pub fn Stdio::service_id() -> String
 pub fn[E, R] Stdio::stderr_is_terminal(Self) -> @Effect.Effect[Bool, E, R]
@@ -102,6 +99,7 @@ pub type StdioOptionsHandle
 pub type Terminal
 pub fn[E, R] Terminal::columns(Self) -> @Effect.Effect[Int32, E, R]
 pub fn[R] Terminal::display(Self, String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
+pub fn Terminal::make(columns~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], rows~ : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv], size~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_input~ : @Effect.Effect[@State.Dequeue, @Effect.NoError, @Effect.Scope], read_line~ : @Effect.Effect[String, QuitError, @Effect.NoEnv], display~ : (String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, @Effect.NoEnv]) -> Self
 pub fn[E, RIn] Terminal::make_layer(display~ : (String) -> Unit, columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, RIn] Terminal::make_layer_in(lines~ : ArrayView[String], columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[E, RIn] Terminal::make_layer_with(display~ : (String) -> Unit, lines? : ArrayView[String], columns? : Int32, rows? : Int32) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]

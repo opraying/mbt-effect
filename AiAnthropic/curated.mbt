@@ -204,7 +204,7 @@ extern "js" fn ffi_curated_anthropic_empty_obj() -> @ffi.Js =
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L228
-pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(
+pub fn[E, R : @Http.HasHttpClient] AnthropicClient::make(
   options : AnthropicClientOptions,
 ) -> @Effect.Effect[AnthropicClient, E, R] {
   let _cap : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap

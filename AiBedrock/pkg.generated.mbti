@@ -26,9 +26,7 @@ pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_be
 
 pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config_2(region? : AiBedrockConfig, api_url? : AiBedrockConfig, access_key_id? : AiBedrockConfig, secret_access_key? : AiBedrockConfig, session_token? : AiBedrockConfig, api_key? : AiBedrockConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[AmazonBedrockClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make(AmazonBedrockClientOptions) -> @Effect.Effect[AmazonBedrockClient, E, R]
-
-pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make_2(region? : String, api_url? : String, access_key_id? : String, secret_access_key? : @Providers.Redacted[String], session_token? : @Providers.Redacted[String], api_key? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
+pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make(region? : String, api_url? : String, access_key_id? : String, secret_access_key? : @Providers.Redacted[String], session_token? : @Providers.Redacted[String], api_key? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 
 pub fn[E, R : HasAmazonBedrockConfig] amazon_bedrock_config() -> @Effect.Effect[AmazonBedrockConfig, E, R]
 
@@ -140,6 +138,7 @@ pub impl @Effect.ServiceTag for AiBedrockConfig
 pub type AmazonBedrockClient
 pub fn[R] AmazonBedrockClient::converse(Self, AmazonBedrockClientRequest) -> @Effect.Effect[AmazonBedrockClientConverseResult, @Ai.AiError, R]
 pub fn[R] AmazonBedrockClient::converse_stream(Self, AmazonBedrockClientRequest) -> @Stream.Stream[AmazonBedrockClientConverseStreamElem, @Ai.AiError, R]
+pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] AmazonBedrockClient::make(AmazonBedrockClientOptions) -> @Effect.Effect[Self, E, R]
 pub fn AmazonBedrockClient::service_id() -> String
 pub impl @Effect.ServiceTag for AmazonBedrockClient
 

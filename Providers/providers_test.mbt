@@ -156,7 +156,7 @@ test "Providers: Terminal read_line/size/QuitError, Stdio capture, and PlatformE
   let tty_err = @FileSystem.PlatformError::from_raw(
     ffi_make_tty_platform_error_raw(),
   )
-  let bad_term = @Providers.terminal_make(
+  let bad_term = @Providers.Terminal::make(
     columns=@Effect.succeed(80.0),
     rows=@Effect.succeed(24.0),
     size=@Effect.die("unused"),

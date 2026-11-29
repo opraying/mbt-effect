@@ -21,8 +21,6 @@ pub fn[RIn] clickhouse_client_layer(ClickhouseClientConfig) -> @Effect.Layer[@Ef
 
 pub fn[RIn] clickhouse_client_layer_config(ClickhouseClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] clickhouse_client_make(ClickhouseClientConfig) -> @Effect.Effect[ClickhouseClientMakeResult, @Sql.SqlError, R]
-
 pub fn[E, R] clickhouse_client_make_compiler(transform? : (String) -> String) -> @Effect.Effect[@Sql.Compiler, E, R]
 
 pub fn clickhouse_config(String, database? : String, username? : String, password? : @Providers.Redacted[String], access_token? : @Providers.Redacted[String], application? : String, request_timeout_ms? : Int32, max_open_connections? : Int32, disable_initial_ping? : Bool) -> ClickhouseClientConfig
@@ -67,6 +65,7 @@ pub fn ClickhouseClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sq
 pub fn[R] ClickhouseClient::insert_query(Self, ClickhouseClientOptionsHandle) -> @Effect.Effect[InsertResult, @Sql.SqlError, R]
 pub fn ClickhouseClient::join(Self, String, add_parens? : Bool, fallback? : String) -> ClickhouseClientJoinOut
 pub fn ClickhouseClient::literal(Self, String) -> @Sql.Fragment
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] ClickhouseClient::make(ClickhouseClientConfig) -> @Effect.Effect[ClickhouseClientMakeResult, @Sql.SqlError, R]
 pub fn[A, B, C, T, E] ClickhouseClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> ClickhouseClientOnDialectOut
 pub fn[A, B, C, T, E, F] ClickhouseClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> ClickhouseClientOnDialectOrElseOut
 pub fn ClickhouseClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

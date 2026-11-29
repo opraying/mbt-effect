@@ -170,8 +170,6 @@ pub fn[R : HasDecisionModel] decision_model_decide(Definition, DecideOptions) ->
 
 pub fn[R : HasDecisionModel] decision_model_decide_settled(Definition, DecideOptions) -> @Effect.Effect[DecideSettledResponse, AiError, R]
 
-pub fn[E, R] decision_model_make(DecisionModelParams) -> @Effect.Effect[DecisionModel, E, R]
-
 pub fn default_id_generator() -> IdGenerator
 
 pub fn[E, R] destructive() -> @Effect.Effect[Destructive, E, R]
@@ -202,8 +200,6 @@ pub fn[E, R : HasIdGenerator] id_generator() -> @Effect.Effect[IdGenerator, E, R
 
 pub fn[RIn] id_generator_layer(alphabet~ : String, prefix? : String, separator~ : String, size~ : Double) -> @Effect.Layer[@Effect.Provided[IdGenerator], @Effect.IllegalArgumentError, RIn]
 
-pub fn[R] id_generator_make(alphabet~ : String, prefix? : String, separator~ : String, size~ : Double) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.IllegalArgumentError, R]
-
 pub fn[E, R] idempotent() -> @Effect.Effect[Idempotent, E, R]
 
 pub fn[E, R : HasLanguageModel] language_model() -> @Effect.Effect[LanguageModel, E, R]
@@ -211,8 +207,6 @@ pub fn[E, R : HasLanguageModel] language_model() -> @Effect.Effect[LanguageModel
 pub fn[T, A] language_model_default_codec_transformer(@Schema.Schema[T, A]) -> LanguageModelDefaultCodecTransformerOut
 
 pub fn[E, R : HasMeta] meta() -> @Effect.Effect[Meta, E, R]
-
-pub fn[E, RIn] model_make(Provider, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> @Effect.Layer[AiModel, E, RIn]
 
 pub fn[E, R : HasModelName] model_name() -> @Effect.Effect[ModelName, E, R]
 
@@ -280,8 +274,6 @@ pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R]
 
 pub fn[R] skill_from_files(Map[String, String]) -> @Effect.Effect[Skill, @Effect.IllegalArgumentError, R]
 
-pub fn skill_make(frontmatter~ : @json.Json, instructions~ : String, files? : Map[String, String]) -> Skill
-
 pub fn[R : HasLanguageModel] stream_text(Prompt) -> @Stream.Stream[StreamChunk, AiError, R]
 
 pub fn[R : HasLanguageModel + HasToolHandlers] stream_text_with_tools(Prompt, toolkit~ : Toolkit, tool_choice? : String) -> @Stream.Stream[StreamChunk, Error, R]
@@ -295,8 +287,6 @@ pub fn telemetry_add_span_attributes(String, (String) -> String) -> TelemetryAdd
 pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R]
 
 pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R]
-
-pub fn tokenizer_make(tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv]) -> Service
 
 pub fn tool_dynamic(String, description? : String, failure_mode? : FailureMode, execution? : Execution) -> Dynamic
 
@@ -446,6 +436,7 @@ pub impl Show for AiErrorKind
 
 #external
 pub type AiModel
+pub fn[E, RIn] AiModel::make(Provider, String, @Effect.Layer[Provides, @Effect.NoError, Requires]) -> @Effect.Layer[Self, E, RIn]
 
 #external
 pub type AiPersistence
@@ -516,6 +507,7 @@ pub fn DecisionAnswer::from_json(@json.Json) -> Self
 pub type DecisionModel
 pub fn[R] DecisionModel::decide(Self, Definition, DecideOptions) -> @Effect.Effect[DecideResponse, AiError, R]
 pub fn[R] DecisionModel::decide_settled(Self, Definition, DecideOptions) -> @Effect.Effect[DecideSettledResponse, AiError, R]
+pub fn[E, R] DecisionModel::make(DecisionModelParams) -> @Effect.Effect[Self, E, R]
 pub fn DecisionModel::service_id() -> String
 pub impl @Effect.ServiceTag for DecisionModel
 
@@ -680,6 +672,7 @@ pub type HttpApiEndpoint
 #external
 pub type IdGenerator
 pub fn[E, R] IdGenerator::generate_id(Self) -> @Effect.Effect[String, E, R]
+pub fn[R] IdGenerator::make(alphabet~ : String, prefix? : String, separator~ : String, size~ : Double) -> @Effect.Effect[IdGeneratorMakeResult, @Effect.IllegalArgumentError, R]
 pub fn IdGenerator::service_id() -> String
 pub impl @Effect.ServiceTag for IdGenerator
 
@@ -860,6 +853,7 @@ pub type Service
 #external
 pub type Skill
 pub fn Skill::instructions(Self) -> String
+pub fn Skill::make(frontmatter~ : @json.Json, instructions~ : String, files? : Map[String, String]) -> Self
 pub fn Skill::to_files(Self) -> SkillToFilesOut
 
 #external
@@ -899,6 +893,7 @@ pub impl @Effect.ServiceTag for Title
 
 #external
 pub type Tokenizer
+pub fn Tokenizer::make(tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv]) -> Service
 pub fn Tokenizer::service_id() -> String
 pub fn[R] Tokenizer::tokenize(Self, Prompt) -> @Effect.Effect[Array[Double], AiError, R]
 pub fn[R] Tokenizer::truncate(Self, Prompt, Double) -> @Effect.Effect[Prompt, AiError, R]

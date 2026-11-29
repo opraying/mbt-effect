@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn[K, A, E, R] cache_make_with((K) -> @Effect.Effect[A, E, R], capacity~ : Double) -> @Effect.Effect[Cache[K, A, E], E, R]
+pub fn[K, A, E, R] cache_make_with((K) -> @Effect.Effect[A, E, R], capacity~ : Double, time_to_live? : (@Effect.ExitRaw, K) -> @Effect.Duration) -> @Effect.Effect[Cache[K, A, E], E, R]
 
 pub fn[K, A, E, E2, R, D : @Effect.ToDuration] cache_make_with_ttl(capacity~ : Int32, lookup~ : (K) -> @Effect.Effect[A, E, R], time_to_live~ : (@Effect.Exit[A, E], K) -> D) -> @Effect.Effect[Cache[K, A, E], E2, R]
 
@@ -28,8 +28,6 @@ pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime() -> @Effect.Effect[Fiber
 pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime_promise() -> @Effect.Effect[FiberSetMakeRuntimePromiseResult, E, R]
 
 pub fn latch_make_unsafe(open_? : Bool) -> Latch
-
-pub fn[E, R] partitioned_semaphore_make(permits~ : Int32) -> @Effect.Effect[PartitionedSemaphore, E, R]
 
 pub fn partitioned_semaphore_make_unsafe(permits~ : Int32) -> PartitionedSemaphore
 
@@ -59,8 +57,6 @@ pub fn[E, R] queue_make(capacity? : Int32, strategy? : @Effect.BackpressureStrat
 
 pub fn[A] ref_make_unsafe(A) -> Ref[A]
 
-pub fn[E, R : @Effect.HasScope] scoped_cache_make(ScopedCacheOptionsHandle) -> @Effect.Effect[ScopedCache, E, R]
-
 pub fn[K, A, E, E2, R : @Effect.HasScope, D : @Effect.ToDuration] scoped_cache_make_with_ttl(capacity~ : Int32, lookup~ : (K) -> @Effect.Effect[A, E, R], time_to_live~ : (@Effect.Exit[A, E], K) -> D) -> @Effect.Effect[TypedScopedCache[K, A, E], E2, R]
 
 pub fn semaphore_make_unsafe(Int32) -> Semaphore
@@ -75,13 +71,9 @@ pub fn[A, E, R] tx_chunk_from_iterable(ArrayView[A]) -> @Effect.Effect[TxChunk, 
 
 pub fn[A] tx_chunk_is_tx_chunk(A) -> Bool
 
-pub fn[E, R] tx_chunk_make(Chunk) -> @Effect.Effect[TxChunk, E, R]
-
 pub fn tx_chunk_make_unsafe(TxRef[Chunk]) -> TxChunk
 
 pub fn[A] tx_deferred_is_tx_deferred(A) -> Bool
-
-pub fn[E, R] tx_deferred_make() -> @Effect.Effect[TxDeferred, E, R]
 
 pub fn[E, R] tx_hash_map_empty() -> @Effect.Effect[TxHashMap, E, R]
 
@@ -106,8 +98,6 @@ pub fn[E, R] tx_priority_queue_empty(Order) -> @Effect.Effect[TxPriorityQueue, E
 pub fn[A, E, R] tx_priority_queue_from_iterable(Order, ArrayView[A]) -> @Effect.Effect[TxPriorityQueue, E, R]
 
 pub fn[A] tx_priority_queue_is_tx_priority_queue(A) -> Bool
-
-pub fn tx_priority_queue_make(Order) -> TxPriorityQueueMakeOut
 
 pub fn[E, R] tx_pub_sub_bounded(Int32) -> @Effect.Effect[TxPubSub, E, R]
 
@@ -135,17 +125,11 @@ pub fn[E, R] tx_queue_unbounded() -> @Effect.Effect[TxQueue, E, R]
 
 pub fn[A] tx_reentrant_lock_is_tx_reentrant_lock(A) -> Bool
 
-pub fn[E, R] tx_reentrant_lock_make() -> @Effect.Effect[TxReentrantLock, E, R]
-
 pub fn[A] tx_ref_make_unsafe(A) -> TxRef[A]
 
 pub fn[A] tx_semaphore_is_tx_semaphore(A) -> Bool
 
-pub fn[E, R] tx_semaphore_make(Int32) -> @Effect.Effect[TxSemaphore, E, R]
-
 pub fn[A] tx_subscription_ref_is_tx_subscription_ref(A) -> Bool
-
-pub fn[A, E, R] tx_subscription_ref_make(A) -> @Effect.Effect[TxSubscriptionRef, E, R]
 
 // Errors
 
@@ -363,6 +347,7 @@ pub fn[A] Order::from_compare((A, A) -> Int32) -> Self
 pub type PartitionedSemaphore
 pub fn[E, R] PartitionedSemaphore::available(Self) -> @Effect.Effect[Double, E, R]
 pub fn PartitionedSemaphore::capacity(Self) -> Double
+pub fn[E, R] PartitionedSemaphore::make(permits~ : Int32) -> @Effect.Effect[Self, E, R]
 pub fn[E, R] PartitionedSemaphore::release(Self, Int32) -> @Effect.Effect[Double, E, R]
 pub fn[K, E, R] PartitionedSemaphore::take(Self, K, Int32) -> @Effect.Effect[Unit, E, R]
 pub fn[K, A, E, R] PartitionedSemaphore::with_permit(Self, K, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
@@ -524,6 +509,7 @@ pub fn[K, E, R] ScopedCache::invalidate(Self, K) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] ScopedCache::invalidate_all(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[K, A, E, R] ScopedCache::invalidate_when(Self, K, (A) -> Bool) -> @Effect.Effect[Bool, E, R]
 pub fn[E, R] ScopedCache::keys(Self) -> @Effect.Effect[Array[ScopedCacheKeysResultItem], E, R]
+pub fn[E, R : @Effect.HasScope] ScopedCache::make(ScopedCacheOptionsHandle) -> @Effect.Effect[Self, E, R]
 pub fn[K, E, R] ScopedCache::refresh(Self, K) -> @Effect.Effect[ScopedCacheRefreshResult, E, R]
 pub fn[K, A, E, R] ScopedCache::set(Self, K, A) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] ScopedCache::size(Self) -> @Effect.Effect[Double, E, R]
@@ -662,6 +648,7 @@ pub fn[A, E, R] TxChunk::filter(Self, (A) -> Bool) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TxChunk::get(Self) -> @Effect.Effect[Chunk, E, R]
 pub fn[E, R] TxChunk::is_empty(Self) -> @Effect.Effect[Bool, E, R]
 pub fn[E, R] TxChunk::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxChunk::make(Chunk) -> @Effect.Effect[Self, E, R]
 pub fn[A, E, R] TxChunk::map(Self, (A) -> A) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TxChunk::modify(Self, TxChunkF) -> @Effect.Effect[R, E, R]
 pub fn[A, E, R] TxChunk::prepend(Self, A) -> @Effect.Effect[Unit, E, R]
@@ -681,6 +668,7 @@ pub type TxDeferred
 pub fn[E, R] TxDeferred::await_(Self) -> @Effect.Effect[TxDeferredAwaitResult, E, R]
 pub fn[A, E, R] TxDeferred::done(Self, Result[A, E]) -> @Effect.Effect[Bool, E, R]
 pub fn[E, R] TxDeferred::fail(Self, E) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxDeferred::make() -> @Effect.Effect[Self, E, R]
 pub fn[E, R] TxDeferred::poll(Self) -> @Effect.Effect[Result[TxDeferredPollResultValueOk, E]?, E, R]
 pub fn TxDeferred::ref_(Self) -> TxRef[TxDeferredState]
 pub fn[A, E, R] TxDeferred::succeed(Self, A) -> @Effect.Effect[Bool, E, R]
@@ -780,6 +768,7 @@ pub fn[E, R] TxHashSet::union(Self, Self) -> @Effect.Effect[Self, E, R]
 pub type TxPriorityQueue
 pub fn[E, R] TxPriorityQueue::is_empty(Self) -> @Effect.Effect[Bool, E, R]
 pub fn[E, R] TxPriorityQueue::is_non_empty(Self) -> @Effect.Effect[Bool, E, R]
+pub fn TxPriorityQueue::make(Order) -> TxPriorityQueueMakeOut
 pub fn[A, E, R] TxPriorityQueue::offer(Self, A) -> @Effect.Effect[Unit, E, R]
 pub fn[A, E, R] TxPriorityQueue::offer_all(Self, ArrayView[A]) -> @Effect.Effect[Unit, E, R]
 pub fn TxPriorityQueue::ord(Self) -> Order
@@ -906,6 +895,7 @@ pub type TxReentrantLock
 pub fn[E, R] TxReentrantLock::acquire_read(Self) -> @Effect.Effect[Double, E, R]
 pub fn[E, R] TxReentrantLock::acquire_write(Self) -> @Effect.Effect[Double, E, R]
 pub fn[E, R] TxReentrantLock::locked(Self) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] TxReentrantLock::make() -> @Effect.Effect[Self, E, R]
 pub fn[E, R : @Effect.HasScope] TxReentrantLock::read_lock(Self) -> @Effect.Effect[Double, E, R]
 pub fn[E, R] TxReentrantLock::read_locked(Self) -> @Effect.Effect[Bool, E, R]
 pub fn[E, R] TxReentrantLock::read_locks(Self) -> @Effect.Effect[Int32, E, R]
@@ -940,6 +930,7 @@ pub fn[E, R] TxSemaphore::acquire(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TxSemaphore::acquire_n(Self, Int32) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TxSemaphore::available(Self) -> @Effect.Effect[Double, E, R]
 pub fn[E, R] TxSemaphore::capacity(Self) -> @Effect.Effect[Double, E, R]
+pub fn[E, R] TxSemaphore::make(Int32) -> @Effect.Effect[Self, E, R]
 pub fn TxSemaphore::permits_ref(Self) -> TxRef[Double]
 pub fn[E, R] TxSemaphore::release(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] TxSemaphore::release_n(Self, Int32) -> @Effect.Effect[Unit, E, R]
@@ -956,6 +947,7 @@ pub fn TxSubscriptionRef::changes_stream(Self) -> StateStream
 pub fn[E, R] TxSubscriptionRef::get(Self) -> @Effect.Effect[TxSubscriptionRefGetResult, E, R]
 pub fn[A, E, R] TxSubscriptionRef::get_and_set(Self, A) -> @Effect.Effect[A, E, R]
 pub fn[A, E, R] TxSubscriptionRef::get_and_update(Self, (A) -> A) -> @Effect.Effect[A, E, R]
+pub fn[A, E, R] TxSubscriptionRef::make(A) -> @Effect.Effect[Self, E, R]
 pub fn[A, B, E, R] TxSubscriptionRef::modify(Self, (A) -> (B, A)) -> @Effect.Effect[B, E, R]
 pub fn[A, E, R] TxSubscriptionRef::set(Self, A) -> @Effect.Effect[Unit, E, R]
 pub fn[A, E, R] TxSubscriptionRef::update(Self, (A) -> A) -> @Effect.Effect[Unit, E, R]

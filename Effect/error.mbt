@@ -327,6 +327,24 @@ pub fn[A, R] Effect::decode_upstream(
 }
 
 ///|
+/// Normalize raw JavaScript errors in the open `Error` failure channel of `self`
+/// into `UpstreamError`, passing any compiled MoonBit `suberror` (such as
+/// application errors) through unchanged.
+///
+/// - **Extension**: MoonBit JS FFI open `Error` boundary guard in `opraying/effect/Effect`.
+pub fn[A, R] Effect::decode_error_to_upstream(
+  self : Effect[A, Error, R],
+) -> Effect[A, Error, R] {
+  @ffi.ffi_map_error(@ffi.js(self), fn(e) {
+    if @ffi.ffi_is_mbt_error(e) {
+      e
+    } else {
+      @ffi.js(decode_upstream_error_val(e))
+    }
+  }).cast()
+}
+
+///|
 /// Decode raw JavaScript errors in the failure channel of `self` into a
 /// concrete MoonBit error `E` via `decode(tag, reason, message)`, passing
 /// already-decoded MoonBit errors through unchanged.

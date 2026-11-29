@@ -24,8 +24,6 @@ pub fn[RIn] sqlite_client_layer(filename~ : String, readonly_? : Bool, prepare_c
 
 pub fn[RIn] sqlite_client_layer_config(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(filename~ : String, readonly_? : Bool, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, disable_wal? : Bool, busy_timeout? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R]
-
 pub fn sqlite_config(String, read_only? : Bool, disable_wal? : Bool, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration, busy_timeout? : @Effect.Duration) -> SqliteClientConfig
 
 pub fn[R] sqlite_migrator_from_babel_glob(Map[String, @json.Json]) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
@@ -67,6 +65,7 @@ pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.Re
 pub fn SqliteClient::join(Self, String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut
 pub fn SqliteClient::literal(Self, String) -> @Sql.Fragment
 pub fn[R] SqliteClient::load_extension(Self, String) -> @Effect.Effect[Unit, @Sql.SqlError, R]
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] SqliteClient::make(filename~ : String, readonly_? : Bool, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, disable_wal? : Bool, busy_timeout? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R]
 pub fn[A, B, C, T, E] SqliteClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> SqliteClientOnDialectOut
 pub fn[A, B, C, T, E, F] SqliteClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> SqliteClientOnDialectOrElseOut
 pub fn SqliteClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

@@ -446,6 +446,7 @@ pub type OtlpExporterOptionsHandle
 #external
 pub type OtlpOptions
 pub fn OtlpOptions::from_json(@json.Json) -> Self
+pub fn OtlpOptions::make(base_url~ : String, resource? : @json.Json, headers? : @Http.Headers, compression? : String, max_batch_size? : Double, max_queue_size? : Double, concurrency? : @Effect.Concurrency, on_drop? : (Double) -> Unit, logger_export_interval? : @Effect.Duration, logger_exclude_log_spans? : Bool, logger_merge_with_existing? : Bool, metrics_export_interval? : @Effect.Duration, metrics_temporality? : AggregationTemporality, tracer_export_interval? : @Effect.Duration, shutdown_timeout? : @Effect.Duration) -> Self
 
 #external
 pub type OtlpProxyMakeResult

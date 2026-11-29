@@ -33,7 +33,7 @@ pub fn[R] load_hooks() -> @Effect.Effect[SolidHooks, @Effect.UpstreamError, R]
 
 pub fn[R] registry_context() -> @Effect.Effect[SolidRegistryContext, @Effect.UpstreamError, R]
 
-pub fn[E, R] registry_context_registry_provider(timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[Element?, E, R]
+pub fn[E, R] registry_context_registry_provider(schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[Element?, E, R]
 
 // Errors
 

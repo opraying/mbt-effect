@@ -35,9 +35,7 @@ pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(api_key? : AiOpena
 
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config_2(api_key? : AiOpenaiCompatConfig, api_url? : AiOpenaiCompatConfig, organization_id? : AiOpenaiCompatConfig, project_id? : AiOpenaiCompatConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[OpenAiClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(OpenAiClientOptions) -> @Effect.Effect[OpenAiClient, E, R]
-
-pub fn[E, R : @Http.HasHttpClient] open_ai_client_make_2(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
+pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(api_key? : @Providers.Redacted[String], api_url? : String, organization_id? : @Providers.Redacted[String], project_id? : @Providers.Redacted[String], transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 
 pub fn[E, R : HasOpenAiConfig] open_ai_config() -> @Effect.Effect[OpenAiConfig, E, R]
 
@@ -102,6 +100,7 @@ pub type OpenAiClient
 pub fn[R] OpenAiClient::create_embedding(Self, CreateEmbeddingRequest) -> @Effect.Effect[CreateEmbeddingResponse, @Ai.AiError, R]
 pub fn[R] OpenAiClient::create_response(Self, ChatCompletionRequest) -> @Effect.Effect[OpenAiClientCreateResponseResult, @Ai.AiError, R]
 pub fn[R] OpenAiClient::create_response_stream(Self, OpenAiClientOptionsHandle) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[ChatCompletionStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
+pub fn[E, R : @Http.HasHttpClient] OpenAiClient::make(OpenAiClientOptions) -> @Effect.Effect[Self, E, R]
 pub fn OpenAiClient::service_id() -> String
 pub impl @Effect.ServiceTag for OpenAiClient
 

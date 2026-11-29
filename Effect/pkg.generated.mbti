@@ -104,8 +104,6 @@ pub fn[A] context_is_key(A) -> Bool
 
 pub fn context_is_reference(Key) -> Bool
 
-pub fn[S] context_make(Key, S) -> Context
-
 pub fn context_make_unsafe(ReadonlyMap, max_depth? : Int32) -> Context
 
 pub fn context_service(String, options? : ContextOptionsHandle) -> Service
@@ -194,8 +192,6 @@ pub fn fiber_get_current() -> EffectFiber?
 
 pub fn[A] fiber_handle_is_fiber_handle(A) -> Bool
 
-pub fn[E, R : HasScope] fiber_handle_make() -> Effect[FiberHandle, E, R]
-
 pub fn[E, R : HasScope] fiber_handle_make_runtime() -> Effect[FiberHandleMakeRuntimeResult, E, R]
 
 pub fn[E, R : HasScope] fiber_handle_make_runtime_promise() -> Effect[FiberHandleMakeRuntimePromiseResult, E, R]
@@ -268,13 +264,9 @@ pub fn[A] layer_is_layer(A) -> Bool
 
 pub fn[T, R : HasScope] layer_map_from_record(T, options? : LayerMapOptions) -> Effect[LayerMap, Error, R]
 
-pub fn[K, L, R : HasScope] layer_map_make((K) -> L, options? : LayerMapOptions) -> Effect[LayerMap, Error, R]
-
 pub fn layer_map_service() -> LayerMapServiceOut
 
 pub fn[E, RIn] layer_parent_span(AnySpan) -> Layer[NoEnv, E, RIn]
-
-pub fn[A, E, R : HasScope] layer_ref_make(Layer[A, E, R], idle_time_to_live? : Duration) -> Effect[LayerRef, E, R]
 
 pub fn layer_ref_service() -> LayerRefServiceOut
 
@@ -339,12 +331,6 @@ pub fn[A, E, R] race_all(ArrayView[Effect[A, E, R]]) -> Effect[A, E, R]
 pub fn[A, E, R] race_all_first(ArrayView[Effect[A, E, R]]) -> Effect[A, E, R]
 
 pub fn raw_error_or_upstream(RawError, (RawError) -> Error?) -> Error
-
-pub fn[K, A, E, E2, R : HasScope] rc_map_make(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live? : Duration) -> Effect[TypedRcMap[K, A, E], E2, R]
-
-pub fn[K, A, E, E2, R : HasScope, D : ToDuration] rc_map_make_with(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live_fn~ : (K) -> D) -> Effect[TypedRcMap[K, A, E], E2, R]
-
-pub fn[A, E, R : HasScope] rc_ref_make(acquire~ : Effect[A, E, R], idle_time_to_live? : Duration) -> Effect[RcRef, E, R]
 
 pub fn[V] reason_tag_of(V) -> String?
 
@@ -432,8 +418,6 @@ pub fn[E, R] scope_fork(Scope, finalizer_strategy? : String) -> Effect[Closeable
 
 pub fn scope_fork_unsafe(Scope, finalizer_strategy? : String) -> Closeable
 
-pub fn[E, R] scope_make(finalizer_strategy? : String) -> Effect[Closeable, E, R]
-
 pub fn scope_make_unsafe(finalizer_strategy? : String) -> Closeable
 
 pub fn[A, E, R] scope_provide(Effect[A, E, R], Scope) -> Effect[A, E, R]
@@ -441,8 +425,6 @@ pub fn[A, E, R] scope_provide(Effect[A, E, R], Scope) -> Effect[A, E, R]
 pub fn[A, E, R0] scoped(Effect[A, E, ScopeOnly]) -> Effect[A, E, R0]
 
 pub fn[A, E, R : HasScope] scoped_ref_from_acquire(Effect[A, E, R]) -> Effect[ScopedRef, E, R]
-
-pub fn[A, E, R : HasScope] scoped_ref_make(() -> A) -> Effect[ScopedRef, E, R]
 
 pub fn[A, E, R] scoped_with((Scope) -> Effect[A, E, R]) -> Effect[A, E, R]
 
@@ -487,8 +469,6 @@ pub fn[E, R : HasTransaction] transaction() -> Effect[Transaction, E, R]
 pub fn[A, E, R] transpose_option(Effect[A, E, R]?) -> Effect[A?, E, R]
 
 pub fn[A, E, R] tx_retry() -> Effect[A, E, R]
-
-pub fn[K, ROut, E, E2, R : HasScope] typed_layer_map_make((K) -> Layer[ROut, E, R], options? : LayerMapOptions) -> Effect[TypedLayerMap[K, ROut, E], E2, R]
 
 pub fn[E, R] unhandled_log_level() -> Effect[UnhandledLogLevel, E, R]
 
@@ -794,6 +774,7 @@ pub fn Context::get_or_undefined(Self, Key) -> ContextGetOrUndefinedOut?
 pub fn[S : ServiceTag] Context::get_service_option(Self) -> S?
 pub fn Context::get_unsafe(Self, Key) -> ContextGetUnsafeOut
 pub fn Context::has_same_cache(Self, Self) -> Bool
+pub fn[S] Context::make(Key, S) -> Self
 pub fn Context::map_unsafe(Self) -> ReadonlyMap
 pub fn Context::merge(Self, Self) -> Self
 pub fn Context::merge_all(ArrayView[Self]) -> Self
@@ -1027,6 +1008,7 @@ pub fn[A, E, R] Effect::decode_error(Self[A, E, R], (String, String?, String) ->
 pub fn[A, R] Effect::decode_error_or_upstream(Self[A, Error, R], (String, String?, String) -> Error?) -> Self[A, Error, R]
 pub fn[A, R] Effect::decode_error_or_upstream_raw(Self[A, Error, R], (RawError) -> Error?) -> Self[A, Error, R]
 pub fn[A, E, R] Effect::decode_error_raw(Self[A, E, R], (RawError) -> E) -> Self[A, E, R]
+pub fn[A, R] Effect::decode_error_to_upstream(Self[A, Error, R]) -> Self[A, Error, R]
 pub fn[A, R] Effect::decode_upstream(Self[A, UpstreamError, R]) -> Self[A, UpstreamError, R]
 pub fn[A, E, R, D : ToDuration] Effect::delay(Self[A, E, R], D) -> Self[A, E, R]
 pub fn[A, E, R] Effect::ensuring(Self[A, E, R], Self[Unit, NoError, R]) -> Self[A, E, R]
@@ -1342,6 +1324,7 @@ pub fn FiberHandle::deferred(Self) -> Deferred
 pub fn[E, R] FiberHandle::get(Self) -> Effect[Fiber[FiberHandleGetResultValue, E]?, E, R]
 pub fn[A, E] FiberHandle::get_unsafe(Self) -> Fiber[A, E]?
 pub fn[E, R] FiberHandle::join(Self) -> Effect[Unit, E, R]
+pub fn[E, R : HasScope] FiberHandle::make() -> Effect[Self, E, R]
 pub fn[A, E2, E, R] FiberHandle::run(Self, Effect[A, E2, R], only_if_missing? : Bool, propagate_interruption? : Bool, start_immediately? : Bool) -> Effect[Fiber[A, E2], E, R]
 pub fn FiberHandle::runtime(Self) -> FiberHandleRuntimeOut
 pub fn FiberHandle::runtime_promise(Self) -> FiberHandleRuntimePromiseOut
@@ -1432,8 +1415,6 @@ pub fn[ROut, E, RIn] Layer::fresh(Self[ROut, E, RIn]) -> Self[ROut, E, RIn]
 pub fn[ROut, E, RIn] Layer::from_build((MemoMap, Scope) -> Effect[Context, E, RIn]) -> Self[ROut, E, RIn]
 pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(async (Gen[E, RIn]) -> S raise E) -> Self[Provided[S], E, RIn]
 pub fn[ROut, B, E, RIn] Layer::launch(Self[ROut, E, RIn]) -> Effect[B, E, RIn]
-pub fn[A, R, E, RIn] Layer::layer_with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[A, E, RIn]
-pub fn[A, R, E, RIn] Layer::layer_with_span(Self[A, E, R], String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[A, E, RIn]
 pub fn[ROut, E, E2, RIn] Layer::map_error(Self[ROut, E, RIn], (E) -> E2) -> Self[ROut, E2, RIn]
 pub fn[A, B, ROut, E, RIn] Layer::merge2(Self[A, E, RIn], Self[B, E, RIn], (A, B) -> ROut) -> Self[ROut, E, RIn]
 pub fn[A, B, C, ROut, E, RIn] Layer::merge3(Self[A, E, RIn], Self[B, E, RIn], Self[C, E, RIn], (A, B, C) -> ROut) -> Self[ROut, E, RIn]
@@ -1463,12 +1444,15 @@ pub fn[V, ROut, RIn] Layer::unsafe_from_try_promise(() -> V) -> Self[ROut, Upstr
 pub fn[ROut, E, RIn] Layer::unwrap(Effect[Self[ROut, E, RIn], E, RIn]) -> Self[ROut, E, RIn]
 pub fn[S : UpstreamReference, E, RIn] Layer::upstream_reference(S) -> Self[NoEnv, E, RIn]
 pub fn[ROut, E : Error, RIn] Layer::widen(Self[ROut, E, RIn]) -> Self[ROut, Error, RIn]
+pub fn[A, R, E, RIn] Layer::with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[A, E, RIn]
+pub fn[A, R, E, RIn] Layer::with_span(Self[A, E, R], String, on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv], attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[A, E, RIn]
 
 #external
 pub type LayerMap
 pub fn[K, R : HasScope] LayerMap::context_effect(Self, K) -> Effect[Context, Error, R]
 pub fn[K, R : HasScope] LayerMap::context_effect_option(Self, K) -> Effect[Context?, Error, R]
 pub fn[K, E, R] LayerMap::invalidate(Self, K) -> Effect[Unit, E, R]
+pub fn[K, L, R : HasScope] LayerMap::make((K) -> L, options? : LayerMapOptions) -> Effect[Self, Error, R]
 pub fn LayerMap::rc_map(Self) -> RcMap
 pub fn[K, ROut, E, RIn] LayerMap::unsafe_get(Self, K) -> Layer[ROut, E, RIn]
 
@@ -1484,6 +1468,7 @@ pub type LayerMapServiceOut
 pub type LayerRef
 pub fn[R : HasScope] LayerRef::context_effect(Self) -> Effect[Context, Error, R]
 pub fn[E, R] LayerRef::invalidate(Self) -> Effect[Unit, E, R]
+pub fn[A, E, R : HasScope] LayerRef::make(Layer[A, E, R], idle_time_to_live? : Duration) -> Effect[Self, E, R]
 pub fn LayerRef::rc_ref(Self) -> RcRef
 pub fn[E, R] LayerRef::refresh(Self) -> Effect[Unit, E, R]
 pub fn[ROut, E, RIn] LayerRef::unsafe_get(Self) -> Layer[ROut, E, RIn]
@@ -1678,6 +1663,7 @@ pub type RcMapGetResult
 pub type RcRef
 pub fn[E, R : HasScope] RcRef::get(Self) -> Effect[RcRefGetResult, E, R]
 pub fn[E, R] RcRef::invalidate(Self) -> Effect[Unit, E, R]
+pub fn[A, E, R : HasScope] RcRef::make(acquire~ : Effect[A, E, R], idle_time_to_live? : Duration) -> Effect[Self, E, R]
 
 #external
 pub type RcRefGetResult
@@ -1804,6 +1790,7 @@ pub fn SchedulerDispatcher::schedule_task(Self, () -> Unit, Int32) -> Unit
 
 #external
 pub type Scope
+pub fn[E, R] Scope::make(finalizer_strategy? : String) -> Effect[Closeable, E, R]
 pub fn Scope::parent(Self) -> Self?
 pub fn Scope::service_id() -> String
 pub fn Scope::state_tag(Self) -> String
@@ -1823,6 +1810,7 @@ pub type ScopedRef
 pub fn ScopedRef::backing(Self) -> SynchronizedRef
 pub fn[E, R] ScopedRef::get(Self) -> Effect[ScopedRefGetResult, E, R]
 pub fn ScopedRef::get_unsafe(Self) -> ScopedRefGetUnsafeOut
+pub fn[A, E, R : HasScope] ScopedRef::make(() -> A) -> Effect[Self, E, R]
 pub fn[A, E, R] ScopedRef::set(Self, Effect[A, E, R]) -> Effect[Unit, E, R]
 
 #external
@@ -1923,6 +1911,7 @@ pub type TypedLayerMap[K, ROut, E]
 pub fn[K, ROut, E] TypedLayerMap::as_raw(Self[K, ROut, E]) -> LayerMap
 pub fn[K, ROut, E, RIn] TypedLayerMap::get(Self[K, ROut, E], K) -> Layer[ROut, E, RIn]
 pub fn[K, ROut, E, E2, R] TypedLayerMap::invalidate(Self[K, ROut, E], K) -> Effect[Unit, E2, R]
+pub fn[K, ROut, E, E2, R : HasScope] TypedLayerMap::make((K) -> Layer[ROut, E, R], options? : LayerMapOptions) -> Effect[Self[K, ROut, E], E2, R]
 
 #external
 pub type TypedRcMap[K, A, E]
@@ -1931,6 +1920,8 @@ pub fn[K, A, E, R : HasScope] TypedRcMap::get(Self[K, A, E], K) -> Effect[A, E, 
 pub fn[K, A, E, R : HasScope] TypedRcMap::get_option(Self[K, A, E], K) -> Effect[A?, E, R]
 pub fn[K, A, E, E2, R] TypedRcMap::has(Self[K, A, E], K) -> Effect[Bool, E2, R]
 pub fn[K, A, E, E2, R] TypedRcMap::invalidate(Self[K, A, E], K) -> Effect[Unit, E2, R]
+pub fn[K, A, E, E2, R : HasScope] TypedRcMap::make(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live? : Duration) -> Effect[Self[K, A, E], E2, R]
+pub fn[K, A, E, E2, R : HasScope, D : ToDuration] TypedRcMap::make_with(lookup~ : (K) -> Effect[A, E, R], capacity? : Int32, idle_time_to_live_fn~ : (K) -> D) -> Effect[Self[K, A, E], E2, R]
 pub fn[K, A, E, E2, R] TypedRcMap::touch(Self[K, A, E], K) -> Effect[Unit, E2, R]
 
 pub(all) struct UnhandledLogLevel(LogLevel)

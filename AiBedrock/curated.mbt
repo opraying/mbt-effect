@@ -221,7 +221,7 @@ extern "js" fn ffi_curated_bedrock_empty_obj() -> @ffi.Js =
 /// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockClient.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L286
-pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make(
+pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] AmazonBedrockClient::make(
   options : AmazonBedrockClientOptions,
 ) -> @Effect.Effect[AmazonBedrockClient, E, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap

@@ -2,6 +2,7 @@
 package "opraying/effect/Crypto"
 
 import {
+  "moonbitlang/core/json",
   "opraying/effect/Effect",
   "opraying/effect/Providers",
 }
@@ -131,8 +132,6 @@ pub fn[E, R : HasSecureRandom] secure_random() -> @Effect.Effect[SecureRandom, E
 
 pub fn[E, RIn] secure_random_layer_web_crypto() -> @Effect.Layer[@Effect.Provided[SecureRandom], E, RIn]
 
-pub fn secure_random_make((Double) -> Bytes) -> SecureRandomMakeOut
-
 pub fn secure_random_random_bytes_unsafe(Int32) -> Bytes
 
 pub fn secure_random_ulid_unsafe() -> String
@@ -214,6 +213,7 @@ pub type CryptoHandle
 
 #external
 pub type CryptoKey
+pub fn CryptoKey::make(algorithm~ : @json.Json, extractable~ : Bool, type_~ : String, usages~ : ArrayView[String]) -> Self
 
 #external
 pub type CryptoKeyPair
@@ -350,6 +350,7 @@ pub type SecretKey
 #external
 pub type SecureRandom
 pub fn[E, R] SecureRandom::int_between(Self, Int32, Int32, half_open? : Bool) -> @Effect.Effect[Int32, E, R]
+pub fn SecureRandom::make((Double) -> Bytes) -> SecureRandomMakeOut
 pub fn SecureRandom::service_id() -> String
 pub fn[A, E, R] SecureRandom::shuffle(Self, ArrayView[A]) -> @Effect.Effect[Array[A], E, R]
 pub fn[E, R] SecureRandom::ulid(Self) -> @Effect.Effect[String, E, R]

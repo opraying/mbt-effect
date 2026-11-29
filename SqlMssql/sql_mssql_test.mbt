@@ -50,7 +50,7 @@ async test "SqlMssql: defaultParameterTypes and MssqlMigrator make/from_glob/Mig
   assert_true(param_types.contains("Int8Array"))
   assert_true(param_types.contains("null"))
   let str_dt = param_types["string"]
-  let p = @SqlMssql.parameter_make("username", str_dt)
+  let p = @SqlMssql.Parameter::make("username", str_dt)
   assert_eq(p.name(), "username")
 
   let err = @SqlMssql.mssql_migrator_migration_error("dup", kind="Duplicates")

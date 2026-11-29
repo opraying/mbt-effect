@@ -140,8 +140,6 @@ pub fn[E, R : HasAddressResolver] address_resolver() -> @Effect.Effect[AddressRe
 
 pub fn[E, RIn] address_resolver_layer(scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> @Effect.Layer[@Effect.Provided[AddressResolver], E, RIn]
 
-pub fn address_resolver_make(AddressResolverDns, scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> AddressResolverMakeOut
-
 pub fn address_scope_id_from_interface(addresses? : ArrayView[NetworkInterfaceAddress]) -> Double?
 
 pub fn address_scope_ids_from_interfaces(ArrayView[NetAddressInterfacesItem]) -> NetMap
@@ -167,8 +165,6 @@ pub fn[A] dns_is_dns_record(A) -> Bool
 pub fn[A] dns_is_record_type(A) -> Bool
 
 pub fn[RIn] dns_layer_static(hosts? : Map[String, Array[String]]) -> @Effect.Layer[@Effect.Provided[Dns], NetAddressError, RIn]
-
-pub fn dns_make(DnsImpl) -> DnsMakeOut
 
 pub fn[T] dns_make_record(T, RecordFields) -> Result[RecordFor, NetAddressError]
 
@@ -242,8 +238,6 @@ pub fn[A] ip_interface_is_ipv4_interface(A) -> Bool
 
 pub fn[A] ip_interface_is_ipv6_interface(A) -> Bool
 
-pub fn[A] ip_interface_make(A, Int32) -> Result[IpInterface, NetAddressError]
-
 pub fn[A] ip_interface_make_unsafe(A, Int32) -> IpInterface
 
 pub fn[A] ip_network_from_address(A, Int32) -> Result[IpNetwork, NetAddressError]
@@ -271,8 +265,6 @@ pub fn[A] ip_network_is_ip_network(A) -> Bool
 pub fn[A] ip_network_is_ipv4_network(A) -> Bool
 
 pub fn[A] ip_network_is_ipv6_network(A) -> Bool
-
-pub fn[A] ip_network_make(A, Int32) -> Result[IpNetwork, NetAddressError]
 
 pub fn[A] ip_network_make_unsafe(A, Int32) -> IpNetwork
 
@@ -311,6 +303,7 @@ pub impl Show for NetAddressError
 // Types and methods
 #external
 pub type AddressResolver
+pub fn AddressResolver::make(AddressResolverDns, scope_id? : (String) -> @Effect.Effect[Double?, NetAddressError, @Effect.NoEnv]) -> AddressResolverMakeOut
 pub fn[F, R] AddressResolver::resolve(Self, AddressResolverTarget, family~ : F) -> @Effect.Effect[Array[Inet], Error, R]
 pub fn AddressResolver::service_id() -> String
 pub impl @Effect.ServiceTag for AddressResolver
@@ -327,13 +320,11 @@ pub type AddressResolverTarget
 #external
 pub type Dns
 pub fn[F, R] Dns::lookup(Self, String, family~ : F) -> @Effect.Effect[Array[FamilyAddress], DnsError, R]
+pub fn Dns::make(lookup~ : (DomainName, IpFamily?) -> @Effect.Effect[Array[IpAddress], DnsError, @Effect.NoEnv], resolve? : (DomainName, RecordType) -> @Effect.Effect[Array[DnsRecord], DnsError, @Effect.NoEnv], reverse? : (IpAddress) -> @Effect.Effect[Array[String], DnsError, @Effect.NoEnv]) -> DnsMakeOut
 pub fn[T, R] Dns::resolve(Self, String, T) -> @Effect.Effect[Array[RecordFor], DnsError, R]
 pub fn[R] Dns::reverse(Self, String) -> @Effect.Effect[Array[DomainName], DnsError, R]
 pub fn Dns::service_id() -> String
 pub impl @Effect.ServiceTag for Dns
-
-#external
-pub type DnsImpl
 
 #external
 pub type DnsMakeOut
@@ -410,6 +401,7 @@ pub impl Show for IpFamily
 pub type IpInterface
 pub fn IpInterface::address(Self) -> IpAddress
 pub fn IpInterface::format(Self) -> String
+pub fn[A] IpInterface::make(A, Int32) -> Result[Self, NetAddressError]
 pub fn IpInterface::prefix_length(Self) -> Int32
 pub fn IpInterface::tag(Self) -> String
 
@@ -423,6 +415,7 @@ pub fn IpNetwork::first_address(Self) -> @Schema.Unknown
 pub fn IpNetwork::format(Self) -> String
 pub fn IpNetwork::from_interface(IpInterface) -> Self
 pub fn IpNetwork::last_address(Self) -> Family
+pub fn[A] IpNetwork::make(A, Int32) -> Result[Self, NetAddressError]
 pub fn IpNetwork::overlaps(Self, Self) -> Bool
 pub fn IpNetwork::prefix_length(Self) -> Int32
 pub fn IpNetwork::tag(Self) -> String
@@ -476,6 +469,7 @@ pub type NetAddressNetworkInterface
 
 #external
 pub type NetAddressOptionsHandle
+pub fn NetAddressOptionsHandle::make(on_ipv4~ : (Ipv4Address) -> @Schema.Unknown, on_ipv6~ : (Ipv6Address) -> @Schema.Unknown) -> Self
 
 #external
 pub type NetAddressSelf
@@ -494,6 +488,29 @@ pub type RecordFields
 
 #external
 pub type RecordFor
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RecordType {
+  A
+  AAAA
+  CAA
+  CNAME
+  MX
+  NAPTR
+  NS
+  PTR
+  SOA
+  SRV
+  TLSA
+  TXT
+}
+pub fn RecordType::equal(Self, Self) -> Bool
+pub fn RecordType::from_string(String) -> Self?
+pub fn RecordType::not_equal(Self, Self) -> Bool
+pub fn RecordType::output(Self, &Logger) -> Unit
+pub fn RecordType::to_repr(Self) -> @debug.Repr
+pub fn RecordType::to_string(Self) -> String
+pub impl Show for RecordType
 
 #external
 pub type ScopedIpv6Literal

@@ -2,6 +2,17 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.6.0 — 2026-11-29
+
+### Changed
+- **Breaking**: Promoted module-level companion `*_make` constructors returning the module's primary type `Xxx` to static companion methods `Xxx::make(...)` across generated packages (`Context::make`, `FiberHandle::make`, `LayerMap::make`, `LayerRef::make`, `UrlParams::make`, `Terminal::make`, `TxDeferred::make`, `TxSemaphore::make`, `AiModel::make`, `Skill::make`, `ShardId::make`, `EntityAddress::make`, `RunnerAddress::make`, `EntityResource::make`, `Snowflake::make`, `OpenAiClient::make`, `OpenRouterClient::make`, etc.), and aligned handwritten companion constructors (`TypedRcMap::make`, `TypedRcMap::make_with`, `TypedLayerMap::make`, `AnthropicClient::make`, `AmazonBedrockClient::make`, `@AiOpenaiCompat.OpenAiClient::make`).
+
+### Added
+- **Typed `H::make(...)` builders on input-only opaque option handles (`scripts/gen-effect.mjs`)**: Input-only `*OptionsHandle` / parameter-bag handles now emit typed `H::make(...)` constructors alongside getters and helpers.
+- **Unified option-bag IR & callback fallback (`scripts/tsrs-ir.mjs` IR v10)**: Unified required parameter-bag field cap with `OPTION_FIELDS_CAP` and enabled callback-option fallback inside required parameter bags.
+- **Core `Error`-channel soundness (`UpstreamError` normalization)**: Added `@Effect.Effect::decode_error_to_upstream` and wrapped raw JS values at `unwrap_exit`, `Driver::next`, and `LayerMap::context_effect_option` boundaries so `.to_string()` and error pattern matching never crash on non-MoonBit JS errors.
+- **Strict CI gate (`scripts/ci.sh`)**: Fail if `check-callability.mjs` is missing unless `SKIP_CALLABILITY=1`.
+
 ## v0.5.0 — 2026-11-29
 
 ### Changed

@@ -19,8 +19,6 @@ pub fn[E, R : HasClipboard] clipboard() -> @Effect.Effect[Clipboard, E, R]
 
 pub fn[E, RIn] clipboard_layer() -> @Effect.Layer[@Effect.Provided[Clipboard], E, RIn]
 
-pub fn clipboard_make(ClipboardImpl) -> Clipboard
-
 pub fn[E, RIn] clipboard_service_layer() -> @Effect.Layer[@Effect.Provided[Clipboard], E, RIn]
 
 pub fn[E, RIn] crypto_layer() -> @Effect.Layer[BrowserCrypto, E, RIn]
@@ -71,19 +69,11 @@ pub fn indexed_db_auto_increment() -> @Schema.Schema[Double, @Schema.Wire]
 
 pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[IndexedDbDatabase, E, R]
 
-pub fn[E, R : HasIndexedDbDatabase] indexed_db_database_make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
-
 pub fn indexed_db_idb_valid_key() -> @Schema.Schema[@Schema.Unknown, @Schema.Wire]
 
 pub fn[E, RIn] indexed_db_layer_window() -> @Effect.Layer[@Effect.Provided[IndexedDb], E, RIn]
 
-pub fn indexed_db_make(IndexedDbImpl) -> IndexedDb
-
-pub fn indexed_db_query_builder_make(IndexedDbQueryBuilderT0) -> IndexedDbQueryBuilder
-
 pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[@Effect.Provided[IndexedDb], E, RIn]
-
-pub fn indexed_db_table_make(IndexedDbTableOptionsHandle) -> IndexedDbTable
 
 pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
 
@@ -181,6 +171,7 @@ pub type BrowserWorkerSpawn
 
 #external
 pub type Clipboard
+pub fn Clipboard::make(ClipboardImpl) -> Self
 pub fn Clipboard::service_id() -> String
 pub fn[R] Clipboard::write(Self, ClipboardItems) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
 pub fn[R] Clipboard::write_blob(Self, Blob) -> @Effect.Effect[Unit, @Effect.UpstreamError, R]
@@ -195,6 +186,7 @@ pub fn ClipboardError::message(Self) -> String
 
 #external
 pub type ClipboardImpl
+pub fn ClipboardImpl::make(read~ : @Effect.Effect[ClipboardItems, ClipboardError, @Effect.NoEnv], read_string~ : @Effect.Effect[String, ClipboardError, @Effect.NoEnv], write~ : (ClipboardItems) -> @Effect.Effect[Unit, ClipboardError, @Effect.NoEnv], write_string~ : (String) -> @Effect.Effect[Unit, ClipboardError, @Effect.NoEnv]) -> Self
 
 #external
 pub type ClipboardItems
@@ -249,11 +241,13 @@ pub type IDBTransaction
 
 #external
 pub type IndexedDb
+pub fn IndexedDb::make(IndexedDbImpl) -> Self
 pub fn IndexedDb::service_id() -> String
 pub impl @Effect.ServiceTag for IndexedDb
 
 #external
 pub type IndexedDbDatabase
+pub fn[E, R : HasIndexedDbDatabase] IndexedDbDatabase::make(InitialVersion, (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv]) -> @Effect.Effect[IndexedDbQueryBuilder, E, R]
 pub fn IndexedDbDatabase::service_id() -> String
 pub impl @Effect.ServiceTag for IndexedDbDatabase
 
@@ -269,6 +263,7 @@ pub type IndexedDbImpl
 
 #external
 pub type IndexedDbQueryBuilder
+pub fn IndexedDbQueryBuilder::make(IndexedDbQueryBuilderT0) -> Self
 
 #external
 pub type IndexedDbQueryBuilderT0
@@ -282,6 +277,7 @@ pub fn IndexedDbQueryError::reason(Self) -> String
 
 #external
 pub type IndexedDbTable
+pub fn IndexedDbTable::make(IndexedDbTableOptionsHandle) -> Self
 
 #external
 pub type IndexedDbTableOptionsHandle

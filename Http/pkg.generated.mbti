@@ -98,8 +98,6 @@ pub fn client_request_from_web(Request) -> HttpClientRequest
 
 pub fn[A] client_request_is_http_client_request(A) -> Bool
 
-pub fn[M] client_request_make(M, String) -> HttpClientRequest
-
 pub fn client_request_make_with(String, String, UrlParams, String?, Headers, HttpBody) -> HttpClientRequest
 
 pub fn client_request_query(String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> HttpClientRequest
@@ -242,8 +240,6 @@ pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(ArrayView[String]) -> @
 
 pub fn[E, R] middleware_logger(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
 
-pub fn[M] middleware_make(M) -> M
-
 pub fn[E, R] middleware_search_params_parser(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
 
 pub fn[E, R] middleware_tracer(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
@@ -302,8 +298,6 @@ pub fn platform_compression_transform_web(String) -> HttpPlatformCompressionTran
 
 pub fn[E, RIn : @FileSystem.HasFileSystem] platform_layer() -> @Effect.Layer[@Effect.Provided[HttpPlatform], E, RIn]
 
-pub fn[E, R : @FileSystem.HasFileSystem + HasGenerator] platform_make(HttpPlatformImpl) -> @Effect.Effect[HttpPlatformMakeResult, E, R]
-
 pub fn platform_make_compression_web(HttpPlatformOptionsHandle) -> Compression
 
 pub fn problem_details_blank_type() -> String
@@ -333,8 +327,6 @@ pub fn server_error_cause_response_stripped(@Effect.CauseRaw) -> HttpServerError
 pub fn server_error_exit_response(@Effect.ExitRaw) -> HttpServerResponse
 
 pub fn[A] server_error_is_http_server_error(A) -> Bool
-
-pub fn server_make(HttpServerOptionsHandle) -> HttpServerMakeOut
 
 pub fn server_request_from_client_request(HttpClientRequest) -> HttpServerRequest
 
@@ -457,8 +449,6 @@ pub fn url_params(String) -> UrlParams
 pub fn url_params_is_redacted_name(String, ArrayView[String]) -> Bool
 
 pub fn[A] url_params_is_url_params(A) -> Bool
-
-pub fn url_params_make(ArrayView[UrlParamsParamsItem]) -> UrlParams
 
 pub fn url_params_redact_url(String, redacted_names? : ArrayView[String]) -> String
 
@@ -771,6 +761,7 @@ pub fn HttpClientRequest::get(String) -> Self
 pub fn HttpClientRequest::hash(Self) -> String?
 pub fn HttpClientRequest::head(String) -> Self
 pub fn HttpClientRequest::headers(Self) -> Headers
+pub fn[M] HttpClientRequest::make(M, String) -> Self
 pub fn HttpClientRequest::method_(Self) -> String
 pub fn HttpClientRequest::modify(Self, method_? : HttpMethod, url? : String, url_params? : UrlParams, hash? : String, headers? : Headers, accept? : String, accept_json? : Bool) -> Self
 pub fn HttpClientRequest::options(String) -> Self
@@ -903,6 +894,7 @@ pub impl Show for HttpMethod
 
 #external
 pub type HttpMiddleware
+pub fn[M] HttpMiddleware::make(M) -> M
 
 #external
 pub type HttpMiddlewareXForwardedHeadersOut
@@ -915,6 +907,7 @@ pub type HttpPlatform
 pub fn HttpPlatform::compression(Self) -> Compression
 pub fn[R] HttpPlatform::file_response(Self, String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : @FileSystem.ByteSizeInput, chunk_size? : Double, offset? : @FileSystem.ByteSizeInput) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R]
 pub fn[E, R] HttpPlatform::file_web_response(Self, name~ : String, last_modified~ : Double, size~ : Double, stream~ : () -> @Schema.Unknown, type_~ : String, status? : Double, status_text? : String, headers? : Headers, content_type? : String, bytes_to_read? : Double, chunk_size? : Double, offset? : Double) -> @Effect.Effect[HttpServerResponse, E, R]
+pub fn[E, R : @FileSystem.HasFileSystem + HasGenerator] HttpPlatform::make(HttpPlatformImpl) -> @Effect.Effect[HttpPlatformMakeResult, E, R]
 pub fn HttpPlatform::platform(Self) -> String
 pub fn HttpPlatform::service_id() -> String
 pub impl @Effect.ServiceTag for HttpPlatform
@@ -936,6 +929,7 @@ pub type HttpServer
 pub fn HttpServer::address(Self) -> SocketAddress
 pub fn HttpServer::address_formatted(Self) -> String
 pub fn HttpServer::address_port(Self) -> Int32?
+pub fn HttpServer::make(HttpServerOptionsHandle) -> HttpServerMakeOut
 pub fn HttpServer::service_id() -> String
 pub impl @Effect.ServiceTag for HttpServer
 
@@ -1284,6 +1278,7 @@ pub fn UrlParams::is_empty(Self) -> Bool
 pub fn UrlParams::iter(Self) -> Iter[(String, String)]
 pub fn UrlParams::iter2(Self) -> Iter2[String, String]
 pub fn UrlParams::length(Self) -> Int32
+pub fn UrlParams::make(ArrayView[UrlParamsParamsItem]) -> Self
 pub fn UrlParams::not_equal(Self, Self) -> Bool
 #alias("_[_]")
 pub fn UrlParams::op_index(Self, String) -> String?

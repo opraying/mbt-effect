@@ -900,7 +900,7 @@ async test "LanguageModel responses/getObjectName/capability, Model, Prompt, Too
   assert_eq(ann_title.map(fn(t) { t.0 }), Some("Echo Title"))
 
   let merged_tool = base_tool.annotate_merge(
-    @Effect.context_make(title_key, @Ai.Title("Merged Title")),
+    @Effect.Context::make(title_key, @Ai.Title("Merged Title")),
   )
   let merged_title : @Ai.Title? = merged_tool.annotations().get_service_option()
   assert_eq(merged_title.map(fn(t) { t.0 }), Some("Merged Title"))

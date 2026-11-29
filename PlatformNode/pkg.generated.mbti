@@ -232,13 +232,13 @@ pub fn[R : @Effect.HasScope] socket_server_make_web_socket(ServerOptions) -> @Ef
 
 pub fn[E, RIn] stdio_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Stdio], E, RIn]
 
-pub fn stream_from_duplex(NodeStreamOptionsHandle) -> @Stream.Channel
+pub fn[E] stream_from_duplex(evaluate~ : () -> Duplex, on_error? : (@Schema.Unknown) -> E, chunk_size? : Double, read_size? : Double, end_on_done? : Bool, encoding? : String) -> @Stream.Channel
 
 pub fn[E, R] stream_from_readable(NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
 
 pub fn stream_from_readable_channel(NodeStreamOptionsHandle) -> @Stream.Channel
 
-pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], NodeStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+pub fn[A, E2 : Error, E : Error, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], evaluate~ : () -> Duplex, on_error? : (@Schema.Unknown) -> E2, chunk_size? : Double, read_size? : Double, end_on_done? : Bool, encoding? : String) -> @Stream.Stream[@Schema.Unknown, Error, R]
 
 pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
 
@@ -562,6 +562,7 @@ pub type NodeHttpServerMakeUpgradeHandlerResult
 #external
 pub type NodeHttpServerOptions
 pub fn NodeHttpServerOptions::from_json(@json.Json) -> Self
+pub fn NodeHttpServerOptions::make(disable_preemptive_shutdown? : Bool, graceful_shutdown_timeout? : @Effect.Duration, websocket? : @json.Json, backlog? : Double, exclusive? : Bool, host? : String, ipv6_only? : Bool, reuse_port? : Bool, path? : String, port? : Double, readable_all? : Bool, writable_all? : Bool) -> Self
 
 #external
 pub type NodeHttpServerOptionsHandle
@@ -598,6 +599,10 @@ pub type NodeRedisOptionsHandle
 
 #external
 pub type NodeSinkOptionsHandle
+pub fn NodeSinkOptionsHandle::make(evaluate~ : () -> NodeSinkOptionsHandleEvaluateRet, on_error~ : (@Schema.Unknown) -> @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> Self
+
+#external
+pub type NodeSinkOptionsHandleEvaluateRet
 
 #external
 pub type NodeSocketOptions
@@ -615,9 +620,14 @@ pub type NodeSocketServerMakeWebSocketResult
 #external
 pub type NodeSocketServerOptions
 pub fn NodeSocketServerOptions::from_json(@json.Json) -> Self
+pub fn NodeSocketServerOptions::make(allow_half_open? : Bool, pause_on_connect? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, high_water_mark? : Double, backlog? : Double, exclusive? : Bool, host? : String, ipv6_only? : Bool, reuse_port? : Bool, path? : String, port? : Double, readable_all? : Bool, writable_all? : Bool) -> Self
 
 #external
 pub type NodeStreamOptionsHandle
+pub fn NodeStreamOptionsHandle::make(evaluate~ : () -> NodeStreamOptionsHandleEvaluateRet, chunk_size? : Double, read_size? : Double, close_on_done? : Bool) -> Self
+
+#external
+pub type NodeStreamOptionsHandleEvaluateRet
 
 #external
 pub type NodeWorker
@@ -653,6 +663,7 @@ pub impl @Effect.ServiceTag for RequestInit
 #external
 pub type ServerOptions
 pub fn ServerOptions::from_json(@json.Json) -> Self
+pub fn ServerOptions::make(host? : String, port? : Double, backlog? : Double, path? : String, no_server? : Bool, allow_synchronous_events? : Bool, auto_pong? : Bool, client_tracking? : Bool, max_payload? : Double, max_buffered_chunks? : Double, max_fragments? : Double, skip_utf8_validation? : Bool) -> Self
 
 #external
 pub type StreamFactory

@@ -21,8 +21,6 @@ pub fn[RIn : @Http.HasHttpClient] client_layer_http(McpClientOptionsHandle) -> @
 
 pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(McpClientOptionsHandle) -> @Effect.Layer[@Effect.Provided[McpClient], McpError, RIn]
 
-pub fn[R : @Effect.HasScope] client_make(name~ : String, version~ : String, title? : String, description? : String, website_url? : String, timeout? : @Effect.Duration, discovery_limits? : @json.Json, extensions? : @json.Json) -> @Effect.Effect[McpClient, McpError, R]
-
 pub fn[R : @Effect.HasScope] client_make_with_transport(Transport, options? : McpClientOptions) -> @Effect.Effect[McpClient, McpError, R]
 
 pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(McpClientOptionsHandle) -> @Effect.Effect[Transport, McpError, R]
@@ -135,6 +133,7 @@ pub fn[R] McpClient::list_prompts_json(Self) -> @Effect.Effect[Array[@json.Json]
 pub fn[R] McpClient::list_resource_uris(Self) -> @Effect.Effect[Array[String], McpError, R]
 pub fn[R] McpClient::list_skills(Self, timeout? : @Effect.Duration, max_pages? : Int32, max_items? : Int32, on_invalid_skill? : (@json.Json, McpError) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]) -> @Effect.Effect[Array[@json.Json], McpError, R]
 pub fn[R] McpClient::list_tool_names(Self) -> @Effect.Effect[Array[String], McpError, R]
+pub fn[R : @Effect.HasScope] McpClient::make(name~ : String, version~ : String, title? : String, description? : String, website_url? : String, timeout? : @Effect.Duration, discovery_limits? : @json.Json, extensions? : @json.Json) -> @Effect.Effect[Self, McpError, R]
 pub fn[R] McpClient::ping(Self) -> @Effect.Effect[Unit, McpError, R]
 pub fn McpClient::protocol_version(Self) -> String
 pub fn[R] McpClient::read_resource_directory(Self, uri~ : String, timeout? : @Effect.Duration, max_pages? : Int32, max_items? : Int32) -> @Effect.Effect[Array[@json.Json], McpError, R]

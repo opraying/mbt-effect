@@ -318,7 +318,7 @@ extern "js" fn ffi_curated_compat_empty_obj() -> @ffi.Js =
 /// - **Upstream**: `@effect/ai-openai-compat/OpenAiClient.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L142
-pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(
+pub fn[E, R : @Http.HasHttpClient] OpenAiClient::make(
   options : OpenAiClientOptions,
 ) -> @Effect.Effect[OpenAiClient, E, R] {
   let _cap : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap

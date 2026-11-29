@@ -427,7 +427,7 @@ test "Effect: Cause, Context, Duration, Request, Runtime, and Scope parity addit
   // Context: map_unsafe, pick, omit
   let svc_a = @Effect.context_service("test/CoreExtras/SvcA").as_key()
   let svc_b = @Effect.context_service("test/CoreExtras/SvcB").as_key()
-  let ctx = @Effect.context_make(svc_a, "alpha").add(svc_b, "beta")
+  let ctx = @Effect.Context::make(svc_a, "alpha").add(svc_b, "beta")
   let m = ctx.map_unsafe()
   assert_eq(m.size(), 2)
   assert_true(m.has("test/CoreExtras/SvcA"))
@@ -648,7 +648,7 @@ async test "Effect: FiberHandle, Layer::from_build, LayerMap, LayerRef, ManagedR
     Error,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let fh : @Effect.FiberHandle = @Effect.fiber_handle_make().bind(g)
+    let fh : @Effect.FiberHandle = @Effect.FiberHandle::make().bind(g)
     let st0 = fh.state()
     let open0 = st0 is Open(fiber=None, ..)
     let unsafe0 = (fh.get_unsafe() : @Effect.Fiber[Unit, @Effect.NoError]?)
@@ -683,7 +683,7 @@ async test "Effect: FiberHandle, Layer::from_build, LayerMap, LayerRef, ManagedR
   ] = @Effect.Layer::from_build(fn(_memo, _scope) {
     let k = @Effect.context_service("test/PlanEndpoint").as_key()
     @Effect.succeed(
-      @Effect.context_make(k, PlanEndpoint::{ url: "from-build", }),
+      @Effect.Context::make(k, PlanEndpoint::{ url: "from-build", }),
     )
   })
   let ep_url = @Effect.service(fn(p : @Effect.Provided[PlanEndpoint]) { p })
@@ -698,7 +698,7 @@ async test "Effect: FiberHandle, Layer::from_build, LayerMap, LayerRef, ManagedR
     Error,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let lm = @Effect.layer_map_make(fn(
+    let lm = @Effect.LayerMap::make(fn(
       k : String,
     ) -> @Effect.Layer[
       @Effect.Provided[PlanPrefix],
@@ -724,7 +724,7 @@ async test "Effect: FiberHandle, Layer::from_build, LayerMap, LayerRef, ManagedR
 
   // LayerRef: context_effect, rc_ref
   let lr_prog : @Effect.Effect[Bool, Error, @Effect.Provided[@Effect.Scope]] = @Effect.gen(g => {
-      let lr = @Effect.layer_ref_make(
+      let lr = @Effect.LayerRef::make(
         @Effect.Layer::succeed(PlanPrefix::{ prefix: "ref-pfx", }),
       ).bind(g)
       let _rr = lr.rc_ref()

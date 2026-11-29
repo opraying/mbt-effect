@@ -256,7 +256,7 @@ priv suberror ParityWfErr {
 async test "Workflow Activity, DurableDeferred::into, TokenParsed, DurableQueue, and WorkflowEngine/WorkflowInstance parity" {
   let k1 = @Workflow.workflow_annotation_key("workflow/test/k1")
   let k2 = @Workflow.workflow_annotation_key("workflow/test/k2")
-  let merge_ctx = @Effect.context_make(k2, "v2")
+  let merge_ctx = @Effect.Context::make(k2, "v2")
   let wf_base : @Workflow.Workflow[OrderPayload, String, String] = @Workflow.Workflow::make(
     "ParityWf",
     payload=order_payload_schema(),
@@ -333,7 +333,7 @@ async test "Workflow Activity, DurableDeferred::into, TokenParsed, DurableQueue,
   )
   assert_true(@Schema.is_schema(dd.exit_schema()))
 
-  let dc = @Workflow.durable_clock_make(
+  let dc = @Workflow.DurableClock::make(
     name="clk-1",
     duration=@Effect.seconds(1),
   )

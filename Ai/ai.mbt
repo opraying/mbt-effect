@@ -2041,7 +2041,7 @@ pub fn[Provides, Requires] Model::make(
   model_name : String,
   layer : @Effect.Layer[Provides, @Effect.NoError, Requires],
 ) -> Model[Provides, Requires] {
-  ffi_model_make(@ffi.js(provider).cast(), model_name, @ffi.js(layer)).cast()
+  ffi_ai_model_make(@ffi.js(provider).cast(), model_name, @ffi.js(layer)).cast()
 }
 
 ///|

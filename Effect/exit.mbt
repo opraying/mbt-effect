@@ -161,7 +161,14 @@ fn[A, E] decode_exit(exit : @ffi.Js) -> Exit[A, E] {
 fn[A, E : Error] unwrap_exit(exit : Exit[A, E]) -> A raise {
   match exit {
     Success(a) => a
-    Failure(Fail(e)) => raise e
+    Failure(Fail(e)) => {
+      let raw = @ffi.js(e)
+      if @ffi.ffi_is_mbt_error(raw) {
+        raise e
+      } else {
+        raise decode_upstream_error_val(raw)
+      }
+    }
     Failure(Die(d)) => raise Died(d.to_string())
     Failure(Interrupt) => raise Interrupted
   }

@@ -39,8 +39,6 @@ pub fn completions_from_command(CliAny) -> CommandDescriptor
 
 pub fn completions_generate(String, Shell, CommandDescriptor) -> String
 
-pub fn config_make(options? : CliConfigOptionsHandle) -> Service
-
 pub fn flag_date(String) -> FlagRaw
 
 pub fn flag_directory(String, must_exist? : Bool) -> FlagRaw
@@ -171,6 +169,7 @@ pub type CliAny
 pub type CliConfig
 pub fn CliConfig::defaults() -> Self
 pub fn CliConfig::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CliConfig::make(options? : CliConfigOptionsHandle) -> Service
 pub fn[A, E, R] CliConfig::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
 pub fn CliConfig::reference_id() -> String
 pub fn CliConfig::to_raw_ref_value(Self) -> @Effect.RawRefValue
@@ -178,6 +177,7 @@ pub impl @Effect.UpstreamReference for CliConfig
 
 #external
 pub type CliConfigOptionsHandle
+pub fn CliConfigOptionsHandle::make(built_ins? : ArrayView[Action]) -> Self
 
 #external
 pub type Command[E, R]

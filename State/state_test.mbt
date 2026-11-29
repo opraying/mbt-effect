@@ -526,7 +526,7 @@ async test "State: internal refs, strategies, cache/pool/deferred/fiber/tx inter
     let tc = @State.tx_chunk_empty().bind(g)
     let _ = tc.ref_().get().tx().bind(g)
 
-    let td = @State.tx_deferred_make().bind(g)
+    let td = @State.TxDeferred::make().bind(g)
     let td_before = td.ref_().get().tx().bind(g).is_completed()
     let _ = td.succeed(1).tx().bind(g)
     let td_after = td.ref_().get().tx().bind(g).is_completed()
@@ -553,7 +553,7 @@ async test "State: internal refs, strategies, cache/pool/deferred/fiber/tx inter
       tps_d.strategy() == @State.TxPubSubStrategy::Dropping &&
       tps_u.strategy() == @State.TxPubSubStrategy::Unbounded
 
-    let tsem = @State.tx_semaphore_make(4).bind(g)
+    let tsem = @State.TxSemaphore::make(4).bind(g)
     let tsem_permits = tsem.permits_ref().value()
 
     (

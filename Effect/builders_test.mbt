@@ -67,7 +67,7 @@ async test "Phase 11: LayerMap::{unsafe_get, invalidate}, LayerMapOptions::with_
     Error,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let lm = @Effect.layer_map_make(
+    let lm = @Effect.LayerMap::make(
       fn(
         k : String,
       ) -> @Effect.Layer[
@@ -109,7 +109,7 @@ async test "Phase 11: LayerMap::{unsafe_get, invalidate}, LayerMapOptions::with_
     @Effect.NoError,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let lr = @Effect.layer_ref_make(
+    let lr = @Effect.LayerRef::make(
       @Effect.Layer::sync(fn() {
         ref_builds += 1
         DynamicService::{ label: "v\{ref_builds}", }
@@ -138,7 +138,7 @@ async test "Phase 11: LayerMap::{unsafe_get, invalidate}, LayerMapOptions::with_
 
 ///|
 async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanup) & RequestResolverOptions::with_time_to_live" {
-  // 1. rc_map_make_with with per-key idle_time_to_live_fn returning Int32 (ToDuration)
+  // 1. TypedRcMap::make_with with per-key idle_time_to_live_fn returning Int32 (ToDuration)
   let acquired : Array[String] = []
   let released : Array[String] = []
   let ttl_seen : Array[String] = []
@@ -147,7 +147,7 @@ async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanu
     @Effect.NoError,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let rcm = @Effect.rc_map_make_with(
+    let rcm = @Effect.TypedRcMap::make_with(
       lookup=fn(key : String) {
         @Effect.acquire_release(
           @Effect.sync(fn() {
@@ -181,13 +181,13 @@ async test "Phase 11: rc_map_make_with (live lookup, ToDuration idle TTL, cleanu
   assert_eq(released, ["res:k1#1", "res:k1#2"])
   assert_true(ttl_seen.length() >= 1 && ttl_seen[0] == "k1")
 
-  // 1b. rc_map_make with fixed idle_time_to_live (no callback needed)
+  // 1b. TypedRcMap::make with fixed idle_time_to_live (no callback needed)
   let prog_fixed : @Effect.Effect[
     String,
     @Effect.NoError,
     @Effect.Provided[@Effect.Scope],
   ] = @Effect.gen(g => {
-    let rcm = @Effect.rc_map_make(
+    let rcm = @Effect.TypedRcMap::make(
       lookup=fn(
         k : String,
       ) -> @Effect.Effect[
@@ -239,7 +239,7 @@ async test "TypedLayerMap: typed get/invalidate without unsafe_get, and Exit::to
       String,
       @Effect.Provided[LmTestSvc],
       @Effect.NoError,
-    ] = @Effect.typed_layer_map_make(fn(k : String) {
+    ] = @Effect.TypedLayerMap::make(fn(k : String) {
       @Effect.Layer::succeed(LmTestSvc::{ label: "svc:" + k, })
     }).bind(g)
     let read_svc : @Effect.Effect[

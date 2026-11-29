@@ -25,9 +25,7 @@ pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(api_key? : AiAnt
 
 pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config_2(api_key? : AiAnthropicConfig, api_url? : AiAnthropicConfig, api_version? : AiAnthropicConfig, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Layer[@Effect.Provided[AnthropicClient], @Config.ConfigError, RIn]
 
-pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(AnthropicClientOptions) -> @Effect.Effect[AnthropicClient, E, R]
-
-pub fn[E, R : @Http.HasHttpClient] anthropic_client_make_2(api_key? : @Providers.Redacted[String], api_url? : String, api_version? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
+pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(api_key? : @Providers.Redacted[String], api_url? : String, api_version? : String, transform_client? : (@Http.HttpClient) -> @Http.HttpClient) -> @Effect.Effect[Service, E, R]
 
 pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[AnthropicConfig, E, R]
 
@@ -201,6 +199,7 @@ pub impl @Effect.ServiceTag for AiAnthropicConfig
 pub type AnthropicClient
 pub fn[R] AnthropicClient::create_message(Self, payload~ : @json.Json, params? : @json.Json) -> @Effect.Effect[AnthropicClientCreateMessageResult, @Ai.AiError, R]
 pub fn[R] AnthropicClient::create_message_stream(Self, payload~ : @json.Json, params? : @json.Json) -> @Effect.Effect[(@Http.HttpClientResponse, @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv]), @Ai.AiError, R]
+pub fn[E, R : @Http.HasHttpClient] AnthropicClient::make(AnthropicClientOptions) -> @Effect.Effect[Self, E, R]
 pub fn AnthropicClient::service_id() -> String
 pub fn[S] AnthropicClient::stream_request(Self, S) -> AnthropicClientStreamRequestOut
 pub impl @Effect.ServiceTag for AnthropicClient
@@ -233,6 +232,7 @@ pub type AnthropicLanguageModelArgs0
 #external
 pub type AnthropicLanguageModelOverrides
 pub fn AnthropicLanguageModelOverrides::from_json(@json.Json) -> Self
+pub fn AnthropicLanguageModelOverrides::make(model? : String, cache_control? : @json.Json, compaction? : @json.Json, context_management? : @json.Json, diagnostics? : @json.Json, inference_geo? : String, max_tokens? : Double, metadata? : @json.Json, output_format? : @json.Json, service_tier? : String, speed? : String, stop_sequences? : ArrayView[String], temperature? : Double, thinking? : @json.Json, top_k? : Double, top_p? : Double, output_config? : @json.Json, disable_parallel_tool_calls? : Bool, structured_outputs? : Bool, mid_conversation_system_messages? : Bool, strict_json_schema? : Bool) -> Self
 
 #external
 pub type AnthropicWorkloadIdentityMakeResult

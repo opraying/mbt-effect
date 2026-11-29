@@ -110,10 +110,15 @@ fn Driver::next(self : Driver) -> @ffi.Js {
     if @ffi.ffi_is_undefined(self.handlers) {
       self.handlers = @ffi.ffi_match_handlers(
         fn(e) {
+          let safe_e = if @ffi.ffi_is_mbt_error(e) {
+            e
+          } else {
+            @ffi.js(decode_upstream_error_val(e))
+          }
           let k = self.wake_err
           self.wake_ok = noop_wake
           self.wake_err = noop_wake
-          k(e)
+          k(safe_e)
           self.next()
         },
         fn(a) {

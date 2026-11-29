@@ -23,8 +23,6 @@ pub fn[RIn] layer_config(D1ClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.
 
 pub fn[RIn] layer_db(D1Database, prepare_cache_size? : Int32, prepare_cache_ttl? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]
 
-pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] make(db~ : D1Database, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[D1ClientMakeResult, E, R]
-
 // Errors
 
 // Types and methods
@@ -38,6 +36,7 @@ pub fn[V] D1Client::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn D1Client::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn D1Client::join(Self, String, add_parens? : Bool, fallback? : String) -> D1ClientJoinOut
 pub fn D1Client::literal(Self, String) -> @Sql.Fragment
+pub fn[E, R : @Atom.HasReactivity + @Effect.HasScope] D1Client::make(db~ : D1Database, prepare_cache_size? : Double, prepare_cache_ttl? : @Effect.Duration, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[D1ClientMakeResult, E, R]
 pub fn[A, B, C, T, E] D1Client::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> D1ClientOnDialectOut
 pub fn[A, B, C, T, E, F] D1Client::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> D1ClientOnDialectOrElseOut
 pub fn D1Client::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

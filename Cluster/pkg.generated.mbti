@@ -78,8 +78,6 @@ pub fn[V] deliver_at_to_millis(V) -> Double?
 
 pub fn[E, R] dynamic_override() -> @Effect.Effect[Dynamic?, E, R]
 
-pub fn entity_address_make(EntityAddressOptionsHandle) -> EntityAddress
-
 pub fn[Req, Res, Err] entity_handler(@Rpc.Rpc[Req, Res, Err], (String, Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv]) -> EntityHandlerEntry
 
 pub fn[Req, Res, Err, R] entity_handler_in(@Rpc.Rpc[Req, Res, Err], (String, Req) -> @Effect.Effect[Res, Err, R]) -> EntityHandlerEntryIn[R]
@@ -92,8 +90,6 @@ pub fn[A] entity_is_entity(A) -> Bool
 
 pub fn[E, R : HasCurrentAddress + HasSharding] entity_keep_alive(Bool) -> @Effect.Effect[Unit, E, R]
 
-pub fn[T] entity_make(String, T) -> Entity
-
 pub fn entity_not_assigned_to_runner(address~ : EntityAddress) -> ClusterError
 
 pub fn[E, RIn : HasSharding] entity_proxy_server_layer_http_api(@HttpApi.HttpApi, String, Entity) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
@@ -103,8 +99,6 @@ pub fn[E, RIn : HasSharding] entity_proxy_server_layer_rpc_handlers(Entity) -> @
 pub fn entity_proxy_to_http_api_group(String, Entity) -> @HttpApi.ApiGroup
 
 pub fn entity_proxy_to_rpc_group(Entity) -> @Rpc.RpcGroup
-
-pub fn[A, E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] entity_resource_make(acquire~ : @Effect.Effect[A, E, R], idle_time_to_live? : @Effect.Duration, acquire_eagerly? : Bool) -> @Effect.Effect[EntityResource, E, R]
 
 pub fn[E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(api_version? : String, kind? : String, metadata? : @json.Json, spec? : @json.Json, status? : PodStatus, idle_time_to_live? : @Effect.Duration) -> @Effect.Effect[EntityResource, E, R]
 
@@ -206,8 +200,6 @@ pub fn[E, RIn] message_storage_layer_memory() -> @Effect.Layer[MessageStorage, E
 
 pub fn[E, RIn] message_storage_layer_noop() -> @Effect.Layer[@Effect.Provided[MessageStorage], E, RIn]
 
-pub fn[E, R] message_storage_make(MessageStorageStorage) -> @Effect.Effect[MessageStorageMakeResult, E, R]
-
 pub fn[E, R] message_storage_make_encoded(Encoded) -> @Effect.Effect[MessageStorageMakeEncodedResult, E, R]
 
 pub fn message_storage_noop() -> MessageStorage
@@ -232,8 +224,6 @@ pub fn reply_with_exit(id~ : Snowflake, request_id~ : Snowflake, exit~ : @Effect
 
 pub fn[E, R : HasRpcClientProtocol] rpc_client_protocol() -> @Effect.Effect[RpcClientProtocol, E, R]
 
-pub fn runner_address_make(String, Int32) -> RunnerAddress
-
 pub fn[E, R : HasRunnerHealth] runner_health() -> @Effect.Effect[RunnerHealth, E, R]
 
 pub fn[E, RIn : HasK8sHttpClient] runner_health_layer_k8s(namespace_? : String, label_selector? : String) -> @Effect.Layer[@Effect.Provided[RunnerHealth], E, RIn]
@@ -245,8 +235,6 @@ pub fn[E, RIn] runner_health_layer_ping() -> @Effect.Layer[@Effect.Provided[Runn
 pub fn[E, R : HasK8sHttpClient] runner_health_make_k8s(namespace_? : String, label_selector? : String) -> @Effect.Effect[RunnerHealthMakeK8sResult, E, R]
 
 pub fn[E, R : HasRunners + @Effect.HasScope] runner_health_make_ping() -> @Effect.Effect[RunnerHealth, E, R]
-
-pub fn runner_make(RunnerProps) -> Runner
 
 pub fn runner_not_registered(address~ : RunnerAddress) -> ClusterError
 
@@ -274,8 +262,6 @@ pub fn[E, RIn : HasMessageStorage] runners_layer_noop() -> @Effect.Layer[@Effect
 
 pub fn[E, RIn : HasMessageStorage] runners_layer_rpc() -> @Effect.Layer[@Effect.Provided[Runners], E, RIn]
 
-pub fn[E, R : HasMessageStorage + @Effect.HasScope] runners_make(RunnersOptionsHandle) -> @Effect.Effect[RunnersMakeResult, E, R]
-
 pub fn[E, R : HasMessageStorage + HasGenerator + HasShardingConfig] runners_make_noop() -> @Effect.Effect[Runners, E, R]
 
 pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol + HasMessageStorage + HasGenerator + HasShardingConfig] runners_make_rpc() -> @Effect.Effect[Runners, E, R]
@@ -295,8 +281,6 @@ pub fn shard_id_from_string(String) -> ShardId
 pub fn shard_id_from_string_encoded(String) -> ShardIdFromStringEncodedOut
 
 pub fn[A] shard_id_is_shard_id(A) -> Bool
-
-pub fn shard_id_make(String, Int32) -> ShardId
 
 pub fn shard_id_to_string(group~ : String, id~ : Double) -> String
 
@@ -343,8 +327,6 @@ pub fn snowflake_from_string() -> @Schema.Schema[Snowflake, String]
 pub fn[E, RIn] snowflake_layer_generator() -> @Effect.Layer[@Effect.Provided[Generator], E, RIn]
 
 pub fn snowflake_machine_id(Snowflake) -> Double
-
-pub fn snowflake_make(machine_id~ : Double, sequence~ : Double, timestamp~ : Double) -> Snowflake
 
 pub fn[E, R] snowflake_make_generator() -> @Effect.Effect[Generator, E, R]
 
@@ -507,6 +489,7 @@ pub fn Entity::entity_type(Self) -> String
 pub fn Entity::from_rpc_group(String, @Rpc.RpcGroup) -> Self
 pub fn Entity::get_shard_group(Self, String) -> String
 pub fn[E, R : HasSharding] Entity::get_shard_id(Self, String) -> @Effect.Effect[ShardId, E, R]
+pub fn[T] Entity::make(String, T) -> Self
 pub fn[E, R : @Effect.HasScope + HasSharding] Entity::make_test_client(Self, @Effect.Layer[@Effect.NoEnv, E, R]) -> @Effect.Effect[(String) -> @Effect.Effect[EntityClient, E, R], E, R]
 pub fn Entity::of(Self, ArrayView[EntityHandlerEntry]) -> EntityHandlers
 pub fn Entity::protocol(Self) -> @Rpc.RpcGroup
@@ -520,6 +503,7 @@ pub fn[E, RIn : HasSharding] Entity::to_layer_queue(Self, (@State.Queue[Request]
 pub type EntityAddress
 pub fn EntityAddress::entity_id(Self) -> String
 pub fn EntityAddress::entity_type(Self) -> String
+pub fn EntityAddress::make(EntityAddressOptionsHandle) -> Self
 pub fn EntityAddress::shard_id(Self) -> ShardId
 
 #external
@@ -553,6 +537,7 @@ pub fn EntityRegistered::tag(Self) -> String
 pub type EntityResource
 pub fn[E, R] EntityResource::close(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[R : @Effect.HasScope] EntityResource::get(Self) -> @Effect.Effect[@Schema.Unknown, Error, R]
+pub fn[A, E, R : HasCurrentAddress + @Effect.HasScope + HasSharding] EntityResource::make(acquire~ : @Effect.Effect[A, E, R], idle_time_to_live? : @Effect.Duration, acquire_eagerly? : Bool) -> @Effect.Effect[Self, E, R]
 
 #external
 pub type EntityResourceOptionsHandle
@@ -671,6 +656,7 @@ pub type MessageStorage
 pub fn[R] MessageStorage::clear_address(Self, EntityAddress) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[R] MessageStorage::clear_replies(Self, Snowflake, options? : MessageStorageOptionsHandle) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[R] MessageStorage::delete_processed(Self, entity_type~ : String, completed_before~ : Double, limit~ : Double) -> @Effect.Effect[Double, ClusterError, R]
+pub fn[E, R] MessageStorage::make(MessageStorageStorage) -> @Effect.Effect[MessageStorageMakeResult, E, R]
 pub fn[R] MessageStorage::register_reply_handler(Self, IncomingRequest) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[R] MessageStorage::replies_for(Self, ArrayView[OutgoingRequest]) -> @Effect.Effect[Array[Reply], Error, R]
 pub fn[R] MessageStorage::replies_for_unfiltered(Self, ArrayView[Snowflake]) -> @Effect.Effect[Array[Encoded], Error, R]
@@ -807,11 +793,13 @@ pub type RpcClientProtocolMakeResult
 pub type Runner
 pub fn Runner::address(Self) -> RunnerAddress
 pub fn Runner::groups(Self) -> Array[String]
+pub fn Runner::make(RunnerProps) -> Self
 pub fn Runner::weight(Self) -> Double
 
 #external
 pub type RunnerAddress
 pub fn RunnerAddress::host(Self) -> String
+pub fn RunnerAddress::make(String, Int32) -> Self
 pub fn RunnerAddress::port(Self) -> Int32
 
 #external
@@ -825,6 +813,7 @@ pub type RunnerHealthMakeK8sResult
 
 #external
 pub type RunnerProps
+pub fn RunnerProps::make(address~ : RunnerAddress, groups~ : ArrayView[String], weight~ : Double) -> Self
 
 #external
 pub type RunnerStorage
@@ -844,6 +833,7 @@ pub type RunnerStorageMakeEncodedOut
 
 #external
 pub type Runners
+pub fn[E, R : HasMessageStorage + @Effect.HasScope] Runners::make(RunnersOptionsHandle) -> @Effect.Effect[RunnersMakeResult, E, R]
 pub fn[R] Runners::notify(Self, RunnersOptionsHandle) -> @Effect.Effect[Unit, Error, R]
 pub fn[R] Runners::notify_local(Self, RunnersOptionsHandle) -> @Effect.Effect[Unit, ClusterError, R]
 pub fn[E, R] Runners::on_runner_unavailable(Self, RunnerAddress) -> @Effect.Effect[Unit, E, R]
@@ -879,6 +869,7 @@ pub impl @Effect.UpstreamReference for ShardGroup
 pub type ShardId
 pub fn ShardId::group(Self) -> String
 pub fn ShardId::id(Self) -> Int32
+pub fn ShardId::make(String, Int32) -> Self
 
 #external
 pub type ShardIdFromStringEncodedOut
@@ -957,6 +948,7 @@ pub fn SingletonRegistered::tag(Self) -> String
 
 #external
 pub type Snowflake
+pub fn Snowflake::make(machine_id~ : Double, sequence~ : Double, timestamp~ : Double) -> Self
 
 #external
 pub type SnowflakeInput

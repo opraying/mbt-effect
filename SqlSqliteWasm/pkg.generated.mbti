@@ -28,8 +28,6 @@ pub fn[RIn] sqlite_client_layer_memory(install_reactivity_hooks? : Bool, span_at
 
 pub fn[RIn] sqlite_client_layer_memory_config(SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], Error, RIn]
 
-pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make(SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R]
-
 pub fn[R : @Atom.HasReactivity + @Effect.HasScope] sqlite_client_make_memory(install_reactivity_hooks? : Bool, span_attributes? : Map[String, @json.Json], transform_result_names? : (String) -> String, transform_query_names? : (String) -> String) -> @Effect.Effect[SqliteClientMakeMemoryResult, @Sql.SqlError, R]
 
 pub fn[E, R] sqlite_client_with_transferables(ArrayView[Transferable]) -> @Effect.Effect[SqliteClientWithTransferablesOut, E, R]
@@ -74,6 +72,7 @@ pub fn[V] SqliteClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
 pub fn SqliteClient::join(Self, String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut
 pub fn SqliteClient::literal(Self, String) -> @Sql.Fragment
+pub fn[R : @Atom.HasReactivity + @Effect.HasScope] SqliteClient::make(SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, @Sql.SqlError, R]
 pub fn[A, B, C, T, E] SqliteClient::on_dialect(Self, sqlite~ : () -> A, pg~ : () -> B, mysql~ : () -> C, mssql~ : () -> T, clickhouse~ : () -> E) -> SqliteClientOnDialectOut
 pub fn[A, B, C, T, E, F] SqliteClient::on_dialect_or_else(Self, or_else~ : () -> A, sqlite? : () -> B, pg? : () -> C, mysql? : () -> T, mssql? : () -> E, clickhouse? : () -> F) -> SqliteClientOnDialectOrElseOut
 pub fn SqliteClient::or_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment

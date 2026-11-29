@@ -546,7 +546,7 @@ pub fn make_is_less_than(SchemaOptionsHandle) -> SchemaMakeIsLessThanOut
 
 pub fn make_is_less_than_or_equal_to(SchemaOptionsHandle) -> SchemaMakeIsLessThanOrEqualToOut
 
-pub fn[T] make_is_multiple_of(remainder~ : (T, T) -> T, zero~ : T) -> SchemaMakeIsMultipleOfOut
+pub fn[T] make_is_multiple_of(remainder~ : (T, T) -> T, zero~ : T, formatter? : (T) -> String) -> SchemaMakeIsMultipleOfOut
 
 pub fn[Enc] max_length(Schema[String, Enc], Int32) -> Schema[String, Enc]
 

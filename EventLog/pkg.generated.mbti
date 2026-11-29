@@ -561,6 +561,7 @@ pub type EventLogServerUnencryptedMakeWriteResult
 #external
 pub type EventLogServerUnencryptedOptions
 pub fn EventLogServerUnencryptedOptions::from_json(@json.Json) -> Self
+pub fn EventLogServerUnencryptedOptions::make(store_id~ : StoreId) -> Self
 
 #external
 pub type EventLogServerUnencryptedOptionsHandle
@@ -675,6 +676,7 @@ pub fn RemoteId::from_bytes(Bytes) -> Self
 
 #external
 pub type ReplayInput
+pub fn ReplayInput::make(entry~ : Entry, conflicts~ : ArrayView[Entry]) -> Self
 
 #external
 pub type SessionAuthPayload

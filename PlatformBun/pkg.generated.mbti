@@ -179,7 +179,7 @@ pub fn[E, RIn] stdio_layer() -> @Effect.Layer[@Effect.Provided[@Providers.Stdio]
 
 pub fn[E, R] stream_body_fallback() -> @Effect.Effect[StreamBodyFallback, E, R]
 
-pub fn stream_from_duplex(BunStreamOptionsHandle) -> @Stream.Channel
+pub fn[E] stream_from_duplex(evaluate~ : () -> Duplex, on_error? : (@Schema.Unknown) -> E, chunk_size? : Double, read_size? : Double, end_on_done? : Bool, encoding? : String) -> @Stream.Channel
 
 pub fn[E, R] stream_from_readable(BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
 
@@ -187,7 +187,7 @@ pub fn stream_from_readable_channel(BunStreamOptionsHandle) -> @Stream.Channel
 
 pub fn[E, R] stream_from_readable_stream(BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
 
-pub fn[A, E, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], BunStreamOptionsHandle) -> @Stream.Stream[@Schema.Unknown, E, R]
+pub fn[A, E2 : Error, E : Error, R] stream_pipe_through_duplex(@Stream.Stream[A, E, R], evaluate~ : () -> Duplex, on_error? : (@Schema.Unknown) -> E2, chunk_size? : Double, read_size? : Double, end_on_done? : Bool, encoding? : String) -> @Stream.Stream[@Schema.Unknown, Error, R]
 
 pub fn[E : Error, R] stream_pipe_through_simple(@Stream.Stream[String, E, R], () -> Duplex) -> @Stream.Stream[Bytes, Error, R]
 
@@ -284,6 +284,10 @@ pub type BunRequest
 
 #external
 pub type BunSinkOptionsHandle
+pub fn BunSinkOptionsHandle::make(evaluate~ : () -> BunSinkOptionsHandleEvaluateRet, on_error~ : (@Schema.Unknown) -> @Schema.Unknown, end_on_done? : Bool, encoding? : String) -> Self
+
+#external
+pub type BunSinkOptionsHandleEvaluateRet
 
 #external
 pub type BunSocketOptions
@@ -301,6 +305,7 @@ pub type BunSocketServerMakeWebSocketResult
 #external
 pub type BunSocketServerOptions
 pub fn BunSocketServerOptions::from_json(@json.Json) -> Self
+pub fn BunSocketServerOptions::make(allow_half_open? : Bool, pause_on_connect? : Bool, no_delay? : Bool, keep_alive? : Bool, keep_alive_initial_delay? : Double, high_water_mark? : Double, backlog? : Double, exclusive? : Bool, host? : String, ipv6_only? : Bool, reuse_port? : Bool, path? : String, port? : Double, readable_all? : Bool, writable_all? : Bool) -> Self
 
 #external
 pub type BunStreamOptionsHandle
@@ -370,6 +375,7 @@ pub impl @Effect.ServiceTag for RequestInit
 #external
 pub type ServerOptions
 pub fn ServerOptions::from_json(@json.Json) -> Self
+pub fn ServerOptions::make(host? : String, port? : Double, backlog? : Double, path? : String, no_server? : Bool, allow_synchronous_events? : Bool, auto_pong? : Bool, client_tracking? : Bool, max_payload? : Double, max_buffered_chunks? : Double, max_fragments? : Double, skip_utf8_validation? : Bool) -> Self
 
 pub(all) struct StreamBodyFallback(String)
 pub fn StreamBodyFallback::default_value() -> Self

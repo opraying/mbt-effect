@@ -823,3 +823,55 @@ async test "Effect::fork_detach and Effect::ignore_ work with typed channels" {
   )
   assert_eq(detached_prog |> @Async.wait, 42)
 }
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_raw_js_fail_effect(e : @ffi.Js) -> @ffi.Js = "fail"
+
+///|
+extern "js" fn ffi_make_type_error(msg : String) -> @ffi.Js =
+  #| (msg) => new TypeError(msg)
+
+///|
+extern "js" fn ffi_make_plain_obj() -> @ffi.Js =
+  #| () => ({ customCode: 42, message: "plain js boom" })
+
+///|
+async test "Error-channel soundness: raw JS failures are normalized to UpstreamError cleanly" {
+  let raw_err_eff : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    ffi_raw_js_fail_effect(ffi_make_type_error("raw js boom")),
+  )
+  let plain_obj_eff : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    ffi_raw_js_fail_effect(ffi_make_plain_obj()),
+  )
+  let wait_msg = try {
+    raw_err_eff |> @Async.wait
+    "unexpected ok"
+  } catch {
+    e => e.to_string()
+  }
+  assert_true(wait_msg.contains("raw js boom"))
+
+  let gen_eff : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      try {
+        plain_obj_eff.bind_other(g)
+        "ok"
+      } catch {
+        e => e.to_string()
+      }
+    },
+  )
+  let gen_msg = gen_eff.run_sync()
+  assert_true(gen_msg.contains("plain js boom"))
+
+  let catch_msg = raw_err_eff
+    .decode_error_to_upstream()
+    .map(fn(_) { "ok" })
+    .catch_(fn(
+      e : Error,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(e.to_string())
+    })
+    .run_sync()
+  assert_true(catch_msg.contains("raw js boom"))
+}

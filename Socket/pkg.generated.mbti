@@ -13,8 +13,6 @@ pub fn[E, R : HasDatagramSocket] datagram_socket() -> @Effect.Effect[DatagramSoc
 
 pub fn[A] datagram_socket_is_datagram_socket_error(A) -> Bool
 
-pub fn datagram_socket_make(DatagramSocketOptionsHandle) -> DatagramSocket
-
 pub fn[E, R] datagram_socket_make_from_backing_socket((BackingEvents) -> @Effect.Effect[BackingSocket, DatagramSocketError, R], receive_buffer? : @json.Json, on_error? : (DatagramSocketError) -> Unit) -> @Effect.Effect[DatagramSocket, E, R]
 
 pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[@Effect.Provided[WebSocketConstructor], E, RIn]
@@ -113,6 +111,7 @@ pub fn Datagram::port(Self) -> Int32
 
 #external
 pub type DatagramSocket
+pub fn DatagramSocket::make(DatagramSocketOptionsHandle) -> Self
 pub fn[R : @Effect.HasScope] DatagramSocket::reader(Self) -> @Effect.Effect[DatagramSocketReader, DatagramSocketError, R]
 pub fn DatagramSocket::service_id() -> String
 pub fn[E, R : @Effect.HasScope] DatagramSocket::writer(Self) -> @Effect.Effect[DatagramSocketWriter, E, R]
