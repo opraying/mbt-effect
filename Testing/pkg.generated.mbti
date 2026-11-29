@@ -73,8 +73,6 @@ pub fn[A, E, R] test_clock_with((TestClock) -> @Effect.Effect[A, E, R]) -> @Effe
 
 pub fn[E, RIn] test_console_layer_async() -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
-pub fn[E, R] test_console_make() -> @Effect.Effect[Console, E, R]
-
 pub fn[E, R] trace_lines() -> @Effect.Effect[Array[String], E, R]
 
 pub fn[E, R] warn_lines() -> @Effect.Effect[Array[String], E, R]
@@ -125,6 +123,7 @@ pub fn[E, R] Console::group_collapsed(Self, label? : String) -> @Effect.Effect[U
 pub fn[E, R] Console::group_end(Self) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Console::info(Self, String) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] Console::log(Self, String) -> @Effect.Effect[Unit, E, R]
+pub fn[E, R] Console::make() -> @Effect.Effect[Self, E, R]
 pub fn[A, E, R] Console::provide(@Effect.Effect[A, E, R], Self) -> @Effect.Effect[A, E, R]
 pub fn Console::reference_id() -> String
 pub fn[E, R] Console::time_end(Self, label? : String) -> @Effect.Effect[Unit, E, R]

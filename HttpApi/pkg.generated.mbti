@@ -92,8 +92,6 @@ pub fn[E, RIn] http_router_disable_logger() -> @Effect.Layer[@Effect.NoEnv, E, R
 
 pub fn[E, RIn] http_router_layer() -> @Effect.Layer[@Effect.Provided[HttpRouter], E, RIn]
 
-pub fn[R] http_router_make() -> @Effect.Effect[HttpRouter, @Effect.NoError, R]
-
 pub fn[E, R] http_router_middleware(@Effect.Effect[HttpRouterMiddleware, E, R], global? : Bool) -> HttpRouterMiddlewareOut
 
 pub fn[R : HasRouteContext] http_router_params() -> @Effect.Effect[Map[String, String], @Effect.NoError, R]
@@ -513,6 +511,7 @@ pub fn[E, R] HttpRouter::add(Self, String, String, HttpRouterHandler, uninterrup
 pub fn[T, E, R] HttpRouter::add_all(Self, T) -> @Effect.Effect[Unit, E, R]
 pub fn[E, R] HttpRouter::add_global_middleware(Self, HttpRouterMiddleware) -> @Effect.Effect[Unit, E, R]
 pub fn[R : @Effect.HasScope] HttpRouter::as_http_effect(Self) -> @Effect.Effect[@Http.HttpServerResponse, Error, R]
+pub fn[R] HttpRouter::make() -> @Effect.Effect[Self, @Effect.NoError, R]
 pub fn HttpRouter::prefixed(Self, String) -> Self
 pub fn HttpRouter::service_id() -> String
 pub impl @Effect.ServiceTag for HttpRouter

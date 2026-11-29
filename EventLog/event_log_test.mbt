@@ -652,7 +652,7 @@ async test "EventLog Registry, Identity, EventLogSessionAuth constants & errors,
     @EventLog.EventLogEncryption,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @EventLog.encryption_make()
+  ] = @EventLog.EventLogEncryption::make()
 
   let enc_layer = @EventLog.encryption_subtle_layer()
   let id_prog : @Effect.Effect[
@@ -879,7 +879,7 @@ async test "EventGroup::add_error runtime domain decoding & ServerUnencrypted::m
         Error,
         @Effect.Provided[@EventLog.Registry],
       ] = (
-        @EventLog.server_unencrypted_make() :
+        @EventLog.EventLogServerUnencrypted::make() :
         @Effect.Effect[
           @EventLog.EventLogServerUnencrypted,
           Error,

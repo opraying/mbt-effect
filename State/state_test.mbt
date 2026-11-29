@@ -485,7 +485,7 @@ async test "State: internal refs, strategies, cache/pool/deferred/fiber/tx inter
     let strat_bp : @State.PubSubStrategy[Int32] = @State.BackPressureStrategy::make().as_strategy()
     let strat_dr : @State.PubSubStrategy[Int32] = @State.DroppingStrategy::make().as_strategy()
     let strat_sl : @State.PubSubStrategy[Int32] = @State.SlidingStrategy::make().as_strategy()
-    let custom_ps = @State.pub_sub_make(
+    let custom_ps = @State.PubSub::make(
       @State.pub_sub_options(
         atomic_pub_sub=fn() { @State.pub_sub_make_atomic_bounded(2.0) },
         strategy=fn() {

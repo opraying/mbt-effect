@@ -37,8 +37,6 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(PoolOptionsHandle) -> @E
 
 pub fn[A] pub_sub_is_pub_sub(A) -> Bool
 
-pub fn[E, R] pub_sub_make(PubSubOptionsHandle) -> @Effect.Effect[PubSub[PubSubMakeResult], E, R]
-
 pub fn pub_sub_make_atomic_bounded(Double) -> Atomic
 
 pub fn pub_sub_make_atomic_unbounded(replay? : Int32) -> Atomic
@@ -52,8 +50,6 @@ pub fn[A] queue_is_dequeue(A) -> Bool
 pub fn[A] queue_is_enqueue(A) -> Bool
 
 pub fn[A] queue_is_queue(A) -> Bool
-
-pub fn[E, R] queue_make(capacity? : Int32, strategy? : @Effect.BackpressureStrategy) -> @Effect.Effect[Queue[QueueMakeResult], E, R]
 
 pub fn[A] ref_make_unsafe(A) -> Ref[A]
 
@@ -406,6 +402,7 @@ pub fn[A, E, R] PubSub::is_empty(Self[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] PubSub::is_full(Self[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] PubSub::is_shutdown(Self[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A] PubSub::is_shutdown_unsafe(Self[A]) -> Bool
+pub fn[E, R] PubSub::make(PubSubOptionsHandle) -> @Effect.Effect[Self[PubSubMakeResult], E, R]
 pub fn[A, E, R] PubSub::publish(Self[A], A) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] PubSub::publish_all(Self[A], ArrayView[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A] PubSub::publish_unsafe(Self[A], A) -> Bool
@@ -449,6 +446,7 @@ pub fn[A, E, R] Queue::end(Self[A]) -> @Effect.Effect[Unit, E, R]
 pub fn[A, E, R] Queue::is_empty(Self[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] Queue::is_full(Self[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] Queue::is_shutdown(Self[A]) -> @Effect.Effect[Bool, E, R]
+pub fn[E, R] Queue::make(capacity? : Int32, strategy? : @Effect.BackpressureStrategy) -> @Effect.Effect[Self[QueueMakeResult], E, R]
 pub fn[A, E, R] Queue::offer(Self[A], A) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] Queue::offer_all(Self[A], ArrayView[A]) -> @Effect.Effect[Bool, E, R]
 pub fn[A, E, R] Queue::shutdown(Self[A]) -> @Effect.Effect[Bool, E, R]

@@ -9,8 +9,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 echo "==> 0. npm side (effect, typescript, rolldown)"
 [[ -d node_modules/effect && -x node_modules/.bin/rolldown ]] || ./scripts/effect-build.sh setup
 
-echo "==> 1. generated files are up to date (gen-effect)"
-./scripts/effect-build.sh generate --check
+echo "==> 1. generate (write-if-changed; recreates untracked bindings on a cold checkout)"
+./scripts/effect-build.sh generate
 
 echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"
 ./scripts/effect-build.sh extern-abi

@@ -145,8 +145,8 @@ test "PlatformBrowser: curated typed service layers provide real capabilities" {
 }
 
 ///|
-test "PlatformBrowser: indexed_db_version_make constructs an IndexedDbVersion" {
-  let ver : @PlatformBrowser.IndexedDbVersion = @PlatformBrowser.indexed_db_version_make([],
+test "PlatformBrowser: IndexedDbVersion::make constructs an IndexedDbVersion" {
+  let ver : @PlatformBrowser.IndexedDbVersion = @PlatformBrowser.IndexedDbVersion::make([],
   )
   ignore(ver)
 }

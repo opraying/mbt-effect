@@ -1687,7 +1687,7 @@ pub fn[E, RIn] RateLimiter::as_layer(
 /// (`effect/persistence/RateLimiter.make`).
 ///
 /// - **Upstream**: `effect/persistence/RateLimiter.make`
-pub fn[E, R : HasRateLimiterStore] rate_limiter_make() -> @Effect.Effect[
+pub fn[E, R : HasRateLimiterStore] RateLimiter::make() -> @Effect.Effect[
   RateLimiter,
   E,
   R,
@@ -1753,7 +1753,7 @@ pub fn[A, E, E2, R2, R : HasRateLimiter] rate_limiter_make_with_rate_limiter() -
               let err : Error = decode_rl_error_val(e)
               @ffi.js(err)
             } else {
-              e
+              @ffi.js(@Effect.upstream_error_from_js(e))
             }
           }),
         )

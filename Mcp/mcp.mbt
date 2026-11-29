@@ -226,7 +226,7 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
 ) -> @Effect.Effect[McpClient, Error, ROut] {
   ignore(proof)
   let _scope : (ROut) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
-  let load_eff : @Effect.Effect[@ffi.Js, Error, ROut] = @Effect.unsafe_from_js(
+  let load_eff : @Effect.Effect[@ffi.Js, Error, ROut] = @Effect.from_js_error(
     @ffi.ffi_promise(fn() {
       ffi_mcp_unwrap_promise_eff(fn() {
         ffi_mcp_make_test_client(@ffi.js(registrations))
@@ -235,7 +235,10 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
   )
   @Effect.gen(g => {
     let eff = load_eff.bind(g)
-    @Effect.unsafe_from_js(eff).bind(g)
+    let inner : @Effect.Effect[McpClient, Error, ROut] = @Effect.from_js_error(
+      eff,
+    )
+    inner.bind(g)
   })
 }
 

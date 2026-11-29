@@ -740,7 +740,7 @@ pub fn[A] PubSubStrategy::is_sliding(self : PubSubStrategy[A]) -> Bool {
 }
 
 ///|
-/// Build a `PubSubOptionsHandle` for `pub_sub_make` from lazy `atomic_pub_sub` and `strategy` builders.
+/// Build a `PubSubOptionsHandle` for `PubSub::make` from lazy `atomic_pub_sub` and `strategy` builders.
 ///
 /// - **Extension**: MoonBit idiomatic builder for `PubSubOptionsHandle` in `opraying/effect/State`.
 pub fn[A] pub_sub_options(

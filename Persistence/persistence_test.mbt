@@ -924,7 +924,7 @@ test "RateLimiter: make_memory_store, make, make_with_rate_limiter, and error co
         .as_layer()
         .prove(fn(store) { RlStoreOnly::{ store, } })
       let limiter = (
-          @Persistence.rate_limiter_make() :
+          @Persistence.RateLimiter::make() :
           @Effect.Effect[@Persistence.RateLimiter, @Effect.NoError, RlStoreOnly])
         .provide_layer(store_layer)
         .run_sync()

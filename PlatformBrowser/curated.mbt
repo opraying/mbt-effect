@@ -185,7 +185,7 @@ extern "js" fn ffi_browser_idb_version_make(
 /// (`IndexedDbVersion.make`).
 ///
 /// - **Upstream**: `@effect/platform-browser/IndexedDbVersion.make`
-pub fn indexed_db_version_make(
+pub fn IndexedDbVersion::make(
   tables : ArrayView[IndexedDbTable],
 ) -> IndexedDbVersion {
   let arr = FixedArray::makei(tables.length(), fn(i) { @ffi.js(tables[i]) })

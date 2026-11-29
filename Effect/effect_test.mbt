@@ -875,3 +875,137 @@ async test "Error-channel soundness: raw JS failures are normalized to UpstreamE
     .run_sync()
   assert_true(catch_msg.contains("raw js boom"))
 }
+
+///|
+fn ffi_cast_error(e : @ffi.Js) -> Error = "%identity"
+
+///|
+async test "Error-channel soundness: from_js_error, Async.from_async, and Layer::decode_error_to_upstream across all combinators" {
+  let eff : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Effect.from_js_error(
+    ffi_raw_js_fail_effect(ffi_make_type_error("mid-pipeline js boom")),
+  )
+  // 1. catch_
+  let catch_s = eff
+    .map(fn(x) { x.to_string() })
+    .catch_(fn(
+      e : Error,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(e.to_string())
+    })
+    .run_sync()
+  assert_true(catch_s.contains("mid-pipeline js boom"))
+
+  // 2. map_error + tap_error
+  let tapped : Array[String] = []
+  let me_s = eff
+    .map(fn(x) { x.to_string() })
+    .tap_error(fn(e : Error) -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
+      tapped.push(e.to_string())
+      @Effect.succeed(())
+    })
+    .map_error(fn(e : Error) -> String { "mapped:" + e.to_string() })
+    .catch_(fn(
+      s : String,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed(s)
+    })
+    .run_sync()
+  assert_true(me_s.contains("mapped:") && me_s.contains("mid-pipeline js boom"))
+  assert_true(
+    tapped.length() == 1 && tapped[0].contains("mid-pipeline js boom"),
+  )
+
+  // 3. result & exit & match_
+  let res_eff : @Effect.Effect[
+    Result[Int32, Error],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = eff.result()
+  let res_s = match res_eff.run_sync() {
+    Ok(_) => "unexpected ok"
+    Err(e) => e.to_string()
+  }
+  assert_true(res_s.contains("mid-pipeline js boom"))
+
+  let exit_eff : @Effect.Effect[
+    @Effect.Exit[Int32, Error],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = eff.exit()
+  let exit_s = match exit_eff.run_sync() {
+    Failure(Fail(e)) => e.to_string()
+    _ => "unexpected"
+  }
+  assert_true(exit_s.contains("mid-pipeline js boom"))
+
+  let match_s : String = (
+    eff.match_(on_failure=fn(e : Error) { "match:" + e.to_string() }, on_success=fn(
+      v,
+    ) {
+      v.to_string()
+    }) : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv]).run_sync()
+  assert_true(
+    match_s.contains("match:") && match_s.contains("mid-pipeline js boom"),
+  )
+
+  // 4. sandbox & flip
+  let sb_s : String = eff
+    .sandbox()
+    .map(fn(v) { v.to_string() })
+    .catch_(fn(
+      c : @Effect.Cause[Error],
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      match c {
+        Fail(e) => @Effect.succeed("sandbox:" + e.to_string())
+        _ => @Effect.succeed("other")
+      }
+    })
+    .run_sync()
+  assert_true(
+    sb_s.contains("sandbox:") && sb_s.contains("mid-pipeline js boom"),
+  )
+
+  let flip_msg = match eff.flip().run_sync_exit() {
+    Success(e) => e.to_string()
+    Failure(_) => "unexpected failure"
+  }
+  assert_true(flip_msg.contains("mid-pipeline js boom"))
+
+  // 5. Async.from_async rejecting with raw JS Error wrapped into Error
+  let async_raw : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Async.from_async(async fn() {
+      @async.sleep(0)
+      raise ffi_cast_error(ffi_make_plain_obj())
+    },
+  )
+  let waited_async_msg = async_raw
+    .map(fn(x) { x.to_string() })
+    .catch_(fn(
+      e : Error,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed("async:" + e.to_string())
+    })
+    |> @Async.wait
+  assert_true(
+    waited_async_msg.contains("async:") &&
+    waited_async_msg.contains("plain js boom"),
+  )
+
+  // 6. Layer::decode_error_to_upstream
+  let raw_fail_layer : @Effect.Layer[@Effect.NoEnv, @ffi.Js, @Effect.NoEnv] = @Effect.Layer::fail(
+    ffi_make_type_error("layer js boom"),
+  )
+  let raw_layer : @Effect.Layer[@Effect.NoEnv, Error, @Effect.NoEnv] = @Effect.unsafe_layer_from_js(
+    raw_fail_layer,
+  ).decode_error_to_upstream()
+  let layer_msg = @Effect.succeed("ok")
+    .provide_layer(raw_layer)
+    .catch_(fn(
+      e : Error,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed("layer:" + e.to_string())
+    })
+    .run_sync()
+  assert_true(
+    layer_msg.contains("layer:") && layer_msg.contains("layer js boom"),
+  )
+}

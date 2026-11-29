@@ -152,8 +152,6 @@ pub fn otlp_resource_entries_to_attributes(ArrayView[(String, @json.Json)]) -> A
 
 pub fn[E, R] otlp_resource_from_config(service_name? : String, service_version? : String, attributes? : Map[String, @json.Json]) -> @Effect.Effect[Resource, E, R]
 
-pub fn otlp_resource_make(service_name? : String, service_version? : String, attributes? : Map[String, @json.Json]) -> Resource
-
 pub fn otlp_resource_service_name_unsafe(Resource) -> String
 
 pub fn[V] otlp_resource_unknown_to_attribute_value(V) -> AnyValue
@@ -472,6 +470,7 @@ pub type Registration
 pub type Resource
 pub fn Resource::attributes(Self) -> Array[KeyValue]
 pub fn Resource::dropped_attributes_count(Self) -> Int32
+pub fn Resource::make(service_name? : String, service_version? : String, attributes? : Map[String, @json.Json]) -> Self
 
 #external
 pub type Snapshot

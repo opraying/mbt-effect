@@ -64,8 +64,6 @@ pub fn[E, RIn : HasRedis] rate_limiter_layer_store_redis(prefix? : String) -> @E
 
 pub fn[RIn : HasRedis] rate_limiter_layer_store_redis_config(RateLimiterOptionsHandle) -> @Effect.Layer[@Effect.Provided[RateLimiterStore], @Config.ConfigError, RIn]
 
-pub fn[E, R : HasRateLimiterStore] rate_limiter_make() -> @Effect.Effect[RateLimiter, E, R]
-
 pub fn[E, R : @Effect.HasScope] rate_limiter_make_memory_store() -> @Effect.Effect[MemoryRateLimiterStore, E, R]
 
 pub fn[E, R : HasRedis] rate_limiter_make_store_redis(prefix? : String) -> @Effect.Effect[RateLimiterMakeStoreRedisResult, E, R]
@@ -317,6 +315,7 @@ pub fn[R] RateLimiter::adaptive_consume(Self, key~ : String, tokens? : Int32, fa
 pub fn[R] RateLimiter::adaptive_feedback(Self, key~ : String, epoch~ : Double, tokens? : Int32, status~ : Int32, retry_after_millis? : Int32) -> @Effect.Effect[Unit, RateLimiterError, R]
 pub fn[E, RIn] RateLimiter::as_layer(Self) -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn[R] RateLimiter::consume(Self, key~ : String, limit~ : Int32, window_millis~ : Int32, tokens? : Int32, token_bucket? : Bool, delay_on_exceeded? : Bool) -> @Effect.Effect[ConsumeResult, RateLimiterError, R]
+pub fn[E, R : HasRateLimiterStore] RateLimiter::make() -> @Effect.Effect[Self, E, R]
 pub fn[E, RIn] RateLimiter::memory_layer_async() -> @Effect.Layer[@Effect.Provided[Self], E, RIn]
 pub fn RateLimiter::service_id() -> String
 pub fn[R] RateLimiter::sleep(Self, key~ : String, limit~ : Int32, window_millis~ : Int32, tokens? : Int32, token_bucket? : Bool) -> @Effect.Effect[ConsumeResult, RateLimiterError, R]

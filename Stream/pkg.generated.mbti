@@ -160,6 +160,8 @@ pub fn[A, E, R] from_iterable_effect(@Effect.Effect[Array[A], E, R]) -> Stream[A
 
 pub fn[A, E, R] from_iterable_effect_repeat(@Effect.Effect[Array[A], E, R]) -> Stream[A, E, R]
 
+pub fn[V, A, R] from_js_error(V) -> Stream[A, Error, R]
+
 pub fn[E, R] from_pub_sub_take(@State.PubSub[Take]) -> Stream[StreamFromPubSubTakeElem, E, R]
 
 pub fn[E2 : Error, R] from_pull(@Effect.Effect[Pull, E2, R]) -> Stream[StreamFromPullElem, Error, R]
@@ -646,6 +648,7 @@ pub fn[A, A2, E2, S, E, R] Stream::combine(Self[A, E, R], Self[A2, E2, R], () ->
 pub fn[A, A2, E2, S, E, R] Stream::combine_array(Self[A, E, R], Self[A2, E2, R], () -> S, StreamF) -> Self[StreamCombineArrayElem, E, R]
 pub fn[A, E, R] Stream::concat(Self[A, E, R], Self[A, E, R]) -> Self[A, E, R]
 pub fn[A, E, R, D : @Effect.ToDuration] Stream::debounce(Self[A, E, R], D) -> Self[A, E, R]
+pub fn[A, R] Stream::decode_error_to_upstream(Self[A, Error, R]) -> Self[A, Error, R]
 pub fn[E, R] Stream::decode_utf8(Self[Bytes, E, R]) -> Self[String, E, R]
 pub fn[A, E, R] Stream::drain(Self[A, E, R]) -> Self[Unit, E, R]
 pub fn[A, A2, E, R] Stream::drain_fork(Self[A, E, R], Self[A2, E, R]) -> Self[A, E, R]

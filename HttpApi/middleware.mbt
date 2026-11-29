@@ -310,7 +310,7 @@ pub fn ClientMiddlewareOptions::next(
   self : ClientMiddlewareOptions,
   request : ClientMiddlewareRequest,
 ) -> @Effect.Effect[ClientMiddlewareResponse, Error, @Effect.NoEnv] {
-  @Effect.unsafe_from_js(ffi_client_mw_opts_next(self, request))
+  @Effect.from_js_error(ffi_client_mw_opts_next(self, request))
 }
 
 ///|

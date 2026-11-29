@@ -35,8 +35,22 @@ pub suberror NoError {
 /// View a JavaScript value as an effect. Unchecked: this is how a binding
 /// states the type of an Effect produced by TypeScript code.
 ///
+/// For open-`Error` channels (`Effect[A, Error, R]`), prefer `from_js_error` so
+/// raw JavaScript failures are wrapped into `UpstreamError` at the boundary.
+///
 /// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[T, A, E, R] unsafe_from_js(value : T) -> Effect[A, E, R] = "%identity"
+
+///|
+/// View a raw JavaScript `Effect<A, unknown, R>` value as a sound
+/// `Effect[A, Error, R]`, normalizing non-MoonBit JS errors into `UpstreamError`
+/// at the source while passing compiled MoonBit `suberror` values through
+/// unchanged.
+///
+/// - **Extension**: MoonBit JS FFI open-`Error` source adapter in `opraying/effect/Effect`.
+pub fn[T, A, R] from_js_error(value : T) -> Effect[A, Error, R] {
+  unsafe_from_js(value).decode_error_to_upstream()
+}
 
 ///|
 /// - **Upstream**: `effect/Effect.succeedNone`

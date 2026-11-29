@@ -164,10 +164,6 @@ pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R]
 
 pub fn[E, R] field_mime_types_override() -> @Effect.Effect[FieldMimeTypes?, E, R]
 
-pub fn find_my_way_make(ignore_trailing_slash? : Bool, ignore_duplicate_slashes? : Bool, case_sensitive? : Bool, max_param_length? : Int32, use_semicolon_delimiter? : Bool, decode_static_path? : Bool) -> Router
-
-pub fn find_my_way_make_with_config(RouterConfig) -> Router
-
 pub fn find_my_way_strict_config() -> RouterConfig
 
 pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R]
@@ -279,8 +275,6 @@ pub fn[E, R] multipart_make_config(Map[String, String]) -> @Effect.Effect[BaseCo
 pub fn multipart_parser_decode_field(name~ : String, filename? : String, content_type~ : String, content_type_parameters~ : Map[String, String], content_disposition~ : String, content_disposition_parameters~ : Map[String, String], headers~ : Map[String, Array[String]], Bytes) -> String
 
 pub fn multipart_parser_default_is_file(name~ : String, filename? : String, content_type~ : String, content_type_parameters~ : Map[String, String], content_disposition~ : String, content_disposition_parameters~ : Map[String, String], headers~ : Map[String, Array[String]]) -> Bool
-
-pub fn multipart_parser_make(HttpConfig) -> Parser
 
 pub fn multipart_persisted_file_schema() -> @Schema.Schema[PersistedFile, @Schema.Unknown]
 
@@ -1071,6 +1065,7 @@ pub impl @Effect.ServiceTag for ParsedSearchParams
 
 #external
 pub type Parser
+pub fn Parser::make(HttpConfig) -> Self
 
 #external
 pub type Part
@@ -1168,6 +1163,8 @@ pub fn RouteNotFound::make(HttpServerRequest, description? : String, cause? : @S
 
 #external
 pub type Router
+pub fn Router::make(ignore_trailing_slash? : Bool, ignore_duplicate_slashes? : Bool, case_sensitive? : Bool, max_param_length? : Int32, use_semicolon_delimiter? : Bool, decode_static_path? : Bool) -> Self
+pub fn Router::make_with_config(RouterConfig) -> Self
 
 #external
 pub type RouterConfig

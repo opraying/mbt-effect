@@ -30,8 +30,6 @@ pub fn[E, RIn : @Crypto.HasAead + @Crypto.HasDigest + @Crypto.HasSecureRandom] e
 
 pub fn[E, RIn] encryption_layer_subtle() -> @Effect.Layer[@Effect.Provided[EventLogEncryption], E, RIn]
 
-pub fn[E, R] encryption_make() -> @Effect.Effect[EventLogEncryption, E, R]
-
 pub fn[E, R] encryption_make_encryption_subtle(EventLogCrypto) -> @Effect.Effect[EventLogEncryptionMakeEncryptionSubtleResult, E, R]
 
 pub fn[E, RIn] encryption_subtle_layer() -> @Effect.Layer[@Effect.Provided[EventLogEncryption], E, RIn]
@@ -155,8 +153,6 @@ pub fn[E, RIn : HasStorage] server_unencrypted_layer_server() -> @Effect.Layer[E
 pub fn[E, RIn] server_unencrypted_layer_storage_memory() -> @Effect.Layer[@Effect.Provided[Storage], E, RIn]
 
 pub fn[E, RIn] server_unencrypted_layer_store_mapping_static(EventLogServerUnencryptedOptions) -> @Effect.Layer[@Effect.Provided[StoreMapping], E, RIn]
-
-pub fn[E, R] server_unencrypted_make() -> @Effect.Effect[EventLogServerUnencrypted, E, R]
 
 pub fn[E, R : @Effect.HasScope] server_unencrypted_make_storage_memory() -> @Effect.Effect[UnencryptedStorage, E, R]
 
@@ -412,6 +408,7 @@ pub type EventLogEncryption
 pub fn[E, R] EventLogEncryption::decrypt(Self, public_key~ : String, private_key~ : @Providers.Redacted[Bytes], String, ArrayView[EncryptedRemoteBatch]) -> @Effect.Effect[Array[RemoteEntry], E, R]
 pub fn[E, R] EventLogEncryption::encrypt(Self, public_key~ : String, private_key~ : @Providers.Redacted[Bytes], String, ArrayView[Entry]) -> @Effect.Effect[Array[EncryptedBatch], E, R]
 pub fn[E, R] EventLogEncryption::generate_identity(Self) -> @Effect.Effect[EventLogEncryptionIdentity, E, R]
+pub fn[E, R] EventLogEncryption::make() -> @Effect.Effect[Self, E, R]
 pub fn EventLogEncryption::service_id() -> String
 pub fn[E, R] EventLogEncryption::sha256(Self, Bytes) -> @Effect.Effect[Bytes, E, R]
 pub impl @Effect.ServiceTag for EventLogEncryption
@@ -547,6 +544,7 @@ pub fn EventLogServerStoreError::store_id(Self) -> StoreId?
 
 #external
 pub type EventLogServerUnencrypted
+pub fn[E, R] EventLogServerUnencrypted::make() -> @Effect.Effect[Self, E, R]
 pub fn EventLogServerUnencrypted::make_write(Self, EventLogSchema) -> EventLogServerUnencryptedMakeWriteOut
 pub fn EventLogServerUnencrypted::service_id() -> String
 pub impl @Effect.ServiceTag for EventLogServerUnencrypted

@@ -2,10 +2,21 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.7.0 — 2026-11-29
+
+### Changed
+- **Breaking**: Completed companion constructor unification (`*_make` -> `Xxx::make`) across remaining packages (`@Http.Router::make`, `@Http.Router::make_with_config`, `@Http.Parser::make`, `@PlatformNode.MultipartStream::make`, `@Observe.Resource::make`, `@State.PubSub::make`, `@State.Queue::make`, `@HttpApi.HttpRouter::make`, `@Persistence.RateLimiter::make`, `@PlatformBrowser.IndexedDbVersion::make`, `@EventLog.EventLogEncryption::make`, `@EventLog.EventLogServerUnencrypted::make`, `@Testing.Console::make`).
+
+### Added
+- **Source-level `Error`-channel soundness**: Added `@Effect.from_js_error` (`Effect[A, Error, R]`), `@Effect.Layer::decode_error_to_upstream`, `@Stream.from_js_error`, and `@Stream.Stream::decode_error_to_upstream`; normalized rejected JS promises in `@Async.from_async` (`Async/async.mbt`) and audited handwritten `Error`-channel wrappers (`HttpApi.builder_endpoint`, `HttpApi.ClientMiddlewareOptions::next`, `Mcp.make_test_client`, `Persistence.rate_limiter_make_with_rate_limiter`, and all 10 `Sql*/curated.mbt` `transform_writes` hooks), with full mid-pipeline regression coverage across `catch_`, `map_error`, `tap_error`, `result`, `exit`, `match_`, `sandbox`, and `flip`.
+
+### Fixed
+- **Cold-clone `scripts/ci.sh`**: Step 1 now runs `./scripts/effect-build.sh generate` before `./scripts/effect-build.sh extern-abi` / `check` (matching `mbt-ui`, `mbt-agent`, `mbt-alchemy`, `mbt-playwright`), while Step 10 (`publish-check`) continues enforcing `generate --check`.
+
 ## v0.6.0 — 2026-11-29
 
 ### Changed
-- **Breaking**: Promoted module-level companion `*_make` constructors returning the module's primary type `Xxx` to static companion methods `Xxx::make(...)` across generated packages (`Context::make`, `FiberHandle::make`, `LayerMap::make`, `LayerRef::make`, `UrlParams::make`, `Terminal::make`, `TxDeferred::make`, `TxSemaphore::make`, `AiModel::make`, `Skill::make`, `ShardId::make`, `EntityAddress::make`, `RunnerAddress::make`, `EntityResource::make`, `Snowflake::make`, `OpenAiClient::make`, `OpenRouterClient::make`, etc.), and aligned handwritten companion constructors (`TypedRcMap::make`, `TypedRcMap::make_with`, `TypedLayerMap::make`, `AnthropicClient::make`, `AmazonBedrockClient::make`, `@AiOpenaiCompat.OpenAiClient::make`).
+- **Breaking**: Promoted module-level companion `*_make` constructors returning the module's primary type `Xxx` to static companion methods `Xxx::make(...)` across generated packages (`Context::make`, `FiberHandle::make`, `LayerMap::make`, `LayerRef::make`, `UrlParams::make`, `Terminal::make`, `TxDeferred::make`, `TxSemaphore::make`, `AiModel::make`, `Skill::make`, `ShardId::make`, `EntityAddress::make`, `RunnerAddress::make`, `EntityResource::make`, `Snowflake::make`, `OpenAiClient::make`, `OpenRouterClient::make`, etc.), and aligned handwritten companion constructors (`TypedRcMap::make`, `TypedRcMap::make_with`, `TypedLayerMap::make`, `AnthropicClient::make`, `AmazonBedrockClient::make`, `@AiOpenaiCompat.OpenAiClient::make`). Also moved `Effect.Layer::{layer_with_span -> with_span, layer_with_parent_span -> with_parent_span}` and `Workflow.DurableQueue::{durable_queue_worker -> worker}`, and removed `Net.DnsImpl`.
 
 ### Added
 - **Typed `H::make(...)` builders on input-only opaque option handles (`scripts/gen-effect.mjs`)**: Input-only `*OptionsHandle` / parameter-bag handles now emit typed `H::make(...)` constructors alongside getters and helpers.

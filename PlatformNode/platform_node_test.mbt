@@ -467,7 +467,7 @@ async test "PlatformNode: NodeHttpClient, NodeHttpPlatform, NodeIncoming, FileSt
   assert_eq(ffi_node_test_writable_output(w), "node-pull-ok")
 
   // 4. NodeMultipartParser.FileStream
-  let mp_stream = @PlatformNode.multipart_parser_make(
+  let mp_stream = @PlatformNode.MultipartStream::make(
     headers=Json::object({
       "content-type": Json::string("multipart/form-data; boundary=---abc"),
     }),

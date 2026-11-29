@@ -281,7 +281,7 @@ async test "Http: Parity completion - Cookies, Headers, HttpBody, HttpClientErro
   let cfg = @Http.find_my_way_strict_config()
   assert_eq(cfg.case_sensitive(), Some(true))
   assert_eq(cfg.ignore_trailing_slash(), Some(false))
-  let _router = @Http.find_my_way_make_with_config(cfg)
+  let _router = @Http.Router::make_with_config(cfg)
 
   // HttpBody empty, Empty, Raw, Uint8Array, Stream, HttpBodyError
   let b_empty = @Http.body_empty()

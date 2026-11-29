@@ -1806,7 +1806,11 @@ pub fn Registry::reactivity_keys(self : Registry) -> Map[String, Array[String]] 
 /// Construct an `EventLogEncryption` service from `Aead`, `Digest`, and `SecureRandom`.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogEncryption.make`
-pub fn[E, R] encryption_make() -> @Effect.Effect[EventLogEncryption, E, R] {
+pub fn[E, R] EventLogEncryption::make() -> @Effect.Effect[
+  EventLogEncryption,
+  E,
+  R,
+] {
   @Effect.unsafe_from_js(import_effect(ffi_import_event_log_encryption_make))
 }
 
@@ -2642,7 +2646,7 @@ pub fn[A, E, R] UnencryptedStorage::with_transaction(
 /// Construct `EventLogServerUnencrypted` from `UnencryptedStorage` and `Registry`.
 ///
 /// - **Upstream**: `effect/eventlog/EventLogServerUnencrypted.make`
-pub fn[E, R] server_unencrypted_make() -> @Effect.Effect[
+pub fn[E, R] EventLogServerUnencrypted::make() -> @Effect.Effect[
   EventLogServerUnencrypted,
   E,
   R,

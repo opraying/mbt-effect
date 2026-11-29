@@ -722,6 +722,6 @@ pub fn[E, R] Console::time_end(
 /// Construct an isolated `TestConsole` instance as a `Console` handle (`TestConsole.make`).
 ///
 /// - **Upstream**: `effect/testing/TestConsole.make`
-pub fn[E, R] test_console_make() -> @Effect.Effect[Console, E, R] {
+pub fn[E, R] Console::make() -> @Effect.Effect[Console, E, R] {
   @Effect.unsafe_from_js(ffi_test_console_make_eff())
 }

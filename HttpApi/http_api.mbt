@@ -1217,9 +1217,17 @@ pub fn[P, Q, B, Res, Err, R] builder_endpoint(
   R,
 ] {
   @Effect.unsafe_from_js(
-    ffi_builder_endpoint(api, group_identifier, endpoint_identifier, fn(req) {
-      @ffi.js(handler(req.cast()))
-    }),
+    @ffi.ffi_map(
+      ffi_builder_endpoint(api, group_identifier, endpoint_identifier, fn(req) {
+        @ffi.js(handler(req.cast()))
+      }),
+      fn(inner) {
+        let wrapped : @Effect.Effect[@Http.HttpServerResponse, Error, R] = @Effect.from_js_error(
+          inner,
+        )
+        @ffi.js(wrapped)
+      },
+    ),
   )
 }
 
@@ -1527,7 +1535,7 @@ pub fn[E, RIn : HasHttpRouter] http_router_cors(
 ///
 /// - **Upstream**: `effect/http/HttpRouter.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#make
-pub fn[R] http_router_make() -> @Effect.Effect[HttpRouter, @Effect.NoError, R] {
+pub fn[R] HttpRouter::make() -> @Effect.Effect[HttpRouter, @Effect.NoError, R] {
   @Effect.unsafe_from_js(ffi_http_router_make())
 }
 

@@ -77,8 +77,6 @@ pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[@Effect.Provided[Inde
 
 pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
 
-pub fn indexed_db_version_make(ArrayView[IndexedDbTable]) -> IndexedDbVersion
-
 pub fn[E, RIn] key_value_store_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
 
 pub fn[E, RIn] key_value_store_layer_local_storage() -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
@@ -298,6 +296,7 @@ pub type IndexedDbTransactionListener
 
 #external
 pub type IndexedDbVersion
+pub fn IndexedDbVersion::make(ArrayView[IndexedDbTable]) -> Self
 
 #external
 pub type InitialVersion

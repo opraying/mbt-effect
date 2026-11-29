@@ -7,8 +7,22 @@ pub type Stream[A, E, R]
 /// View a JavaScript value as a `Stream`. Unchecked: how a binding states the
 /// type of a `Stream` produced by TypeScript code.
 ///
+/// For open-`Error` channels (`Stream[A, Error, R]`), prefer `from_js_error` so
+/// raw JavaScript failures are wrapped into `@Effect.UpstreamError` at the source.
+///
 /// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[V, A, E, R] unsafe_from_js(value : V) -> Stream[A, E, R] = "%identity"
+
+///|
+/// View a raw JavaScript `Stream<A, unknown, R>` value as a sound
+/// `Stream[A, Error, R]`, normalizing non-MoonBit JS errors into
+/// `@Effect.UpstreamError` at the source while passing compiled MoonBit
+/// `suberror` values through unchanged.
+///
+/// - **Extension**: MoonBit JS FFI open-`Error` source adapter in `opraying/effect/Stream`.
+pub fn[V, A, R] from_js_error(value : V) -> Stream[A, Error, R] {
+  unsafe_from_js(value).decode_error_to_upstream()
+}
 
 ///|
 /// - **Upstream**: `effect/Stream.empty`
@@ -188,6 +202,24 @@ pub fn[A, E, E2, R] Stream::map_error(
   f : (E) -> E2,
 ) -> Stream[A, E2, R] {
   @ffi.ffi_stream_map_error(@ffi.js(self), fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Normalize raw JavaScript errors in the open `Error` failure channel of `self`
+/// into `@Effect.UpstreamError`, passing any compiled MoonBit `suberror` through
+/// unchanged.
+///
+/// - **Extension**: MoonBit JS FFI open `Error` boundary guard in `opraying/effect/Stream`.
+pub fn[A, R] Stream::decode_error_to_upstream(
+  self : Stream[A, Error, R],
+) -> Stream[A, Error, R] {
+  @ffi.ffi_stream_map_error(@ffi.js(self), fn(e) {
+    if @ffi.ffi_is_mbt_error(e) {
+      e
+    } else {
+      @ffi.js(@Effect.upstream_error_from_js(e))
+    }
+  }).cast()
 }
 
 ///|

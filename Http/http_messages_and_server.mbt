@@ -449,11 +449,11 @@ pub fn find_my_way_strict_config() -> RouterConfig {
 }
 
 ///|
-/// Construct a `FindMyWay` router using a `RouterConfig` object.
+/// Construct a `FindMyWay` `Router` using a `RouterConfig` object.
 ///
 /// - **Extension**: Config-object constructor for `effect/http/FindMyWay.make`.
-pub fn find_my_way_make_with_config(config : RouterConfig) -> Router {
-  ffi_find_my_way_make(@ffi.js(config))
+pub fn Router::make_with_config(config : RouterConfig) -> Router {
+  ffi_router_make(@ffi.js(config))
 }
 
 ///|

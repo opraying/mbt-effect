@@ -273,9 +273,9 @@ test "Testing: Console clear, assert, dirxml, and time_log under with_test_conso
 }
 
 ///|
-test "Testing: Console::{group_collapsed, group_end, time_end} and test_console_make" {
+test "Testing: Console::{group_collapsed, group_end, time_end, make}" {
   let prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      let c = @Testing.test_console_make().bind(g)
+      let c = @Testing.Console::make().bind(g)
       c.group_collapsed(label="grp").bind(g)
       c.log("inside").bind(g)
       c.group_end().bind(g)

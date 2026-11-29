@@ -117,7 +117,7 @@ pub fn[R : @Sql.HasSqlClient] sqlite_migrator_make(
   let tw_js = match transform_writes {
     Some(f) =>
       @ffi.js(fn(eff : @ffi.Js) -> @ffi.Js {
-        @ffi.js(f(@Effect.unsafe_from_js(eff)))
+        @ffi.js(f(@Effect.from_js_error(eff)))
       })
     None => @ffi.ffi_undefined()
   }

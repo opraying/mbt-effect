@@ -1010,3 +1010,28 @@ async test "Stream: catch_cause_filter, catch_filter, catch_if, partition_effect
   )
   assert_eq(tr_out.run_collect() |> @Async.wait, [3, 4, 5])
 }
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_raw_stream_fail(e : @ffi.Js) -> @ffi.Js = "fail"
+
+///|
+extern "js" fn ffi_stream_make_type_error(msg : String) -> @ffi.Js =
+  #| (msg) => new TypeError(msg)
+
+///|
+async test "Error-channel soundness: Stream::from_js_error normalizes raw JS failures" {
+  let s : @Stream.Stream[Int32, Error, @Effect.NoEnv] = @Stream.from_js_error(
+    ffi_raw_stream_fail(ffi_stream_make_type_error("stream js boom")),
+  )
+  let msg = s
+    .run_collect()
+    .map(fn(xs) { xs.length().to_string() })
+    .catch_(fn(
+      e : Error,
+    ) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+      @Effect.succeed("stream:" + e.to_string())
+    })
+    |> @Async.wait
+  assert_true(msg.contains("stream:") && msg.contains("stream js boom"))
+}

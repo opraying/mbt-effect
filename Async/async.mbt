@@ -44,7 +44,15 @@ pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
           let r : Result[A, Error] = r.cast()
           match r {
             Ok(a) => wake(@ffi.ffi_succeed(@ffi.js(a)))
-            Err(e) => wake(@ffi.ffi_fail(@ffi.js(e)))
+            Err(e) => {
+              let raw_e = @ffi.js(e)
+              let mbt_err : Error = if @ffi.ffi_is_mbt_error(raw_e) {
+                e
+              } else {
+                @Effect.upstream_error_from_js(raw_e)
+              }
+              wake(@ffi.ffi_fail(@ffi.js(mbt_err)))
+            }
           }
         },
         // If cancelled, the fiber is already interrupted; otherwise forward

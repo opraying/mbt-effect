@@ -717,7 +717,7 @@ async test "HttpApi: middleware_layer_client, client_make_client, builder_endpoi
   ignore(saw_endpoint)
 
   // 2. HttpRouter::{make, cors, params, use} + builder_handler_to_route
-  let standalone_router = @HttpApi.http_router_make() |> @Async.wait
+  let standalone_router = @HttpApi.HttpRouter::make() |> @Async.wait
   ignore(standalone_router)
 
   let _preview_resp = @HttpApi.http_router_text_response("ok", status=201)

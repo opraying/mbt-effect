@@ -236,6 +236,8 @@ pub fn[A, B, E, R] for_each_discard(ArrayView[A], (A) -> Effect[B, E, R], concur
 
 pub fn[A, B, E, R] for_each_iter(Iter[A], (A) -> Effect[B, E, R], concurrency? : Int32) -> Effect[Array[B], E, R]
 
+pub fn[T, A, R] from_js_error(T) -> Effect[A, Error, R]
+
 pub fn[A, E, R] from_option(A?, () -> E) -> Effect[A, E, R]
 
 pub fn[A, E, R] from_result(Result[A, E]) -> Effect[A, E, R]
@@ -1403,6 +1405,7 @@ pub fn[ROut, E, RIn] Layer::decode_error(Self[ROut, E, RIn], (String, String?, S
 pub fn[ROut, RIn] Layer::decode_error_or_upstream(Self[ROut, Error, RIn], (String, String?, String) -> Error?) -> Self[ROut, Error, RIn]
 pub fn[ROut, RIn] Layer::decode_error_or_upstream_raw(Self[ROut, Error, RIn], (RawError) -> Error?) -> Self[ROut, Error, RIn]
 pub fn[ROut, E, RIn] Layer::decode_error_raw(Self[ROut, E, RIn], (RawError) -> E) -> Self[ROut, E, RIn]
+pub fn[ROut, RIn] Layer::decode_error_to_upstream(Self[ROut, Error, RIn]) -> Self[ROut, Error, RIn]
 pub fn[ROut, RIn] Layer::decode_upstream(Self[ROut, UpstreamError, RIn]) -> Self[ROut, UpstreamError, RIn]
 pub fn[ROut, E, RIn] Layer::die(String) -> Self[ROut, E, RIn]
 pub fn[S : ServiceTag, E, RIn] Layer::effect(Effect[S, E, RIn]) -> Self[Provided[S], E, RIn]

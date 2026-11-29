@@ -160,8 +160,6 @@ pub fn[E, R : HasIncomingMessage] incoming_message() -> @Effect.Effect[IncomingM
 
 pub fn multipart_file_to_readable(File) -> Readable
 
-pub fn multipart_parser_make(max_parts? : Double, max_total_size? : @FileSystem.ByteSizeInput, max_part_size? : @FileSystem.ByteSizeInput, max_field_size? : @FileSystem.ByteSizeInput, headers~ : @json.Json) -> MultipartStream
-
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_persisted(Readable, IncomingHttpHeaders) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R]
 
 pub fn[R] multipart_stream(Readable, IncomingHttpHeaders) -> @Stream.Stream[Part, @Effect.UpstreamError, R]
@@ -495,6 +493,7 @@ pub fn MaxBytesError::message(Self) -> String
 
 #external
 pub type MultipartStream
+pub fn MultipartStream::make(max_parts? : Double, max_total_size? : @FileSystem.ByteSizeInput, max_part_size? : @FileSystem.ByteSizeInput, max_field_size? : @FileSystem.ByteSizeInput, headers~ : @json.Json) -> Self
 
 #external
 pub type NetSocket
