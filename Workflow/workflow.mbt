@@ -176,6 +176,33 @@ pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(
   @Effect.unsafe_from_js(ffi_wf_execute(@ffi.js(self), @ffi.js(payload)))
 }
 
+///|
+/// Start `self` asynchronously on the ambient `WorkflowEngine` without awaiting
+/// completion (`wf.execute(payload, { discard: true })`), returning its
+/// deterministic `execution_id`.
+///
+/// - **Upstream**: `effect/workflow/Workflow.Workflow.execute`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#Workflow
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L61
+pub fn[Payload, Ok, Err, E, R : HasWorkflowEngine] Workflow::execute_discard(
+  self : Workflow[Payload, Ok, Err],
+  payload : Payload,
+  detached? : Bool,
+) -> @Effect.Effect[String, E, R] {
+  let _cap : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
+  ignore(_cap)
+  @Effect.unsafe_from_js(
+    ffi_wf_execute_discard(
+      @ffi.js(self),
+      @ffi.js(payload),
+      match detached {
+        Some(b) => @ffi.js(b)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
+}
+
 // ---- Activity, DurableClock, DurableDeferred ------------------------------------
 
 ///|

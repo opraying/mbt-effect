@@ -1087,3 +1087,107 @@ async test "Rpc: RpcSchema.getStreamSchemas, RpcSerialization builtins/errors, S
   assert_true(msg_count >= 1)
   assert_true(srv_msgs[0].stringify().contains("pong:9"))
 }
+
+///|
+struct RpcWebClientEnv {
+  proto : @Effect.Provided[@Rpc.RpcClientProtocol]
+  scope : @Effect.Provided[@Effect.Scope]
+}
+
+///|
+impl @Rpc.HasRpcClientProtocol for RpcWebClientEnv with fn rpc_client_protocol_cap(
+  self,
+) {
+  self.proto
+}
+
+///|
+impl @Effect.HasScope for RpcWebClientEnv with fn scope_cap(self) {
+  self.scope
+}
+
+///|
+async test "Rpc: live NDJSON wire serialization for unary + RpcStream via to_http_router_layer & RouterLayer::to_web_client" {
+  let echo = @Rpc.Rpc::make(
+    "EchoWire",
+    payload=@Schema.string(),
+    success=@Schema.string(),
+    error=@Schema.string(),
+  )
+  let ticks = @Rpc.RpcStream::make(
+    "TicksWire",
+    payload=@Schema.int(),
+    item=@Schema.string(),
+    error=@Schema.string(),
+  )
+  let group = @Rpc.RpcGroup::empty().add(echo).add_stream(ticks)
+  let handlers : @Effect.Layer[
+    @Effect.Provided[@Rpc.RpcHandlers],
+    Error,
+    @Effect.NoEnv,
+  ] = group.to_layer([
+    echo.handler(fn(s) {
+      if s == "" {
+        @Effect.fail("empty-wire")
+      } else {
+        @Effect.succeed("wire:" + s)
+      }
+    }),
+    ticks.handler(fn(n) {
+      let out : Array[String] = []
+      for i in 1..<=n {
+        out.push("tick-" + i.to_string())
+      }
+      @Stream.Stream::from_array(out)
+    }),
+  ])
+  let router = group.to_http_router_layer(
+    path="/rpc",
+    handlers~,
+    serialization=@Rpc.serialization_layer_ndjson(),
+  )
+
+  let prog : @Effect.Effect[
+    (String, String, Array[String]),
+    Error,
+    @Effect.ScopeOnly,
+  ] = @Effect.gen(g => {
+    let http_client = router.to_web_client(disable_logger=true).bind(g)
+    let http_layer : @Effect.Layer[
+      @Effect.Provided[@Http.HttpClient],
+      Error,
+      @Effect.NoEnv,
+    ] = @Effect.Layer::succeed(http_client)
+    let proto_layer : @Effect.Layer[
+      @Effect.Provided[@Rpc.RpcClientProtocol],
+      Error,
+      @Effect.NoEnv,
+    ] = @Rpc.http_protocol_layer_async("http://localhost/rpc").provide(
+      http_layer,
+    )
+    let inner : @Effect.Effect[
+      (String, String, Array[String]),
+      Error,
+      RpcWebClientEnv,
+    ] = @Effect.gen(cg => {
+      let client = @Rpc.RpcClient::make(group).bind(cg)
+      let ok_val = match client.call_result(echo, "hello").bind(cg) {
+        Ok(v) => v
+        Err(_) => "unexpected"
+      }
+      let err_val = match client.call_result(echo, "").bind(cg) {
+        Err(@Rpc.Domain(m)) => m
+        _ => "unexpected"
+      }
+      let items = client.call_stream(ticks, 3).run_collect().bind(cg)
+      (ok_val, err_val, items)
+    })
+    inner
+    .scoped_some(fn(proto, scope) -> RpcWebClientEnv { { proto, scope, } })
+    .provide_layer(proto_layer)
+    .relax()
+    .bind(g)
+  })
+  let res = prog.scoped() |> @Async.wait
+  assert_eq(res, ("wire:hello", "empty-wire", ["tick-1", "tick-2", "tick-3"]))
+}

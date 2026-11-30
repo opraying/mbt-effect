@@ -22,6 +22,32 @@ extern "js" fn ffi_http_router_serve_opts(
 ) -> @ffi.Js = "serve"
 
 ///|
+#module("effect/http/HttpRouter")
+extern "js" fn ffi_http_router_to_web_handler(
+  router_layer : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "toWebHandler"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_http_router_layer_merge(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "merge"
+
+///|
+#module("effect/http/HttpClient")
+extern "js" fn ffi_router_hc_make(exec : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("effect/http/HttpClientRequest")
+extern "js" fn ffi_router_hreq_to_web(req : @ffi.Js) -> @ffi.Js = "toWeb"
+
+///|
+#module("effect/http/HttpClientResponse")
+extern "js" fn ffi_router_hres_from_web(
+  req : @ffi.Js,
+  web : @ffi.Js,
+) -> @ffi.Js = "fromWeb"
+
+///|
 extern "js" fn ffi_router_serve_options(
   disable_logger : @ffi.Js,
   disable_listen_log : @ffi.Js,
@@ -32,6 +58,51 @@ extern "js" fn ffi_router_serve_options(
   #|   if (disableListenLog !== undefined) opts.disableListenLog = disableListenLog;
   #|   return opts;
   #| }
+
+///|
+extern "js" fn ffi_router_web_handler_options(
+  middleware : @ffi.Js,
+  disable_logger : @ffi.Js,
+) -> @ffi.Js =
+  #| (middleware, disableLogger) => {
+  #|   if (middleware === undefined && disableLogger === undefined) return undefined;
+  #|   const opts = {};
+  #|   if (middleware !== undefined) opts.middleware = middleware;
+  #|   if (disableLogger !== undefined) opts.disableLogger = disableLogger;
+  #|   return opts;
+  #| }
+
+///|
+extern "js" fn ffi_router_web_handler_call(
+  web : @ffi.Js,
+  request : @ffi.Js,
+  context : @ffi.Js,
+) -> @ffi.Js =
+  #| (web, request, context) => context === undefined ? web.handler(request) : web.handler(request, context)
+
+///|
+extern "js" fn ffi_router_web_handler_dispose(
+  promise_fn : (() -> @ffi.Js) -> @ffi.Js,
+  web : @ffi.Js,
+) -> @ffi.Js =
+  #| (promiseFn, web) => promiseFn(() => web.dispose())
+
+///|
+extern "js" fn ffi_router_web_roundtrip_client(
+  hc_make : ((@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  hreq_to_web : (@ffi.Js) -> @ffi.Js,
+  hres_from_web : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  flat_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  map_fn : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  promise_fn : (() -> @ffi.Js) -> @ffi.Js,
+  web_obj : @ffi.Js,
+) -> @ffi.Js =
+  #| (hcMake, toWeb, fromWeb, flatMap, mapFn, promiseFn, webObj) =>
+  #|   hcMake((req) =>
+  #|     flatMap(toWeb(req), (webReq) =>
+  #|       mapFn(promiseFn(() => webObj.handler(webReq)), (webRes) => fromWeb(req, webRes))
+  #|     )
+  #|   )
 
 ///|
 extern "js" fn ffi_http_server_address(server : @ffi.Js) -> @ffi.Js =
@@ -201,6 +272,141 @@ pub fn[E, RIn] RouterLayer::from_layer_unchecked(
   layer : @Effect.Layer[@Effect.NoEnv, E, RIn],
 ) -> RouterLayer[E, RIn] {
   @ffi.js(layer).cast()
+}
+
+///|
+/// Compose two `RouterLayer`s onto the same underlying `HttpRouter`
+/// (e.g. combining `@HttpApi.HttpApi::build_router_layer` with
+/// `@Rpc.RpcGroup::to_http_router_layer`).
+///
+/// - **Upstream**: `effect/Layer.merge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#merge
+pub fn[E, RIn] RouterLayer::merge(
+  self : RouterLayer[E, RIn],
+  other : RouterLayer[E, RIn],
+) -> RouterLayer[E, RIn] {
+  ffi_http_router_layer_merge(@ffi.js(self), @ffi.js(other)).cast()
+}
+
+///|
+/// Opaque handle representing an ESM-safe Web `Request -> Promise<Response>`
+/// router adapter produced by `HttpRouter.toWebHandler` (with `dispose`).
+/// Suitable for Cloudflare Workers, Durable Objects, Bun, Deno, and Node.
+///
+/// - **Extension**: Web handler wrapper for `effect/http/HttpRouter.toWebHandler`.
+#external
+pub type RouterWebHandler
+
+///|
+/// Convert a self-contained `RouterLayer[E, @Effect.NoEnv]` into a
+/// `RouterWebHandler` backed by `HttpRouter.toWebHandler`.
+///
+/// Uses a static ESM `#module("effect/http/HttpRouter")` import so it bundles
+/// cleanly for edge runtimes such as Cloudflare `workerd`.
+///
+/// - **Upstream**: `effect/http/HttpRouter.toWebHandler`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#toWebHandler
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L832
+pub fn[E] RouterLayer::to_web_handler(
+  self : RouterLayer[E, @Effect.NoEnv],
+  middleware? : HttpMiddleware,
+  disable_logger? : Bool,
+) -> RouterWebHandler {
+  let mw = match middleware {
+    Some(m) => @ffi.js(m)
+    None => @ffi.ffi_undefined()
+  }
+  let dl = match disable_logger {
+    Some(b) => @ffi.js(b)
+    None => @ffi.ffi_undefined()
+  }
+  ffi_http_router_to_web_handler(
+    @ffi.js(self),
+    ffi_router_web_handler_options(mw, dl),
+  ).cast()
+}
+
+///|
+/// Dispatch a Web `Request` through `self` and return the raw JS `Promise<Response>`.
+/// Convenient for Cloudflare Worker / Durable Object `fetch(request)` handlers.
+///
+/// - **Extension**: Raw Web Promise invoker for `RouterWebHandler` in `opraying/effect/Http`.
+pub fn RouterWebHandler::handle_promise(
+  self : RouterWebHandler,
+  request : Request,
+  context? : @Effect.Context,
+) -> @Effect.PromiseLike {
+  let ctx = match context {
+    Some(c) => @ffi.js(c)
+    None => @ffi.ffi_undefined()
+  }
+  ffi_router_web_handler_call(@ffi.js(self), @ffi.js(request), ctx).cast()
+}
+
+///|
+/// Dispatch a Web `Request` through `self` inside an Effect.
+///
+/// - **Extension**: Effectful Web handler invoker for `RouterWebHandler` in `opraying/effect/Http`.
+pub fn RouterWebHandler::invoke(
+  self : RouterWebHandler,
+  request : Request,
+  context? : @Effect.Context,
+) -> @Effect.Effect[Response, @Effect.UpstreamError, @Effect.NoEnv] {
+  let ctx = match context {
+    Some(c) => @ffi.js(c)
+    None => @ffi.ffi_undefined()
+  }
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_promise(fn() {
+        ffi_router_web_handler_call(@ffi.js(self), @ffi.js(request), ctx)
+      }),
+    ),
+  )
+}
+
+///|
+/// Dispose the underlying `HttpRouter.toWebHandler` layer scope.
+///
+/// - **Extension**: Resource disposal helper for `RouterWebHandler` in `opraying/effect/Http`.
+pub fn RouterWebHandler::dispose(
+  self : RouterWebHandler,
+) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      ffi_router_web_handler_dispose(@ffi.ffi_promise, @ffi.js(self)),
+      fn(_) { @ffi.js(()) },
+    ),
+  )
+}
+
+///|
+/// Turn a self-contained `RouterLayer[E, @Effect.NoEnv]` into a scoped
+/// in-memory `HttpClient` backed by `HttpRouter.toWebHandler` (disposed
+/// automatically when `Scope` closes).
+///
+/// - **Extension**: Scoped in-memory Web client builder for `RouterLayer` in `opraying/effect/Http`.
+pub fn[E, EOut, R : @Effect.HasScope] RouterLayer::to_web_client(
+  self : RouterLayer[E, @Effect.NoEnv],
+  middleware? : HttpMiddleware,
+  disable_logger? : Bool,
+) -> @Effect.Effect[HttpClient, EOut, R] {
+  let _s : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  ignore(_s)
+  @Effect.acquire_release(
+    @Effect.sync(fn() { self.to_web_handler(middleware?, disable_logger?) }),
+    fn(web) { web.dispose().relax() },
+  ).map(fn(web) {
+    ffi_router_web_roundtrip_client(
+      ffi_router_hc_make,
+      ffi_router_hreq_to_web,
+      ffi_router_hres_from_web,
+      @ffi.ffi_flat_map,
+      @ffi.ffi_map,
+      @ffi.ffi_promise,
+      @ffi.js(web),
+    ).cast()
+  })
 }
 
 ///|

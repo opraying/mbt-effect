@@ -676,4 +676,10 @@ async test "Http: Parity completion - filterOrElse, IncomingMessage, ClientRespo
   ignore(_typecheck_addr_with)
   ignore(_typecheck_with_log)
   ignore(_typecheck_addr)
+  assert_eq(@Http.encode_uri_component("team alpha/1"), "team%20alpha%2F1")
+  assert_eq(
+    @Http.decode_uri_component("team%20alpha%2F1"),
+    Some("team alpha/1"),
+  )
+  assert_eq(@Http.decode_uri_component("%E0%A4%A"), None)
 }

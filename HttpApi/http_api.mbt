@@ -1536,7 +1536,11 @@ pub fn[E, RIn : HasHttpRouter] http_router_cors(
 /// - **Upstream**: `effect/http/HttpRouter.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#make
 pub fn[R] HttpRouter::make() -> @Effect.Effect[HttpRouter, @Effect.NoError, R] {
-  @Effect.unsafe_from_js(ffi_http_router_make())
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(@ffi.ffi_promise(ffi_http_router_import_make), fn(eff) {
+      eff
+    }),
+  )
 }
 
 ///|
@@ -1552,8 +1556,12 @@ pub fn[R : HasRouteContext] http_router_params() -> @Effect.Effect[
 ] {
   let _cap : (R) -> @Effect.Provided[RouteContext] = HasRouteContext::route_context_cap
   ignore(_cap)
+  let raw_params = @ffi.ffi_flat_map(
+    @ffi.ffi_promise(ffi_http_router_import_params),
+    fn(eff) { eff },
+  )
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_http_router_params(), fn(obj) {
+    @ffi.ffi_map(raw_params, fn(obj) {
       let pairs = ffi_record_pairs(obj)
       let out : Map[String, String] = Map([], capacity=pairs.length())
       for i in 0..<pairs.length() {
@@ -1601,8 +1609,15 @@ pub fn[A, EDep, E, R : @Effect.HasScope] http_router_to_web_client(
   app_layer : @Effect.Layer[A, EDep, @Effect.NoEnv],
 ) -> @Effect.Effect[@Http.HttpClient, E, R] {
   let _s : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  let server_services : @Effect.Layer[@ffi.Js, @Effect.NoError, @Effect.NoEnv] = @Effect.Layer::unsafe_from_promise(
+    ffi_import_http_server_services,
+  )
+  let full_layer = ffi_layer_provide_merge(
+    @ffi.js(app_layer),
+    @ffi.js(server_services),
+  )
   @Effect.acquire_release(
-    @Effect.sync(fn() { ffi_http_router_serve_web_handler(@ffi.js(app_layer)) }),
+    @Effect.sync(fn() { ffi_router_to_web_handler(full_layer) }),
     fn(web_obj) {
       @Effect.unsafe_from_js(
         @ffi.ffi_map(ffi_dispose_web_handler(@ffi.ffi_promise, web_obj), fn(_) {

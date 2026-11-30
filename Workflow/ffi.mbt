@@ -23,6 +23,14 @@ extern "js" fn ffi_wf_execute(wf : @ffi.Js, payload : @ffi.Js) -> @ffi.Js =
   #| (wf, payload) => wf.execute(payload)
 
 ///|
+extern "js" fn ffi_wf_execute_discard(
+  wf : @ffi.Js,
+  payload : @ffi.Js,
+  detached : @ffi.Js,
+) -> @ffi.Js =
+  #| (wf, payload, detached) => detached === undefined ? wf.execute(payload, { discard: true }) : wf.execute(payload, { discard: true, detached })
+
+///|
 #module("effect/workflow/Activity")
 extern "js" fn ffi_activity_make(options : @ffi.Js) -> @ffi.Js = "make"
 

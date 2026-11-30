@@ -544,6 +544,16 @@ extern "js" fn ffi_is_string(v : @ffi.Js) -> Bool =
   #| (v) => typeof v === "string"
 
 ///|
+extern "js" fn ffi_encode_uri_component(s : String) -> String =
+  #| (s) => encodeURIComponent(s)
+
+///|
+extern "js" fn ffi_decode_uri_component(s : String) -> String? =
+  #| (s) => {
+  #|   try { return decodeURIComponent(s); } catch { return undefined; }
+  #| }
+
+///|
 #module("effect/http/HttpMiddleware")
 extern "js" fn ffi_middleware_logger(http_app : @ffi.Js) -> @ffi.Js = "logger"
 

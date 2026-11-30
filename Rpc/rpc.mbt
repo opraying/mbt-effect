@@ -399,9 +399,7 @@ pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(
   item~ : @Schema.Schema[Item, IEnc],
   error~ : @Schema.Schema[Err, EEnc],
 ) -> RpcStream[Req, Item, Err] {
-  let stream_schema = ffi_rpc_stream_schema(
-    ffi_stream_schema_opts(@ffi.js(item), @ffi.js(error)),
-  )
+  let stream_schema = ffi_rpc_stream_schema(@ffi.js(item), @ffi.js(error))
   ffi_rpc_make(
     tag,
     ffi_rpc_options(@ffi.js(payload), stream_schema, @ffi.ffi_undefined()),
@@ -1677,6 +1675,66 @@ pub fn RpcServerOptionsHandle::make(
       None => @ffi.ffi_undefined()
     },
   ).cast()
+}
+
+///|
+/// Build an `RpcServerOptionsHandle` for mounting an `RpcGroup` onto an
+/// `HttpRouter` via `server_layer_http` (`RpcServer.layerHttp`).
+///
+/// - **Extension**: HTTP `RpcServerOptionsHandle` constructor in `opraying/effect/Rpc`.
+pub fn RpcServerOptionsHandle::http(
+  group : RpcGroup,
+  path~ : String = "/rpc",
+  protocol~ : String = "http",
+  disable_tracing? : Bool,
+  span_prefix? : String,
+) -> RpcServerOptionsHandle {
+  ffi_rpc_server_options_http(
+    @ffi.js(group),
+    path,
+    protocol,
+    match disable_tracing {
+      Some(b) => @ffi.js(b)
+      None => @ffi.ffi_undefined()
+    },
+    match span_prefix {
+      Some(s) => @ffi.js(s)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
+}
+
+///|
+/// Mount `self` as a composable `@Http.RouterLayer` serving RPC requests at
+/// `path` (`RpcServer.layerHttp`), providing `handlers` and `serialization`.
+/// Can be merged with `@HttpApi.HttpApi::build_router_layer` via
+/// `@Http.RouterLayer::merge` and converted to an edge/web handler via
+/// `@Http.RouterLayer::to_web_handler`.
+///
+/// - **Upstream**: `effect/rpc/RpcServer.layerHttp`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#layerHttp
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1089
+pub fn[E, RIn] RpcGroup::to_http_router_layer(
+  self : RpcGroup,
+  path~ : String = "/rpc",
+  handlers~ : @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn],
+  serialization~ : @Effect.Layer[@Effect.Provided[RpcSerialization], E, RIn],
+  protocol~ : String = "http",
+  disable_tracing? : Bool,
+  span_prefix? : String,
+) -> @Http.RouterLayer[E, RIn] {
+  let opts = RpcServerOptionsHandle::http(
+    self,
+    path~,
+    protocol~,
+    disable_tracing?,
+    span_prefix?,
+  )
+  let rpc_layer = ffi_server_layer_http(opts)
+  let deps = ffi_rpc_layer_merge_2(@ffi.js(handlers), @ffi.js(serialization))
+  @Http.RouterLayer::from_layer_unchecked(
+    @Effect.unsafe_layer_from_js(@ffi.ffi_layer_provide(rpc_layer, deps)),
+  )
 }
 
 ///|

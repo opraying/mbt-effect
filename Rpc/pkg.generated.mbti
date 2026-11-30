@@ -411,6 +411,7 @@ pub fn RpcGroup::omit(Self, ArrayView[String]) -> Self
 pub fn RpcGroup::prefix(Self, String) -> Self
 pub fn RpcGroup::request_tags(Self) -> Array[String]
 pub fn[E, R] RpcGroup::to_handlers(Self, ArrayView[HandlerEntry]) -> @Effect.Effect[@Effect.Context, E, R]
+pub fn[E, RIn] RpcGroup::to_http_router_layer(Self, path? : String, handlers~ : @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn], serialization~ : @Effect.Layer[@Effect.Provided[RpcSerialization], E, RIn], protocol? : String, disable_tracing? : Bool, span_prefix? : String) -> @Http.RouterLayer[E, RIn]
 pub fn[E, RIn] RpcGroup::to_layer(Self, ArrayView[HandlerEntry]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
 pub fn[E, RIn] RpcGroup::to_layer_handler(Self, tag~ : String, (@json.Json, ServerClient, @Http.Headers) -> @Effect.Effect[@json.Json, Error, RIn]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
 pub fn[E, RIn] RpcGroup::to_layer_in(Self, ArrayView[HandlerEntryIn[RIn]], middleware_layers? : ArrayView[@Effect.Layer[@Effect.NoEnv, E, RIn]]) -> @Effect.Layer[@Effect.Provided[RpcHandlers], E, RIn]
@@ -491,6 +492,7 @@ pub fn RpcServerOptions::from_json(@json.Json) -> Self
 
 #external
 pub type RpcServerOptionsHandle
+pub fn RpcServerOptionsHandle::http(RpcGroup, path? : String, protocol? : String, disable_tracing? : Bool, span_prefix? : String) -> Self
 pub fn RpcServerOptionsHandle::make(on_from_server~ : (FromServerEncoded) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv], supports_ack? : Bool, span_prefix? : String) -> Self
 
 #external

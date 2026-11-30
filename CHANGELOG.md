@@ -2,6 +2,24 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.7.2 — 2026-11-30
+
+### Added
+- **Non-blocking workflow start (`Workflow/workflow.mbt`)**: Added `Workflow::execute_discard(payload, detached?) -> Effect[String, E, R]` wrapping `wf.execute(payload, { discard: true })`, returning the deterministic `execution_id` immediately for suspended / `DurableDeferred` workflows without manual `fork_detach`.
+- **Safe URI component codecs (`Http/http_messages_and_server.mbt`)**: Added `@Http.encode_uri_component` and `@Http.decode_uri_component` (returning `None` on malformed percent sequences).
+
+### Fixed
+- **Edge/ESM-safe `HttpRouter` helpers (`HttpApi/ffi.mbt`, `HttpApi/http_api.mbt`)**: Removed Node-only `createRequire` from `HttpRouter::make`, `http_router_params`, and `http_router_to_web_client` in favor of lazy ESM `import("effect/http/HttpRouter")` and static `#module("effect/http/HttpRouter")` imports.
+
+## v0.7.1 — 2026-11-30
+
+### Added
+- **ESM-safe `Http.RouterLayer` composition & Web handler (`Http/server.mbt`)**: Added `RouterLayer::merge`, `RouterLayer::to_web_handler`, `RouterLayer::to_web_client`, and `RouterWebHandler::{handle_promise, invoke, dispose}` backed by static `#module("effect/http/HttpRouter")` imports (zero `createRequire`, bundles cleanly for Cloudflare `workerd`, Bun, Deno, and Node).
+- **`Rpc` HTTP router mounting (`Rpc/rpc.mbt`)**: Added `RpcServerOptionsHandle::http` and `RpcGroup::to_http_router_layer` so RPC groups mount directly onto `@Http.RouterLayer` and merge with `@HttpApi` routers.
+
+### Fixed
+- **`Rpc.RpcStream::make` Effect v4 signature (`Rpc/rpc.mbt`, `Rpc/ffi.mbt`)**: Passed positional `RpcSchema.Stream(item, error)` instead of the Effect v3 `{ success, error }` object bag, fixing live HTTP NDJSON streaming wire serialization (`Rpc.exitSchema` / `Schema.Union` crash). Added an end-to-end NDJSON wire regression test covering unary + streaming RPC through `to_http_router_layer` and `RouterLayer::to_web_client`.
+
 ## v0.7.0 — 2026-11-29
 
 ### Changed

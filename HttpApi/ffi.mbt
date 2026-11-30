@@ -847,18 +847,12 @@ extern "js" fn ffi_http_router_cors_opts(
   #| }
 
 ///|
-extern "js" fn ffi_http_router_make() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/http/HttpRouter").make;
-  #| }
+extern "js" fn ffi_http_router_import_make() -> @ffi.Js =
+  #| () => import("effect/http/HttpRouter").then((m) => m.make)
 
 ///|
-extern "js" fn ffi_http_router_params() -> @ffi.Js =
-  #| () => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   return req("effect/http/HttpRouter").params;
-  #| }
+extern "js" fn ffi_http_router_import_params() -> @ffi.Js =
+  #| () => import("effect/http/HttpRouter").then((m) => m.params)
 
 ///|
 extern "js" fn ffi_record_pairs(obj : @ffi.Js) -> FixedArray[@ffi.Js] =
@@ -894,15 +888,3 @@ fn ffi_http_router_serve_response_text(
 ) -> @Http.HttpServerResponse {
   ffi_http_server_response_text_raw(body, ffi_http_status_opts(status))
 }
-
-///|
-extern "js" fn ffi_http_router_serve_web_handler(
-  app_layer : @ffi.Js,
-) -> @ffi.Js =
-  #| (appLayer) => {
-  #|   const req = typeof require === "function" ? require : process.getBuiltinModule("module").createRequire(process.cwd() + "/package.json");
-  #|   const HttpRouter = req("effect/http/HttpRouter");
-  #|   const HttpServer = req("effect/http/HttpServer");
-  #|   const Layer = req("effect/Layer");
-  #|   return HttpRouter.toWebHandler(Layer.provideMerge(appLayer, HttpServer.layerServices));
-  #| }

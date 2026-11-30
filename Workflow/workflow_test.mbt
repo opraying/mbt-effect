@@ -453,3 +453,55 @@ async test "Workflow Activity, DurableDeferred::into, TokenParsed, DurableQueue,
   assert_true(poll_ok)
   assert_true(pschema_ok)
 }
+
+///|
+async test "Workflow: execute_discard starts DurableDeferred workflow non-blockingly and resumes to completion" {
+  let gate : @Workflow.DurableDeferred[String, @Effect.NoError] = @Workflow.DurableDeferred::infallible(
+    "DiscardApprovalGate",
+    success=@Schema.string(),
+  )
+  let wf = @Workflow.Workflow::infallible(
+    "DiscardApprovalWf",
+    payload=order_payload_schema(),
+    success=@Schema.string(),
+    idempotency_key=fn(p) { "disc-" + p.order_id },
+  )
+  let token_ref : Ref[String] = Ref("")
+  let engine_layer : @Effect.Layer[EngineEnv, Error, @Effect.NoEnv] = @Workflow.WorkflowEngine::memory_layer_async().prove(fn(
+      engine,
+    ) {
+      EngineEnv::{ engine, }
+    },
+  )
+  let reg_layer : @Effect.Layer[@Effect.NoEnv, Error, EngineEnv] = wf.to_layer_in(
+    fn(payload) {
+      @Effect.gen(g => {
+        let tok : String = gate.token().bind(g)
+        token_ref.val = tok
+        let decision : String = gate.wait().bind(g)
+        payload.order_id + ":" + decision
+      })
+    },
+    fn(env, _scope) { env },
+  )
+  let full_layer = reg_layer.provide_merge(engine_layer, fn(_, env) { env })
+  let prog : @Effect.Effect[(String, Bool, String), Error, EngineEnv] = @Effect.gen(g => {
+      let payload = OrderPayload::{ order_id: "ord-disc-1", amount: 50, }
+      let exec_id = wf.execute_discard(payload).bind(g)
+      let mut waited = 0
+      while token_ref.val == "" && waited < 40 {
+        @Effect.sleep(@Effect.millis(10)).bind(g)
+        waited += 1
+      }
+      let before_poll = wf.poll(exec_id).bind(g)
+      gate.succeed(token=token_ref.val, value="approved").bind(g)
+      let done = wf.execute_infallible(payload).bind(g)
+      (exec_id, before_poll is None, done)
+    },
+  )
+  let (exec_id, was_suspended, done) = prog.provide_layer(full_layer)
+    |> @Async.wait
+  assert_true(exec_id.length() > 0)
+  assert_true(was_suspended)
+  assert_eq(done, "ord-disc-1:approved")
+}

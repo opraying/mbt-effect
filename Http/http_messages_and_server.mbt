@@ -637,3 +637,20 @@ pub fn UrlParamsParamsItem::value_str(self : UrlParamsParamsItem) -> String? {
     None
   }
 }
+
+///|
+/// Percent-encode a URI path or query component (`encodeURIComponent`).
+///
+/// - **Extension**: Standard Web/JS URI component encoder in `opraying/effect/Http`.
+pub fn encode_uri_component(value : String) -> String {
+  ffi_encode_uri_component(value)
+}
+
+///|
+/// Percent-decode a URI path or query component (`decodeURIComponent`),
+/// returning `None` on malformed percent sequences instead of throwing.
+///
+/// - **Extension**: Safe Web/JS URI component decoder in `opraying/effect/Http`.
+pub fn decode_uri_component(value : String) -> String? {
+  ffi_decode_uri_component(value)
+}

@@ -234,6 +234,7 @@ pub fn[Payload, Ok, Err] Workflow::annotate_merge(Self[Payload, Ok, Err], @Effec
 pub fn[Payload, Ok, Err] Workflow::annotations(Self[Payload, Ok, Err]) -> @Effect.Context
 pub fn[Payload, Ok, Err] Workflow::error_schema(Self[Payload, Ok, Err]) -> @Schema.Schema[Err, @Schema.Wire]
 pub fn[Payload, Ok, Err, R : HasWorkflowEngine] Workflow::execute(Self[Payload, Ok, Err], Payload) -> @Effect.Effect[Ok, Err, R]
+pub fn[Payload, Ok, Err, E, R : HasWorkflowEngine] Workflow::execute_discard(Self[Payload, Ok, Err], Payload, detached? : Bool) -> @Effect.Effect[String, E, R]
 pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(Self[Payload, Ok, @Effect.NoError], Payload) -> @Effect.Effect[Ok, E, R]
 pub fn[Payload, Ok, Err, E, R] Workflow::execution_id(Self[Payload, Ok, Err], Payload) -> @Effect.Effect[String, E, R]
 pub fn[Payload, Ok, Err] Workflow::idempotency_key(Self[Payload, Ok, Err], Payload) -> String

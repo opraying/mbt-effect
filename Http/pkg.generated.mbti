@@ -132,6 +132,8 @@ pub fn cookies_to_request_cookie_header(ArrayView[Cookie], String, Double) -> St
 
 pub fn[E, R] current_redacted_names_override() -> @Effect.Effect[CurrentRedactedNames?, E, R]
 
+pub fn decode_uri_component(String) -> String?
+
 pub fn[E, R] effect_append_pre_response_handler(PreResponseHandler) -> @Effect.Effect[Unit, E, R]
 
 pub fn effect_append_pre_response_handler_unsafe(@Effect.Context, PreResponseHandler) -> Unit
@@ -153,6 +155,8 @@ pub fn[E] effect_to_web_handler_layer_with(@Effect.Layer[Provided, E, @Effect.No
 pub fn effect_to_web_handler_with(@Effect.Context) -> HttpEffectToWebHandlerWithOut
 
 pub fn[A, E, R] effect_with_pre_response_handler(@Effect.Effect[A, E, R], PreResponseHandler) -> @Effect.Effect[A, E, R]
+
+pub fn encode_uri_component(String) -> String
 
 pub fn[E, RIn] etag_layer() -> @Effect.Layer[@Effect.Provided[Generator], E, RIn]
 
@@ -1174,6 +1178,15 @@ pub fn RouterConfig::ignore_trailing_slash(Self) -> Bool?
 #external
 pub type RouterLayer[E, RIn]
 pub fn[E, RIn] RouterLayer::from_layer_unchecked(@Effect.Layer[@Effect.NoEnv, E, RIn]) -> Self[E, RIn]
+pub fn[E, RIn] RouterLayer::merge(Self[E, RIn], Self[E, RIn]) -> Self[E, RIn]
+pub fn[E, EOut, R : @Effect.HasScope] RouterLayer::to_web_client(Self[E, @Effect.NoEnv], middleware? : HttpMiddleware, disable_logger? : Bool) -> @Effect.Effect[HttpClient, EOut, R]
+pub fn[E] RouterLayer::to_web_handler(Self[E, @Effect.NoEnv], middleware? : HttpMiddleware, disable_logger? : Bool) -> RouterWebHandler
+
+#external
+pub type RouterWebHandler
+pub fn RouterWebHandler::dispose(Self) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv]
+pub fn RouterWebHandler::handle_promise(Self, Request, context? : @Effect.Context) -> @Effect.PromiseLike
+pub fn RouterWebHandler::invoke(Self, Request, context? : @Effect.Context) -> @Effect.Effect[Response, @Effect.UpstreamError, @Effect.NoEnv]
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SameSite {

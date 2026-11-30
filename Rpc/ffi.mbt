@@ -4,7 +4,10 @@ extern "js" fn ffi_rpc_make(tag : String, options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/rpc/RpcSchema")
-extern "js" fn ffi_rpc_stream_schema(options : @ffi.Js) -> @ffi.Js = "Stream"
+extern "js" fn ffi_rpc_stream_schema(
+  success : @ffi.Js,
+  error : @ffi.Js,
+) -> @ffi.Js = "Stream"
 
 ///|
 #module("effect/rpc/RpcGroup")
@@ -29,13 +32,6 @@ extern "js" fn ffi_rpc_options(
   error : @ffi.Js,
 ) -> @ffi.Js =
   #| (payload, success, error) => error === undefined ? { payload, success } : { payload, success, error }
-
-///|
-extern "js" fn ffi_stream_schema_opts(
-  success : @ffi.Js,
-  error : @ffi.Js,
-) -> @ffi.Js =
-  #| (success, error) => ({ success, error })
 
 ///|
 extern "js" fn ffi_group_add(group : @ffi.Js, rpc : @ffi.Js) -> @ffi.Js =
@@ -563,6 +559,21 @@ extern "js" fn ffi_rpc_server_options_make(
   #| (onFromServer, supportsAck, spanPrefix) => {
   #|   const opts = { onFromServer };
   #|   if (supportsAck !== undefined) opts.supportsAck = supportsAck;
+  #|   if (spanPrefix !== undefined) opts.spanPrefix = spanPrefix;
+  #|   return opts;
+  #| }
+
+///|
+extern "js" fn ffi_rpc_server_options_http(
+  group : @ffi.Js,
+  path : String,
+  protocol : String,
+  disable_tracing : @ffi.Js,
+  span_prefix : @ffi.Js,
+) -> @ffi.Js =
+  #| (group, path, protocol, disableTracing, spanPrefix) => {
+  #|   const opts = { group, path, protocol };
+  #|   if (disableTracing !== undefined) opts.disableTracing = disableTracing;
   #|   if (spanPrefix !== undefined) opts.spanPrefix = spanPrefix;
   #|   return opts;
   #| }
