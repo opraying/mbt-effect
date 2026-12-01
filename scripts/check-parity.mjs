@@ -304,6 +304,8 @@ function walkDist(dir, rel = "") {
   const out = []
   for (const name of readdirSync(dir).sort()) {
     if (name === "internal") continue
+    // effect/ui/* and effect/ui/kit/* are owned by opraying/effect-ui
+    if (rel === "" && name === "ui") continue
     const p = join(dir, name)
     const r = rel ? `${rel}/${name}` : name
     if (statSync(p).isDirectory()) out.push(...walkDist(p, r))

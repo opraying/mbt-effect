@@ -56,6 +56,7 @@ pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @E
 pub type MysqlClient
 pub fn[E, R] MysqlClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn MysqlClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[S, R] MysqlClient::batch(Self, S) -> @Effect.Effect[MysqlClientBatchResult, @Sql.SqlError, R]
 pub fn MysqlClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] MysqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn MysqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
@@ -74,6 +75,9 @@ pub fn MysqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], Stri
 pub fn[A, E : Error, R] MysqlClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn MysqlClient::without_transforms(Self) -> MysqlClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for MysqlClient
+
+#external
+pub type MysqlClientBatchResult
 
 #external
 pub type MysqlClientConfig

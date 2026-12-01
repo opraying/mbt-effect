@@ -92,7 +92,7 @@ pub fn[E, R : HasIdentity] identity() -> @Effect.Effect[Identity, E, R]
 
 pub fn[A] is_event_log_schema(A) -> Bool
 
-pub fn[R, E, RIn : HasEventJournal + HasIdentity] layer(EventLogSchema, @Effect.Layer[ToService, E, R]) -> @Effect.Layer[EventLogEnv, E, RIn]
+pub fn[R, E, RIn : HasEventJournal + HasIdentity] layer(EventLogSchema, @Effect.Layer[ToService, E, R], replay? : Bool) -> @Effect.Layer[EventLogEnv, E, RIn]
 
 pub fn[E, RIn : HasEventJournal + HasIdentity] layer_event_log() -> @Effect.Layer[EventLogEnv, E, RIn]
 

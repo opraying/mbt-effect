@@ -344,3 +344,30 @@ pub fn[V, R] pg_migrator_from_glob(
     ),
   )
 }
+
+///|
+extern "js" fn ffi_pg_batch_statement(
+  sql : String,
+  params : @ffi.Js,
+) -> BatchStatement =
+  #| (sql, params) => params === undefined ? { sql } : { sql, params }
+
+///|
+/// Construct a PostgreSQL `BatchStatement` (`{ sql, params? }`) for `PgConnection::batch`.
+///
+/// - **Extension**: Typed options constructor in `opraying/effect/SqlPg`.
+pub fn BatchStatement::make(
+  sql : String,
+  params? : ArrayView[Json],
+) -> BatchStatement {
+  let p = match params {
+    Some(xs) => {
+      let fa : FixedArray[@ffi.Js] = FixedArray::makei(xs.length(), fn(i) {
+        @ffi.ffi_json_to_js(xs[i])
+      })
+      @ffi.js(fa)
+    }
+    None => @ffi.ffi_undefined()
+  }
+  ffi_pg_batch_statement(sql, p)
+}

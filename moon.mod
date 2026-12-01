@@ -4,7 +4,7 @@
 
 name = "opraying/effect"
 
-version = "0.7.2"
+version = "0.8.0"
 
 repository = "https://github.com/opraying/mbt-effect"
 

@@ -49,6 +49,7 @@ pub fn[R : @Sql.HasSqlClient] libsql_migrator_run(MigratorOptions) -> @Effect.Ef
 pub type LibsqlClient
 pub fn[E, R] LibsqlClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn LibsqlClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[S, R] LibsqlClient::batch(Self, S) -> @Effect.Effect[LibsqlClientBatchResult, @Sql.SqlError, R]
 pub fn LibsqlClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] LibsqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn LibsqlClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
@@ -67,6 +68,9 @@ pub fn LibsqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], Str
 pub fn[A, E : Error, R] LibsqlClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn LibsqlClient::without_transforms(Self) -> LibsqlClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for LibsqlClient
+
+#external
+pub type LibsqlClientBatchResult
 
 #external
 pub type LibsqlClientConfig

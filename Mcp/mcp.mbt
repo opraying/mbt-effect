@@ -1239,3 +1239,38 @@ pub fn[E, R : @Effect.HasScope] server_layer_to_web_client(
     ).cast()
   })
 }
+
+///|
+extern "js" fn ffi_mcp_tool_source_options(
+  list : @ffi.Js,
+  call : (String, @ffi.Js) -> @ffi.Js,
+  owns : @ffi.Js,
+) -> ToolSourceOptions =
+  #| (list, call, owns) => owns === undefined ? { list, call } : { list, call, owns }
+
+///|
+/// Construct `ToolSourceOptions` (`{ list, call, owns? }`) for
+/// `server_register_tool_source` and `server_tool_source`.
+///
+/// - **Extension**: Typed options constructor in `opraying/effect/Mcp`.
+pub fn ToolSourceOptions::make(
+  list~ : @Effect.Effect[Array[Json], McpError, @Effect.NoEnv],
+  call~ : (String, Json) -> @Effect.Effect[Json, McpError, @Effect.NoEnv],
+  owns? : (String) -> Bool,
+) -> ToolSourceOptions {
+  let js_list = @ffi.ffi_map(@ffi.js(list), fn(xs) {
+    let arr : Array[Json] = xs.cast()
+    let fa : FixedArray[@ffi.Js] = FixedArray::makei(arr.length(), fn(i) {
+      @ffi.ffi_json_to_js(arr[i])
+    })
+    @ffi.js(fa)
+  })
+  let js_call : (String, @ffi.Js) -> @ffi.Js = fn(name, payload) {
+    json_effect_to_js(@ffi.js(call(name, @ffi.ffi_js_to_json(payload))))
+  }
+  let js_owns = match owns {
+    Some(f) => @ffi.js(fn(name : String) -> Bool { f(name) })
+    None => @ffi.ffi_undefined()
+  }
+  ffi_mcp_tool_source_options(js_list, js_call, js_owns)
+}

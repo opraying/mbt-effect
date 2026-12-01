@@ -194,14 +194,7 @@ pub fn[T, Enc, R] decode_toml(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Yaml#parse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Yaml.ts#L718
 pub fn parse_yaml(text : String) -> @Schema.Unknown raise EncodingError {
-  let r = ffi_yaml_try_parse(ffi_yaml_parse_raw, text)
-  let ok : Bool = @ffi.ffi_get(r, "ok").cast()
-  if ok {
-    @ffi.ffi_get(r, "value").cast()
-  } else {
-    let msg : String = @ffi.ffi_get(r, "error").cast()
-    raise EncodingError(message=msg)
-  }
+  decode_effect_result(ffi_yaml_parse_raw(text))
 }
 
 ///|

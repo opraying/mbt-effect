@@ -116,7 +116,7 @@ pub fn[E, RIn : HasRpcSerialization] server_layer_protocol_http(RpcServerOptions
 
 pub fn[E, RIn : HasRpcSerialization + @Socket.HasSocketServer] server_layer_protocol_socket_server() -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
 
-pub fn[E, RIn : HasRpcSerialization + @Providers.HasStdio] server_layer_protocol_stdio() -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
+pub fn[E, RIn : HasRpcSerialization + @Providers.HasStdio] server_layer_protocol_stdio(on_stdin_end? : String) -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
 
 pub fn[E, RIn : HasRpcSerialization] server_layer_protocol_websocket(RpcServerOptions) -> @Effect.Layer[@Effect.Provided[Protocol], E, RIn]
 
@@ -125,6 +125,8 @@ pub fn[RIn] server_layer_protocol_worker_runner() -> @Effect.Layer[@Effect.Provi
 pub fn[E, R : @Effect.HasScope] server_make_no_serialization(RpcGroup, RpcServerOptionsHandle) -> @Effect.Effect[RpcServer, E, R]
 
 pub fn[E, R : HasRpcSerialization] server_make_protocol_http(RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolHttpResult, E, R]
+
+pub fn[E, R : HasRpcSerialization + @Effect.HasScope + @Providers.HasStdio] server_make_protocol_stdio(on_stdin_end? : String) -> @Effect.Effect[RpcServerMakeProtocolStdioResult, E, R]
 
 pub fn[E, R : HasRpcSerialization] server_make_protocol_websocket(RpcServerOptions) -> @Effect.Effect[RpcServerMakeProtocolWebsocketResult, E, R]
 
@@ -476,6 +478,9 @@ pub fn[R] RpcServer::write(Self, client_id~ : Int32, message~ : FromClientEncode
 #external
 pub type RpcServerMakeProtocolHttpResult
 pub fn RpcServerMakeProtocolHttpResult::as_protocol(Self) -> ServerProtocol
+
+#external
+pub type RpcServerMakeProtocolStdioResult
 
 #external
 pub type RpcServerMakeProtocolWebsocketResult

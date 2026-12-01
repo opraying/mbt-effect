@@ -206,6 +206,10 @@ pub fn[V] pg_types_write_parameter(uint8~ : (Double) -> Unit, int16~ : (Double) 
 pub type AuthError
 
 #external
+pub type BatchStatement
+pub fn BatchStatement::make(String, params? : ArrayView[@json.Json]) -> Self
+
+#external
 pub type CodecError
 
 #external
@@ -244,6 +248,7 @@ pub type PgAuthScramInitOutOk
 pub type PgClient
 pub fn[E, R] PgClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn PgClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[S, R] PgClient::batch(Self, S) -> @Effect.Effect[PgClientBatchResult, @Sql.SqlError, R]
 pub fn PgClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] PgClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn PgClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
@@ -269,6 +274,9 @@ pub impl @Effect.ServiceTag for PgClient
 
 #external
 pub type PgClientAcquire
+
+#external
+pub type PgClientBatchResult
 
 #external
 pub type PgClientConfig
@@ -298,6 +306,7 @@ pub type PgClientWithoutTransformsOut
 
 #external
 pub type PgConnection
+pub fn[R] PgConnection::batch(Self, ArrayView[BatchStatement]) -> @Effect.Effect[Array[SqlPgResult], @Sql.SqlError, R]
 pub fn[R : @Effect.HasScope] PgConnection::listen(Self, String) -> @Effect.Effect[@State.Dequeue, @Sql.SqlError, R]
 pub fn[R : @Effect.HasScope] PgConnection::make(SqlPgConfig) -> @Effect.Effect[Self, @Sql.SqlError, R]
 pub fn[R] PgConnection::query(Self, String, params? : ArrayView[@Schema.Unknown], prepare? : Bool) -> @Effect.Effect[SqlPgResult, @Sql.SqlError, R]

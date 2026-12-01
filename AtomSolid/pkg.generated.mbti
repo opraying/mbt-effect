@@ -21,8 +21,6 @@ pub fn[A, K, E, R] hooks_use_atom_ref_prop_value(() -> @Atom.AtomRef[A], K) -> @
 
 pub fn[A, E, R] hooks_use_atom_refresh(() -> @Atom.Atom[A, @Atom.ReadOnly]) -> @Effect.Effect[HooksUseAtomRefreshOut, E, R]
 
-pub fn[A, E, R] hooks_use_atom_resource(() -> @Atom.Atom[@Atom.AsyncResult[A, E], @Atom.ReadOnly], initial_value? : A, name? : String, defer_stream? : Bool, ssr_load_from? : String, suspend_on_waiting? : Bool) -> @Effect.Effect[ResourceReturn, E, R]
-
 pub fn[W, E, R] hooks_use_atom_set(() -> @Atom.Atom[R, W], options? : HooksOptionsHandle) -> @Effect.Effect[HooksUseAtomSetOut, E, R]
 
 pub fn[A, E, R] hooks_use_atom_subscribe(() -> @Atom.Atom[A, @Atom.ReadOnly], (A) -> Unit, immediate? : Bool) -> @Effect.Effect[Unit, E, R]
@@ -32,6 +30,8 @@ pub fn[A, B, E, R] hooks_use_atom_value(() -> @Atom.Atom[A, @Atom.ReadOnly], (A)
 pub fn[R] load_hooks() -> @Effect.Effect[SolidHooks, @Effect.UpstreamError, R]
 
 pub fn[R] registry_context() -> @Effect.Effect[SolidRegistryContext, @Effect.UpstreamError, R]
+
+pub fn[E, R] registry_context_2(value~ : @Atom.Registry) -> @Effect.Effect[Element?, E, R]
 
 pub fn[E, R] registry_context_registry_provider(schedule_task? : (() -> Unit) -> () -> Unit, timeout_resolution? : Double, default_idle_ttl? : Double) -> @Effect.Effect[Element?, E, R]
 
@@ -58,9 +58,6 @@ pub type HooksUseAtomRefreshOut
 
 #external
 pub type HooksUseAtomSetOut
-
-#external
-pub type ResourceReturn
 
 #external
 pub type SolidContextProvider

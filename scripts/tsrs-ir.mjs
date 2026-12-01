@@ -368,6 +368,8 @@ export function discoverUpstreamModules(repoRoot = process.cwd()) {
   const entries = []
   for (const f of walkDistFiles(join(repoRoot, "node_modules/effect/dist"), "", false)) {
     const sub = f.rel.replace(/\.d\.ts$/, "")
+    // effect/ui/* and effect/ui/kit/* are owned by opraying/effect-ui
+    if (sub === "ui" || sub.startsWith("ui/")) continue
     entries.push({ pkgName: "effect", spec: `effect/${sub}`, dtsPath: f.dtsPath, jsPath: f.jsPath, isIndex: false })
   }
   const atRoot = join(repoRoot, "node_modules/@effect")

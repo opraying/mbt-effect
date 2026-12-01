@@ -535,7 +535,7 @@ pub impl Show for CookiePriority
 
 #external
 pub type Cookies
-pub fn Cookies::cookies(Self) -> Map[String, Cookie]
+pub fn Cookies::cookies(Self) -> Array[Cookie]
 pub fn Cookies::empty() -> Self
 pub fn Cookies::expire_cookie(Self, String, domain? : String, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Result[Self, CookiesError]
 pub fn Cookies::expire_cookie_unsafe(Self, String, domain? : String, path? : String, priority? : CookiePriority, http_only? : Bool, secure? : Bool, partitioned? : Bool, same_site? : SameSite, host_only? : Bool) -> Self

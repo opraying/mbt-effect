@@ -3,6 +3,7 @@ package "opraying/effect/State"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "opraying/effect/Effect",
 }
 
@@ -27,7 +28,11 @@ pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime() -> @Effect.Effect[Fiber
 
 pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime_promise() -> @Effect.Effect[FiberSetMakeRuntimePromiseResult, E, R]
 
+pub fn[A] latch_is_latch(A) -> Bool
+
 pub fn latch_make_unsafe(open_? : Bool) -> Latch
+
+pub fn[A] partitioned_semaphore_is_partitioned_semaphore(A) -> Bool
 
 pub fn partitioned_semaphore_make_unsafe(permits~ : Int32) -> PartitionedSemaphore
 
@@ -36,6 +41,8 @@ pub fn[A] pool_is_pool(A) -> Bool
 pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(PoolOptionsHandle) -> @Effect.Effect[Pool[PoolMakeWithStrategyResult, E], E, R]
 
 pub fn[A] pub_sub_is_pub_sub(A) -> Bool
+
+pub fn[A] pub_sub_is_subscription(A) -> Bool
 
 pub fn pub_sub_make_atomic_bounded(Double) -> Atomic
 
@@ -54,6 +61,8 @@ pub fn[A] queue_is_queue(A) -> Bool
 pub fn[A] ref_make_unsafe(A) -> Ref[A]
 
 pub fn[K, A, E, E2, R : @Effect.HasScope, D : @Effect.ToDuration] scoped_cache_make_with_ttl(capacity~ : Int32, lookup~ : (K) -> @Effect.Effect[A, E, R], time_to_live~ : (@Effect.Exit[A, E], K) -> D) -> @Effect.Effect[TypedScopedCache[K, A, E], E2, R]
+
+pub fn[A] semaphore_is_semaphore(A) -> Bool
 
 pub fn semaphore_make_unsafe(Int32) -> Semaphore
 
@@ -120,6 +129,8 @@ pub fn[E, R] tx_queue_sliding(Int32) -> @Effect.Effect[TxQueue, E, R]
 pub fn[E, R] tx_queue_unbounded() -> @Effect.Effect[TxQueue, E, R]
 
 pub fn[A] tx_reentrant_lock_is_tx_reentrant_lock(A) -> Bool
+
+pub fn[A] tx_ref_is_tx_ref(A) -> Bool
 
 pub fn[A] tx_ref_make_unsafe(A) -> TxRef[A]
 
@@ -554,6 +565,7 @@ pub fn[E, R : @Effect.HasScope] Semaphore::take_scoped(Self, Int32) -> @Effect.E
 pub fn[A, E, R] Semaphore::with_permit(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 pub fn[A, E, R] Semaphore::with_permits(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
 pub fn[A, E, R] Semaphore::with_permits_if_available(Self, Int32, @Effect.Effect[A, E, R]) -> @Effect.Effect[A?, E, R]
+pub fn[A, E, R] Semaphore::with_permits_traced(Self, Double, String, @Effect.Effect[A, E, R], attributes? : Map[String, @json.Json], root? : Bool, annotations? : @Effect.Context, kind? : String, sampled? : Bool, level? : @Effect.LogLevel) -> @Effect.Effect[A, E, R]
 
 #external
 pub type SlidingStrategy[A]
@@ -565,6 +577,7 @@ pub type StateStream
 
 #external
 pub type Stats
+pub fn Stats::acquiring(Self) -> Double
 pub fn Stats::idle(Self) -> Int32
 pub fn Stats::max(Self) -> Int32
 pub fn Stats::min(Self) -> Int32

@@ -34,6 +34,8 @@ pub fn[R] client_decode_response(HttpApi, @Http.HttpClientResponse, group~ : Str
 
 pub fn[E, R] client_endpoint(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[Method, E, R]
 
+pub fn[T, E, R : @Http.HasHttpClient] client_from_group(T, transform_client? : (@Http.HttpClient) -> @Http.HttpClient, base_url? : String) -> @Effect.Effect[GroupByEndpoint, E, R]
+
 pub fn[E, R] client_group(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[GroupByEndpoint, E, R]
 
 pub fn[A] client_is_upgraded(A) -> Bool

@@ -59,6 +59,7 @@ pub type ClickhouseClient
 pub fn[E, R] ClickhouseClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn ClickhouseClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[A, E, R] ClickhouseClient::as_command(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, E, R]
+pub fn[S, R] ClickhouseClient::batch(Self, S) -> @Effect.Effect[ClickhouseClientBatchResult, @Sql.SqlError, R]
 pub fn ClickhouseClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] ClickhouseClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn ClickhouseClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
@@ -81,6 +82,9 @@ pub fn[A, E, R] ClickhouseClient::with_query_id(Self, @Effect.Effect[A, E, R], S
 pub fn[A, E : Error, R] ClickhouseClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn ClickhouseClient::without_transforms(Self) -> ClickhouseClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for ClickhouseClient
+
+#external
+pub type ClickhouseClientBatchResult
 
 #external
 pub type ClickhouseClientConfig

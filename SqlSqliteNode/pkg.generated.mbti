@@ -59,6 +59,7 @@ pub type SqliteClient
 pub fn[E, R] SqliteClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn SqliteClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[R] SqliteClient::backup(Self, String) -> @Effect.Effect[BackupMetadata, @Sql.SqlError, R]
+pub fn[S, R] SqliteClient::batch(Self, S) -> @Effect.Effect[SqliteClientBatchResult, @Sql.SqlError, R]
 pub fn SqliteClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] SqliteClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
 pub fn SqliteClient::insert(Self, ArrayView[Map[String, @json.Json]]) -> @Sql.RecordInsertHelper
@@ -77,6 +78,9 @@ pub fn[A] SqliteClient::update(Self, A, omit? : ArrayView[String]) -> @Sql.Recor
 pub fn[A, E : Error, R] SqliteClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn SqliteClient::without_transforms(Self) -> SqliteClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for SqliteClient
+
+#external
+pub type SqliteClientBatchResult
 
 #external
 pub type SqliteClientConfig

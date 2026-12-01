@@ -37,10 +37,6 @@ extern "js" fn ffi_http_router_layer_merge(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js 
 extern "js" fn ffi_router_hc_make(exec : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "make"
 
 ///|
-#module("effect/http/HttpClientRequest")
-extern "js" fn ffi_router_hreq_to_web(req : @ffi.Js) -> @ffi.Js = "toWeb"
-
-///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_router_hres_from_web(
   req : @ffi.Js,
@@ -399,7 +395,9 @@ pub fn[E, EOut, R : @Effect.HasScope] RouterLayer::to_web_client(
   ).map(fn(web) {
     ffi_router_web_roundtrip_client(
       ffi_router_hc_make,
-      ffi_router_hreq_to_web,
+      fn(req) {
+        ffi_http_client_request_to_web(req.cast(), @ffi.ffi_undefined())
+      },
       ffi_router_hres_from_web,
       @ffi.ffi_flat_map,
       @ffi.ffi_map,

@@ -230,6 +230,12 @@ pub fn[R] xml_parse(String) -> @Effect.Effect[Array[XmlEvent], EncodingError, R]
 
 pub fn xml_to_events(Element) -> Array[Event]
 
+pub fn yaml_parse_all(String) -> Result[Array[@Schema.Unknown], EncodingError]
+
+pub fn[V] yaml_stringify(V, indent? : Double) -> String raise EncodingError
+
+pub fn[V] yaml_stringify_all(ArrayView[V], indent? : Double) -> String raise EncodingError
+
 pub fn zip_decode() -> @Stream.Channel
 
 pub fn[R] zip_decode_files(Bytes) -> @Effect.Effect[Array[(String, Bytes)], EncodingError, R]

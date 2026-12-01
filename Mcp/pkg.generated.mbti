@@ -75,11 +75,15 @@ pub fn[E, R : HasMcpServer] server_register_resource(uri~ : String, name~ : Stri
 
 pub fn[R : HasMcpServer] server_register_skill(@Ai.Skill, uri~ : String, annotations? : @Effect.Context) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
+pub fn[E, R] server_register_tool_source(ToolSourceOptions) -> @Effect.Effect[Unit, E, R]
+
 pub fn[E, R : HasMcpServer] server_register_toolkit(@Ai.Toolkit, options? : ToolkitOptions) -> @Effect.Effect[Unit, E, R]
 
 pub fn[R : HasMcpServer] server_run(McpServerOptionsHandle) -> @Effect.Effect[Unit, @Effect.IllegalArgumentError, R]
 
 pub fn[RIn : HasMcpServer] server_skill(@Ai.Skill, uri~ : String, annotations? : @Effect.Context) -> @Effect.Layer[@Effect.NoEnv, @Effect.IllegalArgumentError, RIn]
+
+pub fn[E, RIn] server_tool_source(ToolSourceOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R] server_visibility(@Effect.Effect[Check, E, R], global? : Bool) -> Made
 
@@ -190,6 +194,10 @@ pub type Tool
 pub type ToolDescriptor
 pub fn ToolDescriptor::service_id() -> String
 pub impl @Effect.ServiceTag for ToolDescriptor
+
+#external
+pub type ToolSourceOptions
+pub fn ToolSourceOptions::make(list~ : @Effect.Effect[Array[@json.Json], McpError, @Effect.NoEnv], call~ : (String, @json.Json) -> @Effect.Effect[@json.Json, McpError, @Effect.NoEnv], owns? : (String) -> Bool) -> Self
 
 #external
 pub type ToolkitOptions

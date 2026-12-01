@@ -57,6 +57,7 @@ export const EFFECT_MODULE_MAP = {
   "effect/RequestResolver": { pkg: "Effect", mbtTypes: ["RequestResolver"] },
   "effect/Resource": { pkg: "Effect", mbtTypes: ["Resource"] },
   "effect/ScopedRef": { pkg: "Effect", mbtTypes: ["ScopedRef"] },
+  "effect/Supervisor": { pkg: "Effect", mbtTypes: ["Supervisor"] },
   "effect/References": { pkg: "Effect", mbtTypes: [] },
 
   // Schema
@@ -134,6 +135,8 @@ export const EFFECT_MODULE_MAP = {
   "effect/FileSystem": { pkg: "FileSystem", interfaces: ["FileSystem"], mbtTypes: ["FileSystem", "FileInfo", "WatchEvent"] },
   "effect/PlatformError": { pkg: "FileSystem", mbtTypes: ["PlatformError", "Reason"] },
   "effect/ByteSize": { pkg: "FileSystem", mbtTypes: [] },
+  "effect/PathFilter": { pkg: "FileSystem", mbtTypes: ["PathFilter"] },
+  "effect/IgnoreFile": { pkg: "FileSystem", mbtTypes: ["IgnoreFile"] },
   "effect/Path": { pkg: "Path", interfaces: ["Path"], mbtTypes: ["Path", "ParsedPath", "FileUrl"] },
   "effect/process/ChildProcess": { pkg: "Process", mbtTypes: ["Command"] },
   "effect/process/ChildProcessSpawner": { pkg: "Process", interfaces: ["ChildProcessSpawner"], mbtTypes: ["ChildProcessSpawner", "ChildProcessHandle"] },

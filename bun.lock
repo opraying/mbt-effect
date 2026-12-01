@@ -5,33 +5,33 @@
     "": {
       "name": "mbt-effect",
       "dependencies": {
-        "effect": "4.1.7",
+        "effect": "https://pkg.pr.new/Effect-TS/effect/effect@4641c9c7",
       },
       "devDependencies": {
-        "@effect/ai-amazon-bedrock": "4.1.7",
-        "@effect/ai-anthropic": "4.1.7",
-        "@effect/ai-openai": "4.1.7",
-        "@effect/ai-openai-compat": "4.1.7",
-        "@effect/ai-openrouter": "4.1.7",
-        "@effect/atom-react": "4.1.7",
-        "@effect/atom-solid": "4.1.7",
-        "@effect/atom-vue": "4.1.7",
-        "@effect/opentelemetry": "4.1.7",
-        "@effect/platform-browser": "4.1.7",
-        "@effect/platform-bun": "4.1.7",
-        "@effect/platform-node": "4.1.7",
-        "@effect/sql-clickhouse": "4.1.7",
-        "@effect/sql-d1": "4.1.7",
-        "@effect/sql-libsql": "4.1.7",
-        "@effect/sql-mssql": "4.1.7",
-        "@effect/sql-mysql2": "4.1.7",
-        "@effect/sql-pg": "4.1.7",
-        "@effect/sql-sqlite-bun": "4.1.7",
-        "@effect/sql-sqlite-do": "4.1.7",
-        "@effect/sql-sqlite-node": "4.1.7",
-        "@effect/sql-sqlite-react-native": "4.1.7",
-        "@effect/sql-sqlite-wasm": "4.1.7",
-        "@effect/vitest": "4.1.7",
+        "@effect/ai-amazon-bedrock": "https://pkg.pr.new/Effect-TS/effect/@effect/ai-amazon-bedrock@4641c9c7",
+        "@effect/ai-anthropic": "https://pkg.pr.new/Effect-TS/effect/@effect/ai-anthropic@4641c9c7",
+        "@effect/ai-openai": "https://pkg.pr.new/Effect-TS/effect/@effect/ai-openai@4641c9c7",
+        "@effect/ai-openai-compat": "https://pkg.pr.new/Effect-TS/effect/@effect/ai-openai-compat@4641c9c7",
+        "@effect/ai-openrouter": "https://pkg.pr.new/Effect-TS/effect/@effect/ai-openrouter@4641c9c7",
+        "@effect/atom-react": "https://pkg.pr.new/Effect-TS/effect/@effect/atom-react@4641c9c7",
+        "@effect/atom-solid": "https://pkg.pr.new/Effect-TS/effect/@effect/atom-solid@4641c9c7",
+        "@effect/atom-vue": "https://pkg.pr.new/Effect-TS/effect/@effect/atom-vue@4641c9c7",
+        "@effect/opentelemetry": "https://pkg.pr.new/Effect-TS/effect/@effect/opentelemetry@4641c9c7",
+        "@effect/platform-browser": "https://pkg.pr.new/Effect-TS/effect/@effect/platform-browser@4641c9c7",
+        "@effect/platform-bun": "https://pkg.pr.new/Effect-TS/effect/@effect/platform-bun@4641c9c7",
+        "@effect/platform-node": "https://pkg.pr.new/Effect-TS/effect/@effect/platform-node@4641c9c7",
+        "@effect/sql-clickhouse": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-clickhouse@4641c9c7",
+        "@effect/sql-d1": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-d1@4641c9c7",
+        "@effect/sql-libsql": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-libsql@4641c9c7",
+        "@effect/sql-mssql": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-mssql@4641c9c7",
+        "@effect/sql-mysql2": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-mysql2@4641c9c7",
+        "@effect/sql-pg": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-pg@4641c9c7",
+        "@effect/sql-sqlite-bun": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-bun@4641c9c7",
+        "@effect/sql-sqlite-do": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-do@4641c9c7",
+        "@effect/sql-sqlite-node": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-node@4641c9c7",
+        "@effect/sql-sqlite-react-native": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-react-native@4641c9c7",
+        "@effect/sql-sqlite-wasm": "https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-wasm@4641c9c7",
+        "@effect/vitest": "https://pkg.pr.new/Effect-TS/effect/@effect/vitest@4641c9c7",
         "rolldown": "^1.2.5",
         "tsrs": "7.1.0-beta.tsrs4",
         "typescript": "^7.0.2",
@@ -111,55 +111,55 @@
 
     "@cloudflare/workers-types": ["@cloudflare/workers-types@5.20261123.1", "", {}, "sha512-T5ZYVByysoCFgJytSwsGBLS0ebNhxFYLSbsERdVZ04YErfmpBGlvYErvUmKT+mjNR/xAl4fxCedpjqLgYIyWSg=="],
 
-    "@effect/ai-amazon-bedrock": ["@effect/ai-amazon-bedrock@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-2IB5HAd5awQdHpNhhjIKFTxL0YKd0IFgc4UhLvVg4slcZRJ0Im18zpekK8Iy14QlOiXzPdcBL41xwY40Q6c6CA=="],
+    "@effect/ai-amazon-bedrock": ["@effect/ai-amazon-bedrock@https://pkg.pr.new/Effect-TS/effect/@effect/ai-amazon-bedrock@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-S3n8wLdJGoID0SikQ3m8aMQvpP7FZT1Mfn9sSMs8asyJZVSb/m7LwdXabKF7n4t8HUUhYZJOzyCd13fJn6v61A=="],
 
-    "@effect/ai-anthropic": ["@effect/ai-anthropic@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-odUQu7hztoh0vY0towxMI9nX9VroJUQf0nKtHVdXPMFatctr2k4mF2D0kyBhXKh3RoV0fpSDK2bwFUYJjFYVyQ=="],
+    "@effect/ai-anthropic": ["@effect/ai-anthropic@https://pkg.pr.new/Effect-TS/effect/@effect/ai-anthropic@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-cJD/ov/qylIKgtKJdeQq9CVfMvYZvSBUaYRI7CiL/Z0d1+TZYes/2VW3evIePqLzuauZ94RX8LdFBmTIdiqqNA=="],
 
-    "@effect/ai-openai": ["@effect/ai-openai@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-SJ58q25RMTMSG8hQZ4G/nZ9f/2ap8LONo1H1tPEAusXFcebCXbHF47Zm5lvUY6tFRYWrlAaJTWmt/zJ3L0IwxA=="],
+    "@effect/ai-openai": ["@effect/ai-openai@https://pkg.pr.new/Effect-TS/effect/@effect/ai-openai@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-5ozx+6dXkTRzRFOklJo/fj8v97XC/Q9mBFxQUbQrdhjJqv3M937fytw9YGkq7if9hBQ5X1Ecc2m7Ib7GUPa8OA=="],
 
-    "@effect/ai-openai-compat": ["@effect/ai-openai-compat@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-wsnzIC0KwTC8QP3kaqawEylbggOj8cmIdKTz0RoAbdWatLFZ8fb9tyr7JR3xvTpFcBQdMPmZxb5tTm3Icqw/Dg=="],
+    "@effect/ai-openai-compat": ["@effect/ai-openai-compat@https://pkg.pr.new/Effect-TS/effect/@effect/ai-openai-compat@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-tyCau+0SG5rUYAXBQ6yfS07gyxyvuFnGUE2TYdyueWHm9wCuiksOGX0SWedgz+18StHa3yWUIjKvfFjsYZJXHg=="],
 
-    "@effect/ai-openrouter": ["@effect/ai-openrouter@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-w8qJV7bO5c3K0NVRPXqtaF2t0p7k7IndNBzuOVFJBTRaS4WuV52J+QvdmXpgqCjQX53DwxRtX6by3pgbYOy3PQ=="],
+    "@effect/ai-openrouter": ["@effect/ai-openrouter@https://pkg.pr.new/Effect-TS/effect/@effect/ai-openrouter@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-dxPfrj/N8tMZC0iQ/GP0344x9u3R+pEjYbhbCey/tlYl9l8eSVFEPocp74a3GEVQ3vU4MMHJbU8rR2trpzEE8w=="],
 
-    "@effect/atom-react": ["@effect/atom-react@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7", "react": ">=19.0.0 <20.0.0", "scheduler": ">=0.25.0 <0.29.0" } }, "sha512-DDyKohcd4NsdHygwNW2BPzqoR4axSocMOhwQN2rEHfMYKo6EqpRcAsoFRs+rkyHp7YasFcYI8KyasW2sQhvQDQ=="],
+    "@effect/atom-react": ["@effect/atom-react@https://pkg.pr.new/Effect-TS/effect/@effect/atom-react@4641c9c7", { "peerDependencies": { "effect": "^4.1.7", "react": ">=19.0.0 <20.0.0", "scheduler": ">=0.25.0 <0.29.0" } }, "sha512-haQo0/RMMsAFgYFswDctqIdY3RnMcmIurfeXngoC42W38lOfJj97QLXX1F3gQvlp/rcQHIpXJ0zQ0nHKnxD9ww=="],
 
-    "@effect/atom-solid": ["@effect/atom-solid@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7", "solid-js": ">=1.9.14 <2.0.0" } }, "sha512-Tgl5AY5+ha3FNQk1BHa+9YwmXNOmdO98bU6f7MZYoOBHhOmyx5HbgSbJLcKcKx3BBuOzfUFdjYcChPu2tTEbwQ=="],
+    "@effect/atom-solid": ["@effect/atom-solid@https://pkg.pr.new/Effect-TS/effect/@effect/atom-solid@4641c9c7", { "peerDependencies": { "effect": "^4.1.7", "solid-js": "^2.0.0" } }, "sha512-hk8TYLd7xwh5D2/thCjB/NyXW0y6Nv4meWSmQxilK2O/hlVwBaYC5i1SVwHOUGNl0jP3dqwmi7y7KO3/GDsbGA=="],
 
-    "@effect/atom-vue": ["@effect/atom-vue@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7", "vue": ">=3.5.39 <4.0.0" } }, "sha512-k89iEgEQxVDyclqNXYXYJx3shnw0vn6XmmF90wWhKmA6AHPW7bXYn1jdoGO/x3lIz5MR3YnVxHkvUU9oaRO6Cw=="],
+    "@effect/atom-vue": ["@effect/atom-vue@https://pkg.pr.new/Effect-TS/effect/@effect/atom-vue@4641c9c7", { "peerDependencies": { "effect": "^4.1.7", "vue": ">=3.5.39 <4.0.0" } }, "sha512-KxHEcdCSfxhcb0hX/YrBAAUr5mDkUi3SlQAXMNjzRMh4wrwxMLXbNZylUcq3kisntWqn2yaCA0tAo3WI2MIdEQ=="],
 
-    "@effect/opentelemetry": ["@effect/opentelemetry@4.1.7", "", { "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <2.0.0", "@opentelemetry/api-logs": ">=0.203.0 <0.300.0", "@opentelemetry/resources": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-logs": ">=0.203.0 <0.300.0", "@opentelemetry/sdk-metrics": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-trace-base": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-trace-node": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-trace-web": ">=2.0.0 <3.0.0", "@opentelemetry/semantic-conventions": ">=1.33.0 <2.0.0", "effect": "^4.1.7" }, "optionalPeers": ["@opentelemetry/api", "@opentelemetry/api-logs", "@opentelemetry/resources", "@opentelemetry/sdk-logs", "@opentelemetry/sdk-metrics", "@opentelemetry/sdk-trace-base", "@opentelemetry/sdk-trace-node", "@opentelemetry/sdk-trace-web"] }, "sha512-DrUjhfxDBShaH4DZ/bT4gzh1/+dWtefLaHUC/MbpkWP/J9GweGRzlQDVdf0CVb08aZ4ms2GoAnbv9/SjVgYr4g=="],
+    "@effect/opentelemetry": ["@effect/opentelemetry@https://pkg.pr.new/Effect-TS/effect/@effect/opentelemetry@4641c9c7", { "peerDependencies": { "@opentelemetry/api": ">=1.10.0 <2.0.0", "@opentelemetry/resources": ">=3.0.0 <4.0.0", "@opentelemetry/sdk-logs": ">=3.0.0 <4.0.0", "@opentelemetry/sdk-metrics": ">=3.0.0 <4.0.0", "@opentelemetry/sdk-trace": ">=3.0.0 <4.0.0", "@opentelemetry/semantic-conventions": ">=1.33.0 <2.0.0", "effect": "^4.1.7" }, "optionalPeers": ["@opentelemetry/api", "@opentelemetry/resources", "@opentelemetry/sdk-logs", "@opentelemetry/sdk-metrics", "@opentelemetry/sdk-trace"] }, "sha512-D2ZzWXCmHn+mHH/X0C7G2TeWJsagQ9dWjA88QMFwowJvtB2ookjaUc8X+evD1In+N5YQ4FEklMTj+FUwvA0v5g=="],
 
-    "@effect/platform-browser": ["@effect/platform-browser@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-fvEGHHgsr4mJsLYkF+vCv+Uv5s1YtBzlUqcg5TNzxVA8WXEAkbOh4v/h1551VhtVai/3h0Pq9fkpJ1duBTxTnw=="],
+    "@effect/platform-browser": ["@effect/platform-browser@https://pkg.pr.new/Effect-TS/effect/@effect/platform-browser@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-xTO4hR2DkdxCj39ElaQI+4/gs4NP2sOr6jsmPbP5tiAVNOLZmm9bLlHRE7sMRZvicQLSt2eXS4S+BOxEWICOkg=="],
 
-    "@effect/platform-bun": ["@effect/platform-bun@4.1.7", "", { "dependencies": { "@effect/platform-node-shared": "4.1.7" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-UWWFcWhpjtV/A1EUBaIGqCghCIAZmKaJndjV2pHdv4M7Rz/mP+jGwaX5zApX6QYc1dz0CXLO0bkhovQGJI5Zhg=="],
+    "@effect/platform-bun": ["@effect/platform-bun@https://pkg.pr.new/Effect-TS/effect/@effect/platform-bun@4641c9c7", { "dependencies": { "@effect/platform-node-shared": "https://pkg.pr.new/Effect-TS/effect/@effect/platform-node-shared@4641c9c7f75cd101f291dffca586c552c4a8aeeb" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-SGzsQClOtpy90bN7ExmaiQNWoq81eq08GdzD6Mm5EjEn9yWkdF4+e4XzIqwkDrG/0LyQ09FU4Jjefj/1OL5Sxw=="],
 
-    "@effect/platform-node": ["@effect/platform-node@4.1.7", "", { "dependencies": { "@effect/platform-node-shared": "4.1.7", "undici": "^8.13.1" }, "peerDependencies": { "effect": "^4.1.7", "redis": ">=5.1.0 <7.0.0" } }, "sha512-+hWmfkd5QtfeDKdCnyf+Vs/XK6lnNCfwXWMXWb6YOAyhAQC6qBvHNR5Tx6Lkk8l33eL8xAalHexXF64jL8ABiQ=="],
+    "@effect/platform-node": ["@effect/platform-node@https://pkg.pr.new/Effect-TS/effect/@effect/platform-node@4641c9c7", { "dependencies": { "@effect/platform-node-shared": "https://pkg.pr.new/Effect-TS/effect/@effect/platform-node-shared@4641c9c7f75cd101f291dffca586c552c4a8aeeb", "undici": "^8.13.1" }, "peerDependencies": { "effect": "^4.1.7", "redis": ">=5.1.0 <7.0.0" } }, "sha512-lHRHTinH2n6eqYz1aznWQHhEqRL/MGSEf4kzeyV1+xiHGbfYfDSwnspSYXB/wnKNsnxsZYT5UcxU3Kiaia8/Hg=="],
 
-    "@effect/platform-node-shared": ["@effect/platform-node-shared@4.1.7", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.0" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw=="],
+    "@effect/platform-node-shared": ["@effect/platform-node-shared@https://pkg.pr.new/Effect-TS/effect/@effect/platform-node-shared@4641c9c7f75cd101f291dffca586c552c4a8aeeb", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.0" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-Jl/AJJRW7F79Fcdj5naOW2dw1IKoBEXJN1FqUPyk8WiqbGUFhb3NGr4TYvYuqyAfzH75cbdCovEhvrP7nE36Ww=="],
 
-    "@effect/sql-clickhouse": ["@effect/sql-clickhouse@4.1.7", "", { "dependencies": { "@clickhouse/client": "^1.25.0" }, "peerDependencies": { "@effect/platform-node": "^4.1.7", "effect": "^4.1.7" } }, "sha512-kNH26LJyErH1efQAVMTXfrZxY+XuzOEWxSnWlO5xIYGgUHi273UaWGvSRKZuQafe7YDBAuBAkABLDbnRFRajjw=="],
+    "@effect/sql-clickhouse": ["@effect/sql-clickhouse@https://pkg.pr.new/Effect-TS/effect/@effect/sql-clickhouse@4641c9c7", { "dependencies": { "@clickhouse/client": "^1.25.0" }, "peerDependencies": { "@effect/platform-node": "^4.1.7", "effect": "^4.1.7" } }, "sha512-m/Hf3AGZk/fXhag+cnE5lou9SQf69y2Meymy1tqOcqyustPyqRYakRWVnzhH8RJW3jTuHLrB1ueLHipAW2013w=="],
 
-    "@effect/sql-d1": ["@effect/sql-d1@4.1.7", "", { "dependencies": { "@cloudflare/workers-types": "^5.20261121.1" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-qv+D3+xktP+7vVlUKnNiX5NQhyu0nPtyHgtl/C0xMPrdWodiOZUCtCa6ciY0bjLSTPF1ZUjJLRaGOXxGH0h4Tw=="],
+    "@effect/sql-d1": ["@effect/sql-d1@https://pkg.pr.new/Effect-TS/effect/@effect/sql-d1@4641c9c7", { "dependencies": { "@cloudflare/workers-types": "^5.20261121.1" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-Rg6vhoayo6SSOk06+D2ZUHW5T18HEHjKgKn3UkQ4IkqG9/P9OENJExuTtTIjWbV+iOb6HCkS5SN/ijp7l+4htw=="],
 
-    "@effect/sql-libsql": ["@effect/sql-libsql@4.1.7", "", { "dependencies": { "@libsql/client": "^0.18.0" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-tFA9RTH9BupURZP+VHnwR6wISKCdKojY0/0/D9cYTtAMsx6zXn6QAcKp4p87kfr6Y1c1+CtX1HfBvPc7sTiyUw=="],
+    "@effect/sql-libsql": ["@effect/sql-libsql@https://pkg.pr.new/Effect-TS/effect/@effect/sql-libsql@4641c9c7", { "dependencies": { "@libsql/client": "^0.18.0" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-S3YE2+uRTb9YxyBaQb/P7tMub//Uwvjbqui84MhHH1cXtoOVmeQwhXQ2OcUpvwln0LvUyOoACqbzqOaHTBSXRg=="],
 
-    "@effect/sql-mssql": ["@effect/sql-mssql@4.1.7", "", { "dependencies": { "tedious": "^20.4.1" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-kgsOwticx3fgwNmRivxziH8m7Bi9rKEbl5sx09B2M2P1oGaxEMEfRU2qUydUbInYqVgL/c75kmF27T29sRtZ1w=="],
+    "@effect/sql-mssql": ["@effect/sql-mssql@https://pkg.pr.new/Effect-TS/effect/@effect/sql-mssql@4641c9c7", { "dependencies": { "tedious": "^20.4.1" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-IWYuaAs6lPVvN88pJLZUSQH/0hOGWxPARQCvMxpx5b78pKPBc6L8Y7nk/0T3ESSLBAfmXbto6YYOhRqZSUz24A=="],
 
-    "@effect/sql-mysql2": ["@effect/sql-mysql2@4.1.7", "", { "dependencies": { "mysql2": "^3.24.6" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-8FlMeQk2Oevh08IBnRZChP61dCZI/Paf7DNdj5LqnmKB+6zrfmz90qpuFVUdQk3+B2NJH/HbMuYvRyQvIO0jtA=="],
+    "@effect/sql-mysql2": ["@effect/sql-mysql2@https://pkg.pr.new/Effect-TS/effect/@effect/sql-mysql2@4641c9c7", { "dependencies": { "mysql2": "^3.24.6" }, "peerDependencies": { "effect": "^4.1.7" } }, "sha512-WmWnfcOYxVRxbjS5OwZFJBAzFJEq4yYnGh4xCNdPoCKSkVSdXiFK5FhMBbF1wiAn/V9T+BK5r5HJwhyxkksaYw=="],
 
-    "@effect/sql-pg": ["@effect/sql-pg@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-rVt9TItjhfxC7IURYpSD7J9tq4Ylvd2WgJO5zqMecnps4TgFjsUIAg+/T87dwLjV0nLlhKexlfpRAxrOEt4jhg=="],
+    "@effect/sql-pg": ["@effect/sql-pg@https://pkg.pr.new/Effect-TS/effect/@effect/sql-pg@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-/iQ9YYiNQZDnj04499SQ33FBXo4e9azhPDBkBmZGE1RgoMRR1c4FNheKgO/gQwhks6O6N6Xb92MH1OkxZ2M/gA=="],
 
-    "@effect/sql-sqlite-bun": ["@effect/sql-sqlite-bun@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-bnJAUku+uZy/CWdIwoI9ua89dSPl1sFh0HkZ8qGa6rcEtrSwM1Vw1gi7qJ7DhNsHpiuaqYHo8/IA9nu1qnJIgg=="],
+    "@effect/sql-sqlite-bun": ["@effect/sql-sqlite-bun@https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-bun@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-JjrI/y35V9I4YT1VI+j4p00yRZSnw9IKaCTNwxcP6hRxmya/sQmZ57ija1RQUUsS5IqzsGnGjxmrNSO1lDl86Q=="],
 
-    "@effect/sql-sqlite-do": ["@effect/sql-sqlite-do@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-V3UVSFU9Fkvb2eU4EnD0mAm5E9DwH7miuMxgBvHm2C5w23nSSw+GuBo7oQdJrzSBwX45l+O1L+MJlVgUW2jxgA=="],
+    "@effect/sql-sqlite-do": ["@effect/sql-sqlite-do@https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-do@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-sCcpY5yu1tcpu7muZ0zhzWlqdUH2JDN+D1QWcjumq+A/RP926x6GbzBmXvpOLKsKc9kVco8aUkFrbcK6MQO60g=="],
 
-    "@effect/sql-sqlite-node": ["@effect/sql-sqlite-node@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-xefsa1OXteTe4zJBFt0ze0B0lE7kHq6OYtyqqgACv8CzwEhuGw/0HDLrms3FbEr2ZDJn8t+HGtUQAjO5dvfcpA=="],
+    "@effect/sql-sqlite-node": ["@effect/sql-sqlite-node@https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-node@4641c9c7", { "peerDependencies": { "effect": "^4.1.7" } }, "sha512-7nP5pUyOkrf4Ji8iIXuIkAJ1b7lCkuFasADrtKym0F07qD0zv4yYubO1241StDBQyQjG4gnNdEF9wBpGsjOjXg=="],
 
-    "@effect/sql-sqlite-react-native": ["@effect/sql-sqlite-react-native@4.1.7", "", { "peerDependencies": { "@op-engineering/op-sqlite": ">=17.1.2 <19.0.0", "effect": "^4.1.7" } }, "sha512-hZt2I2SAxU93t1TqP1nNPGq1TjiJq8w9lB4WTkxQQ0rsTwmhiFRSEYrk3yTVKs1OE5H/RNI6VCqF6C86c/x4Og=="],
+    "@effect/sql-sqlite-react-native": ["@effect/sql-sqlite-react-native@https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-react-native@4641c9c7", { "peerDependencies": { "@op-engineering/op-sqlite": ">=17.1.2 <19.0.0", "effect": "^4.1.7" } }, "sha512-PbqxfonqBJwiXu1YZ+csNjX0LMeXLpXCtR9gyKYHxyY4/h4jT/zOt6aH/sy7wvycefwiX5s94KtnOqq0ruJ/bA=="],
 
-    "@effect/sql-sqlite-wasm": ["@effect/sql-sqlite-wasm@4.1.7", "", { "peerDependencies": { "@effect/wa-sqlite": ">=0.1.2 <0.2.0", "effect": "^4.1.7" } }, "sha512-vO0NJxpVODBLKtfcD4s//m/Op2jvTRJVpP2IZmpKKMXerwLfi4C/moWOnzVBAhjA8iquIBPMjqGvVP07Mahzrg=="],
+    "@effect/sql-sqlite-wasm": ["@effect/sql-sqlite-wasm@https://pkg.pr.new/Effect-TS/effect/@effect/sql-sqlite-wasm@4641c9c7", { "peerDependencies": { "@effect/wa-sqlite": ">=0.1.2 <0.2.0", "effect": "^4.1.7" } }, "sha512-5PYCP6B9LK2d9AGblrh/g3pw+TwZO6laNQ+wvGMqSyoawwxXqYrHhZe9oUn7UHKWaj/EGD80p0Uuylg+OxmTSw=="],
 
-    "@effect/vitest": ["@effect/vitest@4.1.7", "", { "peerDependencies": { "effect": "^4.1.7", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw=="],
+    "@effect/vitest": ["@effect/vitest@https://pkg.pr.new/Effect-TS/effect/@effect/vitest@4641c9c7", { "peerDependencies": { "effect": "^4.1.7", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-JM9srinrCpiVrBFc9p3vdkFZmdylJISIAh63/PcjM18OAKa6RZd8jsZSJMWw9fjgJ5a4U2CcwdmYHjFNiVlzsg=="],
 
     "@effect/wa-sqlite": ["@effect/wa-sqlite@0.1.2", "", {}, "sha512-2JvJ9BDkBOwfeY/gXsC0XwEKC0AwisP2W5ABJ6mx14QyXTK12MGDIybDlHieuZt1TEFSMiKfpg7yyqyRWRooJQ=="],
 
@@ -288,6 +288,8 @@
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
 
     "@sinclair/typebox": ["@sinclair/typebox@0.27.12", "", {}, "sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g=="],
+
+    "@solidjs/signals": ["@solidjs/signals@2.0.4", "", {}, "sha512-U/Z0DOsoJO18Wsw/5piSrJhtj85nMOOD/ldn8ZP+CCA5RVcu4GDheNTOECOZwxCS+l7BVIzIakToJC91Q6lMXQ=="],
 
     "@tsrs/darwin-arm64": ["@tsrs/darwin-arm64@7.1.0-beta.tsrs4", "", { "os": "darwin", "cpu": "arm64" }, "sha512-Be1McQGyHipWIjnkvytZmh7Wi4YVATvTfiEuPX34kfk+W7QCtTdUUHnuLZ7bzwy8LgL9VDCmyvQtWiF3MENxBQ=="],
 
@@ -477,7 +479,7 @@
 
     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
 
-    "effect": ["effect@4.1.7", "", {}, "sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing=="],
+    "effect": ["effect@https://pkg.pr.new/Effect-TS/effect/effect@4641c9c7", {}, "sha512-fjBKtOHma9jMaabYhHiozNTs+IvTSt9HPcSCGSKSMACzXsDk/a6t4CEgJUd1fA0sZQdK37GJkXsoVIp2DKjRLg=="],
 
     "electron-to-chromium": ["electron-to-chromium@1.5.492", "", {}, "sha512-4uMs7omhajKiud0GqALLTazS/zyvHLTLmDWVTR+e6BnyJo5bSNrph/JoRWEFJJmY75ct9hCiSGsbFF9fLe5gDw=="],
 
@@ -765,9 +767,9 @@
 
     "serialize-error": ["serialize-error@2.1.0", "", {}, "sha512-ghgmKt5o4Tly5yEG/UJp8qTd0AN7Xalw4XBtDEKP655B699qMEtra1WlXeE6WIvdEG481JvRxULKsInq/iNysw=="],
 
-    "seroval": ["seroval@1.6.12", "", {}, "sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg=="],
+    "seroval": ["seroval@1.8.3", "", {}, "sha512-9rx30nsFFRbzDx6Vdky87kv0S2/IGXhWwd8qH6V2O2/cdbtBNChE0qemRW+lFAN4uOPOgMbAw5cSsW/L6o9wIw=="],
 
-    "seroval-plugins": ["seroval-plugins@1.6.12", "", { "peerDependencies": { "seroval": "^1.0" } }, "sha512-+reiwp/lYxiyctSrdvX7OQ1YLrcbWYgBiZrhSFL+V43b0/DGRLNVSDyZINbQe+tWplPOI2fw2dPrdv6hcc09kQ=="],
+    "seroval-plugins": ["seroval-plugins@1.8.0", "", { "peerDependencies": { "seroval": "^1.8.0" } }, "sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg=="],
 
     "serve-static": ["serve-static@1.16.3", "", { "dependencies": { "encodeurl": "~2.0.0", "escape-html": "~1.0.3", "parseurl": "~1.3.3", "send": "~0.19.1" } }, "sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA=="],
 
@@ -779,7 +781,7 @@
 
     "shell-quote": ["shell-quote@1.12.0", "", {}, "sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q=="],
 
-    "solid-js": ["solid-js@1.9.20", "", { "dependencies": { "csstype": "^3.1.0", "seroval": "~1.6.11", "seroval-plugins": "~1.6.8" } }, "sha512-7zEbPxRU5/hHX8O/rYtQ34p/wq44w09gv0u4+myOW5Ode8unKhoG5FbcGlqRXKqqDuDW9yOJ1OXoHgUUl/1f3Q=="],
+    "solid-js": ["solid-js@2.0.4", "", { "dependencies": { "@solidjs/signals": "^2.0.4", "seroval": "^1.8.0", "seroval-plugins": "^1.8.0" } }, "sha512-RaBVDtzYGgQEAcMa9QgyT8UdzOayFgXJ1w1/f8vz7aoeF5tQDZwrHLfM1PDTIuprb8RdMWFGZwwyKCXtXEUX0w=="],
 
     "source-map": ["source-map@0.5.7", "", {}, "sha512-LbrmJOMUSdEVxIKvdcJzQC+nQhe8FUZQTXQy6+I75skNgn3OoQ0DZA8YnFa7gp8tqtL3KPf1kmo0R5DoApeSGQ=="],
 

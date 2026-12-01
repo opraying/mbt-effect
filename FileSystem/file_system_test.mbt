@@ -208,7 +208,11 @@ extern "js" fn make_strict_fs_spy(
   #|       return okUnit;
   #|     },
   #|     glob: (_pattern, opts) => {
-  #|       checkBool("glob", "dot", opts);
+  #|       const r = opts?.root;
+  #|       if (r !== undefined && typeof r !== "string") {
+  #|         throw new TypeError(`glob: options.root expected string|undefined, got ${typeof r}`);
+  #|       }
+  #|       log.push(`glob.root=${r === undefined ? "undefined" : r}`);
   #|       return okEmptyArr;
   #|     },
   #|     makeDirectory: (_path, opts) => {
@@ -252,7 +256,7 @@ test "B2 absent optional Bool flags cross JS boundary as undefined (never -1)" {
       // All Bool? flags omitted -> must arrive as JS `undefined`, NEVER `-1`!
       fs.access("/a").bind(g)
       fs.copy("/a", "/b").bind(g)
-      let _ = fs.glob("*.mbt").bind(g)
+      let _ = fs.glob(@FileSystem.Input::from_pattern("*.mbt")).bind(g)
       fs.make_directory("/d").bind(g)
       let _ = fs.read_directory("/d").bind(g)
       fs.remove("/d").bind(g)
@@ -260,7 +264,9 @@ test "B2 absent optional Bool flags cross JS boundary as undefined (never -1)" {
       // Explicit true / false flags -> must arrive as strict JS booleans.
       fs.access("/a", ok=true, readable=false, writable=true).bind(g)
       fs.copy("/a", "/b", overwrite=false, preserve_timestamps=true).bind(g)
-      let _ = fs.glob("*.mbt", root="/r", dot=false).bind(g)
+      let _ = fs
+        .glob(@FileSystem.Input::from_pattern("*.mbt"), root="/r")
+        .bind(g)
       fs.make_directory("/d", recursive=false).bind(g)
       let _ = fs.read_directory("/d", recursive=true).bind(g)
       fs.remove("/d", recursive=false, force=true).bind(g)
@@ -270,13 +276,36 @@ test "B2 absent optional Bool flags cross JS boundary as undefined (never -1)" {
   assert_true(run(fs, program) is Success(_))
   assert_eq(Array::from_fixed_array(read_js_log(log)), [
     "access.ok=undefined", "access.readable=undefined", "access.writable=undefined",
-    "copy.overwrite=undefined", "copy.preserveTimestamps=undefined", "glob.dot=undefined",
+    "copy.overwrite=undefined", "copy.preserveTimestamps=undefined", "glob.root=undefined",
     "makeDirectory.recursive=undefined", "readDirectory.recursive=undefined", "remove.recursive=undefined",
     "remove.force=undefined", "watch.recursive=undefined", "access.ok=true", "access.readable=false",
     "access.writable=true", "copy.overwrite=false", "copy.preserveTimestamps=true",
-    "glob.dot=false", "makeDirectory.recursive=false", "readDirectory.recursive=true",
+    "glob.root=/r", "makeDirectory.recursive=false", "readDirectory.recursive=true",
     "remove.recursive=false", "remove.force=true", "watch.recursive=true",
   ])
+}
+
+///|
+test "PathFilter and IgnoreFile builders match gitignore and select patterns" {
+  let gi = @FileSystem.ignore_file_gitignore(
+    "node_modules/\n*.log\n!keep.log\n",
+  )
+  assert_true(gi.excludes("node_modules", directory=true))
+  assert_true(gi.excludes("src/debug.log"))
+  assert_false(gi.excludes("keep.log"))
+  let sel = @FileSystem.path_filter_select(
+    @FileSystem.PathFilterRules::from_patterns(["**/*.mbt", "!**/*_test.mbt"]),
+    dot=false,
+  )
+  assert_false(sel.excludes("src/app.mbt"))
+  assert_true(sel.excludes("src/app_test.mbt"))
+  let restricted = @FileSystem.Input::from_filter(sel).restrict(
+    @FileSystem.Input::from_filter(gi),
+  )
+  assert_false(restricted.excludes("src/app.mbt"))
+  assert_true(restricted.excludes("node_modules/pkg/a.mbt"))
+  let empty = @FileSystem.PathFilter::empty()
+  assert_false(empty.excludes("anything.txt"))
 }
 
 ///|

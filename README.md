@@ -2,24 +2,24 @@
 
 Effect (TypeScript, v4) for MoonBit. MoonBit compiles to JavaScript, and an `@Effect.Effect[A, E, R]` **is** an Effect v4 object with statically checked value (`A`), error (`E`), and capability requirements (`R`). There is no second runtime.
 
-It is built for applications where MoonBit and TypeScript are both first-party languages: MoonBit code owns the entire `effect@4.1.7` and `@effect/*@4.1.7` ecosystem without a line of glue TypeScript, and the build is `mbt -> js + d.ts`.
+It is built for applications where MoonBit and TypeScript are both first-party languages: MoonBit code owns the entire `effect` and `@effect/*` ecosystem (pinned to `Effect-TS/effect` snapshot `4641c9c7`; UI subpaths `effect/ui/*` are owned by `opraying/effect-ui`) without a line of glue TypeScript, and the build is `mbt -> js + d.ts`.
 
 ## Platform requirements
 
 - **MoonBit (`moon` / `moonc` v0.10.22)** with the JS backend (`supported_targets = "js"`)
-- **Node.js 22+** or **Bun** to run compiled JS and install npm `effect@4.1.7` / `@effect/*` packages
+- **Node.js 22+** or **Bun** to run compiled JS and install npm `effect` / `@effect/*` packages (`Effect-TS/effect@4641c9c7`)
 - **Hermes bytecode compiler (`hermesc`, optional)**: via `$HERMESC`, `$HERMES_KIT_DIR/bin/hermesc`, or `PATH` for `.hbc` v100 emission
 
 ## Quick Start
 
 ### Using `opraying/effect` as a consumer
 
-Add `opraying/effect` in `moon.mod` (or resolve an unpacked SDK tarball via `moon.work`), and ensure `effect` (`4.1.7`) is installed in your JS host `node_modules/`:
+Add `opraying/effect` in `moon.mod` (or resolve an unpacked SDK tarball via `moon.work`), and ensure `effect` (`https://pkg.pr.new/Effect-TS/effect/effect@4641c9c7`) is installed in your JS host `node_modules/`:
 
 ```
 // moon.mod
 import {
-  "opraying/effect@0.4.4",
+  "opraying/effect@0.8.0",
 }
 ```
 
@@ -51,7 +51,7 @@ direnv allow                        # or: nix develop
 ./scripts/effect-build.sh check     # one 0-warning moon check --deny-warn --target js
 ./scripts/effect-build.sh test      # debug runtime test suite (add --release for release ABI)
 ./scripts/effect-build.sh example   # app, workbench, combinators, module + tsc
-./scripts/test-sdk-consumer.sh      # unpack _release/effect-0.4.4.tar.gz and verify consumer build
+./scripts/test-sdk-consumer.sh      # unpack _release/effect-0.8.0.tar.gz and verify consumer build
 ./scripts/ci.sh                     # full pre-PR / release gate
 ```
 
@@ -116,7 +116,7 @@ let stream : @Stream.Stream[String, @Effect.NoError, @Effect.NoEnv] =
 
 ## Packages
 
-61 public packages covering all **26/26** `effect@4.1.7` subpath domains and all **24/24** official `@effect/*@4.1.7` packages:
+61 public packages covering all **26/26** non-UI `effect` (`4641c9c7`) subpath domains (excluding `effect/ui/*`, owned by `opraying/effect-ui`) and all **24/24** official `@effect/*` packages:
 
 | Package | What |
 | --- | --- |
@@ -179,7 +179,7 @@ No TypeScript and no JavaScript is generated into the repository; `examples/modu
 
 ## Status
 
-`v0.4.4` — 61 public packages covering all 26 `effect@4.1.7` domains and all 24 official `@effect/*@4.1.7` packages via a single semantic generator (`scripts/gen-effect.mjs` + `scripts/tsrs-ir.mjs`), ABI-linted (`scripts/check-extern-abi.mjs`) with zero warnings on `moonc v0.10.22` and zero `@ffi.Js` leaks across public `.mbti` interfaces.
+`v0.8.0` — 61 public packages covering all 26 non-UI `effect` (`Effect-TS/effect@4641c9c7`) domains (incl. `Supervisor`, `PathFilter`, `IgnoreFile`, `HttpApiClient.fromGroup`, `Yaml.stringify`/`parseAll`, `McpServer.toolSource`, `Sql*.batch`) and all 24 official `@effect/*` packages via a single semantic generator (`scripts/gen-effect.mjs` + `scripts/tsrs-ir.mjs` IR v10), ABI-linted (`scripts/check-extern-abi.mjs`) with zero warnings on `moonc v0.10.22` and zero `@ffi.Js` leaks across public `.mbti` interfaces.
 
 ## License
 

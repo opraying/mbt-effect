@@ -2,6 +2,24 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.8.0 — 2026-12-01
+
+### Changed
+- **Breaking**: Upgraded `effect` and all 24 `@effect/*` packages to unified `Effect-TS/effect` snapshot `4641c9c7` (`https://pkg.pr.new/Effect-TS/effect/<pkg>@4641c9c7`) and regenerated all 61 packages:
+  - `FileSystem::glob` now accepts `@FileSystem.Input` (`effect/PathFilter.Input`, constructed via `Input::from_pattern`, `Input::from_patterns`, `Input::from_filter`, `Input::from_rules`) with `root? : String`, matching upstream `effect/FileSystem` (`dot` moved to `path_filter_select`).
+  - `Http.Cookies::cookies` now returns `Array[Cookie]` instead of `Map[String, Cookie]`.
+  - Removed `@AtomSolid.hooks_use_atom_resource` and `ResourceReturn` (removed upstream in `@effect/atom-solid/Hooks`).
+  - Updated optional parameters on `Effect.layer_fork_memo_map_unsafe`, `EventLog.layer` (`replay?`), `Observe.otlp_tracer_*` / `OtlpOptions::make` (`sampler?` / `tracer_sampler?`), and `Rpc.server_layer_protocol_stdio` (`on_stdin_end?`).
+- Excluded `effect/ui/*` and `effect/ui/kit/*` subpaths in `scripts/tsrs-ir.mjs` and `scripts/check-parity.mjs` (all UI bindings are owned by `opraying/effect-ui`).
+
+### Added
+- **`effect/Supervisor` (`Effect`)**: Generated `Supervisor` (`UpstreamReference`), `supervisor_override`, `supervisor_combine`, `supervisor_layer`, and `Effect::with_supervisor`, plus typed `Supervisor::make` / `Supervisor::noop` and `BlockedOn` (`Effect/supervisor.mbt`).
+- **`effect/PathFilter` & `effect/IgnoreFile` (`FileSystem`)**: Generated `PathFilter`, `ExcludeRule`, `IncludeRule`, `path_filter_*`, `ignore_file_gitignore`, and `ignore_file_dockerignore`, plus typed `Input::from_*`, `PathFilterRules::from_*`, `Rule::from_*`, and `PathFilter::empty` (`FileSystem/path_filter.mbt`).
+- **New `Effect-TS/effect@4641c9c7` APIs & builders**: `HttpApi.client_from_group` (`HttpApiClient.fromGroup`), `Encoding.yaml_{parse_all,stringify,stringify_all}`, `Mcp.server_{register_tool_source,tool_source}` + `ToolSourceOptions::make`, `SqlPg.PgConnection::batch` + `BatchStatement::make`, `Sql*::batch`, `Rpc.server_make_protocol_stdio`, and `State.Semaphore::with_permits_traced`.
+
+### Fixed
+- **`Http/server.mbt` & `Rpc/rpc.mbt` overlay provenance**: Removed duplicate `#module("effect/http/HttpClientRequest") ... = "toWeb"` extern in `Http/server.mbt` (delegating to generated `ffi_http_client_request_to_web`) and tagged `RpcGroup::to_http_router_layer` as `**Extension**` so generated `HttpClientRequest::to_web` and `Rpc.server_layer_http` remain intact.
+
 ## v0.7.2 — 2026-11-30
 
 ### Added

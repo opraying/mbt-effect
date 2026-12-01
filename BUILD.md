@@ -6,7 +6,7 @@ Architecture invariants and "Do not" rules live in [`AGENTS.md`](AGENTS.md); the
 ## 1. Prerequisites & Environment
 
 - **MoonBit toolchain (`moon` / `moonc` v0.10.22)** and **Node.js (>= 22)** / **Bun**: provided reproducibly by `flake.nix`.
-- **JS runtime & AST dependencies** (`effect@4.1.7`, `typescript@7.x`, `tsrs@7.1.0-beta.tsrs4`, `@effect/*@4.1.7`, `rolldown`): pinned via `bun.lock` and installed into `node_modules/`.
+- **JS runtime & AST dependencies** (`effect` + 24 `@effect/*` pinned to `Effect-TS/effect@4641c9c7` via `pkg.pr.new`, `typescript@7.x`, `tsrs@7.1.0-beta.tsrs4`, `rolldown`): pinned via `bun.lock` and installed into `node_modules/`.
 - **Hermes bytecode compiler (`hermesc`, optional)**: resolved in order from `$HERMESC`, `$HERMES_KIT_DIR/bin/hermesc`, or `PATH`. When absent, `./scripts/effect-build.sh hermes` still bundles and executes the bare-VM 4-global check (`console`, `setTimeout`, `TextEncoder`, `TextDecoder`) and skips only `.hbc` emission.
 
 ```bash
@@ -98,7 +98,7 @@ Write `ServiceTag`, `Has*` proofs, accessors, and `impl Has*` for environment st
 
 ### 3.3 Effect Ecosystem Binding Generator (`gen-effect`)
 
-`scripts/gen-effect.mjs` reads `tsrs` semantic IR v8 (`_build/tsrs-ir.json`) extracted from `effect@4.1.7` and all 24 `@effect/*` packages, then emits formatted MoonBit bindings per package (`ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt`):
+`scripts/gen-effect.mjs` reads `tsrs` semantic IR v10 (`_build/tsrs-ir.json`) extracted from `effect` (`4641c9c7`, excluding `effect/ui/*` which is owned by `opraying/effect-ui`) and all 24 `@effect/*` packages, then emits formatted MoonBit bindings per package (`ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt`):
 
 - `#external pub type <S>`, `ServiceTag`, `Has<S>`, `impl Has<S> for @Effect.Provided[<S>]`, and typed methods (`Effect`, `Stream`, `Sink`, `Option`, sync) with automatic `R : @Effect.HasScope` propagation.
 - **393 auto-generated data-record getters** across 150 `#external` handle types from IR v8 `returnFields` (with 42 curated `Int32` integer-contract getters in `INT32_RETURN_FIELD_TABLE` and strict multi-owner declaration checking enforced by `ambiguous-getter-owner = 0`).

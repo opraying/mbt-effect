@@ -57,6 +57,10 @@ pub fn byte_size_zettabytes(Int64) -> ByteSize
 
 pub fn[E, R : HasFileSystem] file_system() -> @Effect.Effect[FileSystem, E, R]
 
+pub fn ignore_file_dockerignore(String) -> Result[PathFilter, ParseError]
+
+pub fn ignore_file_gitignore(String, scope? : String) -> PathFilter
+
 pub fn[E, RIn] layer(FileSystem) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn]
 
 pub fn[E, RIn] layer_noop(FileSystemFileSystem) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn]
@@ -64,6 +68,16 @@ pub fn[E, RIn] layer_noop(FileSystemFileSystem) -> @Effect.Layer[@Effect.Provide
 pub fn make(FileSystemImpl) -> FileSystem
 
 pub fn memory(files? : Map[String, String], bytes? : Map[String, Bytes]) -> FileSystem
+
+pub fn path_filter_exclude(match_~ : (String, Bool) -> Bool, matches_below? : (String) -> Bool, directory_only? : Bool, scope? : String, subtree? : String, dot? : Bool) -> ExcludeRule
+
+pub fn path_filter_from_input(Input) -> PathFilter
+
+pub fn path_filter_include_(match_~ : (String, Bool) -> Bool, matches_below? : (String) -> Bool, directory_only? : Bool, scope? : String, subtree? : String, dot? : Bool) -> IncludeRule
+
+pub fn[A] path_filter_is_path_filter(A) -> Bool
+
+pub fn path_filter_select(PathFilterRules, dot? : Bool) -> PathFilter
 
 pub fn[R] platform_error_bad_argument(module_~ : String, method_~ : String, description? : String) -> @Effect.Effect[Unit, PlatformError, R]
 
@@ -152,6 +166,13 @@ pub fn DirectoryEntry::name(Self) -> String
 pub fn DirectoryEntry::type_(Self) -> Type
 
 #external
+pub type ExcludeRule
+pub fn ExcludeRule::directory_only(Self) -> Bool
+pub fn ExcludeRule::scope(Self) -> Array[String]
+pub fn ExcludeRule::subtree(Self) -> String
+pub fn ExcludeRule::tag(Self) -> String
+
+#external
 pub type File
 pub fn[R] File::read_alloc(Self, Int32, position? : Int64) -> @Effect.Effect[Bytes?, PlatformError, R]
 pub fn[R] File::read_bytes(Self, Int32, position? : Int64) -> @Effect.Effect[Bytes, PlatformError, R]
@@ -193,7 +214,7 @@ pub fn[R] FileSystem::chown(Self, String, Int32, Int32) -> @Effect.Effect[Unit, 
 pub fn[R] FileSystem::copy(Self, String, String, overwrite? : Bool, preserve_timestamps? : Bool) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::copy_file(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::exists(Self, String) -> @Effect.Effect[Bool, PlatformError, R]
-pub fn[R] FileSystem::glob(Self, String, root? : String, exclude? : ArrayView[String], dot? : Bool) -> @Effect.Effect[Array[String], PlatformError, R]
+pub fn[R] FileSystem::glob(Self, Input, root? : String) -> @Effect.Effect[Array[String], PlatformError, R]
 pub fn[R] FileSystem::link(Self, String, String) -> @Effect.Effect[Unit, PlatformError, R]
 pub fn[R] FileSystem::lstat(Self, String) -> @Effect.Effect[FileInfo, PlatformError, R]
 pub fn[R] FileSystem::make_directory(Self, String, recursive? : Bool, mode? : Int32) -> @Effect.Effect[Unit, PlatformError, R]
@@ -232,6 +253,25 @@ pub type FileSystemImpl
 pub type FormatOptions
 pub fn FormatOptions::from_json(@json.Json) -> Self
 
+#external
+pub type IncludeRule
+pub fn IncludeRule::directory_only(Self) -> Bool
+pub fn IncludeRule::scope(Self) -> Array[String]
+pub fn IncludeRule::subtree(Self) -> String
+pub fn IncludeRule::tag(Self) -> String
+
+#external
+pub type Input
+pub fn Input::concat(Self, Self) -> PathFilter
+pub fn Input::from_filter(PathFilter) -> Self
+pub fn Input::from_pattern(String) -> Self
+pub fn Input::from_patterns(ArrayView[String]) -> Self
+pub fn Input::from_rules(ArrayView[Rule]) -> Self
+pub fn Input::restrict(Self, Self) -> PathFilter
+
+#external
+pub type Match
+
 #derive(Eq, @debug.Debug)
 pub(all) enum OpenFlag {
   A
@@ -253,6 +293,25 @@ pub fn OpenFlag::to_repr(Self) -> @debug.Repr
 pub fn OpenFlag::to_string(Self) -> String
 pub impl Show for OpenFlag
 
+#external
+pub type ParseError
+
+#external
+pub type PathFilter
+pub fn PathFilter::default_(Self) -> String
+pub fn PathFilter::empty() -> Self
+pub fn PathFilter::excludes(Self, String, directory? : Bool) -> Bool
+pub fn PathFilter::make(ArrayView[Rule]) -> Self
+pub fn PathFilter::match_(Self, String, directory? : Bool) -> Match
+pub fn PathFilter::restrictions(Self) -> Array[Self]
+pub fn PathFilter::rules(Self) -> Array[Rule]
+
+#external
+pub type PathFilterRules
+pub fn PathFilterRules::from_pattern(String) -> Self
+pub fn PathFilterRules::from_patterns(ArrayView[String]) -> Self
+pub fn PathFilterRules::from_rules(ArrayView[Rule]) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Reason {
   AlreadyExists
@@ -273,6 +332,11 @@ pub fn Reason::from_name(String) -> Self
 pub fn Reason::name(Self) -> String
 pub fn Reason::not_equal(Self, Self) -> Bool
 pub fn Reason::to_repr(Self) -> @debug.Repr
+
+#external
+pub type Rule
+pub fn Rule::from_exclude(ExcludeRule) -> Self
+pub fn Rule::from_include(IncludeRule) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SeekMode {

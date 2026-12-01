@@ -1711,9 +1711,7 @@ pub fn RpcServerOptionsHandle::http(
 /// `@Http.RouterLayer::merge` and converted to an edge/web handler via
 /// `@Http.RouterLayer::to_web_handler`.
 ///
-/// - **Upstream**: `effect/rpc/RpcServer.layerHttp`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcServer#layerHttp
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1089
+/// - **Extension**: Composable `@Http.RouterLayer` wrapper over `effect/rpc/RpcServer.layerHttp`.
 pub fn[E, RIn] RpcGroup::to_http_router_layer(
   self : RpcGroup,
   path~ : String = "/rpc",

@@ -260,7 +260,7 @@ pub fn[A] is_effect(A) -> Bool
 
 pub fn[R, E, RIn] layer_effect_context(Effect[Context, E, R]) -> Layer[NoEnv, E, RIn]
 
-pub fn layer_fork_memo_map_unsafe(MemoMap) -> MemoMap
+pub fn layer_fork_memo_map_unsafe(MemoMap, options? : LayerOptionsHandle) -> MemoMap
 
 pub fn[A] layer_is_layer(A) -> Bool
 
@@ -445,6 +445,12 @@ pub fn[E, R : HasStackTrace] stack_trace() -> Effect[StackTrace, E, R]
 pub fn[A, E, R] succeed(A) -> Effect[A, E, R]
 
 pub fn[A, E, R] succeed_some(A) -> Effect[A?, E, R]
+
+pub fn supervisor_combine(Supervisor, Supervisor) -> Supervisor
+
+pub fn[E, RIn] supervisor_layer(Supervisor) -> Layer[NoEnv, E, RIn]
+
+pub fn[E, R] supervisor_override() -> Effect[Supervisor?, E, R]
 
 pub fn[A, E, R] sync(() -> A) -> Effect[A, E, R]
 
@@ -668,6 +674,9 @@ pub fn[Req, Res, E, R] BatchResolver::never() -> Self[Req, Res, E, R]
 pub fn[Req, Res, E, R, D : ToDuration] BatchResolver::set_delay(Self[Req, Res, E, R], D) -> Self[Req, Res, E, R]
 pub fn[Req, Res, E, R, E2, R2] BatchResolver::with_cache(Self[Req, Res, E, R], capacity~ : Int32, strategy? : CacheStrategy) -> Effect[Self[Req, Res, E, R], E2, R2]
 pub fn[Req, Res, E, R] BatchResolver::with_span(Self[Req, Res, E, R], String) -> Self[Req, Res, E, R]
+
+#external
+pub type BlockedOn
 
 #external
 pub type Cache
@@ -1122,6 +1131,7 @@ pub fn[A, E : Error, R] Effect::widen(Self[A, E, R]) -> Self[A, Error, R]
 pub fn[A, E : Error, R] Effect::widen_error(Self[A, E, R]) -> Self[A, Error, R]
 pub fn[A, E, R] Effect::with_parent_span(Self[A, E, R], AnySpan, options? : TraceOptions) -> Self[A, E, R]
 pub fn[A, E, R : HasScope] Effect::with_span_scoped(Self[A, E, R], String, attributes? : Map[String, @json.Json], root? : Bool, kind? : String, sampled? : Bool, level? : LogLevel) -> Self[A, E, R]
+pub fn[A, E, R] Effect::with_supervisor(Self[A, E, R], Supervisor) -> Self[A, E, R]
 #alias("_[_]")
 pub async fn[A, E : Error, R] Effect::yield_(Self[A, E, R], Gen[E, R]) -> A raise E
 pub fn[A, B, E, R] Effect::zip(Self[A, E, R], Self[B, E, R]) -> Self[(A, B), E, R]
@@ -1466,6 +1476,9 @@ pub fn[K, D : ToDuration] LayerMapOptions::with_idle_time_to_live_fn(Self, (K) -
 
 #external
 pub type LayerMapServiceOut
+
+#external
+pub type LayerOptionsHandle
 
 #external
 pub type LayerRef
@@ -1856,6 +1869,16 @@ pub impl ServiceTag for StackTrace
 
 #external
 pub type Success
+
+#external
+pub type Supervisor
+pub fn Supervisor::from_raw_ref_value(RawRefValue) -> Self?
+pub fn Supervisor::make(on_start? : (Fiber[Unit, Error], Fiber[Unit, Error]?) -> Unit, on_end? : (Fiber[Unit, Error], ExitRaw) -> Unit, on_block? : (Fiber[Unit, Error], BlockedOn?) -> Unit, on_unblock? : (Fiber[Unit, Error]) -> Unit) -> Self
+pub fn Supervisor::noop() -> Self
+pub fn[A, E, R] Supervisor::provide(Effect[A, E, R], Self) -> Effect[A, E, R]
+pub fn Supervisor::reference_id() -> String
+pub fn Supervisor::to_raw_ref_value(Self) -> RawRefValue
+pub impl UpstreamReference for Supervisor
 
 #external
 pub type SynchronizedRef

@@ -67,6 +67,7 @@ pub fn[R] MigratorOptions::make(@Effect.Effect[Array[@Sql.ResolvedMigration], @E
 pub type MssqlClient
 pub fn[E, R] MssqlClient::after_commit(Self, @Effect.Effect[Unit, @Effect.NoError, R]) -> @Effect.Effect[Unit, E, R]
 pub fn MssqlClient::and_(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
+pub fn[S, R] MssqlClient::batch(Self, S) -> @Effect.Effect[MssqlClientBatchResult, @Sql.SqlError, R]
 pub fn[R] MssqlClient::call(Self, ProcedureWithValues) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], @Sql.SqlError, R]
 pub fn MssqlClient::csv(Self, ArrayView[@Sql.Fragment]) -> @Sql.Fragment
 pub fn[V] MssqlClient::in_(Self, ArrayView[V]) -> @Sql.ArrayHelper
@@ -87,6 +88,9 @@ pub fn MssqlClient::update_values(Self, ArrayView[Map[String, @json.Json]], Stri
 pub fn[A, E : Error, R] MssqlClient::with_transaction(Self, @Effect.Effect[A, E, R]) -> @Effect.Effect[A, Error, R]
 pub fn MssqlClient::without_transforms(Self) -> MssqlClientWithoutTransformsOut
 pub impl @Effect.ServiceTag for MssqlClient
+
+#external
+pub type MssqlClientBatchResult
 
 #external
 pub type MssqlClientConfig
