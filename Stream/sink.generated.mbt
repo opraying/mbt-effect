@@ -1,0 +1,1 @@
+../generated/Stream/sink.generated.mbt

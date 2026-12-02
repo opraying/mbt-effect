@@ -1,0 +1,1 @@
+../generated/PlatformBrowser/browser_worker.generated.mbt

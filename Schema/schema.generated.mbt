@@ -1,0 +1,1 @@
+../generated/Schema/schema.generated.mbt

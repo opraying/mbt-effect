@@ -1,0 +1,1 @@
+../generated/AtomReact/scoped_atom.generated.mbt

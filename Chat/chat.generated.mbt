@@ -1,0 +1,1 @@
+../generated/Chat/chat.generated.mbt

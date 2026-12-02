@@ -1,0 +1,1 @@
+../generated/PlatformBrowser/indexed_db.generated.mbt

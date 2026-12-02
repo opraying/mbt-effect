@@ -1,0 +1,1 @@
+../generated/AiAnthropic/anthropic_workload_identity.generated.mbt

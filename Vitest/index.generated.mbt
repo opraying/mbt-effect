@@ -1,0 +1,1 @@
+../generated/Vitest/index.generated.mbt

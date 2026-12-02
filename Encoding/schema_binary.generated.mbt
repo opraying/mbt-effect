@@ -1,0 +1,1 @@
+../generated/Encoding/schema_binary.generated.mbt

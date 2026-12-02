@@ -1,0 +1,1 @@
+../generated/Effect/resource.generated.mbt

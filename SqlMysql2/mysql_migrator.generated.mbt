@@ -1,0 +1,1 @@
+../generated/SqlMysql2/mysql_migrator.generated.mbt

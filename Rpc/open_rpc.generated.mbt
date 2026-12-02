@@ -1,0 +1,1 @@
+../generated/Rpc/open_rpc.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Cli/prompt.generated.mbt

@@ -1,0 +1,1 @@
+../generated/AtomReact/registry_context.generated.mbt

@@ -1,0 +1,1 @@
+../generated/SqlMysql2/types.generated.mbt

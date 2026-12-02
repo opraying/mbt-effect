@@ -1,0 +1,1 @@
+../generated/Path/path.generated.mbt

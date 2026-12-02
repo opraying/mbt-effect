@@ -1,0 +1,1 @@
+../generated/Cluster/snowflake.generated.mbt

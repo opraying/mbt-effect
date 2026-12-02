@@ -1,0 +1,1 @@
+../generated/Cluster/message_storage.generated.mbt

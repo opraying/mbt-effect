@@ -1,0 +1,1 @@
+../generated/Effect/effect.generated.mbt

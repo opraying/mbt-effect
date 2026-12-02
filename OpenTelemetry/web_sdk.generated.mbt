@@ -1,0 +1,1 @@
+../generated/OpenTelemetry/web_sdk.generated.mbt

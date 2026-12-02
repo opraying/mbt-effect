@@ -1,0 +1,1 @@
+../generated/EventLog/event_log_session_auth.generated.mbt

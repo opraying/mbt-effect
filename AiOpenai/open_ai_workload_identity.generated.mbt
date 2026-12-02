@@ -1,0 +1,1 @@
+../generated/AiOpenai/open_ai_workload_identity.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Cluster/sharding_registration_event.generated.mbt

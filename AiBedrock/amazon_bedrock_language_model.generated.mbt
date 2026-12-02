@@ -1,0 +1,1 @@
+../generated/AiBedrock/amazon_bedrock_language_model.generated.mbt

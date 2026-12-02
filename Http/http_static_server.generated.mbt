@@ -1,0 +1,1 @@
+../generated/Http/http_static_server.generated.mbt

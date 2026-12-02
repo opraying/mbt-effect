@@ -1,0 +1,1 @@
+../generated/Observe/otlp_resource.generated.mbt

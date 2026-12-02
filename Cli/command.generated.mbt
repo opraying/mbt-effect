@@ -1,0 +1,1 @@
+../generated/Cli/command.generated.mbt

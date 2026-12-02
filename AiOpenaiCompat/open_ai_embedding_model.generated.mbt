@@ -1,0 +1,1 @@
+../generated/AiOpenaiCompat/open_ai_embedding_model.generated.mbt

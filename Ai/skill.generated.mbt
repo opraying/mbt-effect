@@ -1,0 +1,1 @@
+../generated/Ai/skill.generated.mbt

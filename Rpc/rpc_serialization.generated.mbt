@@ -1,0 +1,1 @@
+../generated/Rpc/rpc_serialization.generated.mbt

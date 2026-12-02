@@ -1,0 +1,1 @@
+../generated/SqlClickhouse/clickhouse_migrator.generated.mbt

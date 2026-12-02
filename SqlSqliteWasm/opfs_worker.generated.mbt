@@ -1,0 +1,1 @@
+../generated/SqlSqliteWasm/opfs_worker.generated.mbt

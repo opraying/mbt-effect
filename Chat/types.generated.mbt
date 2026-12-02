@@ -1,0 +1,1 @@
+../generated/Chat/types.generated.mbt

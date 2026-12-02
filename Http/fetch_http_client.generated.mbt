@@ -1,0 +1,1 @@
+../generated/Http/fetch_http_client.generated.mbt

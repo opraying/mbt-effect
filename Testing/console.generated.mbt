@@ -1,0 +1,1 @@
+../generated/Testing/console.generated.mbt

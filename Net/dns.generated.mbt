@@ -1,0 +1,1 @@
+../generated/Net/dns.generated.mbt

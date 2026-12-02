@@ -1,0 +1,1 @@
+../generated/SqlPg/pg_client.generated.mbt

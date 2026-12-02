@@ -1,0 +1,1 @@
+../generated/SqlSqliteRn/sqlite_client.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Schedule/types.generated.mbt

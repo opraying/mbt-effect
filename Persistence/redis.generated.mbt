@@ -1,0 +1,1 @@
+../generated/Persistence/redis.generated.mbt

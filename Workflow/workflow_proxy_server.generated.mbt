@@ -1,0 +1,1 @@
+../generated/Workflow/workflow_proxy_server.generated.mbt

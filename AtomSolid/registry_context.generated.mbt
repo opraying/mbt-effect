@@ -1,0 +1,1 @@
+../generated/AtomSolid/registry_context.generated.mbt

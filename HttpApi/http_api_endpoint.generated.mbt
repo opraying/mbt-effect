@@ -1,0 +1,1 @@
+../generated/HttpApi/http_api_endpoint.generated.mbt

@@ -1,0 +1,1 @@
+../generated/PlatformBrowser/browser_key_value_store.generated.mbt

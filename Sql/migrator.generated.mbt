@@ -1,0 +1,1 @@
+../generated/Sql/migrator.generated.mbt

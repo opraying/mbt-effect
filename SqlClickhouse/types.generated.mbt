@@ -1,0 +1,1 @@
+../generated/SqlClickhouse/types.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Atom/atom_registry.generated.mbt

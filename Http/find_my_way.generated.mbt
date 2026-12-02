@@ -1,0 +1,1 @@
+../generated/Http/find_my_way.generated.mbt

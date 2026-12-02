@@ -1,0 +1,1 @@
+../generated/GraphQL/graph_ql_protocol.generated.mbt

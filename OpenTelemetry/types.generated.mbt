@@ -1,0 +1,1 @@
+../generated/OpenTelemetry/types.generated.mbt

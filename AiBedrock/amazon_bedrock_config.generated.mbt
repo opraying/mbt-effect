@@ -1,0 +1,1 @@
+../generated/AiBedrock/amazon_bedrock_config.generated.mbt

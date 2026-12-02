@@ -1,0 +1,1 @@
+../generated/SqlMysql2/mysql_client.generated.mbt

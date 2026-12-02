@@ -1,0 +1,1 @@
+../generated/Workflow/activity.generated.mbt

@@ -1,0 +1,1 @@
+../generated/Stream/channel.generated.mbt

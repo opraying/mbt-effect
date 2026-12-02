@@ -1,0 +1,1 @@
+../generated/Testing/arbitrary.generated.mbt

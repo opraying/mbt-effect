@@ -1,0 +1,1 @@
+../generated/AtomVue/index.generated.mbt

@@ -1,0 +1,1 @@
+../generated/PlatformBrowser/clipboard.generated.mbt

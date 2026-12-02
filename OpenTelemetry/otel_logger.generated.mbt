@@ -1,0 +1,1 @@
+../generated/OpenTelemetry/otel_logger.generated.mbt

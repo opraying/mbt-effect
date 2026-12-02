@@ -1,0 +1,1 @@
+../generated/PlatformBrowser/browser_http_client.generated.mbt
