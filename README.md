@@ -31,6 +31,15 @@ fn[R : HasUserDirectory] lookup(id : Int) -> @Effect.Effect[String, Error, R] {
 
 `Effect`, `Layer`, `Schema`, `Stream`, `Schedule`, `Atom`, and the platform, SQL, AI, and OpenTelemetry packages. Errors from JavaScript decode into MoonBit error types. A requirement that has no MoonBit capability is documented as unchecked instead of being invented.
 
+## Hand-written sources
+
+Package `*.generated.mbt` files are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `effect`). Focus edits on the hand-written core, overlays, and generator:
+
+- Pure hand-written packages: [Async/](Async/), [Interop/](Interop/), [Protobuf/](Protobuf/).
+- Primary hand-written overlays (non-`*.generated.mbt` files): [Effect/](Effect/), [Http/](Http/), [Schema/](Schema/), [FileSystem/](FileSystem/), [Ai/](Ai/), [State/](State/), [Stream/](Stream/), [Cli/](Cli/), [Observe/](Observe/), [Schedule/](Schedule/), [Atom/](Atom/), [Data/](Data/).
+- Generator & ABI scripts: [`scripts/gen-effect.mjs`](scripts/gen-effect.mjs), [`scripts/effect-manifest.mjs`](scripts/effect-manifest.mjs), [`scripts/abi.mjs`](scripts/abi.mjs), [`scripts/tsrs-ir.mjs`](scripts/tsrs-ir.mjs), [`scripts/gen-dts.mjs`](scripts/gen-dts.mjs), [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
+- Build/CI scripts: [`scripts/effect-build.sh`](scripts/effect-build.sh), [`scripts/ci.sh`](scripts/ci.sh), [`package.json`](package.json).
+
 ## License
 
 Apache-2.0. Copyright the opraying contributors.
