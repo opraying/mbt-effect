@@ -14,18 +14,19 @@ The binding follows the TypeScript [Effect](https://github.com/Effect-TS/effect)
 
 ## Example
 
-`examples/combinators` is a short program of services, retries, and the file system. A service lookup looks like this:
+An `Effect` value is the work itself. `succeed` and `fail` construct it:
 
 ```moonbit
-fn[R : HasUserDirectory] lookup(id : Int) -> @Effect.Effect[String, Error, R] {
-  @Effect.gen(g => {
-    let name = UserDirectory::lookup_(id).bind_other(g)
-    name
-  })
+fn double(n : Int32) -> @Effect.Effect[Int32, String, @Effect.NoEnv] {
+  if n < 0 {
+    @Effect.fail("negative")
+  } else {
+    @Effect.succeed(n * 2)
+  }
 }
 ```
 
-`examples/app` is a longer notes application: a journal, a schema, and two sessions over an in-memory file system. Run either with `moon run` on the `js` target.
+`examples/combinators` is a short program of services, retries, and the file system. `examples/app` is a longer notes application. Run either with `moon run` on the `js` target.
 
 ## What is included
 
