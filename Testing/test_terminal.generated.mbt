@@ -1,0 +1,1 @@
+../generated/Testing/test_terminal.generated.mbt

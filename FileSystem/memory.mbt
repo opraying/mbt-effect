@@ -388,7 +388,12 @@ pub fn memory(
           } else if m.dirs.contains(path) {
             let inside = m.below(path)
             if inside.length() > 0 && !recursive {
-              return failure(Unknown, "remove", path, "Directory not empty")
+              return failure(
+                DirectoryNotEmpty,
+                "remove",
+                path,
+                "Directory not empty",
+              )
             }
             for entry in inside {
               let was_file = m.files.contains(entry)

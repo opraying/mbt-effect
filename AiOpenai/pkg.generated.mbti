@@ -146,6 +146,20 @@ pub fn open_ai_tool_web_search(filters? : @json.Json, user_location? : @json.Jso
 
 pub fn open_ai_tool_web_search_preview(user_location? : @json.Json, search_context_size? : String) -> ProviderDefined
 
+pub fn[E, RIn : HasOpenAiClient] open_ai_transcription_model_layer(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_transcription_model_layer_realtime(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[E, R : HasOpenAiClient] open_ai_transcription_model_make(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.TranscriptionModel, E, R]
+
+pub fn[E, R : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_transcription_model_make_realtime(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.TranscriptionModel, E, R]
+
+pub fn[E, RIn : HasOpenAiClient] open_ai_transcription_model_model(String, language? : String, prompt? : String, response_format? : String, temperature? : Double, include_? : ArrayView[String], timestamp_granularities? : ArrayView[String], known_speaker_names? : ArrayView[String], known_speaker_references? : ArrayView[String], realtime? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[E, RIn : HasOpenAiClient + @Socket.HasWebSocketConstructor] open_ai_transcription_model_model_realtime(String, language? : String, prompt? : String, response_format? : String, temperature? : Double, include_? : ArrayView[String], timestamp_granularities? : ArrayView[String], known_speaker_names? : ArrayView[String], known_speaker_references? : ArrayView[String], realtime? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[A, E, R] open_ai_transcription_model_with_config_override(@Effect.Effect[A, E, R], model? : String, language? : String, prompt? : String, response_format? : String, temperature? : Double, include_? : ArrayView[String], timestamp_granularities? : ArrayView[String], known_speaker_names? : ArrayView[String], known_speaker_references? : ArrayView[String], realtime? : @json.Json) -> @Effect.Effect[A, E, R]
+
 pub fn[R, E, RIn : @Http.HasHttpClient] open_ai_workload_identity_layer(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], identity_token_type? : String, identity_provider_id~ : String, service_account_id~ : String, token_url? : String) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] open_ai_workload_identity_make(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], identity_token_type? : String, identity_provider_id~ : String, service_account_id~ : String, token_url? : String) -> @Effect.Effect[OpenAiWorkloadIdentityMakeResult, E, R]

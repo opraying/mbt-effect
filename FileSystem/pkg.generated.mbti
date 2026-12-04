@@ -317,6 +317,7 @@ pub(all) enum Reason {
   AlreadyExists
   BadResource
   Busy
+  DirectoryNotEmpty
   InvalidData
   NotFound
   PermissionDenied

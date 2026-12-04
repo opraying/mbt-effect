@@ -2,6 +2,22 @@
 
 All notable changes to `opraying/effect` are documented in this file.
 
+## v0.9.0 — 2026-12-03
+
+### Changed
+- **Breaking**: Upgraded `effect` and all 24 `@effect/*` packages to `4.2.0` (`b16fde22`) and regenerated all 61 packages:
+  - `PlatformBrowser.key_value_store_layer_indexed_db` now fails with `@Persistence.KeyValueStoreError` instead of `E`, and `PlatformBrowser.persistence_layer_{backing_indexed_db,indexed_db}` now fail with `@Cluster.ClusterError` (upstream `PersistenceError`) instead of `E`.
+  - `HttpApi.endpoint_head` and `HttpApi.endpoint_options` no longer accept `params?` (matching upstream `effect/http-api/HttpApiEndpoint`).
+  - `Encoding.tar_encode` added optional `omit_end_of_archive? : Bool`, and `PlatformNode.redis_layer` added optional `metrics? : Json`.
+  - `FileSystem.memory()` now fails with `Reason::DirectoryNotEmpty` (previously `Unknown`) when removing a non-empty directory without `recursive=true`.
+
+### Added
+- **`effect/ai/TranscriptionModel` (`Ai`, `AiOpenai`, `AiOpenrouter`)**: Generated `TranscriptionModel`, `HasTranscriptionModel`, `transcription_model`, `TranscriptionModel::{make,transcribe,transcribe_live}`, `transcription_model_{transcribe,transcribe_live,transcribe_live_buffered}`, typed builders `TranscribeOptions::{make,from_base64}`, `ProviderResponse::make`, and `TranscriptionModelOptionsHandle::buffered` (`Ai/transcription_model.mbt`), plus `@effect/ai-openai/OpenAiTranscriptionModel` and `@effect/ai-openrouter/OpenRouterTranscriptionModel` layers providing `@Effect.Provided[@Ai.TranscriptionModel]`.
+- **`effect/testing/TestTerminal` (`Testing`)**: Generated `TestTerminal`, `TestTerminal::make`, `test_terminal_layer` (providing `@Effect.Provided[@Providers.Terminal]`), `test_terminal_input_text`, and `test_terminal_input_key`.
+- **`FileSystem.Reason::DirectoryNotEmpty`**: Added `DirectoryNotEmpty` variant to `FileSystem.Reason`, `Reason::name`, and `Reason::from_name`.
+- **`Process.ExitStatus` & `ChildProcessHandle::exit_status`**: Added `ExitStatus::{Exited(Int32), Signaled(String)}`, `ChildProcessHandle::exit_status`, and populated `exitStatus` in `mock_spawner` (`ChildProcessSpawner.makeHandle`).
+- **New `effect@4.2.0` APIs**: `Effect.context_is_service_not_found_error`, `Http.{client_retry_after_at_most,current_baggage_override,middleware_rate_limit,trace_context_baggage_from_header}`, `Http.Baggage::baggage_to_header`, `Http.With::with_baggage`, `Http.HttpClient::as_with` / `Http.With::as_client`, `HttpApi.client_security_encode`, and `Persistence.persisted_queue_{migrations_sql,layer_migrations_sql,make_storage_sql,layer_storage_sql}`.
+
 ## v0.8.0 — 2026-12-01
 
 ### Changed

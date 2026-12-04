@@ -6,6 +6,7 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Schema",
+  "opraying/effect/Providers",
 }
 
 supported_targets = "js"

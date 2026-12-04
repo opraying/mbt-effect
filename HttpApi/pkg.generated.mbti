@@ -44,6 +44,8 @@ pub fn[E, R : @Http.HasHttpClient] client_make_client(HttpApi, base_url? : Strin
 
 pub fn[E, R] client_make_with(HttpApi, HttpApiClientOptionsHandle) -> @Effect.Effect[Simplify, E, R]
 
+pub fn[S] client_security_encode(@Http.HttpClientRequest, S, UnionToIntersection) -> @Http.HttpClientRequest
+
 pub fn[T] client_url_builder(T, base_url? : String) -> UrlBuilder
 
 pub fn created() -> @Schema.Schema[Unit, Unit]
@@ -60,13 +62,13 @@ pub fn endpoint_get_payload_schemas(HttpApiEndpoint) -> Array[@Schema.Unknown]
 
 pub fn endpoint_get_success_schemas(HttpApiEndpoint) -> Array[@Schema.Unknown]
 
-pub fn[T] endpoint_head(String, T, params? : @Schema.Unknown, query? : @Schema.Unknown, headers? : @Http.Headers) -> HttpApiEndpoint
+pub fn[T] endpoint_head(String, T, query? : @Schema.Unknown, headers? : @Http.Headers) -> HttpApiEndpoint
 
 pub fn[A] endpoint_is_http_api_endpoint(A) -> Bool
 
 pub fn[T] endpoint_make(T) -> HttpApiEndpointMakeOut
 
-pub fn[T] endpoint_options(String, T, params? : @Schema.Unknown, query? : @Schema.Unknown, headers? : @Http.Headers) -> HttpApiEndpoint
+pub fn[T] endpoint_options(String, T, query? : @Schema.Unknown, headers? : @Http.Headers) -> HttpApiEndpoint
 
 pub fn[E, R : HasErrorParseOptions] error_parse_options() -> @Effect.Effect[ErrorParseOptions, E, R]
 
@@ -684,6 +686,9 @@ pub impl @Effect.ServiceTag for Transform
 
 #external
 pub type Type
+
+#external
+pub type UnionToIntersection
 
 #external
 pub type Upgrade

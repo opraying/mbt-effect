@@ -9,6 +9,7 @@ import {
   "opraying/effect/Http",
   "opraying/effect/Path",
   "opraying/effect/Providers",
+  "opraying/effect/Schedule",
   "opraying/effect/Schema",
   "opraying/effect/Stream",
 }
@@ -319,6 +320,14 @@ pub fn tool_unsafe_secure_json_parse(String) -> @Schema.Unknown
 pub fn toolkit_stringify_tool_arguments(@json.Json) -> String
 
 pub fn toolkit_stringify_tool_arguments_unknown(@Schema.Unknown) -> String
+
+pub fn[E, R : HasTranscriptionModel] transcription_model() -> @Effect.Effect[TranscriptionModel, E, R]
+
+pub fn[R : HasTranscriptionModel] transcription_model_transcribe(TranscribeOptions) -> @Effect.Effect[TranscribeResponse, AiError, R]
+
+pub fn[E : Error, R : HasTranscriptionModel] transcription_model_transcribe_live(audio~ : @Stream.Stream[Bytes, E, R], format~ : @json.Json, language? : String) -> @Stream.Stream[SegmentUpdate, Error, R]
+
+pub fn[R : HasTranscriptionModel] transcription_model_transcribe_live_buffered(TranscriptionModelOptionsHandle) -> @Stream.Stream[TranscriptionModelTranscribeLiveBufferedElem, Error, R]
 
 pub fn[E, R : @Http.HasHttpClient] workload_identity_make(token_url~ : String, identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], exchange_request~ : (@Http.HttpClientRequest, String) -> @Http.HttpClientRequest, default_expires_in? : @Effect.Duration) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R]
 
@@ -804,6 +813,10 @@ pub fn ProviderName::service_id() -> String
 pub impl @Effect.ServiceTag for ProviderName
 
 #external
+pub type ProviderResponse
+pub fn ProviderResponse::make(text~ : String, language? : String, duration? : @Effect.Duration) -> Self
+
+#external
 pub type Provides
 
 pub(all) struct Readonly(Bool)
@@ -846,6 +859,15 @@ pub fn RunInput::thread_id(Self) -> String
 pub fn RunInput::to_json(Self) -> @json.Json
 pub fn RunInput::tools(Self) -> Array[AgUiTool]
 pub impl @Effect.ServiceTag for RunInput
+
+#external
+pub type SegmentUpdate
+pub fn SegmentUpdate::end(Self) -> @Effect.Duration?
+pub fn SegmentUpdate::final_(Self) -> Bool
+pub fn SegmentUpdate::id(Self) -> String
+pub fn SegmentUpdate::start(Self) -> @Effect.Duration?
+pub fn SegmentUpdate::tag(Self) -> String
+pub fn SegmentUpdate::text(Self) -> String
 
 #external
 pub type Service
@@ -1019,6 +1041,36 @@ pub fn[E, RIn] Toolkit::to_layer_in(Self, ArrayView[ToolHandlerIn[RIn]]) -> @Eff
 pub fn Toolkit::tools(Self) -> Map[String, AnyTool]
 
 #external
+pub type TranscribeOptions
+pub fn TranscribeOptions::from_base64(media_type~ : String, data~ : String, file_name? : String, language? : String) -> Self
+pub fn TranscribeOptions::make(media_type~ : String, data~ : Bytes, file_name? : String, language? : String) -> Self
+
+#external
+pub type TranscribeResponse
+pub fn TranscribeResponse::duration(Self) -> @Effect.Duration?
+pub fn TranscribeResponse::language(Self) -> String?
+pub fn TranscribeResponse::text(Self) -> String
+
+#external
+pub type TranscriptionModel
+pub fn[E, R] TranscriptionModel::make(TranscriptionModelParams) -> @Effect.Effect[Self, E, R]
+pub fn TranscriptionModel::service_id() -> String
+pub fn[R] TranscriptionModel::transcribe(Self, TranscribeOptions) -> @Effect.Effect[TranscribeResponse, AiError, R]
+pub fn[E : Error, R] TranscriptionModel::transcribe_live(Self, audio~ : @Stream.Stream[Bytes, E, R], format~ : @json.Json, language? : String) -> @Stream.Stream[SegmentUpdate, Error, R]
+pub impl @Effect.ServiceTag for TranscriptionModel
+
+#external
+pub type TranscriptionModelOptionsHandle
+pub fn[E, R, Out, E2, R2] TranscriptionModelOptionsHandle::buffered(audio~ : @Stream.Stream[Bytes, E, R], encoding~ : String, sample_rate~ : Int32, channels~ : Int32, max_duration~ : @Effect.Duration, strategy~ : String, schedule~ : @Schedule.Schedule[Out, AiError, E2, R2], language? : String) -> Self
+
+#external
+pub type TranscriptionModelParams
+pub fn TranscriptionModelParams::make(transcribe~ : (TranscribeOptions) -> @Effect.Effect[ProviderResponse, AiError, @Effect.NoEnv]) -> Self
+
+#external
+pub type TranscriptionModelTranscribeLiveBufferedElem
+
+#external
 pub type Union
 
 #derive(Eq, @debug.Debug)
@@ -1115,3 +1167,8 @@ pub(open) trait HasToolHandlers {
   fn tool_handlers_cap(Self) -> @Effect.Provided[ToolHandlers]
 }
 pub impl HasToolHandlers for @Effect.Provided[ToolHandlers]
+
+pub(open) trait HasTranscriptionModel {
+  fn transcription_model_cap(Self) -> @Effect.Provided[TranscriptionModel]
+}
+pub impl HasTranscriptionModel for @Effect.Provided[TranscriptionModel]

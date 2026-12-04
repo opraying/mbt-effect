@@ -42,6 +42,10 @@ pub fn[E, RIn : HasPersistedQueueStore] persisted_queue_layer() -> @Effect.Layer
 
 pub fn[E, RIn : HasPersistedQueueStore] persisted_queue_layer_cleanup(interval? : @Effect.Duration, time_to_live? : @Effect.Duration, failed_time_to_live? : @Effect.Duration) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
+pub fn[E, RIn : @Sql.HasSqlClient] persisted_queue_layer_migrations_sql(table_name? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+
+pub fn[E, RIn : @Sql.HasSqlClient] persisted_queue_layer_storage_sql(table_name? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], E, RIn]
+
 pub fn[E, RIn] persisted_queue_layer_store_memory() -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], E, RIn]
 
 pub fn[E, RIn : HasRedis] persisted_queue_layer_store_redis(prefix? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Layer[@Effect.Provided[PersistedQueueStore], E, RIn]
@@ -50,9 +54,13 @@ pub fn[RIn : @Sql.HasSqlClient] persisted_queue_layer_store_sql(table_name? : St
 
 pub fn[E, R : HasPersistedQueueStore] persisted_queue_make_factory() -> @Effect.Effect[PersistedQueueFactory, E, R]
 
+pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] persisted_queue_make_storage_sql(table_name? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Effect[PersistedQueueMakeStorageSqlResult, E, R]
+
 pub fn[E, R : HasRedis + @Effect.HasScope] persisted_queue_make_store_redis(prefix? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Effect[PersistedQueueMakeStoreRedisResult, E, R]
 
 pub fn[R : @Effect.HasScope + @Sql.HasSqlClient] persisted_queue_make_store_sql(table_name? : String, poll_interval? : @Effect.Duration, lock_refresh_interval? : @Effect.Duration, lock_expiration? : @Effect.Duration) -> @Effect.Effect[PersistedQueueMakeStoreSqlResult, @Sql.SqlError, R]
+
+pub fn[R : @Sql.HasSqlClient] persisted_queue_migrations_sql(table_name? : String) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Sql.SqlError, R]
 
 pub fn[E, R : HasPersistedQueueStore] persisted_queue_store() -> @Effect.Effect[PersistedQueueStore, E, R]
 
@@ -285,6 +293,9 @@ pub type PersistedQueueFactory
 pub fn[S, E, R] PersistedQueueFactory::make(Self, name~ : String, schema~ : S, max_attempts? : Double) -> @Effect.Effect[PersistencePersistedQueue, E, R]
 pub fn PersistedQueueFactory::service_id() -> String
 pub impl @Effect.ServiceTag for PersistedQueueFactory
+
+#external
+pub type PersistedQueueMakeStorageSqlResult
 
 #external
 pub type PersistedQueueMakeStoreRedisResult

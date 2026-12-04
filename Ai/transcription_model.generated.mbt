@@ -1,0 +1,1 @@
+../generated/Ai/transcription_model.generated.mbt

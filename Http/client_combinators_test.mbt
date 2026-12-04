@@ -70,3 +70,16 @@ async test "WS-2 Http: retry_transient, retry_transient_with, filter_status, tap
   assert_eq(err_attempts, 3)
   assert_eq(seen_reasons, [@Http.StatusCode(418), @Http.StatusCode(418)])
 }
+
+///|
+async test "Http: HttpClient::as_with and With::with_baggage round-trip" {
+  let client = @Http.HttpClient::make(fn(req) {
+      Ok(@Http.HttpClientResponse::mock(req, status=200, body="baggage-ok"))
+    })
+    .as_with()
+    .with_baggage()
+    .as_client()
+  let res = client.get("https://api.example.test/baggage") |> @Async.wait
+  assert_eq(res.status(), 200)
+  assert_eq(res.text() |> @Async.wait, "baggage-ok")
+}

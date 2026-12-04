@@ -284,3 +284,19 @@ test "Testing: Console::{group_collapsed, group_end, time_end, make}" {
   )
   assert_eq(prog.run_sync(), ())
 }
+
+///|
+async test "Testing: TestTerminal layer and scripted input" {
+  let prog : @Effect.Effect[
+    String,
+    @Effect.NoError,
+    @Effect.Provided[@Providers.Terminal],
+  ] = @Effect.gen(g => {
+    @Testing.test_terminal_input_text("hello\n").bind(g)
+    let t = @Testing.TestTerminal::make(columns=100.0, rows=30.0).bind(g)
+    ignore(t)
+    "ok"
+  })
+  let res = prog.provide_layer(@Testing.test_terminal_layer()) |> @Async.wait
+  assert_eq(res, "ok")
+}

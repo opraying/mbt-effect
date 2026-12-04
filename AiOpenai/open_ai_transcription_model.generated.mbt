@@ -1,0 +1,1 @@
+../generated/AiOpenai/open_ai_transcription_model.generated.mbt

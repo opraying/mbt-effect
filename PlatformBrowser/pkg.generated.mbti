@@ -2,6 +2,7 @@
 package "opraying/effect/PlatformBrowser"
 
 import {
+  "opraying/effect/Cluster",
   "opraying/effect/Crypto",
   "opraying/effect/Effect",
   "opraying/effect/Http",
@@ -77,7 +78,7 @@ pub fn[E, RIn] indexed_db_service_layer() -> @Effect.Layer[@Effect.Provided[Inde
 
 pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effect[IndexedDbTransaction, E, R]
 
-pub fn[E, RIn] key_value_store_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
+pub fn[RIn] key_value_store_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], @Persistence.KeyValueStoreError, RIn]
 
 pub fn[E, RIn] key_value_store_layer_local_storage() -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn]
 
@@ -89,9 +90,9 @@ pub fn[E, RIn] permissions_layer() -> @Effect.Layer[@Effect.Provided[Permissions
 
 pub fn[E, RIn] permissions_service_layer() -> @Effect.Layer[@Effect.Provided[Permissions], E, RIn]
 
-pub fn[E, RIn] persistence_layer_backing_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[RIn] persistence_layer_backing_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, @Cluster.ClusterError, RIn]
 
-pub fn[E, RIn] persistence_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
+pub fn[RIn] persistence_layer_indexed_db(database? : String) -> @Effect.Layer[@Effect.NoEnv, @Cluster.ClusterError, RIn]
 
 pub fn[E, R : HasRequestInit] request_init() -> @Effect.Effect[RequestInit, E, R]
 

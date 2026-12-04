@@ -200,7 +200,7 @@ pub fn[R] tar_decode_files(Bytes) -> @Effect.Effect[Array[(String, Bytes)], Enco
 
 pub fn tar_directory(String, mode? : Int32, uid? : Int32, gid? : Int32, uname? : String, gname? : String, mtime? : Double, pax? : @json.Json) -> Entry
 
-pub fn tar_encode() -> @Stream.Channel
+pub fn tar_encode(omit_end_of_archive? : Bool) -> @Stream.Channel
 
 pub fn[R] tar_encode_files(ArrayView[(String, Bytes)]) -> @Effect.Effect[Bytes, EncodingError, R]
 

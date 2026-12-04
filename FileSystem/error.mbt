@@ -6,6 +6,7 @@ pub(all) enum Reason {
   AlreadyExists
   BadResource
   Busy
+  DirectoryNotEmpty
   InvalidData
   NotFound
   PermissionDenied
@@ -30,6 +31,7 @@ pub fn Reason::name(self : Reason) -> String {
     AlreadyExists => "AlreadyExists"
     BadResource => "BadResource"
     Busy => "Busy"
+    DirectoryNotEmpty => "DirectoryNotEmpty"
     InvalidData => "InvalidData"
     NotFound => "NotFound"
     PermissionDenied => "PermissionDenied"
@@ -49,6 +51,7 @@ pub fn Reason::from_name(name : String) -> Reason {
     "AlreadyExists" => AlreadyExists
     "BadResource" => BadResource
     "Busy" => Busy
+    "DirectoryNotEmpty" => DirectoryNotEmpty
     "InvalidData" => InvalidData
     "NotFound" => NotFound
     "PermissionDenied" => PermissionDenied

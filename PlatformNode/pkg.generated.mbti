@@ -178,7 +178,7 @@ pub fn[E, RIn] path_layer_win32() -> @Effect.Layer[@Effect.Provided[@Path.Path],
 
 pub fn[E, R : HasProxyProcess] proxy_process() -> @Effect.Effect[ProxyProcess, E, R]
 
-pub fn[RIn] redis_layer(url? : String, socket? : @json.Json, username? : String, password? : String, name? : String, database? : Double, commands_queue_max_length? : Double, disable_offline_queue? : Bool, readonly_? : Bool, ping_interval? : Double, command_options? : @json.Json, disable_client_info? : Bool, client_info_tag? : String, emit_invalidate? : Bool, maint_notifications? : String, maint_endpoint_type? : String, maint_relaxed_command_timeout? : Double, maint_relaxed_socket_timeout? : Double, max_connections? : Double, min_connections? : Double, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration) -> @Effect.Layer[NodeRedis, @Persistence.RedisError, RIn]
+pub fn[RIn] redis_layer(url? : String, socket? : @json.Json, username? : String, password? : String, name? : String, database? : Double, commands_queue_max_length? : Double, disable_offline_queue? : Bool, readonly_? : Bool, ping_interval? : Double, command_options? : @json.Json, disable_client_info? : Bool, client_info_tag? : String, emit_invalidate? : Bool, maint_notifications? : String, maint_endpoint_type? : String, maint_relaxed_command_timeout? : Double, maint_relaxed_socket_timeout? : Double, metrics? : @json.Json, max_connections? : Double, min_connections? : Double, idle_timeout? : @Effect.Duration, acquire_timeout? : @Effect.Duration) -> @Effect.Layer[NodeRedis, @Persistence.RedisError, RIn]
 
 pub fn[RIn] redis_layer_config(NodeRedisOptionsHandle) -> @Effect.Layer[NodeRedis, Error, RIn]
 

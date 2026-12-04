@@ -184,6 +184,7 @@ const knownServices = {
   "@Sql.SqlClient": () => use("SqlClient", "effect/sql/SqlClient") + ".SqlClient",
   "@Ai.LanguageModel": () => use("LanguageModel", "effect/ai/LanguageModel") + ".LanguageModel",
   "@Ai.EmbeddingModel": () => use("EmbeddingModel", "effect/ai/EmbeddingModel") + ".EmbeddingModel",
+  "@Ai.TranscriptionModel": () => use("TranscriptionModel", "effect/ai/TranscriptionModel") + ".TranscriptionModel",
   "@Providers.Stdio": () => use("Stdio", "effect/Stdio") + ".Stdio",
   "@Providers.Terminal": () => use("Terminal", "effect/Terminal") + ".Terminal",
   "@Workflow.WorkflowEngine": () => use("WorkflowEngine", "effect/workflow/WorkflowEngine") + ".WorkflowEngine",

@@ -69,6 +69,14 @@ pub fn open_router_schema_noul_question() -> @Schema.Schema[@Schema.Unknown, @Sc
 
 pub fn open_router_schema_score_question() -> @Schema.Schema[@Schema.Unknown, @Schema.Unknown]
 
+pub fn[E, RIn : HasOpenRouterClient] open_router_transcription_model_layer(model~ : String, config? : @json.Json) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[E, R : HasOpenRouterClient] open_router_transcription_model_make(model~ : String, config? : @json.Json) -> @Effect.Effect[@Ai.TranscriptionModel, E, R]
+
+pub fn[E, RIn : HasOpenRouterClient] open_router_transcription_model_model(String, diarize? : Bool, keyterms? : ArrayView[String], language? : String, provider? : @json.Json, response_format? : String, session_id? : String, temperature? : Double, timestamp_granularities? : ArrayView[String], trace? : @json.Json, user? : String) -> @Effect.Layer[@Effect.Provided[@Ai.TranscriptionModel], E, RIn]
+
+pub fn[A, E, R] open_router_transcription_model_with_config_override(@Effect.Effect[A, E, R], diarize? : Bool, keyterms? : ArrayView[String], language? : String, provider? : @json.Json, response_format? : String, session_id? : String, temperature? : Double, timestamp_granularities? : ArrayView[String], trace? : @json.Json, user? : String) -> @Effect.Effect[A, E, R]
+
 pub fn[R, E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], federation_policy_id~ : String, api_url? : String) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn]
 
 pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(identity_token~ : @Effect.Effect[@Providers.Redacted[String], E, R], federation_policy_id~ : String, api_url? : String) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R]

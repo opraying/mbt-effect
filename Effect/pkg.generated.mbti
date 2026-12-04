@@ -104,6 +104,8 @@ pub fn[A] context_is_key(A) -> Bool
 
 pub fn context_is_reference(Key) -> Bool
 
+pub fn[A] context_is_service_not_found_error(A) -> Bool
+
 pub fn context_make_unsafe(ReadonlyMap, max_depth? : Int32) -> Context
 
 pub fn context_service(String, options? : ContextOptionsHandle) -> Service

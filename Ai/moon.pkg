@@ -4,6 +4,7 @@
 import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
+  "opraying/effect/Schedule",
   "opraying/effect/Stream",
   "opraying/effect/Schema",
   "opraying/effect/FileSystem",

@@ -598,3 +598,22 @@ test "FileSystem: ByteSize::{combine_max, combine_min, reduce_sum}" {
   let total = @FileSystem.ByteSize::reduce_sum([a, b])
   assert_true(total.equals(@FileSystem.ByteSize::from(35)))
 }
+
+///|
+test "FileSystem: DirectoryNotEmpty reason round-trips and fires on non-empty dir remove" {
+  assert_eq(@FileSystem.DirectoryNotEmpty.name(), "DirectoryNotEmpty")
+  assert_eq(
+    @FileSystem.Reason::from_name("DirectoryNotEmpty"),
+    @FileSystem.DirectoryNotEmpty,
+  )
+  let fs = @FileSystem.memory(files={ "/nonempty/child.txt": "hi" })
+  let rm_dir : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fs = @FileSystem.file_system().bind(g)
+      fs.remove("/nonempty").bind(g)
+    },
+  )
+  assert_true(
+    run(fs, rm_dir)
+    is Failure(Fail(PlatformError(reason=DirectoryNotEmpty, ..))),
+  )
+}

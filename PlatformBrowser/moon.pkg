@@ -10,6 +10,7 @@ import {
   "opraying/effect/Stream",
   "opraying/effect/Schema",
   "opraying/effect/Workers",
+  "opraying/effect/Cluster",
 }
 
 supported_targets = "js"

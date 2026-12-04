@@ -42,6 +42,7 @@ pub fn[E, RIn] spawner_layer(ChildProcessSpawner) -> @Effect.Layer[@Effect.Provi
 pub type ChildProcessHandle
 pub fn[R] ChildProcessHandle::all(Self) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R]
 pub fn[R] ChildProcessHandle::exit_code(Self) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R]
+pub fn[R] ChildProcessHandle::exit_status(Self) -> @Effect.Effect[ExitStatus, @FileSystem.PlatformError, R]
 pub fn[R] ChildProcessHandle::is_running(Self) -> @Effect.Effect[Bool, @FileSystem.PlatformError, R]
 pub fn[R] ChildProcessHandle::kill(Self, signal? : String) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R]
 pub fn ChildProcessHandle::pid(Self) -> Int32
@@ -87,6 +88,18 @@ pub fn CommandOutput::output(Self, &Logger) -> Unit
 pub fn CommandOutput::to_repr(Self) -> @debug.Repr
 pub fn CommandOutput::to_string(Self) -> String
 pub impl Show for CommandOutput
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExitStatus {
+  Exited(Int32)
+  Signaled(String)
+}
+pub fn ExitStatus::equal(Self, Self) -> Bool
+pub fn ExitStatus::not_equal(Self, Self) -> Bool
+pub fn ExitStatus::output(Self, &Logger) -> Unit
+pub fn ExitStatus::to_repr(Self) -> @debug.Repr
+pub fn ExitStatus::to_string(Self) -> String
+pub impl Show for ExitStatus
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Format {

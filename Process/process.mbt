@@ -160,12 +160,64 @@ pub fn Command::set_env(self : Command, env : Map[String, String]) -> Command {
 // ---- ChildProcessHandle ---------------------------------------------------------
 
 ///|
+/// Structured termination status of a child process (`ChildProcessSpawner.ExitStatus`):
+/// either a normal exit code or the signal that terminated it.
+///
+/// - **Upstream**: `effect/process/ChildProcessSpawner.ExitStatus`
+#derive(Eq, @debug.Debug)
+pub(all) enum ExitStatus {
+  Exited(Int32)
+  Signaled(String)
+}
+
+///|
+pub extend ExitStatus with Eq::{equal, not_equal}
+
+///|
+pub extend ExitStatus with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for ExitStatus with fn output(self, logger) {
+  match self {
+    Exited(code) => logger.write_string("Exited(\{code})")
+    Signaled(signal) => logger.write_string("Signaled(\{signal})")
+  }
+}
+
+///|
+pub extend ExitStatus with Show::{to_string, output}
+
+///|
 extern "js" fn ffi_handle_pid(h : @ffi.Js) -> Int32 =
   #| (h) => h.pid | 0
 
 ///|
 extern "js" fn ffi_handle_exit_code(h : @ffi.Js) -> @ffi.Js =
   #| (h) => h.exitCode
+
+///|
+extern "js" fn ffi_handle_exit_status(h : @ffi.Js) -> @ffi.Js =
+  #| (h) => h.exitStatus
+
+///|
+extern "js" fn ffi_exit_status_tag(s : @ffi.Js) -> String =
+  #| (s) => (s && typeof s._tag === "string") ? s._tag : "Exited"
+
+///|
+extern "js" fn ffi_exit_status_code(s : @ffi.Js) -> @ffi.Js =
+  #| (s) => (s && typeof s.code === "number") ? s.code : 0
+
+///|
+extern "js" fn ffi_exit_status_signal(s : @ffi.Js) -> String =
+  #| (s) => (s && typeof s.signal === "string") ? s.signal : ""
+
+///|
+fn decode_exit_status(s : @ffi.Js) -> ExitStatus {
+  match ffi_exit_status_tag(s) {
+    "Signaled" => Signaled(ffi_exit_status_signal(s))
+    _ => Exited(@ffi.ffi_to_int32(ffi_exit_status_code(s)))
+  }
+}
 
 ///|
 extern "js" fn ffi_handle_is_running(h : @ffi.Js) -> @ffi.Js =
@@ -202,6 +254,24 @@ pub fn[R] ChildProcessHandle::exit_code(
         let n : Double = code.cast()
         @ffi.js(n.to_int())
       },
+    ),
+  )
+}
+
+///|
+/// Waits for the child process to terminate and returns its structured `ExitStatus`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
+pub fn[R] ChildProcessHandle::exit_status(
+  self : ChildProcessHandle,
+) -> @Effect.Effect[ExitStatus, @FileSystem.PlatformError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_handle_exit_status(@ffi.js(self)),
+        decode_platform_error,
+      ),
+      fn(status) { @ffi.js(decode_exit_status(status)) },
     ),
   )
 }
@@ -409,9 +479,14 @@ extern "js" fn ffi_proc_error_opts(
   #| (reason, operation, path, description) => ({ _tag: reason, module: "ChildProcess", method: operation, pathOrDescriptor: path, description })
 
 ///|
+extern "js" fn ffi_exit_status_exited(code : Int32) -> @ffi.Js =
+  #| (code) => ({ _tag: "Exited", code })
+
+///|
 extern "js" fn ffi_handle_params(
   pid : Int32,
   exit_code : @ffi.Js,
+  exit_status : @ffi.Js,
   is_running : @ffi.Js,
   kill : () -> @ffi.Js,
   stdin : @ffi.Js,
@@ -421,9 +496,10 @@ extern "js" fn ffi_handle_params(
   empty_stream : @ffi.Js,
   unref : @ffi.Js,
 ) -> @ffi.Js =
-  #| (pid, exitCode, isRunning, kill, stdin, stdout, stderr, all, emptyStream, unref) => ({
+  #| (pid, exitCode, exitStatus, isRunning, kill, stdin, stdout, stderr, all, emptyStream, unref) => ({
   #|   pid,
   #|   exitCode,
+  #|   exitStatus,
   #|   isRunning,
   #|   kill: () => kill(),
   #|   stdin,
@@ -478,6 +554,7 @@ pub fn mock_spawner(
             ffi_handle_params(
               out.pid,
               @ffi.ffi_succeed(@ffi.js(out.exit_code)),
+              @ffi.ffi_succeed(ffi_exit_status_exited(out.exit_code)),
               @ffi.ffi_succeed(@ffi.js(false)),
               fn() { noop_eff },
               drain_sink,

@@ -108,6 +108,8 @@ pub fn[A, I, R] client_response_schema_body_url_params(HttpIncomingMessage, @Sch
 
 pub fn[A, I, R] client_response_schema_headers(HttpIncomingMessage, @Schema.Schema[A, I], errors? : @Schema.ParseErrors, on_excess_property? : @Schema.ExcessProperty, disable_checks? : Bool, concurrency? : @Effect.Concurrency, report_input? : Bool) -> @Effect.Effect[A, @Schema.SchemaError, R]
 
+pub fn[D : @Effect.ToDuration] client_retry_after_at_most(D) -> HttpClientRetryAfterAtMostOut
+
 pub fn cookies_from_iterable(ArrayView[Cookie]) -> Cookies
 
 pub fn cookies_from_readonly_record(Map[String, Cookie]) -> Cookies
@@ -129,6 +131,8 @@ pub fn cookies_merge_into_array(ArrayView[Cookie], String, Cookies, Double) -> A
 pub fn cookies_parse_header(String) -> Map[String, String]
 
 pub fn cookies_to_request_cookie_header(ArrayView[Cookie], String, Double) -> String?
+
+pub fn[E, R] current_baggage_override() -> @Effect.Effect[CurrentBaggage?, E, R]
 
 pub fn[E, R] current_redacted_names_override() -> @Effect.Effect[CurrentRedactedNames?, E, R]
 
@@ -239,6 +243,8 @@ pub fn[E, R] middleware_decompression(@Effect.Effect[HttpServerResponse, E, R], 
 pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(ArrayView[String]) -> @Effect.Layer[@Effect.NoEnv, E, RIn]
 
 pub fn[E, R] middleware_logger(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
+
+pub fn[E : Error, R] middleware_rate_limit(HttpMiddlewareOptionsHandle, @Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, Error, R]
 
 pub fn[E, R] middleware_search_params_parser(@Effect.Effect[HttpServerResponse, E, R]) -> @Effect.Effect[HttpServerResponse, E, R]
 
@@ -420,6 +426,8 @@ pub fn[R] template_stream(ArrayView[String], ArrayView[TemplateArg]) -> @Stream.
 
 pub fn trace_context_b3(Headers) -> ExternalSpan?
 
+pub fn trace_context_baggage_from_header(String) -> Baggage
+
 pub fn trace_context_from_headers(Headers) -> ExternalSpan?
 
 pub fn trace_context_to_headers(@Effect.Span) -> Headers
@@ -488,6 +496,10 @@ pub fn HttpClientError::to_string(Self) -> String
 pub impl Show for HttpClientError
 
 // Types and methods
+#external
+pub type Baggage
+pub fn Baggage::baggage_to_header(Self) -> String
+
 #external
 pub type BaseConfig
 
@@ -565,6 +577,13 @@ pub fn CookiesError::reason(Self) -> CookiesErrorReason
 pub type CookiesErrorReason
 pub fn CookiesErrorReason::make(String, cause? : @Schema.Unknown) -> Self
 pub fn CookiesErrorReason::tag(Self) -> String
+
+#external
+pub type CurrentBaggage
+pub fn CurrentBaggage::from_raw_ref_value(@Effect.RawRefValue) -> Self?
+pub fn CurrentBaggage::reference_id() -> String
+pub fn CurrentBaggage::to_raw_ref_value(Self) -> @Effect.RawRefValue
+pub impl @Effect.UpstreamReference for CurrentBaggage
 
 #external
 pub type CurrentRedactedNames
@@ -700,6 +719,7 @@ pub fn HttpBodyError::reason_tag(Self) -> String
 
 #external
 pub type HttpClient
+pub fn HttpClient::as_with(Self) -> With
 pub fn[R] HttpClient::del(Self, String) -> @Effect.Effect[HttpClientResponse, HttpClientError, R]
 pub fn[R] HttpClient::execute(Self, HttpClientRequest) -> @Effect.Effect[HttpClientResponse, HttpClientError, R]
 pub fn HttpClient::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, HttpClientError, @Effect.NoEnv]) -> Self
@@ -818,6 +838,9 @@ pub fn HttpClientResponse::url(Self) -> String
 pub type HttpClientResponseMatchStatusOut
 
 #external
+pub type HttpClientRetryAfterAtMostOut
+
+#external
 pub type HttpConfig
 
 #external
@@ -893,6 +916,9 @@ pub impl Show for HttpMethod
 #external
 pub type HttpMiddleware
 pub fn[M] HttpMiddleware::make(M) -> M
+
+#external
+pub type HttpMiddlewareOptionsHandle
 
 #external
 pub type HttpMiddlewareXForwardedHeadersOut
@@ -1324,6 +1350,7 @@ pub type UrlParamsRedactOut
 
 #external
 pub type With
+pub fn With::as_client(Self) -> HttpClient
 pub fn[E] With::catch_(Self, (E) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn[T] With::catch_tags(Self, T) -> Self
 pub fn[E, R] With::filter_or_else(Self, (HttpClientResponse) -> Bool, (HttpClientResponse) -> @Effect.Effect[HttpClientResponse, E, R]) -> Self
@@ -1336,6 +1363,7 @@ pub fn[E] With::tap_error(Self, (E) -> @Effect.Effect[Unit, @Schema.Unknown, @Sc
 pub fn[D : @Effect.ToDuration] With::timeout(Self, D) -> Self
 pub fn With::transform(Self, (@Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown], HttpClientRequest) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
 pub fn With::transform_response(Self, (@Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> @Effect.Effect[HttpClientResponse, @Schema.Unknown, @Schema.Unknown]) -> Self
+pub fn With::with_baggage(Self) -> Self
 pub fn With::with_circuit_breaker(Self, HttpClientOptionsHandle) -> Self
 pub fn With::with_cookies_ref(Self, @State.Ref[Array[Cookie]]) -> Self
 pub fn With::with_rate_limiter(Self, HttpClientOptionsHandle) -> Self

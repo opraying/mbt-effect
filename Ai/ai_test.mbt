@@ -941,3 +941,38 @@ async test "LanguageModel responses/getObjectName/capability, Model, Prompt, Too
   let ctx_in = ctx_in_eff.provide_layer(bias_layer) |> @Async.wait
   assert_true(ctx_in.map_unsafe().size() >= 1)
 }
+
+///|
+async test "Ai: TranscriptionModel::make and transcription_model_transcribe end-to-end" {
+  let params = @Ai.TranscriptionModelParams::make(transcribe=fn(_opts) {
+    @Effect.succeed(
+      @Ai.ProviderResponse::make(
+        text="hello transcription",
+        language="en",
+        duration=@Effect.seconds(2),
+      ),
+    )
+  })
+  let model_layer : @Effect.Layer[
+    @Effect.Provided[@Ai.TranscriptionModel],
+    @Ai.AiError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::effect(@Ai.TranscriptionModel::make(params))
+  let prog : @Effect.Effect[
+    (String, String?),
+    @Ai.AiError,
+    @Effect.Provided[@Ai.TranscriptionModel],
+  ] = @Effect.gen(g => {
+    let opts = @Ai.TranscribeOptions::make(
+      media_type="audio/wav",
+      data=b"RIFF",
+      file_name="sample.wav",
+      language="en",
+    )
+    let resp = @Ai.transcription_model_transcribe(opts).bind(g)
+    (resp.text(), resp.language())
+  })
+  let (text, lang) = prog.provide_layer(model_layer) |> @Async.wait
+  assert_eq(text, "hello transcription")
+  assert_eq(lang, Some("en"))
+}

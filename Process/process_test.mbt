@@ -77,7 +77,8 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
       let s = @Process.child_process_spawner().bind(g)
       let h = s.spawn(cmd).bind(g)
       let code = h.exit_code().bind(g)
-      "\{h.pid()}:\{code}"
+      let status = h.exit_status().bind(g)
+      "\{h.pid()}:\{code}:\{status}"
     },
   )
   let run_handle : @Effect.Effect[
@@ -87,7 +88,7 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
   ] = scoped_spawn.scoped_some(fn(rest : SpawnerOnly, scope) -> ProcEnv {
     { spawner: rest.spawner, scope, }
   })
-  assert_eq(run_handle.provide_layer(layer) |> @Async.wait, "101:0")
+  assert_eq(run_handle.provide_layer(layer) |> @Async.wait, "101:0:Exited(0)")
 
   // Missing command -> typed PlatformError(reason=NotFound)
   let bad : @Effect.Effect[String, @FileSystem.PlatformError, SpawnerOnly] = @Effect.gen(g => {
@@ -179,4 +180,29 @@ test "Process: command_line_template parses POSIX arguments and rejects untermin
   )
   let bad = @Process.command_line_template("git \"unterminated")
   assert_true(bad is Err(_))
+}
+
+///|
+extern "js" fn ffi_make_signaled_handle(
+  exit_status_eff : @ffi.Js,
+) -> @Process.ChildProcessHandle =
+  #| (exitStatus) => ({ pid: 99, exitStatus })
+
+///|
+extern "js" fn ffi_signaled_status(signal : String) -> @ffi.Js =
+  #| (signal) => ({ _tag: "Signaled", signal })
+
+///|
+async test "Process: ChildProcessHandle::exit_status decodes Signaled status" {
+  let h = ffi_make_signaled_handle(
+    @ffi.ffi_succeed(ffi_signaled_status("SIGTERM")),
+  )
+  let eff : @Effect.Effect[
+    @Process.ExitStatus,
+    @FileSystem.PlatformError,
+    @Effect.NoEnv,
+  ] = h.exit_status()
+  let status = eff |> @Async.wait
+  assert_eq(status, @Process.Signaled("SIGTERM"))
+  assert_eq("\{status}", "Signaled(SIGTERM)")
 }

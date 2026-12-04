@@ -224,3 +224,21 @@ pub fn[E, R] With::filter_or_else(
     @ffi.js(or_else(res.cast()))
   }).cast()
 }
+
+///|
+/// View an `HttpClient` as its underlying `With` combinator handle (zero-cost
+/// identity cast, since `HttpClient` extends `HttpClient.With<HttpClientError>`).
+///
+/// - **Extension**: Zero-cost subtype view in `opraying/effect/Http`.
+pub fn HttpClient::as_with(self : HttpClient) -> With {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Recover an `HttpClient` handle after applying `With` combinators such as
+/// `With::with_baggage` or `With::with_cookies_ref`.
+///
+/// - **Extension**: Zero-cost handle conversion in `opraying/effect/Http`.
+pub fn With::as_client(self : With) -> HttpClient {
+  @ffi.js(self).cast()
+}

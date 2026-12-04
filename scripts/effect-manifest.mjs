@@ -231,6 +231,7 @@ export const EFFECT_MODULE_MAP = {
   "effect/ai/IdGenerator": { pkg: "Ai", mbtTypes: ["IdGenerator"] },
   "effect/ai/Model": { pkg: "Ai", mbtTypes: ["Model"] },
   "effect/ai/DecisionModel": { pkg: "Ai", interfaces: ["Service"], mbtTypes: ["DecisionModel"] },
+  "effect/ai/TranscriptionModel": { pkg: "Ai", interfaces: ["Service"], mbtTypes: ["TranscriptionModel"] },
   "effect/ai/Telemetry": { pkg: "Ai", mbtTypes: ["Telemetry"] },
   "effect/ai/Tokenizer": { pkg: "Ai", mbtTypes: ["Tokenizer"] },
   "effect/ai/WorkloadIdentity": { pkg: "Ai", mbtTypes: ["WorkloadIdentity"] },
@@ -343,6 +344,7 @@ export const EFFECT_MODULE_MAP = {
   "effect/Console": { pkg: "Testing", mbtTypes: [] },
   "effect/testing/TestConsole": { pkg: "Testing", mbtTypes: [] },
   "effect/testing/TestClock": { pkg: "Testing", mbtTypes: [] },
+  "effect/testing/TestTerminal": { pkg: "Testing", mbtTypes: ["TestTerminal"] },
 
   "effect/devtools/DevTools": { pkg: "DevTools", mbtTypes: [] },
   "effect/devtools/DevToolsClient": { pkg: "DevTools", mbtTypes: ["DevToolsClient"] },
@@ -378,6 +380,7 @@ export const KNOWN_MBT_SERVICES = {
   LanguageModel: { pkg: "Ai", type: "@Ai.LanguageModel", trait: "@Ai.HasLanguageModel", cap: "language_model_cap" },
   DecisionModel: { pkg: "Ai", type: "@Ai.DecisionModel", trait: "@Ai.HasDecisionModel", cap: "decision_model_cap" },
   EmbeddingModel: { pkg: "Ai", type: "@Ai.EmbeddingModel", trait: "@Ai.HasEmbeddingModel", cap: "embedding_model_cap" },
+  TranscriptionModel: { pkg: "Ai", type: "@Ai.TranscriptionModel", trait: "@Ai.HasTranscriptionModel", cap: "transcription_model_cap" },
   ToolHandlers: { pkg: "Ai", type: "@Ai.ToolHandlers", trait: "@Ai.HasToolHandlers", cap: "tool_handlers_cap" },
   Stdio: { pkg: "Providers", type: "@Providers.Stdio", trait: "@Providers.HasStdio", cap: "stdio_cap" },
   Terminal: { pkg: "Providers", type: "@Providers.Terminal", trait: "@Providers.HasTerminal", cap: "terminal_cap" },
