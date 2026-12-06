@@ -227,11 +227,7 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
   ignore(proof)
   let _scope : (ROut) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   let load_eff : @Effect.Effect[@ffi.Js, Error, ROut] = @Effect.from_js_error(
-    @ffi.ffi_promise(fn() {
-      ffi_mcp_unwrap_promise_eff(fn() {
-        ffi_mcp_make_test_client(@ffi.js(registrations))
-      })
-    }),
+    @ffi.ffi_promise(fn() { ffi_mcp_make_test_client(@ffi.js(registrations)) }),
   )
   @Effect.gen(g => {
     let eff = load_eff.bind(g)

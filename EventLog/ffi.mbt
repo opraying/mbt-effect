@@ -46,21 +46,52 @@ extern "js" fn ffi_el_matches_error(
   #| (spec, e, checkSchema) => Boolean(spec && spec.error !== undefined && checkSchema(spec.error, e))
 
 ///|
-extern "js" fn ffi_event_log_import_memory_layer(
+#module("effect/Layer")
+extern "js" fn ffi_event_log_layer_provide(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provide"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_event_log_layer_effect(
+  tag : @ffi.Js,
+  eff : @ffi.Js,
+) -> @ffi.Js = "effect"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_event_log_layer_provide_merge(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provideMerge"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_event_log_layer_merge_all_3(
+  a : @ffi.Js,
+  b : @ffi.Js,
+  c : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
+
+///|
+extern "js" fn ffi_event_log_import_memory_layer_raw(
   schema_box : @ffi.Js,
   specs : FixedArray[@ffi.Js],
   handler_tags : FixedArray[String],
   handler_fns : FixedArray[@ffi.Js],
+  layer_provide : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  layer_effect : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  layer_provide_merge : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  layer_merge_all_3 : (@ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (schemaBox, specs, handlerTags, handlerFns) => Promise.all([
-  #|   import("effect/Layer"),
-  #|   import("effect/Effect"),
+  #| (schemaBox, specs, handlerTags, handlerFns, layerProvide, layerEffect, layerProvideMerge, layerMergeAll3) => Promise.all([
   #|   import("effect/reactivity/Reactivity"),
   #|   import("effect/eventlog/EventGroup"),
   #|   import("effect/eventlog/EventJournal"),
   #|   import("effect/eventlog/EventLog"),
   #|   import("effect/eventlog/EventLogEncryption"),
-  #| ]).then(([L, E, R, EG, EJ, EL, ELE]) => {
+  #| ]).then(([R, EG, EJ, EL, ELE]) => {
   #|   let grp = EG.empty
   #|   for (const s of specs) grp = grp.add(s)
   #|   const schema = EL.schema(grp)
@@ -73,15 +104,34 @@ extern "js" fn ffi_event_log_import_memory_layer(
   #|     }
   #|     return cur
   #|   })
-  #|   const identityLayer = L.provide(
-  #|     L.effect(EL.Identity, EL.makeIdentity),
+  #|   const identityLayer = layerProvide(
+  #|     layerEffect(EL.Identity, EL.makeIdentity),
   #|     ELE.layerSubtle,
   #|   )
-  #|   return L.provideMerge(
+  #|   return layerProvideMerge(
   #|     EL.layer(schema, handlersLayer),
-  #|     L.mergeAll(EJ.layerMemory, identityLayer, R.layer),
+  #|     layerMergeAll3(EJ.layerMemory, identityLayer, R.layer),
   #|   )
   #| })
+
+///|
+fn ffi_event_log_import_memory_layer(
+  schema_box : @ffi.Js,
+  specs : FixedArray[@ffi.Js],
+  handler_tags : FixedArray[String],
+  handler_fns : FixedArray[@ffi.Js],
+) -> @ffi.Js {
+  ffi_event_log_import_memory_layer_raw(
+    schema_box,
+    specs,
+    handler_tags,
+    handler_fns,
+    fn(a, b) { ffi_event_log_layer_provide(a, b) },
+    fn(a, b) { ffi_event_log_layer_effect(a, b) },
+    fn(a, b) { ffi_event_log_layer_provide_merge(a, b) },
+    fn(a, b, c) { ffi_event_log_layer_merge_all_3(a, b, c) },
+  )
+}
 
 ///|
 extern "js" fn ffi_event_log_destroy(log : @ffi.Js) -> @ffi.Js =

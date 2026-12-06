@@ -69,8 +69,24 @@ extern "js" fn ffi_cluster_rpc_matches_error(
   #| }
 
 ///|
-extern "js" fn ffi_cluster_import_test_runner() -> @ffi.Js =
-  #| () => Promise.all([import("effect/Layer"), import("effect/cluster/TestRunner"), import("effect/cluster/ShardingConfig")]).then(([L, TR, SC]) => L.provideMerge(TR.layer, SC.layer()))
+#module("effect/Layer")
+extern "js" fn ffi_cluster_layer_provide_merge(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provideMerge"
+
+///|
+extern "js" fn ffi_cluster_import_test_runner_raw(
+  provide_merge : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (provideMerge) => Promise.all([import("effect/cluster/TestRunner"), import("effect/cluster/ShardingConfig")]).then(([TR, SC]) => provideMerge(TR.layer, SC.layer()))
+
+///|
+fn ffi_cluster_import_test_runner() -> @ffi.Js {
+  ffi_cluster_import_test_runner_raw(fn(a, b) {
+    ffi_cluster_layer_provide_merge(a, b)
+  })
+}
 
 ///|
 extern "js" fn ffi_entity_type(entity : @ffi.Js) -> String =

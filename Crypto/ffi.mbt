@@ -1,16 +1,42 @@
 ///|
-extern "js" fn ffi_crypto_import_web_layer() -> @ffi.Js =
-  #| () => Promise.all([
-  #|   import("effect/Layer"),
+#module("effect/Layer")
+extern "js" fn ffi_crypto_layer_provide_merge(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provideMerge"
+
+///|
+#module("effect/Layer")
+extern "js" fn ffi_crypto_layer_merge_all_4(
+  a : @ffi.Js,
+  b : @ffi.Js,
+  c : @ffi.Js,
+  d : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
+
+///|
+extern "js" fn ffi_crypto_import_web_layer_raw(
+  provide_merge : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  merge_all_4 : (@ffi.Js, @ffi.Js, @ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (provideMerge, mergeAll4) => Promise.all([
   #|   import("effect/crypto/Digest"),
   #|   import("effect/crypto/Mac"),
   #|   import("effect/crypto/Aead"),
   #|   import("effect/crypto/Signature"),
   #|   import("effect/crypto/SecureRandom"),
-  #| ]).then(([L, D, M, A, S, SR]) => L.provideMerge(
-  #|   L.mergeAll(D.layerWebCrypto, M.layerWebCrypto, A.layerWebCrypto, S.layerWebCrypto),
+  #| ]).then(([D, M, A, S, SR]) => provideMerge(
+  #|   mergeAll4(D.layerWebCrypto, M.layerWebCrypto, A.layerWebCrypto, S.layerWebCrypto),
   #|   SR.layerWebCrypto,
   #| ))
+
+///|
+fn ffi_crypto_import_web_layer() -> @ffi.Js {
+  ffi_crypto_import_web_layer_raw(
+    fn(a, b) { ffi_crypto_layer_provide_merge(a, b) },
+    fn(a, b, c, d) { ffi_crypto_layer_merge_all_4(a, b, c, d) },
+  )
+}
 
 ///|
 extern "js" fn ffi_digest_algo(name : String, output_length : Int32) -> @ffi.Js =

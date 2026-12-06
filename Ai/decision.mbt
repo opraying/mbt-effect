@@ -96,47 +96,66 @@ pub(all) struct DecisionResult {
 }
 
 ///|
-extern "js" fn ffi_decision_spec_make(
+#module("effect/ai/Decision")
+extern "js" fn ffi_decision_classify(opts : @ffi.Js) -> @ffi.Js = "classify"
+
+///|
+#module("effect/ai/Decision")
+extern "js" fn ffi_decision_rate(opts : @ffi.Js) -> @ffi.Js = "rate"
+
+///|
+#module("effect/ai/Decision")
+extern "js" fn ffi_decision_probability(opts : @ffi.Js) -> @ffi.Js = "probability"
+
+///|
+#module("effect/ai/Decision")
+extern "js" fn ffi_decision_make(opts : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_decision_spec_make_raw(
   input : @ffi.Js,
   spec_json : String,
+  classify : (@ffi.Js) -> @ffi.Js,
+  rate : (@ffi.Js) -> @ffi.Js,
+  probability : (@ffi.Js) -> @ffi.Js,
+  make : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (input, specJson) => import("effect/ai/Decision").then((D) => {
+  #| (input, specJson, classify, rate, probability, make) => {
   #|   const decisions = {};
   #|   for (const d of JSON.parse(specJson)) {
   #|     if (d.kind === "classify") {
   #|       const criteria = {};
   #|       for (const c of d.criteria) criteria[c.label] = c.description;
-  #|       decisions[d.name] = D.classify({ instructions: d.instructions, criteria });
+  #|       decisions[d.name] = classify({ instructions: d.instructions, criteria });
   #|     } else if (d.kind === "rate") {
-  #|       decisions[d.name] = D.rate({
+  #|       decisions[d.name] = rate({
   #|         instructions: d.instructions,
   #|         criteria: d.criteria.map((c) => (c.description == null ? c.label : c)),
   #|       });
   #|     } else {
-  #|       decisions[d.name] = D.probability(
+  #|       decisions[d.name] = probability(
   #|         d.criteria == null ? { instructions: d.instructions } : { instructions: d.instructions, criteria: d.criteria },
   #|       );
   #|     }
   #|   }
-  #|   return D.make({ input, decisions });
-  #| })
+  #|   return make({ input, decisions });
+  #| }
 
 ///|
-extern "js" fn ffi_decision_decide(
-  spec_promise : @ffi.Js,
-  input : @ffi.Js,
-) -> @ffi.Js =
-  #| (specPromise, input) => import("effect/Effect").then((Effect) =>
-  #|   import("effect/ai/DecisionModel").then((DM) =>
-  #|     Effect.flatMap(Effect.promise(() => specPromise), (def) => DM.decide(def, { input }))))
+fn ffi_decision_spec_make(input : @ffi.Js, spec_json : String) -> @ffi.Js {
+  ffi_decision_spec_make_raw(
+    input,
+    spec_json,
+    fn(o) { ffi_decision_classify(o) },
+    fn(o) { ffi_decision_rate(o) },
+    fn(o) { ffi_decision_probability(o) },
+    fn(o) { ffi_decision_make(o) },
+  )
+}
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_decision_unwrap(thunk : () -> @ffi.Js) -> @ffi.Js = "promise"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_decision_flatten(eff : @ffi.Js) -> @ffi.Js = "flatten"
+extern "js" fn ffi_decision_decide_opts(input : @ffi.Js) -> DecideOptions =
+  #| (input) => ({ input })
 
 ///|
 /// Define named decisions over inputs described by `input`.
@@ -243,10 +262,9 @@ pub fn[In, R : HasDecisionModel] DecisionSpec::decide(
 ) -> @Effect.Effect[DecisionResult, AiError, R] {
   let _cap : (R) -> @Effect.Provided[DecisionModel] = HasDecisionModel::decision_model_cap
   ignore(_cap)
-  let raw = ffi_decision_flatten(
-    ffi_decision_unwrap(fn() {
-      ffi_decision_decide(@ffi.js(self), @ffi.js(input))
-    }),
+  let raw = ffi_decision_model_decide(
+    @ffi.js(self).cast(),
+    ffi_decision_decide_opts(@ffi.js(input)),
   )
   let eff : @Effect.Effect[@ffi.Js, AiError, R] = @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(raw),

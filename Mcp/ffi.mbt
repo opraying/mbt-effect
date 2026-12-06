@@ -16,18 +16,31 @@ extern "js" fn ffi_mcp_resource_opts(
   #| (uri, name, description, content) => (description === undefined ? { uri, name, content } : { uri, name, description, content })
 
 ///|
-extern "js" fn ffi_mcp_make_test_client(registrations : @ffi.Js) -> @ffi.Js =
-  #| (registrations) => Promise.all([
-  #|   import("effect/Effect"),
-  #|   import("effect/ai/McpProtocol"),
-  #|   import("effect/ai/McpTest"),
-  #| ]).then(([E, MP, MT]) => MT.makeClient(registrations, { protocols: [MP.v2025_11_25] }))
+#module("effect/ai/McpTest")
+extern "js" fn ffi_mcp_test_make_client(
+  registrations : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "makeClient"
 
 ///|
-extern "js" fn ffi_mcp_unwrap_promise_eff(
-  promise_fn : () -> @ffi.Js,
+extern "js" fn ffi_mcp_make_test_client_raw(
+  registrations : @ffi.Js,
+  make_client : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (promiseFn) => import("effect/Effect").then((E) => promiseFn().then((eff) => eff))
+  #| (registrations, makeClient) => {
+  #|   const req = typeof require === "function" ? require : null;
+  #|   const protocolPromise = req !== null
+  #|     ? Promise.resolve(req("effect/ai/McpProtocol"))
+  #|     : import("effect/ai/McpProtocol");
+  #|   return protocolPromise.then((MP) => makeClient(registrations, { protocols: [MP.v2025_11_25] }));
+  #| }
+
+///|
+fn ffi_mcp_make_test_client(registrations : @ffi.Js) -> @ffi.Js {
+  ffi_mcp_make_test_client_raw(registrations, fn(regs, opts) {
+    ffi_mcp_test_make_client(regs, opts)
+  })
+}
 
 ///|
 extern "js" fn ffi_mcp_ping(client : @ffi.Js) -> @ffi.Js =

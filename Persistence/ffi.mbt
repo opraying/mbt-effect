@@ -234,8 +234,24 @@ extern "js" fn ffi_rl_sleep_opts(
   #| (key, limit, windowMillis, tokens, algorithm) => ({ key, limit, window: windowMillis, tokens, algorithm })
 
 ///|
-extern "js" fn ffi_rl_import_memory_layer() -> @ffi.Js =
-  #| () => Promise.all([import("effect/Layer"), import("effect/persistence/RateLimiter")]).then(([L, R]) => L.provide(R.layer, R.layerStoreMemory))
+#module("effect/Layer")
+extern "js" fn ffi_persistence_layer_provide(
+  layer : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "provide"
+
+///|
+extern "js" fn ffi_rl_import_memory_layer_raw(
+  provide : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (provide) => import("effect/persistence/RateLimiter").then((R) => provide(R.layer, R.layerStoreMemory))
+
+///|
+fn ffi_rl_import_memory_layer() -> @ffi.Js {
+  ffi_rl_import_memory_layer_raw(fn(a, b) {
+    ffi_persistence_layer_provide(a, b)
+  })
+}
 
 ///|
 extern "js" fn ffi_rl_adaptive_consume(
@@ -261,8 +277,17 @@ extern "js" fn ffi_rl_adaptive_feedback(
 // ---- PersistedQueue FFI ---------------------------------------------------------
 
 ///|
-extern "js" fn ffi_pq_import_memory_layer() -> @ffi.Js =
-  #| () => Promise.all([import("effect/Layer"), import("effect/persistence/PersistedQueue")]).then(([L, P]) => L.provide(P.layer, P.layerStoreMemory))
+extern "js" fn ffi_pq_import_memory_layer_raw(
+  provide : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (provide) => import("effect/persistence/PersistedQueue").then((P) => provide(P.layer, P.layerStoreMemory))
+
+///|
+fn ffi_pq_import_memory_layer() -> @ffi.Js {
+  ffi_pq_import_memory_layer_raw(fn(a, b) {
+    ffi_persistence_layer_provide(a, b)
+  })
+}
 
 ///|
 extern "js" fn ffi_pq_factory_make(
