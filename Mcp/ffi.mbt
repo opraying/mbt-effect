@@ -16,13 +16,6 @@ extern "js" fn ffi_mcp_resource_opts(
   #| (uri, name, description, content) => (description === undefined ? { uri, name, content } : { uri, name, description, content })
 
 ///|
-#module("effect/ai/McpTest")
-extern "js" fn ffi_mcp_test_make_client(
-  registrations : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "makeClient"
-
-///|
 extern "js" fn ffi_mcp_make_test_client_raw(
   registrations : @ffi.Js,
   make_client : (@ffi.Js, @ffi.Js) -> @ffi.Js,
@@ -36,9 +29,14 @@ extern "js" fn ffi_mcp_make_test_client_raw(
   #| }
 
 ///|
+/// Reuses the generated static `effect/ai/McpTest.makeClient` binding
+/// (`ffi_test_make_client`, ffi.generated.mbt). A hand-written
+/// `#module("effect/ai/McpTest") ... = "makeClient"` extern here would count as
+/// an overlay for that export, and gen-effect.mjs would then stop emitting the
+/// public `test_make_client` / `Client` / `McpTestOptionsHandle` API.
 fn ffi_mcp_make_test_client(registrations : @ffi.Js) -> @ffi.Js {
   ffi_mcp_make_test_client_raw(registrations, fn(regs, opts) {
-    ffi_mcp_test_make_client(regs, opts)
+    ffi_test_make_client(regs, opts.cast())
   })
 }
 
