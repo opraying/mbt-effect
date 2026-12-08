@@ -47,5 +47,6 @@ Effect v4 for MoonBit (`opraying/effect`, `js` target). An `Effect[A, E, R]` is 
 ## Guardrails
 
 - **Write-if-changed**: `gen-effect.mjs` writes `generated/<Pkg>/*.generated.mbt` only when formatted content differs and preserves symlinks so warm `moon check` stays incremental.
+- **moonfmt is canonical**: `effect-build.sh generate` ends with `scripts/check-fmt.sh write`, so `generated/**/*.generated.mbt` and every `moon.pkg` it rewrites are moonfmt output; `check-fmt.sh` (CI step 1c2) checks them too.
 - **IR cache & translator contract**: `tsrs-ir.mjs` caches IR at `_build/tsrs-ir.json`; pass `--force` (`R14`) instead of deleting `_build/`. Keep emitter/ABI changes synced with [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
 - **Regression check**: After editing `scripts/`, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only effect --compare ../../mbt-platforms/.bench/after-opt.json`.
