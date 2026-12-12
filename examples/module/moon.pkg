@@ -16,6 +16,8 @@ import {
   "opraying/effect/Interop",
 }
 
+pkgtype(kind: "library")
+
 supported_targets = "js"
 
 options(
