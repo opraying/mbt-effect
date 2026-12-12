@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.2] - 2026-12-12
+
+_Changes since `ecb63a34106087fa16ae1e7a3817496d1fac57ac`_
+
+### Bug Fixes
+
+- fix(package): ship only packages and standard docs (#2) (`b299c28`)
+
 ## [0.9.1] - 2026-12-12
 
 _Changes since `75fbf4d4921368df0ee70cef404b4d3078f77bef`_
@@ -293,3 +301,4 @@ All notable changes to `opraying/effect` are documented in this file.
 ## v0.1.0
 
 - Initial `opraying/effect` release providing typed `Effect[A, E, R]` direct-style `gen` blocks, capability traits (`Has*`), `Layer` proof closures, `Schema`, `Stream`, `Atom`, `Http`, `Sql`, and `gen-schema` / `gen-service` / `gen-dts` tooling.
+
