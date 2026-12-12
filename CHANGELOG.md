@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.9.1] - 2026-12-12
+
+_Changes since `75fbf4d4921368df0ee70cef404b4d3078f77bef`_
+
+### Features
+
+- feat: upgrade effect to 4.2.0, add transcription models and TestTerminal (v0.9.0) (`f35036a`)
+
+### Bug Fixes
+
+- fix(mcp): keep generated McpTest.makeClient API; reuse its static binding (`719faae`)
+
+### Performance & Refactors
+
+- perf(ffi): replace core dynamic imports with static #module bindings (`3572526`)
+
+### Other Changes
+
+- build: moonfmt output is canonical for generated code (`63f9a7a`)
+- docs: use public succeed/fail APIs in the README example (`6617401`)
+- docs: unify AGENTS.md to standard mbt-* template (`f9f60bd`)
+- docs: add Hand-written sources map to README (`104e590`)
+- chore: manage generated bindings via mbt-generated submodule and tracked symlinks (`976819d`)
+- docs: rewrite the README around scripts, design, and an example (`0da5fae`)
+
 All notable changes to `opraying/effect` are documented in this file.
 
 ## v0.9.0 — 2026-12-03
