@@ -1,48 +1,52 @@
 # opraying/effect
 
-Effect for MoonBit. MoonBit compiles to JavaScript, and an `Effect` value is the Effect object itself. The value, the error, and the environment are MoonBit types. There is no second runtime and no glue TypeScript: a program declares its data, derives schemas, defines services and layers, and the build emits JavaScript and `.d.ts`.
+Typed MoonBit bindings for Effect v4 (`js` target). An `Effect[A, E, R]` wraps the JavaScript Effect object directly with phantom MoonBit types for success (`A`), error (`E`), and environment requirements (`R`), with no second runtime and no generated glue TypeScript or JavaScript.
 
-UI subpaths (`effect/ui`, the HTML host, and the kit) belong to `opraying/effect-ui`.
+## Packages
 
-## Scripts
+| Group | Packages |
+| --- | --- |
+| Core & Composition | `Effect` (`Effect[A, E, R]`, `Gen`, `Layer`, `Context`, `ServiceTag`, `Provided`, `NoEnv`, `NoError`, `Scope`, `Runtime`, `ManagedRuntime`), `Async` (`wait`, `wait_on`, `from_async`, `ready`, `dispose`), `Interop` (`JsError`, `TaggedError`, `tagged`, `untag`, `decode_error`), `Schedule`, `Stream`, `State`, `Data`, `Config`, `Schema`, `Encoding`, `Protobuf` |
+| Platform, CLI & Network | `PlatformNode`, `PlatformBun`, `PlatformBrowser`, `FileSystem`, `Path`, `Process`, `Http`, `HttpApi`, `Net`, `Socket`, `Rpc`, `GraphQL`, `Cli`, `Mcp`, `Workers`, `Workflow`, `Cluster`, `EventLog`, `Persistence` |
+| Observability, Security & Atoms | `Observe`, `OpenTelemetry`, `DevTools`, `Crypto`, `Jose`, `Atom`, `AtomReact`, `AtomSolid`, `AtomVue`, `Testing`, `Vitest` |
+| SQL Drivers | `Sql`, `SqlPg`, `SqlClickhouse`, `SqlD1`, `SqlLibsql`, `SqlMssql`, `SqlMysql2`, `SqlSqliteBun`, `SqlSqliteDo`, `SqlSqliteNode`, `SqlSqliteRn`, `SqlSqliteWasm` |
+| AI SDK & Providers | `Ai`, `Providers`, `AiAnthropic`, `AiBedrock`, `AiOpenai`, `AiOpenaiCompat`, `AiOpenrouter`, `Chat` |
 
-`./scripts/effect-build.sh` is the entry point: `setup`, `generate`, `check`, and `test`. `./scripts/ci.sh` is the full gate. `./scripts/new-app.sh` scaffolds an example. Commands and invariants are in `AGENTS.md`.
+## Usage
 
-## Design
-
-The binding follows the TypeScript [Effect](https://github.com/Effect-TS/effect) library. Generated bindings cover the `effect` package and the official `@effect/*` packages. Hand-written overlays add the MoonBit shape: direct-style `gen` blocks, typed errors, and services keyed the way Effect keys them. The upstream pin lives in the repository `package.json`.
-
-## Example
-
-An `Effect` value is the work itself. `succeed` and `fail` construct it:
+Add `"opraying/effect"` to your `moon.mod`, ensure the `effect` npm package (`4.2.0`, plus any `@effect/*` peer packages you use) is installed in your JS project, and import `opraying/effect/Effect` on `--target js`:
 
 ```moonbit
-fn double(n : Int32) -> @Effect.Effect[Int32, String, @Effect.NoEnv] {
-  if n < 0 {
-    @Effect.fail("negative")
-  } else {
-    @Effect.succeed(n * 2)
-  }
+suberror NegError {
+  Neg(Int32)
+}
+
+fn double_positive(n : Int32) -> @Effect.Effect[Int32, NegError, @Effect.NoEnv] {
+  @Effect.gen(g => {
+    if n < 0 {
+      raise Neg(n)
+    }
+    @Effect.succeed(n * 2).bind(g)
+  })
+}
+
+fn main {
+  let done = double_positive(21)
+    .exit()
+    .map(exit => match exit {
+      Success(v) => println("ok=\{v}")
+      Failure(_) => println("failed")
+    })
+  ignore(done.run_fork())
 }
 ```
 
-`examples/combinators` is a short program of services, retries, and the file system. `examples/app` is a longer notes application. Run either with `moon run` on the `js` target.
+## Runtime Notes
 
-## What is included
+- **Target `js` + npm `effect`**: Packages compile to `--target js` and bind directly to the `effect` (`4.2.0`) npm package. Optional peer modules (`@effect/platform-node`, `@effect/sql-*`, `@effect/ai-*`, `@effect/atom-*`, `@effect/vitest`) are loaded only by the corresponding packages.
+- **Direct-style `gen` & services**: Use `@Effect.gen(g => ...)` with `.bind(g)` / `.bind_ok(g)` / `.bind_other(g)` for sequential effects, `ServiceTag` + `Provided[S]` traits for typed dependency injection, and `@Effect.NoEnv` / `@Effect.NoError` when concrete empty bounds are needed.
+- **`Async` bridge**: `opraying/effect/Async` is the only package importing `moonbitlang/core/async`; use `@Async.wait` / `@Async.from_async` when bridging MoonBit `async fn` code with Effect fibers.
 
-`Effect`, `Layer`, `Schema`, `Stream`, `Schedule`, `Atom`, and the platform, SQL, AI, and OpenTelemetry packages. Errors from JavaScript decode into MoonBit error types. A requirement that has no MoonBit capability is documented as unchecked instead of being invented.
+## Changelog & License
 
-## Hand-written sources
-
-Package `*.generated.mbt` files are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `effect`). Focus edits on the hand-written core, overlays, and generator:
-
-- Pure hand-written packages: [Async/](Async/), [Interop/](Interop/), [Protobuf/](Protobuf/).
-- Primary hand-written overlays (non-`*.generated.mbt` files): [Effect/](Effect/), [Http/](Http/), [Schema/](Schema/), [FileSystem/](FileSystem/), [Ai/](Ai/), [State/](State/), [Stream/](Stream/), [Cli/](Cli/), [Observe/](Observe/), [Schedule/](Schedule/), [Atom/](Atom/), [Data/](Data/).
-- Generator & ABI scripts: [`scripts/gen-effect.mjs`](scripts/gen-effect.mjs), [`scripts/effect-manifest.mjs`](scripts/effect-manifest.mjs), [`scripts/abi.mjs`](scripts/abi.mjs), [`scripts/tsrs-ir.mjs`](scripts/tsrs-ir.mjs), [`scripts/gen-dts.mjs`](scripts/gen-dts.mjs), [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
-- Build/CI scripts: [`scripts/effect-build.sh`](scripts/effect-build.sh), [`scripts/ci.sh`](scripts/ci.sh), [`package.json`](package.json).
-
-## License
-
-Apache-2.0. Copyright the opraying contributors.
-
-Effect is MIT, copyright the Effect authors.
+See [`CHANGELOG.md`](CHANGELOG.md) for release notes. Licensed under Apache-2.0 (see [`LICENSE`](LICENSE)). Effect is MIT, copyright the Effect authors.
