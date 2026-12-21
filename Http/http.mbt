@@ -293,15 +293,17 @@ pub fn Headers::iter(self : Headers) -> Iter[(String, String)] {
 pub fn Headers::iter2(self : Headers) -> Iter2[String, String] {
   let pairs = self.to_array()
   let mut idx = 0
-  Iter2::new(fn() {
-    if idx < pairs.length() {
-      let item = pairs[idx]
-      idx += 1
-      Some(item)
-    } else {
-      None
-    }
-  })
+  Iter2(
+    Iter(fn() {
+      if idx < pairs.length() {
+        let item = pairs[idx]
+        idx += 1
+        Some(item)
+      } else {
+        None
+      }
+    }),
+  )
 }
 
 ///|
@@ -534,15 +536,17 @@ pub fn UrlParams::iter(self : UrlParams) -> Iter[(String, String)] {
 pub fn UrlParams::iter2(self : UrlParams) -> Iter2[String, String] {
   let pairs = self.to_array()
   let mut idx = 0
-  Iter2::new(fn() {
-    if idx < pairs.length() {
-      let item = pairs[idx]
-      idx += 1
-      Some(item)
-    } else {
-      None
-    }
-  })
+  Iter2(
+    Iter(fn() {
+      if idx < pairs.length() {
+        let item = pairs[idx]
+        idx += 1
+        Some(item)
+      } else {
+        None
+      }
+    }),
+  )
 }
 
 ///|
