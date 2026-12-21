@@ -447,7 +447,7 @@ pub impl Compare for SemVer with fn compare(self, other) {
 }
 
 ///|
-pub extend SemVer with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend SemVer with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub impl Show for SemVer with fn output(self, logger) {
@@ -605,7 +605,7 @@ pub impl Compare for Utc with fn compare(self, other) {
 }
 
 ///|
-pub extend Utc with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend Utc with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub impl Show for Utc with fn output(self, logger) {
@@ -704,7 +704,7 @@ pub impl Compare for Zoned with fn compare(self, other) {
 }
 
 ///|
-pub extend Zoned with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend Zoned with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub impl Show for Zoned with fn output(self, logger) {

@@ -280,7 +280,7 @@ pub impl Compare for Duration with fn compare(self, other) {
 }
 
 ///|
-pub extend Duration with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+pub extend Duration with Compare::{compare, lt, le, gt, ge}
 
 ///|
 pub impl Add for Duration with fn add(self, other) {

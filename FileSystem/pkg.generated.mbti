@@ -118,18 +118,18 @@ pub fn ByteSize::equals(Self, Self) -> Bool
 pub fn ByteSize::equivalence(Self, Self) -> Bool
 pub fn ByteSize::format(Self, options? : FormatOptions) -> String
 pub fn[B : ToByteSize] ByteSize::from(B) -> Self
+pub fn ByteSize::ge(Self, Self) -> Bool
+pub fn ByteSize::gt(Self, Self) -> Bool
 pub fn ByteSize::is_greater_than(Self, Self) -> Bool
 pub fn ByteSize::is_greater_than_or_equal_to(Self, Self) -> Bool
 pub fn ByteSize::is_less_than(Self, Self) -> Bool
 pub fn ByteSize::is_less_than_or_equal_to(Self, Self) -> Bool
 pub fn ByteSize::is_zero(Self) -> Bool
+pub fn ByteSize::le(Self, Self) -> Bool
+pub fn ByteSize::lt(Self, Self) -> Bool
 pub fn ByteSize::max(Self, Self) -> Self
 pub fn ByteSize::min(Self, Self) -> Self
 pub fn ByteSize::not_equal(Self, Self) -> Bool
-pub fn ByteSize::op_ge(Self, Self) -> Bool
-pub fn ByteSize::op_gt(Self, Self) -> Bool
-pub fn ByteSize::op_le(Self, Self) -> Bool
-pub fn ByteSize::op_lt(Self, Self) -> Bool
 pub fn ByteSize::order(Self, Self) -> Int32
 pub fn ByteSize::output(Self, &Logger) -> Unit
 pub fn ByteSize::reduce_sum(ArrayView[Self]) -> Self
