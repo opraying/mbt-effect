@@ -913,8 +913,6 @@ pub fn[D : ToDuration] Duration::equivalence(Self, D) -> Bool
 pub fn Duration::format(Self) -> String
 pub fn Duration::format_iso(Self) -> String?
 pub fn Duration::from_iso(String) -> Self?
-pub fn Duration::ge(Self, Self) -> Bool
-pub fn Duration::gt(Self, Self) -> Bool
 pub fn Duration::hours(Int32) -> Self
 pub fn Duration::infinity() -> Self
 pub fn Duration::is_finite(Self) -> Bool
@@ -924,8 +922,6 @@ pub fn[D : ToDuration] Duration::is_less_than_or_equal_to(Self, D) -> Bool
 pub fn Duration::is_negative(Self) -> Bool
 pub fn Duration::is_positive(Self) -> Bool
 pub fn Duration::is_zero(Self) -> Bool
-pub fn Duration::le(Self, Self) -> Bool
-pub fn Duration::lt(Self, Self) -> Bool
 pub fn[A] Duration::match_(Self, on_millis~ : (Double) -> A, on_nanos~ : (Int64) -> A, on_infinity~ : () -> A, on_negative_infinity? : () -> A) -> A
 pub fn[A, D : ToDuration] Duration::match_pair(Self, D, on_millis~ : (Double, Double) -> A, on_nanos~ : (Int64, Int64) -> A, on_infinity~ : (Self, Self) -> A) -> A
 pub fn Duration::max(Self, Self) -> Self

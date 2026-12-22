@@ -150,7 +150,7 @@ pub impl Compare for ByteSize with fn compare(self, other) {
 }
 
 ///|
-pub extend ByteSize with Compare::{compare, lt, le, gt, ge}
+pub extend ByteSize with Compare::{compare}
 
 ///|
 pub impl Show for ByteSize with fn output(self, logger) {
