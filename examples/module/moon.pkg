@@ -16,28 +16,10 @@ import {
   "opraying/effect/Interop",
 }
 
-pkgtype(kind: "library")
+pkgtype(kind: "foreign_library")
 
 supported_targets = "js"
 
 options(
-  link: {
-    "js": {
-      "exports": [
-        "default_settings",
-        "with_recent",
-        "parse",
-        "stringify",
-        "load",
-        "save",
-        "json_schema",
-        "sync_workspace",
-        "settings_atom",
-        "rotate_api_key",
-        "backup_workflow_layer",
-        "run_settings_backup",
-      ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

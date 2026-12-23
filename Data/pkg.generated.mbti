@@ -384,8 +384,6 @@ pub fn SemVer::equal(Self, Self) -> Bool
 pub fn SemVer::equals(Self, Self) -> Bool
 pub fn SemVer::equivalence(Self, Self) -> Bool
 pub fn SemVer::format(Self) -> String
-pub fn SemVer::ge(Self, Self) -> Bool
-pub fn SemVer::gt(Self, Self) -> Bool
 pub fn SemVer::has_build(Self) -> Bool
 pub fn SemVer::is_greater_than(Self, Self) -> Bool
 pub fn SemVer::is_greater_than_or_equal_to(Self, Self) -> Bool
@@ -393,8 +391,6 @@ pub fn SemVer::is_initial_development(Self) -> Bool
 pub fn SemVer::is_less_than(Self, Self) -> Bool
 pub fn SemVer::is_less_than_or_equal_to(Self, Self) -> Bool
 pub fn SemVer::is_prerelease(Self) -> Bool
-pub fn SemVer::le(Self, Self) -> Bool
-pub fn SemVer::lt(Self, Self) -> Bool
 pub fn SemVer::major(Self) -> Int32
 pub fn SemVer::make(major~ : Double, minor~ : Double, patch~ : Double, prerelease? : ArrayView[String], build? : ArrayView[String]) -> Self
 pub fn SemVer::max(Self, Self) -> Self
@@ -470,10 +466,6 @@ pub fn Utc::format_iso(Self) -> String
 pub fn Utc::format_iso_date(Self) -> String
 pub fn Utc::from_epoch_millis(Double) -> Self
 pub fn Utc::from_iso(String) -> Self raise DataError
-pub fn Utc::ge(Self, Self) -> Bool
-pub fn Utc::gt(Self, Self) -> Bool
-pub fn Utc::le(Self, Self) -> Bool
-pub fn Utc::lt(Self, Self) -> Bool
 pub fn Utc::not_equal(Self, Self) -> Bool
 pub fn Utc::output(Self, &Logger) -> Unit
 pub fn Utc::to_date_time(Self) -> DateTime
@@ -493,10 +485,6 @@ pub fn Zoned::equal(Self, Self) -> Bool
 pub fn Zoned::format_iso(Self) -> String
 pub fn Zoned::format_iso_date(Self) -> String
 pub fn Zoned::format_iso_offset(Self) -> String
-pub fn Zoned::ge(Self, Self) -> Bool
-pub fn Zoned::gt(Self, Self) -> Bool
-pub fn Zoned::le(Self, Self) -> Bool
-pub fn Zoned::lt(Self, Self) -> Bool
 pub fn Zoned::not_equal(Self, Self) -> Bool
 pub fn Zoned::output(Self, &Logger) -> Unit
 pub fn Zoned::to_date_time(Self) -> DateTime

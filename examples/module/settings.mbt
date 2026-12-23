@@ -120,6 +120,7 @@ impl @Persistence.HasKeyValueStore for DurableServices with fn key_value_store_c
 }
 
 ///|
+#export_name("default_settings")
 pub fn default_settings() -> Settings {
   {
     theme: "dark",
@@ -131,6 +132,7 @@ pub fn default_settings() -> Settings {
 
 ///|
 /// Most recent first, no duplicates, at most five.
+#export_name("with_recent")
 pub fn with_recent(settings : Settings, path : String) -> Settings {
   let recent = [path]
   for p in settings.recent {
@@ -195,6 +197,7 @@ fn[R : @FileSystem.HasFileSystem] save_in(
 }
 
 ///|
+#export_name("parse")
 pub fn parse(
   text : String,
 ) -> @Effect.Effect[Settings, @Interop.Tagged[SettingsError], @Effect.NoEnv] {
@@ -202,6 +205,7 @@ pub fn parse(
 }
 
 ///|
+#export_name("stringify")
 pub fn stringify(
   settings : Settings,
 ) -> @Effect.Effect[String, @Interop.Tagged[SettingsError], @Effect.NoEnv] {
@@ -209,6 +213,7 @@ pub fn stringify(
 }
 
 ///|
+#export_name("load")
 pub fn load(
   path : String,
 ) -> @Effect.Effect[Settings, @Interop.Tagged[SettingsError], Files] {
@@ -216,6 +221,7 @@ pub fn load(
 }
 
 ///|
+#export_name("save")
 pub fn save(
   path : String,
   settings : Settings,
@@ -225,6 +231,7 @@ pub fn save(
 
 ///|
 /// The JSON Schema of the settings file (for editors, for a settings UI).
+#export_name("json_schema")
 pub fn json_schema() -> String {
   settings_schema().to_json_schema()
 }
@@ -265,6 +272,7 @@ fn[
 ///|
 /// Read settings from disk, fetch remote status over HTTP, look up the SQL
 /// profile, and summarize through LanguageModel.
+#export_name("sync_workspace")
 pub fn sync_workspace(
   path : String,
   endpoint : String,
@@ -279,12 +287,14 @@ let shared_settings_atom : @Atom.Atom[Settings, Settings] = @Atom.state(
 
 ///|
 /// Shared writable reactive settings atom (`Atom.Writable<Settings, Settings>`).
+#export_name("settings_atom")
 pub fn settings_atom() -> @Atom.Atom[Settings, Settings] {
   shared_settings_atom
 }
 
 ///|
 /// Rotate a redacted API key without exposing the underlying secret in logs.
+#export_name("rotate_api_key")
 pub fn rotate_api_key(
   api_key : @Providers.Redacted[String],
   suffix : String,
@@ -311,6 +321,7 @@ fn backup_workflow() -> @Workflow.Workflow[
 
 ///|
 /// Layer registering the durable `SettingsBackup` workflow on `WorkflowEngine`.
+#export_name("backup_workflow_layer")
 pub fn backup_workflow_layer() -> @Effect.Layer[
   @Effect.NoEnv,
   @Effect.NoError,
@@ -357,6 +368,7 @@ fn[R : @Workflow.HasWorkflowEngine + @Persistence.HasKeyValueStore] run_settings
 
 ///|
 /// Execute an idempotent settings backup workflow and record its receipt in KeyValueStore.
+#export_name("run_settings_backup")
 pub fn run_settings_backup(
   backup_id : String,
   settings : Settings,
